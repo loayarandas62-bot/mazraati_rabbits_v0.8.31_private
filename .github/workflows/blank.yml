@@ -1,50 +1,97 @@
-name: Build Android APK
+name: Build Mazraati Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - '*.zip'
-      - '.github/workflows/**'
+      - 'mazraati-rabbits-0.8.32-dev.5*.zip'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
 
-      - name: Find and extract project
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Select and extract dev5 archive
+        shell: bash
         run: |
-          ZIP=$(find . -maxdepth 1 -type f -name 'mazraati-rabbits-*.zip' | head -n 1)
-          test -n "$ZIP"
+          set -euo pipefail
+          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.5*.zip' -print | sort)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "Expected exactly one dev5 ZIP in the repository root; found ${#archives[@]}"
+            printf '%s\n' "${archives[@]}"
+            exit 1
+          fi
+          ZIP="${archives[0]}"
+          unzip -t "$ZIP"
           mkdir source
           unzip -q "$ZIP" -d source
-          echo "PROJECT_DIR=$(dirname "$(find source -name package.json -print -quit)")" >> "$GITHUB_ENV"
+          PACKAGE_JSON="$(find source -type f -name package.json -print -quit)"
+          test -n "$PACKAGE_JSON"
+          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
+          VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
+          if [ "$VERSION" != '0.8.32-dev.5' ]; then
+            echo "Wrong project version: $VERSION"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Build APK
+      - name: Install dependencies and validate project
         run: |
+          set -euo pipefail
           cd "$PROJECT_DIR"
-          npm install
+          npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
           npm run check
+          npm test
+
+      - name: Build Android debug APK
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
           npx cap add android
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - uses: actions/upload-artifact@v4
+      - name: Verify APK contains the dev5 header microphone
+        run: |
+          set -euo pipefail
+          APK="$PROJECT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -p "$APK" assets/public/index.html > /tmp/apk-index.html
+          grep -q 'voice-btn' /tmp/apk-index.html
+          if grep -q 'voice-fab' /tmp/apk-index.html; then
+            echo 'Old floating microphone control detected in APK'
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-apk
+          name: mazraati-rabbits-0.8.32-dev.5-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
