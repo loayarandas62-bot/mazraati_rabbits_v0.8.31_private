@@ -1,0 +1,97 @@
+name: Build Mazraati Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mazraati-rabbits-0.8.32-dev.7-sage-background*.zip'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Extract project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.7-sage-background*.zip')
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "Expected exactly one dev7 sage-background ZIP"
+            exit 1
+          fi
+          unzip -t "${files[0]}"
+          mkdir source
+          unzip -q "${files[0]}" -d source
+          PACKAGE_JSON="$(find source -name package.json -type f -print -quit)"
+          test -n "$PACKAGE_JSON"
+          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
+          VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
+          if [ "$VERSION" != "0.8.32-dev.7" ]; then
+            echo "Unexpected version: $VERSION"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Install and test
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+          npm test
+
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify microphone button
+        run: |
+          set -euo pipefail
+          APK="$PROJECT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -p "$APK" assets/public/index.html > /tmp/index.html
+          grep -q 'voice-btn' /tmp/index.html
+          if grep -q 'voice-fab' /tmp/index.html; then
+            echo "Floating microphone button found"
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-dev7-apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
