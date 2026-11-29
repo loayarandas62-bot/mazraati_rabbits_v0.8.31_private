@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - 'mazraati-rabbits-0.8.32-dev.5*.zip'
-      - '.github/workflows/android-apk.yml'
+      - '.github/workflows/blank.yml'
 
 permissions:
   contents: read
@@ -37,12 +37,21 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.5*.zip' -print | sort)
-          if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev5 ZIP in the repository root; found ${#archives[@]}"
-            printf '%s\n' "${archives[@]}"
+          if [ "${#archives[@]}" -lt 1 ]; then
+            echo "No dev5 ZIP found in the repository root"
             exit 1
           fi
           ZIP="${archives[0]}"
+          EXPECTED_SHA="$(sha256sum "$ZIP" | awk '{print $1}')"
+          for candidate in "${archives[@]:1}"; do
+            CANDIDATE_SHA="$(sha256sum "$candidate" | awk '{print $1}')"
+            if [ "$CANDIDATE_SHA" != "$EXPECTED_SHA" ]; then
+              echo "Conflicting dev5 archives detected:"
+              printf '%s\n' "${archives[@]}"
+              exit 1
+            fi
+          done
+          echo "Using $ZIP (SHA-256: $EXPECTED_SHA)"
           unzip -t "$ZIP"
           mkdir source
           unzip -q "$ZIP" -d source
