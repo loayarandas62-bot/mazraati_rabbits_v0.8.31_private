@@ -53,7 +53,7 @@ jobs:
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
           if [ "$VERSION" != "0.8.32-dev.7" ]; then
-            echo "Unexpected project version: $VERSION (expected 0.8.32-dev.7)"
+            echo "Unexpected project version: $VERSION (expected 0.8.32-dev.8)"
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
