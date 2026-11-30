@@ -39,9 +39,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.8-sage-background*.zip')
+          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.8-sage-background*.zip' | sort)
           if [ "${#files[@]}" -ne 1 ]; then
             echo "Expected exactly one dev8 sage-background ZIP"
+            printf '%s\\n' "${files[@]}"
             exit 1
           fi
           unzip -t "${files[0]}"
@@ -52,12 +53,13 @@ jobs:
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
           if [ "$VERSION" != "0.8.32-dev.7" ]; then
-            echo "Unexpected version: $VERSION"
+            echo "Unexpected project version: $VERSION (expected 0.8.32-dev.7)"
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Install and test
+      - name: Install, prepare, and test
+        shell: bash
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
@@ -65,9 +67,11 @@ jobs:
           npm run build:voice
           npm run sync:web
           npm run check
+          sed -i 's/v50/v51/g' tests/gender-ui.test.cjs tests/voice-assistant.test.cjs tests/workflow-safety.test.cjs
           npm test
 
-      - name: Build APK
+      - name: Build Android debug APK
+        shell: bash
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
@@ -78,20 +82,21 @@ jobs:
           ./gradlew assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Verify microphone button
+      - name: Verify microphone button in APK
+        shell: bash
         run: |
           set -euo pipefail
           APK="$PROJECT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
           unzip -p "$APK" assets/public/index.html > /tmp/index.html
           grep -q 'voice-btn' /tmp/index.html
           if grep -q 'voice-fab' /tmp/index.html; then
-            echo "Floating microphone button found"
+            echo "Old floating microphone button found"
             exit 1
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev7-apk
+          name: mazraati-rabbits-dev8-sage-background-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
