@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.8-sage-background*.zip'
+      - 'mazraati-rabbits-0.8.32-dev.8-sage-background_fixed_2.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
