@@ -1,4 +1,3 @@
-
 name: Build and verify Mazraati Rabbits Android APK
 
 on:
@@ -36,7 +35,9 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Select and verify the exact dev12 source archive
         shell: bash
