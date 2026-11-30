@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.8-sage-background_fixed_2.zip'
+      - 'mazraati-rabbits-0.8.32-dev.8-sage-background-fixed-2.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.8-sage-background_fix_2.zip' | sort)
+          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.8-sage-background-fix-2.zip' | sort)
           if [ "${#files[@]}" -ne 1 ]; then
             echo "Expected exactly one dev8 sage-background ZIP"
             printf '%s\\n' "${files[@]}"
