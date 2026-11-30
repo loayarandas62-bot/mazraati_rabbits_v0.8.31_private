@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.11*.zip' -print | sort)
           if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev9 ZIP in repository root; found ${#archives[@]}"
+            echo "Expected exactly one dev11 ZIP in repository root; found ${#archives[@]}"
             printf '%s\n' "${archives[@]}"
             exit 1
           fi
@@ -59,7 +59,7 @@ jobs:
           PACKAGE_JSON="${packages[0]}"
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
-          test "$VERSION" = '0.8.32-dev.9' || { echo "Unexpected version: $VERSION"; exit 1; }
+          test "$VERSION" = '0.8.32-dev.11' || { echo "Unexpected version: $VERSION"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Verified source version: $VERSION"
 
@@ -111,6 +111,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev9-apk
+          name: mazraati-rabbits-dev11-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
