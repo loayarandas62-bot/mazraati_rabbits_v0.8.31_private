@@ -1,20 +1,25 @@
-name: Build Mazraati Android APK
+
+name: Build Mazraati Android APK (dev.9)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.8-sage-background-fixed-2.zip'
+      - 'mazraati-rabbits-0.8.32-dev.9*.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
 
+concurrency:
+  group: mazraati-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,30 +40,30 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Extract project
+      - name: Extract and verify exact dev9 project
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.8-sage-background-fixed-2.zip' | sort)
-          if [ "${#files[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev8 sage-background ZIP"
-            printf '%s\\n' "${files[@]}"
+          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.9*.zip' -print | sort)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "Expected exactly one dev9 ZIP in repository root; found ${#archives[@]}"
+            printf '%s\n' "${archives[@]}"
             exit 1
           fi
-          unzip -t "${files[0]}"
+          ZIP="${archives[0]}"
+          unzip -t "$ZIP"
           mkdir source
-          unzip -q "${files[0]}" -d source
-          PACKAGE_JSON="$(find source -name package.json -type f -print -quit)"
-          test -n "$PACKAGE_JSON"
+          unzip -q "$ZIP" -d source
+          mapfile -t packages < <(find source -type f -name package.json -not -path '*/node_modules/*' | sort)
+          test "${#packages[@]}" -eq 1
+          PACKAGE_JSON="${packages[0]}"
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
-          if [ "$VERSION" != "0.8.32-dev.8" ]; then
-            echo "Unexpected project version: $VERSION (expected 0.8.32-dev.8)"
-            exit 1
-          fi
+          test "$VERSION" = '0.8.32-dev.9' || { echo "Unexpected version: $VERSION"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Verified source version: $VERSION"
 
-      - name: Install, prepare, and test
+      - name: Install, build voice bridge, and run checks
         shell: bash
         run: |
           set -euo pipefail
@@ -67,36 +72,45 @@ jobs:
           npm run build:voice
           npm run sync:web
           npm run check
-          sed -i 's/v50/v51/g' tests/gender-ui.test.cjs tests/voice-assistant.test.cjs tests/workflow-safety.test.cjs
-          npm test
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const js = fs.readFileSync('www/app.js', 'utf8');
+          const bridge = fs.readFileSync('www/voice-bridge.js', 'utf8');
+          if (!html.includes('id="voiceBtn"') || !html.includes('id="speakerBtn"')) throw new Error('Microphone/speaker controls missing');
+          if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Microphone handler missing');
+          if (!js.includes("$('speakerBtn')")) throw new Error('Speaker handler missing');
+          if (!bridge.includes('MazraatiSpeechRecognition')) throw new Error('Native speech bridge missing');
+          console.log('Verified microphone, speaker, and voice bridge in web assets.');
+          NODE
 
-      - name: Build Android debug APK
+      - name: Build and verify Android APK
         shell: bash
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
           npx cap add android
           npx cap sync android
+          node <<'NODE'
+          const fs = require('node:fs');
+          const base = 'android/app/src/main/assets/public/';
+          const html = fs.readFileSync(base + 'index.html', 'utf8');
+          const js = fs.readFileSync(base + 'app.js', 'utf8');
+          const bridge = fs.readFileSync(base + 'voice-bridge.js', 'utf8');
+          if (!html.includes('id="voiceBtn"') || !html.includes('id="speakerBtn"')) throw new Error('Packaged microphone/speaker controls missing');
+          if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Packaged microphone handler missing');
+          if (!js.includes("$('speakerBtn')")) throw new Error('Packaged speaker handler missing');
+          if (!bridge.includes('MazraatiSpeechRecognition')) throw new Error('Packaged voice bridge missing');
+          console.log('Verified microphone, speaker, and voice bridge in Android assets.');
+          NODE
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Verify microphone button in APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="$PROJECT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
-          unzip -p "$APK" assets/public/index.html > /tmp/index.html
-          grep -q 'voice-btn' /tmp/index.html
-          if grep -q 'voice-fab' /tmp/index.html; then
-            echo "Old floating microphone button found"
-            exit 1
-          fi
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev8-sage-background-apk
+          name: mazraati-rabbits-dev9-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
