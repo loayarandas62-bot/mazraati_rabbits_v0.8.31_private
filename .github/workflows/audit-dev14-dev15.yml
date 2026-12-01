@@ -49,16 +49,35 @@ jobs:
             echo "Changed file paths (dev14 vs dev15):"
             diff -qr "$ROOT14" "$ROOT15" | sed "s#$ROOT14#DEV14#g; s#$ROOT15#DEV15#g" || true
             echo
-            echo "Package scripts and dependencies:"
+            echo "TEST RESULTS"
+            for pair in "DEV14:$ROOT14" "DEV15:$ROOT15"; do
+              label="${pair%%:*}"; root="${pair#*:}"
+              echo
+              echo "=== $label npm install ==="
+              (cd "$root" && npm install --no-audit --no-fund) 2>&1 || echo "$label npm install FAILED"
+              echo "=== $label npm run check ==="
+              (cd "$root" && npm run check) 2>&1 || echo "$label npm run check FAILED"
+            done
+            echo
+            echo "FOCUSED SOURCE DIFFS"
+            for f in app.js index.html voice-bridge.mjs tests/voice-assistant.test.cjs tests/agreed-five-fixes.test.cjs; do
+              if test -f "$ROOT14/$f" && test -f "$ROOT15/$f"; then
+                echo
+                echo "=== DIFF: $f ==="
+                diff -u "$ROOT14/$f" "$ROOT15/$f" || true
+              fi
+            done
+            echo
+            echo "PACKAGE SCRIPTS AND DEPENDENCIES"
             node - "$P14" "$P15" <<'NODE'
           const fs=require('node:fs');
           for (const p of process.argv.slice(2)) {
             const x=JSON.parse(fs.readFileSync(p,'utf8'));
-            console.log('\n'+p+'\nversion='+x.version);
+            console.log('\\n'+p+'\\nversion='+x.version);
             console.log(JSON.stringify({scripts:x.scripts||{},dependencies:x.dependencies||{},devDependencies:x.devDependencies||{}},null,2));
           }
           NODE
-          } > audit/dev14-dev15-comparison.txt
+          } > audit/dev14-dev15-comparison.txtt
           cat audit/dev14-dev15-comparison.txt
 
       - name: Upload audit report
