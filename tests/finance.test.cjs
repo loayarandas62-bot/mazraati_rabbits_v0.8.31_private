@@ -32,8 +32,13 @@ test('finance period excludes entries outside selected dates and rejects reverse
 
 test('finance form validates item, positive amount and non-future date before adding records',()=>{
  assert.match(app,/if\(!item\.item\|\|!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validDate\(item\.date\)\|\|item\.date>today\(\)\)/);
- assert.match(app,/if\(type==='sale'\)\{const raw=prompt\('أدخل رقم أرنب واحد فقط للبيع/);
- assert.match(app,/item\.rabbitIds=\[id\];db\.sales\.push\(item\);\[selected\]\.forEach/);
+ assert.match(app,/if\(type==='sale'\)\{const raw=prompt\('أدخل أرقام الأرانب المباعة، وافصل بينها بفاصلة أو مسافة/);
+ assert.match(app,/new Set\(ids\)\.size!==ids\.length/);
+ assert.match(app,/selected\.some\(r=>!r\)/);
+ assert.match(app,/item\.rabbitIds=ids;db\.sales\.push\(item\);selected\.forEach/);
+ assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
+ assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
+ assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
  assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitId=id;[\s\S]*?db\.expenses\.push\(item\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
  assert.match(app,/r\.archiveSaleId=item\.id/);
