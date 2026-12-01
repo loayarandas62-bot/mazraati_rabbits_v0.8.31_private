@@ -58,7 +58,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 
 test('Android workflow accepts the current versioned ZIP archive for cloud APK builds', () => {
   assert.match(androidWorkflow, /-name 'mazraati-rabbits-0\.8\.32-dev\.17\*\.zip'/);
-  assert.match(androidWorkflow, /Expected exactly one dev15 ZIP/);
+  assert.match(androidWorkflow, /Expected exactly one dev17 ZIP/);
   assert.match(androidWorkflow, /0\.8\.32-dev\.17/);
   assert.match(androidWorkflow, /Android packaged HTML does not contain the corrected top-bar microphone UI/);
   assert.match(androidWorkflow, /FINAL APK VERIFIED/);
