@@ -37,6 +37,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+                with:
+          packages: platform-tools
 
       - name: Select and verify the exact dev14 source archive
         shell: bash
