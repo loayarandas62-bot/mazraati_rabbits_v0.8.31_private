@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.12*.zip'
+      - 'mazraati-rabbits-0.8.32-dev.14*.zip'
       - '.github/workflows/blank.yml'
 
 permissions:
@@ -38,13 +38,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Select and verify the exact dev12 source archive
+      - name: Select and verify the exact dev14 source archive
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.12*.zip' -print | sort)
+          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.14*.zip' -print | sort)
           if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev12 ZIP in repository root; found ${#archives[@]}"
+            echo "Expected exactly one dev14 ZIP in repository root; found ${#archives[@]}"
             printf '%s\n' "${archives[@]}"
             exit 1
           fi
@@ -57,7 +57,7 @@ jobs:
           PACKAGE_JSON="${packages[0]}"
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
-          test "$VERSION" = '0.8.32-dev.12'
+          test "$VERSION" = '0.8.32-dev.14'
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Selected and verified: $ZIP ($VERSION)"
@@ -128,7 +128,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.12-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.14-verified-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
