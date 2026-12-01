@@ -337,7 +337,7 @@ function answerVoiceFinancePeriod(transcript){
  speakVoiceAnswer(`حساب ${monthNames[month-1]} ${year}: المبيعات ${income.toFixed(2)}، المصاريف ${expense.toFixed(2)}، وصافي ${net>=0?'ربح':'خسارة'} ${Math.abs(net).toFixed(2)}. عدد عمليات البيع ${sales.length} وعدد المصاريف ${expenses.length}.`);
  return true;
 }
-function answerVoiceQuestion(transcript){
+async function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  if(handleVoiceRabbitCommand(t))return;
  if(handleVoiceBirthCommand(t))return;
@@ -367,7 +367,23 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(`إجمالي المبيعات ${income.toFixed(2)}، والمصروفات ${expense.toFixed(2)}، والصافي ${net.toFixed(2)}.`);return;
  }
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة ${active.length}`);return}
- speakVoiceAnswer(`سمعت: ${raw}. لم أتعرف على نوع الطلب. أستطيع حالياً إضافة أرنب، تسجيل ولادة أو مصروف أو بيع، حساب الشهر الماضي، والبحث عن أرنب أو قفص، أو إخبارك بأعداد الإناث والذكور والصغار والولادات المتوقعة.`);
+ try {
+  const context = {
+   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(r=>!!r.litterId).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
+   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
+   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
+   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
+  };
+  const response=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
+  const answer=String(payload.answer||'').trim();
+  if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
+  speakVoiceAnswer(answer);
+ } catch(error) {
+  console.error('mazraati-ai',error);
+  speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وإعداد خدمة الذكاء الاصطناعي.');
+ }
 }
 let activeVoiceRecognition=null;
 function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث ببطء ثم أعد المحاولة.');return}if(!confirm(`هذا ما سمعته:\n«${clean}»\n\nهل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك.`))return;answerVoiceQuestion(clean)}
