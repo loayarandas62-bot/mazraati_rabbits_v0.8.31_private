@@ -54,6 +54,7 @@ jobs:
           # Keep the Android build workflow aligned with the dev15 safety-tested source.
           mkdir -p .github/workflows
           cp "$ROOT15/.github/workflows/android-apk.yml" .github/workflows/android-apk.yml
+          node -e "const fs=require('node:fs'); const p='.github/workflows/android-apk.yml'; fs.writeFileSync(p, fs.readFileSync(p,'utf8').replaceAll('0.8.32-dev.15','0.8.32-dev.17'));"
           # Give the assembled branch its own version and cache namespace.
           node <<'NODE'
           const fs = require('node:fs');
