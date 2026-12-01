@@ -1,0 +1,106 @@
+name: Build and verify Mazraati Rabbits dev17 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev17]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'sw.js'
+      - 'voice-bridge.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'test-data/**'
+      - '.github/workflows/build-dev17-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out dev17
+        uses: actions/checkout@v4
+        with:
+          ref: dev17
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install, build voice bridge, sync web assets, and run all tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+
+      - name: Verify web voice controls and Arabic UI
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const js = fs.readFileSync('www/app.js', 'utf8');
+          const bridge = fs.readFileSync('www/voice-bridge.js', 'utf8');
+          if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Microphone is not in the top bar');
+          if (!html.includes('id="speakerBtn"')) throw new Error('Speaker button missing');
+          if (!js.includes("handleVoiceButton")) throw new Error('Voice click handler missing');
+          if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Native voice bridge missing');
+          if (!html.includes('lang="ar"') || !html.includes('dir="rtl"')) throw new Error('Arabic RTL document settings missing');
+          console.log('Verified microphone, speaker, voice bridge, and Arabic RTL UI.');
+          NODE
+
+      - name: Add and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          npx cap sync android
+          test -s android/app/src/main/assets/public/index.html
+          test -s android/app/src/main/assets/public/voice-bridge.js
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify packaged APK assets
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/dev17-apk-check
+          unzip -q "$APK" -d /tmp/dev17-apk-check
+          BASE=/tmp/dev17-apk-check/assets/public
+          grep -q 'class="voice-btn"' "$BASE/index.html"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
+          grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
+          echo 'APK package contains the verified voice input/output assets.'
+
+      - name: Upload dev17 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.32-dev.17-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
