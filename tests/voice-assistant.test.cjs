@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v60`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v61`/);
 });
 
 test('voice assistant parses and confirms spoken income and expense before saving', () => {
@@ -301,4 +301,15 @@ test('Arabic speech finance period understands الشهر اللي فات', () =
   assert.match(app, /الشهر اللي فات/);
   assert.match(app, /الشهر اللي راح/);
   assert.match(app, /function normalizeVoiceText\(/);
+});
+
+
+test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
+  const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(app, /fetch\('\/api\/voice'/);
+  assert.match(app, /async function askMazraatiAI\(raw,context\)/);
+  assert.match(api, /process\.env\.OPENAI_API_KEY/);
+  assert.match(api, /api\.openai\.com\/v1\/chat\/completions/);
+  assert.match(api, /العربية الفلسطينية/);
+  assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
