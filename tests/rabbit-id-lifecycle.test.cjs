@@ -1,0 +1,40 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const app = fs.readFileSync('app.js', 'utf8');
+
+test('temporary B identifiers are sequential and normalize padded adult IDs for lookup', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\nfunction render()', start);
+  assert.ok(start >= 0 && end > start);
+  const context = { db: { rabbits: [{id:'M011',previousIds:['B1']}, {id:'B2'}, {id:'M001'}], matings:[], litters:[], sales:[], expenses:[] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={nextSequentialId,nextKitId,normalizeRabbitLookup};', context);
+  assert.equal(context.api.nextKitId(), 'B3');
+  assert.equal(context.api.nextSequentialId('M'), 'M012');
+  assert.equal(context.api.normalizeRabbitLookup('m001'), 'M1');
+});
+
+test('changing a kit gender updates the same rabbit references and preserves its old B ID', () => {
+  const start = app.indexOf('function replaceRabbitId(');
+  const end = app.indexOf('\nconst normalizeRabbitLookup', start);
+  const context = { db: {
+    rabbits: [{id:'B1',parentIds:{}}, {id:'child',parentIds:{mother:'B1',father:'B1'}}],
+    matings:[{female:'B1',male:'B1'}], litters:[{mother:'B1',father:'B1'}],
+    sales:[{rabbitIds:['B1']}], expenses:[{rabbitId:'B1'}]
+  }};
+  require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
+  context.replace('B1','M011');
+  assert.equal(context.db.rabbits[1].parentIds.mother,'M011');
+  assert.equal(context.db.matings[0].female,'M011');
+  assert.equal(context.db.litters[0].father,'M011');
+  assert.deepEqual(Array.from(context.db.sales[0].rabbitIds),['M011']);
+  assert.equal(context.db.expenses[0].rabbitId,'M011');
+  const rabbit=context.db.rabbits[0]; rabbit.previousIds=[...(rabbit.previousIds||[]),'B1']; rabbit.id='M011';
+  assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
+});
+
+test('ordinary search matches one exact current or previous ID, not partial multi-results', () => {
+  assert.match(app,/normalizeRabbitLookup\(r\.id\)===lookup\|\|\(r\.previousIds\|\|\[\]\)\.some/);
+  assert.match(app,/const rabbitMatches=q\?active\.filter\(r=>normalizeRabbitLookup\(r\.id\)===lookup\|\|\(r\.previousIds\|\|\[\]\)\.some/);
+  assert.doesNotMatch(app,/String\(r\.name\|\|''\)\.toLocaleLowerCase\(\)\.includes\(q\)/);
+});

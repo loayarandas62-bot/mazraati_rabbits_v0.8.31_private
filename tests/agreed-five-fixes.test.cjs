@@ -1,0 +1,46 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
+
+test('dark screen background is explicit and not near white', () => {
+  assert.match(css, /background:#263b34/);
+  assert.match(css, /linear-gradient\(180deg,#263b34 0,#30483f 240px,#263b34 100%\)/);
+  assert.match(html, /theme-color" content="#263b34"/);
+});
+
+test('Android safe areas reserve space above and below the app content', () => {
+  assert.match(css, /safe-area-inset-top/);
+  assert.match(css, /main\{padding-bottom:calc\(28px \+ env\(safe-area-inset-bottom\)\)\}/);
+  assert.match(html, /viewport-fit=cover/);
+});
+
+test('all Gregorian month labels are Arabic while stored dates remain ISO', () => {
+  assert.match(app, /months=\['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'\]/);
+  assert.match(app, /const date=.*\.value/);
+});
+
+test('birth production records and finance records expose edit actions and save handlers', () => {
+  assert.match(app, /data-litter-edit/);
+  assert.match(app, /if\(edit\)\{const l=db\.litters\.find/);
+  assert.match(app, /data-finance-edit/);
+  assert.match(app, /Object\.assign\(item,\{item:name\.trim\(\),amount:n,date:d,notes:notes\.trim\(\)\}\);if\(item\.kind==='purchase'\)/);
+});
+
+test('native Arabic speech output is wired alongside native speech recognition', () => {
+  assert.match(bridge, /@capacitor-community\/speech-recognition/);
+  assert.match(bridge, /@capacitor-community\/text-to-speech/);
+  assert.match(bridge, /window\.MazraatiTextToSpeech = TextToSpeech/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+});
+
+
+test('Arabic month labels use January-to-December order without changing ISO date storage', () => {
+  assert.match(app, /months=\['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'\]/);
+  assert.match(app, /date\.split\('-'\)/);
+});

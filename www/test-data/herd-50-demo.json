@@ -1,0 +1,1560 @@
+{
+  "rabbits": [
+    {
+      "id": "M001",
+      "name": "M001",
+      "sex": "ذكر",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-02",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2310
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2460
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-25",
+      "archiveDate": "2026-11-25",
+      "archiveSaleId": "SALE001",
+      "cageBeforeArchive": "C001"
+    },
+    {
+      "id": "M002",
+      "name": "M002",
+      "sex": "ذكر",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-01",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2320
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2470
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-25",
+      "archiveDate": "2026-11-25",
+      "archiveSaleId": "SALE002",
+      "cageBeforeArchive": "C002"
+    },
+    {
+      "id": "M003",
+      "name": "M003",
+      "sex": "ذكر",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-30",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2330
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2480
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-25",
+      "archiveDate": "2026-11-25",
+      "archiveSaleId": "SALE003",
+      "cageBeforeArchive": "C003"
+    },
+    {
+      "id": "M004",
+      "name": "M004",
+      "sex": "ذكر",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-29",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2340
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2490
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-25",
+      "archiveDate": "2026-11-25",
+      "archiveSaleId": "SALE004",
+      "cageBeforeArchive": "C004"
+    },
+    {
+      "id": "M005",
+      "name": "M005",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-04-28",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2350
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2500
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M006",
+      "name": "M006",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-04-27",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2360
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2510
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M007",
+      "name": "M007",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-04-26",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2370
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2520
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M008",
+      "name": "M008",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-04-25",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2380
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2530
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M009",
+      "name": "M009",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-04-24",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2390
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2540
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M010",
+      "name": "M010",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-04-23",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2400
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2550
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F001",
+      "name": "F001",
+      "sex": "أنثى",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-22",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2110
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2260
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-19",
+          "count": 5,
+          "litterId": "L001"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-19",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-26",
+      "archiveDate": "2026-11-26",
+      "archiveSaleId": "SALE005",
+      "cageBeforeArchive": "C001"
+    },
+    {
+      "id": "F002",
+      "name": "F002",
+      "sex": "أنثى",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-21",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2120
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2270
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-18",
+          "count": 5,
+          "litterId": "L002"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-18",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-26",
+      "archiveDate": "2026-11-26",
+      "archiveSaleId": "SALE006",
+      "cageBeforeArchive": "C002"
+    },
+    {
+      "id": "F003",
+      "name": "F003",
+      "sex": "أنثى",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-20",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2130
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2280
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-17",
+          "count": 5,
+          "litterId": "L003"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-17",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-26",
+      "archiveDate": "2026-11-26",
+      "archiveSaleId": "SALE007",
+      "cageBeforeArchive": "C003"
+    },
+    {
+      "id": "F004",
+      "name": "F004",
+      "sex": "أنثى",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2140
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2290
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-16",
+          "count": 5,
+          "litterId": "L004"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-16",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-11-26",
+      "archiveDate": "2026-11-26",
+      "archiveSaleId": "SALE008",
+      "cageBeforeArchive": "C004"
+    },
+    {
+      "id": "F005",
+      "name": "F005",
+      "sex": "أنثى",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-05-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2150
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2300
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [
+        {
+          "date": "2026-11-25",
+          "symptoms": "خمول وفقدان شهية - حالة تجريبية"
+        }
+      ],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-15",
+          "count": 5,
+          "litterId": "L005"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-15",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "مريض",
+      "archivedAt": "2026-11-26",
+      "archiveDate": "2026-11-26",
+      "archiveSaleId": "SALE009",
+      "cageBeforeArchive": "C005"
+    },
+    {
+      "id": "F006",
+      "name": "F006",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-05-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2160
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2310
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-14",
+          "count": 5,
+          "litterId": "L006"
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z",
+      "lastBirth": "2026-11-14"
+    },
+    {
+      "id": "F007",
+      "name": "F007",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-05-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2170
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2320
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F008",
+      "name": "F008",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-05-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2180
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2330
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F009",
+      "name": "F009",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-05-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2190
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2340
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F010",
+      "name": "F010",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-05-13",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2200
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2350
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B1",
+      "name": "B1",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B2",
+      "name": "B2",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B3",
+      "name": "B3",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B4",
+      "name": "B4",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B5",
+      "name": "B5",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-19",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B6",
+      "name": "B6",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B7",
+      "name": "B7",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B8",
+      "name": "B8",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B9",
+      "name": "B9",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B10",
+      "name": "B10",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-18",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B11",
+      "name": "B11",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B12",
+      "name": "B12",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B13",
+      "name": "B13",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B14",
+      "name": "B14",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B15",
+      "name": "B15",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-17",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B16",
+      "name": "B16",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B17",
+      "name": "B17",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B18",
+      "name": "B18",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B19",
+      "name": "B19",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B20",
+      "name": "B20",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-16",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B21",
+      "name": "B21",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B22",
+      "name": "B22",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B23",
+      "name": "B23",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B24",
+      "name": "B24",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B25",
+      "name": "B25",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B26",
+      "name": "B26",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B27",
+      "name": "B27",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B28",
+      "name": "B28",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B29",
+      "name": "B29",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "B30",
+      "name": "B30",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-14",
+      "notes": "بيانات تجريبية فقط - ليست سجلاً حقيقياً",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    }
+  ],
+  "matings": [
+    {
+      "id": "MAT001",
+      "female": "F001",
+      "male": "M001",
+      "date": "2026-10-20",
+      "due": "2026-11-19",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-19",
+      "history": [],
+      "litterId": "L001"
+    },
+    {
+      "id": "MAT002",
+      "female": "F002",
+      "male": "M002",
+      "date": "2026-10-19",
+      "due": "2026-11-18",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-18",
+      "history": [],
+      "litterId": "L002"
+    },
+    {
+      "id": "MAT003",
+      "female": "F003",
+      "male": "M003",
+      "date": "2026-10-18",
+      "due": "2026-11-17",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-17",
+      "history": [],
+      "litterId": "L003"
+    },
+    {
+      "id": "MAT004",
+      "female": "F004",
+      "male": "M004",
+      "date": "2026-10-17",
+      "due": "2026-11-16",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-16",
+      "history": [],
+      "litterId": "L004"
+    },
+    {
+      "id": "MAT005",
+      "female": "F005",
+      "male": "M005",
+      "date": "2026-10-16",
+      "due": "2026-11-15",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-15",
+      "history": [],
+      "litterId": "L005"
+    },
+    {
+      "id": "MAT006",
+      "female": "F006",
+      "male": "M006",
+      "date": "2026-10-15",
+      "due": "2026-11-14",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-14",
+      "history": [],
+      "litterId": "L006"
+    },
+    {
+      "id": "MAT007",
+      "female": "F007",
+      "male": "M007",
+      "date": "2026-11-10",
+      "due": "2026-12-10",
+      "done": false,
+      "outcome": "حامل",
+      "history": [],
+      "seen": false
+    },
+    {
+      "id": "MAT008",
+      "female": "F008",
+      "male": "M008",
+      "date": "2026-11-11",
+      "due": "2026-12-11",
+      "done": false,
+      "outcome": "حامل",
+      "history": [],
+      "seen": false
+    },
+    {
+      "id": "MAT009",
+      "female": "F009",
+      "male": "M009",
+      "date": "2026-11-12",
+      "due": "2026-12-12",
+      "done": false,
+      "outcome": "بانتظار الفحص",
+      "history": [],
+      "seen": false
+    },
+    {
+      "id": "MAT010",
+      "female": "F010",
+      "male": "M010",
+      "date": "2026-11-13",
+      "due": "2026-12-13",
+      "done": false,
+      "outcome": "حامل",
+      "history": [],
+      "seen": false
+    },
+    {
+      "id": "MAT011",
+      "female": "F010",
+      "male": "M010",
+      "date": "2026-09-01",
+      "due": "2026-10-01",
+      "done": true,
+      "outcome": "لم يحدث حمل",
+      "history": []
+    }
+  ],
+  "litters": [
+    {
+      "id": "L001",
+      "date": "2026-11-19",
+      "count": 5,
+      "mother": "F001",
+      "father": "M001",
+      "matingId": "MAT001",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    },
+    {
+      "id": "L002",
+      "date": "2026-11-18",
+      "count": 5,
+      "mother": "F002",
+      "father": "M002",
+      "matingId": "MAT002",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    },
+    {
+      "id": "L003",
+      "date": "2026-11-17",
+      "count": 5,
+      "mother": "F003",
+      "father": "M003",
+      "matingId": "MAT003",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    },
+    {
+      "id": "L004",
+      "date": "2026-11-16",
+      "count": 5,
+      "mother": "F004",
+      "father": "M004",
+      "matingId": "MAT004",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    },
+    {
+      "id": "L005",
+      "date": "2026-11-15",
+      "count": 5,
+      "mother": "F005",
+      "father": "M005",
+      "matingId": "MAT005",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    },
+    {
+      "id": "L006",
+      "date": "2026-11-14",
+      "count": 5,
+      "mother": "F006",
+      "father": "M006",
+      "matingId": "MAT006",
+      "notes": "ولادة تجريبية مرتبطة بسجل التزاوج"
+    }
+  ],
+  "reminders": [],
+  "alerts": [],
+  "expenses": [
+    {
+      "id": "EXP001",
+      "item": "كيس علف تجريبي",
+      "amount": 570,
+      "date": "2026-10-10",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP002",
+      "item": "سلك وتظليل",
+      "amount": 320,
+      "date": "2026-10-11",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP003",
+      "item": "تبن",
+      "amount": 100,
+      "date": "2026-10-21",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP004",
+      "item": "مسامير",
+      "amount": 13,
+      "date": "2026-11-01",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP005",
+      "item": "تظليل",
+      "amount": 137,
+      "date": "2026-11-05",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP006",
+      "item": "ذرة",
+      "amount": 17,
+      "date": "2026-11-10",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP007",
+      "item": "شعير",
+      "amount": 45,
+      "date": "2026-11-15",
+      "notes": "سجل مصروف تجريبي"
+    },
+    {
+      "id": "EXP008",
+      "item": "كيس علف تجريبي",
+      "amount": 300,
+      "date": "2026-11-28",
+      "notes": "سجل مصروف تجريبي"
+    }
+  ],
+  "sales": [
+    {
+      "id": "SALE001",
+      "item": "بيع الأرنب M001",
+      "amount": 100.0,
+      "date": "2026-11-25",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "M001"
+      ]
+    },
+    {
+      "id": "SALE002",
+      "item": "بيع الأرنب M002",
+      "amount": 100.0,
+      "date": "2026-11-25",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "M002"
+      ]
+    },
+    {
+      "id": "SALE003",
+      "item": "بيع الأرنب M003",
+      "amount": 100.0,
+      "date": "2026-11-25",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "M003"
+      ]
+    },
+    {
+      "id": "SALE004",
+      "item": "بيع الأرنب M004",
+      "amount": 100.0,
+      "date": "2026-11-25",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "M004"
+      ]
+    },
+    {
+      "id": "SALE005",
+      "item": "بيع الأرنب F001",
+      "amount": 140.0,
+      "date": "2026-11-26",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "F001"
+      ]
+    },
+    {
+      "id": "SALE006",
+      "item": "بيع الأرنب F002",
+      "amount": 140.0,
+      "date": "2026-11-26",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "F002"
+      ]
+    },
+    {
+      "id": "SALE007",
+      "item": "بيع الأرنب F003",
+      "amount": 140.0,
+      "date": "2026-11-26",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "F003"
+      ]
+    },
+    {
+      "id": "SALE008",
+      "item": "بيع الأرنب F004",
+      "amount": 140.0,
+      "date": "2026-11-26",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "F004"
+      ]
+    },
+    {
+      "id": "SALE009",
+      "item": "بيع الأرنب F005",
+      "amount": 140.0,
+      "date": "2026-11-26",
+      "notes": "سجل بيع تجريبي مرتبط بسجل أرنب واحد",
+      "rabbitIds": [
+        "F005"
+      ]
+    }
+  ]
+}

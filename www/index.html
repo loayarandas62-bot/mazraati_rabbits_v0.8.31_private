@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#263b34">
+  <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.17">
+  <title>مزرعتي للأرانب</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1></div>
+    <div class="topbar-actions"><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button></div>
+  </header>
+  <main>
+    <section class="summary-grid" aria-label="ملخص المزرعة">
+      <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
+      <article class="summary summary-card summary-female" role="button" tabindex="0" data-summary="female" aria-label="عرض الإناث"><span>الإناث</span><strong id="femaleCount">0</strong></article>
+      <article class="summary summary-card summary-male" role="button" tabindex="0" data-summary="male" aria-label="عرض الذكور"><span>الذكور</span><strong id="maleCount">0</strong></article>
+      <article class="summary summary-card summary-due" role="button" tabindex="0" data-summary="due" aria-label="عرض مواعيد الولادة والتزاوج"><span>مواعيد ولادة قريبة</span><strong id="dueCount">0</strong></article>
+    </section>
+
+    <nav class="tabs" aria-label="أقسام التطبيق">
+      <button class="tab active" data-tab="rabbits">الأرانب</button>
+      <button class="tab" data-tab="mating">التزاوج</button>
+      <button class="tab" data-tab="births">الولادات</button>
+      <button class="tab" data-tab="alerts">التنبيهات</button>
+      <button class="tab" data-tab="archive">الأرشيف</button>
+      <button class="tab" data-tab="finance">المال والإنتاج</button>
+      <button class="tab" data-tab="cages">الأقفاص</button>
+      <button class="tab" data-tab="stats">الإحصائيات</button>
+      <button class="tab" data-tab="backups">النسخ الاحتياطي</button>
+    </nav>
+
+    <section id="rabbitsPanel" class="panel">
+      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل 50 أرنباً تجريبياً</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M015 أو رقم القفص مثل C005" autocomplete="off"></label>
+      <div id="searchSummary" class="search-summary" aria-live="polite"></div>
+      <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
+    </section>
+
+    <section id="matingPanel" class="panel hidden">
+      <div class="section-head"><div><h2>التزاوج والولادات المتوقعة</h2><p>موعد الولادة التقديري بعد 30 يوماً</p></div></div>
+      <form id="matingForm" class="form-card">
+        <label>الأنثى<select id="matingFemale" required></select></label>
+        <label>الذكر<select id="matingMale"></select></label>
+        <label>تاريخ التزاوج<input id="matingDate" type="date" required></label>
+        <button class="primary" type="submit">حفظ التزاوج وحساب الموعد</button>
+      </form>
+      <div id="matingList" class="rabbit-list"></div>
+    </section>
+
+    <section id="birthsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>تسجيل الولادات والخلفة</h2><p>إنشاء سجل مستقل لكل صغير وربطه بالأم والأب</p></div></div>
+      <form id="birthForm" class="form-card">
+        <label>سجل التزاوج / الأم<select id="birthMating" required></select></label>
+        <label>تاريخ الولادة الفعلي<input id="birthDate" type="date" required></label>
+        <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
+        <button id="birthSave" class="primary" type="submit">تسجيل الولادة وإنشاء سجلات الصغار</button>
+      </form>
+      <h3>سجل الولادات السابقة</h3><div id="litterList" class="rabbit-list"></div><h3>الخلفة الصغيرة</h3><p class="muted">كل صغير له معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ الرقم السابق.</p><div id="kitList" class="rabbit-list"></div>
+    </section>
+
+    <section id="alertsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>التنبيهات</h2><p>تبقى ظاهرة حتى تأكيد الاطلاع</p></div></div>
+      <div id="alertList" class="rabbit-list"></div>
+      <div class="form-card">
+        <h3>إضافة تذكير شخصي</h3>
+        <form id="reminderForm">
+          <label>عنوان التذكير<input id="reminderTitle" required placeholder="مثلاً: متابعة الأرنب رقم 12"></label>
+          <label>التاريخ والوقت<input id="reminderAt" type="datetime-local" required></label>
+          <button class="primary" type="submit">إضافة التذكير</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="archivePanel" class="panel hidden">
+      <div class="section-head"><div><h2>أرشيف الأرانب</h2><p>سجلات محفوظة ويمكن استعادتها</p></div></div>
+      <label class="search"><span>⌕</span><input id="archiveSearch" placeholder="ابحث في الأرشيف"></label>
+      <div id="archiveList" class="rabbit-list"></div>
+    </section>
+
+    <section id="financePanel" class="panel hidden">
+      <div class="section-head"><div><h2>المال والإنتاج</h2><p>تسجيل المبيعات والمصاريف وحساب الصافي</p></div></div>
+      <div class="summary-grid finance-summary">
+        <article class="summary"><span>الصافي الإجمالي منذ بداية النشاط</span><strong id="allNetTotal">0.00</strong></article>
+      </div>
+      <div class="form-card">
+        <h3>حساب صافي فترة محددة</h3>
+        <div class="two-cols"><label>من تاريخ<input id="financeFrom" type="date"></label><label>إلى تاريخ<input id="financeTo" type="date"></label></div>
+        <button id="financeApply" class="primary" type="button">احسب الفترة</button>
+      </div>
+      <div class="summary-grid finance-summary">
+        <article class="summary"><span>المبيعات في الفترة</span><strong id="incomeTotal">0</strong></article>
+        <article class="summary"><span>المصاريف في الفترة</span><strong id="expenseTotal">0</strong></article>
+        <article class="summary"><span>صافي الفترة المحددة</span><strong id="netTotal">0.00</strong></article>
+      </div>
+      <form id="financeForm" class="form-card">
+        <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
+        <label>البند<input id="financeItem" maxlength="80" placeholder="بيع أرنب، علف، علاج..."></label>
+        <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
+        <label>التاريخ<input id="financeDate" type="date" required></label>
+        <div id="purchaseFields" class="form-card hidden">
+          <h3>بيانات الأرنب المشترى</h3>
+          <label>رقم الأرنب<input id="purchaseRabbitId" maxlength="5" placeholder="M021 أو F011"></label>
+          <div class="two-cols"><label>الجنس<select id="purchaseRabbitSex"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></label><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري"></label></div>
+          <label>تاريخ الميلاد<input id="purchaseRabbitBirth" type="date"></label>
+          <label>السلالة<input id="purchaseRabbitBreed" placeholder="اختياري"></label>
+        </div>
+        <label>ملاحظات<textarea id="financeNotes" rows="2"></textarea></label>
+        <button class="primary" type="submit">حفظ الحركة المالية</button>
+      </form>
+      <h3>سجل الحركات</h3><div id="financeList" class="rabbit-list"></div>
+    </section>
+
+    <section id="cagesPanel" class="panel hidden">
+      <div class="section-head"><div><h2>إدارة الأقفاص</h2><p>عدد الأرانب في كل قفص ومراجعة أماكنها الحالية</p></div></div>
+      <div id="cageSummary" class="rabbit-list"></div>
+    </section>
+
+    <section id="statsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>إحصائيات المزرعة</h2><p>ملخص الأعداد والإنتاج والمرضى والولادات</p></div></div>
+      <div id="statsSummary" class="summary-grid"></div>
+      <h3>الإنتاج خلال فترة</h3>
+      <div class="form-card">
+        <label>من تاريخ<input id="statsFrom" type="date"></label>
+        <label>إلى تاريخ<input id="statsTo" type="date"></label>
+        <button id="statsApply" class="primary" type="button">حساب الفترة</button>
+        <div id="periodStats" class="notice">اختر الفترة لعرض عدد الولادات والصغار.</div>
+      </div>
+      <h3>مقارنة إنتاج الإناث</h3>
+      <p class="muted">ترتيب حسب عدد الولادات ثم إجمالي المواليد المسجلين. لا تُحتسب أعداد الأحياء والنافقة لعدم وجود إدخال منفصل لها بعد.</p>
+      <div id="femaleProduction" class="rabbit-list"></div>
+      <h3>الأرانب حسب القفص</h3><div id="cageStats" class="rabbit-list"></div>
+    </section>
+
+    <section id="backupsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>النسخ الاحتياطي والاستعادة</h2><p>يحفظ التطبيق آخر 10 نسخ محلية تلقائياً بعد كل تغيير</p></div></div>
+      <div class="form-card"><p class="muted">النسخ التلقائية محفوظة على هذا الجهاز فقط. احتفظ أيضاً بملف JSON خارجي، لأن حذف بيانات التطبيق أو الجهاز قد يحذف النسخ المحلية.</p><button id="manualBackupBtn" class="primary" type="button">⬇ تصدير نسخة JSON</button><button id="importBackupBtn" class="small-btn" type="button">استعادة من ملف JSON</button></div>
+      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح سجلات الأرانب والتزاوج والولادات والتنبيهات والمبيعات والمصاريف من التطبيق دفعة واحدة. لا يحذف التطبيق أو إعداداته أو النسخ الاحتياطية المحفوظة.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح جميع بيانات التجربة</button></div>
+      <h3>النسخ المحلية السابقة</h3><div id="backupList" class="rabbit-list"></div>
+    </section>
+
+    <div class="offline-note"><span class="dot"></span> تُحفظ بياناتك على هذا الجهاز ويعمل التطبيق دون إنترنت.</div>
+  </main>
+
+  <dialog id="rabbitDialog">
+    <form id="rabbitForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><h2 id="dialogTitle">إضافة أرنب</h2><button type="button" id="closeDialog" class="close">×</button></div>
+      <input type="hidden" id="rabbitId"><label>المعرّف الحالي<input id="rabbitDisplayId" readonly></label>
+      <input type="hidden" id="rabbitName">
+      <div class="two-cols">
+        <label>الجنس<select id="rabbitSex"><option value="غير محدد">غير محدد</option><option value="أنثى">أنثى</option><option value="ذكر">ذكر</option></select></label>
+        <label>الحالة<select id="rabbitStatus"><option>سليم</option><option>مريض</option><option>نشط</option><option>مؤرشف</option></select></label>
+      </div>
+      <div class="two-cols">
+        <label>السلالة<input id="rabbitBreed" placeholder="اختياري"></label>
+        <label>رقم القفص<input id="rabbitCage" placeholder="اختياري"></label>
+      </div>
+      <label>تاريخ الميلاد<input id="rabbitBirth" type="date"></label>
+      <label>ملاحظات<textarea id="rabbitNotes" rows="2"></textarea></label>
+      <button class="primary full" type="submit">حفظ السجل</button>
+    </form>
+  </dialog>
+  <dialog id="detailDialog"><div class="dialog-form"><div class="dialog-head"><h2 id="detailTitle">سجل الأرنب</h2><button id="closeDetail" class="close">×</button></div><div id="detailContent"></div></div></dialog>
+  <input type="file" id="restoreInput" accept="application/json" hidden>
+  <script src="floot-migration.js?v=0.8.32-dev.17"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.17"></script>
+  <script src="app.js?v=0.8.32-dev.17"></script>
+</body>
+</html>

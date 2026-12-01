@@ -1,0 +1,304 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+
+test('voice assistant answers across farm sections and can search by spoken name', () => {
+  assert.match(app, /function answerVoiceQuestion\(transcript\)/);
+  for (const phrase of ['الإناث', 'الذكور', 'مريض', 'موعد الولادة', 'الصغار', 'الأرشيف', 'الأقفاص', 'المبيعات', 'ابحث عن']) {
+    assert.ok(app.includes(phrase), `voice intent exists: ${phrase}`);
+  }
+  assert.match(app, /\$\('searchInput'\)\.value=term/);
+  assert.match(app, /document\.querySelector\('\[data-tab="rabbits"\]'\)/);
+});
+
+test('voice input gives microphone status and handles unavailable or failed recognition', () => {
+  assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
+  assert.match(app, /rec\.onerror=/);
+  assert.match(app, /rec\.onend=/);
+  assert.match(html, /id="voiceBtn"/);
+});
+
+test('voice update advances offline cache version', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v59`/);
+});
+
+test('voice assistant parses and confirms spoken income and expense before saving', () => {
+  assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
+  assert.match(app, /function handleVoiceFinance\(transcript\)/);
+  assert.match(app, /if\(handleVoiceFinance\(t\)\)return/);
+  assert.match(app, /if\(!confirm\(question\)\)/);
+  assert.match(app, /أُدخل بالصوت/);
+  assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
+});
+
+test('spoken finance parser extracts expense and sale details and Arabic-Indic digits', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
+  const end = app.indexOf('function handleVoiceFinance(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const sandbox = {};
+  vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل مصروف علف بمبلغ 50 شيكل'))), {kind:'expense', item:'علف', amount:50});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل بيع أرنب M015 بمبلغ ٢٠'))), {kind:'sale', item:'أرنب M015', amount:20});
+  assert.match(sandbox.parseVoiceFinanceCommand('سجل مصروف علف').error, /المبلغ/);
+});
+
+
+test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
+  assert.match(app, /window\.MazraatiSpeechRecognition/);
+  assert.match(app, /native\.requestPermissions\(\)/);
+  assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
+  assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
+});
+
+test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
+  assert.match(app, /اختر الأم/);
+  assert.match(app, /اختر الذكر \(اختياري\)/);
+  assert.match(app, /لا توجد سجلات تزاوج متاحة بعد/);
+  assert.match(app, /seedDemoBtn/);
+  assert.match(app, /تحميل 50 أرنباً تجريبياً/);
+  assert.match(app, /herd-50-demo/);
+});
+
+
+test('native speech plugin is built before Android sync and loaded before the app', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/android-apk.yml'), 'utf8');
+  assert.equal(pkg.dependencies['@capacitor-community/speech-recognition'], '^7.0.1');
+  assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
+  assert.equal(pkg.scripts.build, 'npm run build:voice');
+  assert.match(workflow, /npm run build:voice && npm run sync:web/);
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.17'));
+});
+
+
+test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
+  assert.match(app, /rec\.lang='ar-SA'/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
+  assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
+  assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
+});
+
+test('voice assistant parses and confirms rabbit creation before saving without duplicate names', () => {
+  assert.match(app, /function parseVoiceRabbitCommand\(transcript\)/);
+  assert.match(app, /function handleVoiceRabbitCommand\(transcript\)/);
+  assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
+  assert.match(app, /هذا الاسم مسجل بالفعل/);
+  assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),name,sex,status:'سليم'/);
+  assert.match(app, /if\(handleVoiceRabbitCommand\(t\)\)return/);
+  assert.match(app, /جبت|اشتريت/);
+});
+
+test('spoken rabbit creation parser handles masculine and feminine Arabic phrases correctly', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceRabbitCommand(');
+  const end = app.indexOf('function handleVoiceRabbitCommand(', start);
+  assert.ok(start >= 0 && end > start, 'voice rabbit parser is present');
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('), end) + ';this.parse=parseVoiceRabbitCommand', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('أضف أرنب اسمه بندق ذكر في القفص C005'))), { name: 'بندق', sex: 'ذكر', cage: 'C005' });
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اضف أرنبة اسمها لوزة أنثى في القفص C010'))), { name: 'لوزة', sex: 'أنثى', cage: 'C010' });
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('أضف أرنب اسمه بندق'))), {name:'بندق',sex:'',cage:''});
+});
+
+test('spoken birth parser extracts Arabic number words, mother identifier, and kits cage', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
+  const end = app.indexOf('function handleVoiceBirthCommand(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.parse=parseVoiceBirthCommand', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اليوم ولدت أرنبة جابت خمسة والأم M015 في القفص رقم 3'))), {count:5,cage:'3',mother:'M015'});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('ولدت أرنبة جابت ٦ في القفص C003'))), {count:6,cage:'C003',mother:''});
+  assert.match(context.parse('ولدت أرنبة في القفص 3').error, /عدد الصغار/);
+});
+
+test('spoken birth workflow requires mother, one unambiguous prior mating, and confirmation before saving', () => {
+  assert.match(app, /function handleVoiceBirthCommand\(transcript\)/);
+  assert.match(app, /if\(handleVoiceBirthCommand\(t\)\)return/);
+  assert.match(app, /لم تذكر رقم الأم/);
+  assert.match(app, /candidates\.length!==1/);
+  assert.match(app, /هل تؤكد الحفظ/);
+  assert.match(app, /mating\.done=true;mating\.outcome='تمت الولادة'/);
+  assert.match(app, /لن أكرر السجل/);
+});
+
+test('spoken birth saves only after explicit confirmation and links kits to the uniquely matching mother and mating', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
+  const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  let id = 0; const spoken = [];
+  const mother = {id:'rabbit-15',name:'M015',sex:'أنثى',cage:'C001',breed:'بلدي'};
+  const mating = {id:'mating-1',female:'rabbit-15',male:'rabbit-20',date:'2026-10-25',done:false};
+  const context = {
+    db:{rabbits:[mother],matings:[mating],litters:[]},
+    today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
+    prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
+    nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\\d+$/.test(r.id)).length+1}`,
+    save:()=>true, speakVoiceAnswer:x=>spoken.push(x),
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  assert.equal(context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
+  assert.equal(context.db.litters.length,1);
+  assert.equal(context.db.rabbits.length,6);
+  assert.equal(context.db.litters[0].mother,'rabbit-15');
+  assert.equal(context.db.rabbits[1].cage,'3');
+  assert.equal(context.db.matings[0].done,true);
+  assert.match(spoken.at(-1),/تم تسجيل الولادة/);
+});
+
+test('spoken birth refuses ambiguous mating history without mutating records', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
+  const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
+  let saved=0; const spoken=[];
+  const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1'};
+  const context={db:{rabbits:[mother],matings:[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}],litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\\d+$/.test(r.id)).length+1}`,save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
+  vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  context.handle('اليوم ولدت أرنبة جابت خمسة');
+  assert.equal(context.db.litters.length,0);assert.equal(context.db.rabbits.length,1);assert.equal(saved,0);
+  assert.match(spoken.at(-1),/أكثر من سجل تزاوج مفتوح/);
+});
+
+
+test('spoken question "هل في ولادات متوقعة؟" is recognized without requiring the definite article', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  assert.ok(start >= 0 && end > start);
+  const answers = [];
+  const context = {
+    db: { rabbits: [{id:'f1',name:'لوزة',sex:'أنثى'}], matings: [{id:'m1',female:'f1',due:'2026-12-10',done:false}] },
+    activeRabbits: () => [{id:'f1',name:'لوزة',sex:'أنثى'}],
+    handleVoiceRabbitCommand: () => false,
+    handleVoiceBirthCommand: () => false,
+    handleVoiceFinance: () => false,
+    answerVoiceFinancePeriod: () => false,
+    formatDate: () => '10/12/2026',
+    normalizeVoiceText: value => String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),
+    speakVoiceAnswer: value => answers.push(value)
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end) + ';this.answer=answerVoiceQuestion', context);
+  context.answer('هل في ولادات متوقعة؟');
+  assert.match(answers.at(-1), /لديك 1 ولادة متوقعة/);
+  assert.doesNotMatch(answers.at(-1), /سمعتك/);
+});
+
+test('spoken female-count question is answered directly and not sent to the generic fallback', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  const answers = [];
+  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
+  vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('كم عدد الإناث؟');
+  assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
+  assert.doesNotMatch(answers.at(-1), /سمعتك/);
+});
+
+test('web microphone reports no-speech and does not process duplicate recognition results', () => {
+  assert.match(app, /let receivedResult=false,reportedError=false/);
+  assert.match(app, /e\.error==='no-speech'.*لم ألتقط كلاماً/s);
+  assert.match(app, /activeVoiceRecognition!==rec/);
+  assert.match(app, /انتهى الاستماع دون التقاط كلام/);
+});
+
+test('one microphone session processes only its first transcript and explains no-speech', async () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('let activeVoiceRecognition=null;');
+  const end = app.indexOf("$('voiceBtn').addEventListener", start);
+  assert.ok(start >= 0 && end > start);
+  const instances = [];
+  class FakeRecognition { constructor(){instances.push(this)} start(){} stop(){} }
+  const answers = [], alerts = [];
+  const label = {textContent:''};
+  const button = {disabled:false,querySelector:()=>label};
+  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}}};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  await context.handle();
+  const rec = instances[0];
+  rec.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:'كم عدد الإناث؟'}}]});
+  rec.onresult({resultIndex:1,results:[{isFinal:true,0:{transcript:'كم عدد الإناث؟'}},{isFinal:true,0:{transcript:'هل في ولادات متوقعة؟'}}]});
+  rec.onend();
+  assert.deepEqual(answers,['كم عدد الإناث؟، هل في ولادات متوقعة؟']);
+  assert.equal(alerts.length,0);
+
+  instances.length=0; answers.length=0; alerts.length=0;
+  await context.handle();
+  instances[0].onerror({error:'no-speech'});
+  instances[0].onend();
+  assert.equal(answers.length,0);
+  assert.match(alerts[0],/لم ألتقط كلاماً/);
+});
+
+test('voice control stays in the top bar and never covers the app screen', () => {
+  assert.match(html, /class=\"topbar-actions\"[\s\S]*id=\"voiceBtn\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
+  assert.doesNotMatch(html, /class=\"voice-fab\"/);
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  assert.match(css, /\.voice-btn\{/);
+  assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
+});
+
+
+test('Android speech output uses the native text-to-speech plugin and Arabic locale', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
+  assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
+  assert.match(bridge, /TextToSpeech/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+  assert.match(app, /speakerBtn.*speakVoiceAnswer/);
+});
+
+
+test('natural rabbit arrival phrasing is accepted and asks for missing record details', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function parseVoiceRabbitCommand(transcript)');
+  const end = app.indexOf('function handleVoiceRabbitCommand(transcript)', start);
+  const context = {}; vm.createContext(context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('),end)+';this.parse=parseVoiceRabbitCommand',context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('جبت أرنب جديد بدي تسجل لي إياه'))), {name:'',sex:'',cage:''});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('جبت أرنب اسمه بندق ذكر في القفص C005'))), {name:'بندق',sex:'ذكر',cage:'C005'});
+});
+
+test('voice assistant calculates the previous calendar month profit and loss', () => {
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  assert.ok(start>=0&&end>start);
+  const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
+  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},speakVoiceAnswer:x=>answers.push(x)};
+  const vm=require('node:vm');vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('احسب لي أرباح وخسائر الشهر الماضي'),true);
+  assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
+  assert.match(answers.at(-1),/المبيعات 400\.00، المصاريف 120\.00، وصافي ربح 280\.00/);
+});
+
+
+test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function normalizeVoiceText(');
+  const end = app.indexOf('function handleVoiceRabbitCommand(', start);
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('), end) + ';this.parse=parseVoiceRabbitCommand', context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('أنا جبت أرنب جديد اسمه بندق ذكر في القفص C005'))), {name:'بندق',sex:'ذكر',cage:'C005'});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('بدي أضيف أرنبة اسمها لوزة أنثى بالقفص C010'))), {name:'لوزة',sex:'أنثى',cage:'C010'});
+});
+
+test('Arabic speech finance period understands الشهر اللي فات', () => {
+  assert.match(app, /الشهر اللي فات/);
+  assert.match(app, /الشهر اللي راح/);
+  assert.match(app, /function normalizeVoiceText\(/);
+});

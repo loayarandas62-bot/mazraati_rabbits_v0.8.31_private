@@ -1,0 +1,62 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const app = fs.readFileSync('app.js', 'utf8');
+
+function financeHarness() {
+  const values = {
+    financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
+    allNetTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''},
+    financeItem:{value:'علف'}, financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
+  };
+  const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
+  const sandbox = {db, $:id=>values[id], today:()=> '2026-11-29', validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),
+    formatDate:s=>s, esc:s=>String(s), uid:()=>`id-${saves+1}`, save:()=>{saves++;return true}, alert:m=>alerts.push(m), Number, Date};
+  const render = app.match(/function renderFinance\(\)\{[\s\S]*?\n\}/)?.[0];
+  assert.ok(render, 'renderFinance exists');
+  vm.runInNewContext(`${render}; this.renderFinance=renderFinance;`, sandbox);
+  return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
+}
+
+test('finance period totals sales, expenses and net, and renders dated entries',()=>{
+ const h=financeHarness(); h.db.sales.push({id:'s1',item:'بيع أرانب',amount:400,date:'2026-10-10'}); h.db.expenses.push({id:'e1',item:'علف',amount:100,date:'2026-10-15'}); h.sandbox.renderFinance();
+ assert.equal(h.values.incomeTotal.textContent,'400.00'); assert.equal(h.values.expenseTotal.textContent,'100.00'); assert.equal(h.values.netTotal.textContent,'300.00'); assert.equal(h.values.allNetTotal.textContent,'300.00');
+ assert.match(h.values.financeList.innerHTML,/بيع أرانب/); assert.match(h.values.financeList.innerHTML,/علف/);
+});
+
+test('finance period excludes entries outside selected dates and rejects reversed periods',()=>{
+ const h=financeHarness(); h.db.sales.push({id:'s1',item:'أكتوبر',amount:400,date:'2026-10-10'},{id:'s2',item:'نوفمبر',amount:700,date:'2026-11-01'}); h.values.financeTo.value='2026-10-31'; h.sandbox.renderFinance(); assert.equal(h.values.incomeTotal.textContent,'400.00');
+ h.values.financeFrom.value='2026-11-02'; h.values.financeTo.value='2026-11-01'; h.sandbox.renderFinance(); assert.equal(h.values.netTotal.textContent,'تحقق من الفترة');
+});
+
+test('finance form validates item, positive amount and non-future date before adding records',()=>{
+ assert.match(app,/if\(!item\.item\|\|!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validDate\(item\.date\)\|\|item\.date>today\(\)\)/);
+ assert.match(app,/if\(type==='sale'\)\{const raw=prompt\('أدخل رقم أرنب واحد فقط للبيع/);
+ assert.match(app,/item\.rabbitIds=\[id\];db\.sales\.push\(item\);\[selected\]\.forEach/);
+ assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitId=id;[\s\S]*?db\.expenses\.push\(item\)/);
+ assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
+ assert.match(app,/r\.archiveSaleId=item\.id/);
+ assert.match(app,/لا يمكن حذف حركة مرتبطة بسجل أرنب/);
+ assert.match(app,/if\(save\(\)\)\{e\.target\.reset\(\);\$\('financeDate'\)\.value=today\(\);\$\('purchaseFields'\)/);
+});
+
+test('finance tab button opens the finance panel and is wired to tab navigation',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/<button class="tab" data-tab="finance">المال والإنتاج<\/button>/);
+ assert.match(html,/<section id="financePanel" class="panel hidden">/);
+ assert.match(app,/document\.querySelectorAll\('\.tab'\)\.forEach\(b=>b\.onclick=\(\)=>activateTab\(b\.dataset\.tab\)\)/);
+ assert.match(app,/function activateTab\(name\)[\s\S]*?'finance'[\s\S]*?n!==name/);
+});
+
+
+test('all-time net remains independent of the selected period',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',item:'بيع أكتوبر',amount:400,date:'2026-10-10'},{id:'s2',item:'بيع نوفمبر',amount:700,date:'2026-11-10'});
+ h.db.expenses.push({id:'e1',item:'علف أكتوبر',amount:100,date:'2026-10-15'},{id:'e2',item:'علف نوفمبر',amount:250,date:'2026-11-15'});
+ h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-11-30';h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'750.00');
+ assert.equal(h.values.netTotal.textContent,'450.00');
+ assert.equal(h.values.incomeTotal.textContent,'700.00');
+ assert.equal(h.values.expenseTotal.textContent,'250.00');
+});

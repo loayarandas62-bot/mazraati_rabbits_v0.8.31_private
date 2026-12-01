@@ -1,0 +1,29 @@
+{
+  "name": "mazraati-rabbits",
+  "version": "0.8.32-dev.17",
+  "private": true,
+  "description": "تطبيق عربي لإدارة مزرعة الأرانب",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check app.js && npm test",
+    "sync:web": "node scripts/sync-www.cjs",
+    "android:add": "cap add android",
+    "android:sync": "npm run build:voice && npm run sync:web && cap sync android",
+    "android:open": "cap open android",
+    "android:doctor": "node scripts/android-doctor.cjs",
+    "convert:floot": "node scripts/convert-floot-backup.cjs",
+    "build:floot-browser": "node scripts/build-floot-browser.cjs",
+    "build:voice": "esbuild voice-bridge.mjs --bundle --format=iife --platform=browser --target=es2020 --outfile=voice-bridge.js && esbuild voice-bridge.mjs --bundle --format=iife --platform=browser --target=es2020 --outfile=www/voice-bridge.js",
+    "build": "npm run build:voice"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor-community/speech-recognition": "^7.0.1",
+    "@capacitor-community/text-to-speech": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.25.12"
+  }
+}
