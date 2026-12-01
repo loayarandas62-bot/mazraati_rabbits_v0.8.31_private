@@ -1,0 +1,66 @@
+name: Audit dev14 and dev15 sources for dev17
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract and compare the two agreed source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          D14='mazraati-rabbits-0.8.32-dev.14-sale-link.zip'
+          D15='mazraati-rabbits-0.8.32-dev.15-complete.zip'
+          test -s "$D14"
+          test -s "$D15"
+          unzip -t "$D14"
+          unzip -t "$D15"
+          mkdir -p /tmp/dev14 /tmp/dev15 audit
+          unzip -q "$D14" -d /tmp/dev14
+          unzip -q "$D15" -d /tmp/dev15
+          mapfile -t P14 < <(find /tmp/dev14 -type f -name package.json -not -path '*/node_modules/*')
+          mapfile -t P15 < <(find /tmp/dev15 -type f -name package.json -not -path '*/node_modules/*')
+          test "${#P14[@]}" -eq 1
+          test "${#P15[@]}" -eq 1
+          ROOT14="$(dirname "${P14[0]}")"
+          ROOT15="$(dirname "${P15[0]}")"
+          V14="$(node -p "require('${P14[0]}').version")"
+          V15="$(node -p "require('${P15[0]}').version")"
+          {
+            echo "DEV17 SOURCE AUDIT"
+            echo "Base archive: $D14"
+            echo "Base package version: $V14"
+            echo "Reference archive: $D15"
+            echo "Reference package version: $V15"
+            echo
+            echo "Changed file paths (dev14 vs dev15):"
+            diff -qr "$ROOT14" "$ROOT15" | sed "s#$ROOT14#DEV14#g; s#$ROOT15#DEV15#g" || true
+            echo
+            echo "Package scripts and dependencies:"
+            node - "$P14" "$P15" <<'NODE'
+          const fs=require('node:fs');
+          for (const p of process.argv.slice(2)) {
+            const x=JSON.parse(fs.readFileSync(p,'utf8'));
+            console.log('\n'+p+'\nversion='+x.version);
+            console.log(JSON.stringify({scripts:x.scripts||{},dependencies:x.dependencies||{},devDependencies:x.devDependencies||{}},null,2));
+          }
+          NODE
+          } > audit/dev14-dev15-comparison.txt
+          cat audit/dev14-dev15-comparison.txt
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev14-dev15-source-audit-for-dev17
+          path: audit/dev14-dev15-comparison.txt
+          if-no-files-found: error
+          retention-days: 30
