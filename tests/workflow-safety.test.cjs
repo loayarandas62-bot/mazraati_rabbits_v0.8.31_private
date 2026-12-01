@@ -18,7 +18,7 @@ test('archive is restricted to sale or death and keeps prior status and cage for
   assert.match(app, /!\['تم بيعه','نافق'\]\.includes\(value\)/);
   assert.match(app, /r\.statusBeforeArchive=r\.status/);
   assert.match(app, /item\.status=item\.statusBeforeArchive\|\|'سليم'/);
-  assert.match(app, /item\.cageBeforeArchive=item\.cage\|\|'';item\.cage=''/);
+  assert.match(app, /r\.cageBeforeArchive=r\.cage;r\.cage=''/);
 });
 
 test('failed save rolls in-memory data back to the last successfully saved snapshot', () => {
