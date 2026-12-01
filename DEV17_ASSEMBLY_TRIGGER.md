@@ -1,1 +1,1 @@
-Trigger validation of corrected dev17 assembly workflow (version/cache tests aligned to dev17).
+Trigger validation after updating dev17 offline cache assertions to v59.
