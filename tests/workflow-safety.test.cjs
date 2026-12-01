@@ -86,3 +86,10 @@ test('50-rabbit demo button imports the packaged fixture only into an empty data
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /herd-50-demo\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /test-data\/herd-50-demo\.json/);
 });
+
+test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
+  assert.match(app, /أدخل أرقام الأرانب المباعة، وافصل بينها بفاصلة أو مسافة/);
+  assert.match(app, /new Set\(ids\)\.size!==ids\.length/);
+  assert.match(app, /selected\.some\(r=>!r\)/);
+  assert.match(app, /item\.rabbitIds=ids;db\.sales\.push\(item\);selected\.forEach/);
+});
