@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.15*.zip'
+      - 'mazraati-rabbits-0.8.32-dev.17*.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -39,11 +39,11 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Select and verify the exact dev15 source archive
+      - name: Select and verify the exact dev17 source archive
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.15*.zip' -print | sort)
+          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.17*.zip' -print | sort)
           if [ "${#archives[@]}" -ne 1 ]; then
             echo "Expected exactly one dev14 ZIP in repository root; found ${#archives[@]}"
             printf '%s\n' "${archives[@]}"
@@ -58,7 +58,7 @@ jobs:
           PACKAGE_JSON="${packages[0]}"
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
-          test "$VERSION" = '0.8.32-dev.15'
+          test "$VERSION" = '0.8.32-dev.17'
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Selected and verified: $ZIP ($VERSION)"
@@ -129,7 +129,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.15-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.17-verified-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
