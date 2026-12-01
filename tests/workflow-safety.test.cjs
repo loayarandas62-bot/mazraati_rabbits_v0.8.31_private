@@ -62,7 +62,7 @@ test('Android workflow accepts the current versioned ZIP archive for cloud APK b
   assert.match(androidWorkflow, /0\.8\.32-dev\.17/);
   assert.match(androidWorkflow, /Android packaged HTML does not contain the corrected top-bar microphone UI/);
   assert.match(androidWorkflow, /FINAL APK VERIFIED/);
-  assert.match(androidWorkflow, /SpeechRecognitionPlugin/);
+  assert.match(androidWorkflow, /MazraatiSpeechRecognition/);
   assert.match(androidWorkflow, /MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
