@@ -1,0 +1,88 @@
+name: Assemble and validate dev17 from dev14 plus selected dev15 fixes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out dev17
+        uses: actions/checkout@v4
+        with:
+          ref: dev17
+          fetch-depth: 0
+
+      - name: Assemble source from the agreed archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          D14='mazraati-rabbits-0.8.32-dev.14-sale-link.zip'
+          D15='mazraati-rabbits-0.8.32-dev.15-complete.zip'
+          test -s "$D14"
+          test -s "$D15"
+          mkdir -p /tmp/dev14 /tmp/dev15
+          unzip -q "$D14" -d /tmp/dev14
+          unzip -q "$D15" -d /tmp/dev15
+          mapfile -t P14 < <(find /tmp/dev14 -type f -name package.json -not -path '*/node_modules/*')
+          mapfile -t P15 < <(find /tmp/dev15 -type f -name package.json -not -path '*/node_modules/*')
+          test "${#P14[@]}" -eq 1
+          test "${#P15[@]}" -eq 1
+          ROOT14="$(dirname "${P14[0]}")"
+          ROOT15="$(dirname "${P15[0]}")"
+          # Start with dev14, preserving it as the source foundation.
+          cp -a "$ROOT14"/. .
+          # Bring forward dev15's reviewed identifier lifecycle, litter UI,
+          # finance linking/editing, search, validation, and voice integration.
+          cp "$ROOT15/app.js" app.js
+          cp "$ROOT15/index.html" index.html
+          cp "$ROOT15/sw.js" sw.js
+          rm -rf tests
+          cp -a "$ROOT15/tests" tests
+          cp "$ROOT15/test-data/herd-50-demo.json" test-data/herd-50-demo.json
+          cp "$ROOT15/test-data/herd-100-demo.json" test-data/herd-100-demo.json
+          cp "$ROOT15/BUILD_STATUS_AR.md" BUILD_STATUS_AR.md
+          cp "$ROOT15/RELEASE_NOTES_0.8.32_DEV15_AR.md" RELEASE_NOTES_0.8.32_DEV15_AR.md
+          # Give the assembled branch its own version and cache namespace.
+          node <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.version = '0.8.32-dev.17';
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          for (const file of ['index.html', 'tests/voice-assistant.test.cjs']) {
+            let s = fs.readFileSync(file, 'utf8').replaceAll('0.8.32-dev.15', '0.8.32-dev.17');
+            fs.writeFileSync(file, s);
+          }
+          let sw = fs.readFileSync('sw.js', 'utf8').replace('v58', 'v59');
+          fs.writeFileSync('sw.js', sw);
+          let voiceTest = fs.readFileSync('tests/voice-assistant.test.cjs', 'utf8').replace('v58', 'v59');
+          fs.writeFileSync('tests/voice-assistant.test.cjs', voiceTest);
+          NODE
+          echo 'Assembled dev17 source tree from dev14 foundation and selected dev15 files.'
+          git status --short
+
+      - name: Install and run full checks
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+          npm run build:voice
+          npm run sync:web
+          npm run check
+
+      - name: Commit validated dev17 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Assemble dev17 from dev14 with verified dev15 improvements"
+            git push origin HEAD:dev17
+          fi
