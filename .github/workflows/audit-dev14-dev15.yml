@@ -1,6 +1,10 @@
 name: Audit dev14 and dev15 sources for dev17
 
 on:
+  push:
+    branches: [dev17]
+    paths:
+      - '.github/workflows/audit-dev14-dev15.yml'
   workflow_dispatch:
 
 permissions:
