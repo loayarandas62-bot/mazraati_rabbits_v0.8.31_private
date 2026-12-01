@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.17*.zip' -print | sort)
           if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev14 ZIP in repository root; found ${#archives[@]}"
+            echo "Expected exactly one dev17 ZIP in repository root; found ${#archives[@]}"
             printf '%s\n' "${archives[@]}"
             exit 1
           fi
