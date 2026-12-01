@@ -17,7 +17,7 @@ test('mating workflow supports the three agreed statuses and closes unsuccessful
 test('archive is restricted to sale or death and keeps prior status and cage for restoration', () => {
   assert.match(app, /!\['تم بيعه','نافق'\]\.includes\(value\)/);
   assert.match(app, /r\.statusBeforeArchive=r\.status/);
-  assert.match(app, /r\.status=r\.statusBeforeArchive\|\|'سليم'/);
+  assert.match(app, /item\.status=item\.statusBeforeArchive\|\|'سليم'/);
   assert.match(app, /r\.cageBeforeArchive=r\.cage;r\.cage=''/);
 });
 
