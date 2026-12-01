@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev17 APK (v2)
+name: Build and verify Mazraati Rabbits dev17 APK (v3)
 
 on:
   workflow_dispatch:
