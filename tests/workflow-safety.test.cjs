@@ -1,3 +1,4 @@
+// Keep workflow assertions aligned with the actual packaged native voice bridge.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
