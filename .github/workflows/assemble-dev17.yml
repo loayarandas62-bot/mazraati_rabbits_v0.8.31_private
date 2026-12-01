@@ -61,7 +61,7 @@ jobs:
           p.version = '0.8.32-dev.17';
           fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
           for (const file of ['index.html', ...fs.readdirSync('tests').filter(name => name.endsWith('.test.cjs')).map(name => 'tests/' + name)]) {
-            let source = fs.readFileSync(file, 'utf8').replaceAll('0.8.32-dev.15', '0.8.32-dev.17');
+            let source = fs.readFileSync(file, 'utf8').replaceAll('0.8.32-dev.15', '0.8.32-dev.17').replaceAll('v58', 'v59');
             fs.writeFileSync(file, source);
           }
           let sw = fs.readFileSync('sw.js', 'utf8').replace('v58', 'v59');
