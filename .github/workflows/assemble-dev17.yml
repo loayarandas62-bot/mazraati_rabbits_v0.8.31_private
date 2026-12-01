@@ -76,7 +76,6 @@ jobs:
       - name: Install and run full checks
         run: |
           npm install --no-audit --no-fund
-          npm run check
           npm run build:voice
           npm run sync:web
           npm run check
