@@ -1,6 +1,10 @@
 name: Assemble and validate dev17 from dev14 plus selected dev15 fixes
 
 on:
+  push:
+    branches: [dev17]
+    paths:
+      - '.github/workflows/assemble-dev17.yml'
   workflow_dispatch:
 
 permissions:
