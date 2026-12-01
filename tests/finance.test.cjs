@@ -57,8 +57,8 @@ test('finance tab button opens the finance panel and is wired to tab navigation'
 
 test('all-time net remains independent of the selected period',()=>{
  const h=financeHarness();
- h.db.sales.push({id:'s1',item:'بيع أكتوبر',amount:400,date:'2026-10-10'},{id:'s2',item:'بيع نوفمبر',amount:700,date:'2026-11-10'});
- h.db.expenses.push({id:'e1',item:'علف أكتوبر',amount:100,date:'2026-10-15'},{id:'e2',item:'علف نوفمبر',amount:250,date:'2026-11-15'});
+ h.db.sales.push({id:'s1',item:'بيع أكتوبر',amount:400,date:'2026-10-10'},{id:'s2',item:'بيع نوفمبر',amount:700,date:'2026-11-10'},{id:'s3',item:'بيع مستقبلي',amount:999,date:'2026-12-01'});
+ h.db.expenses.push({id:'e1',item:'علف أكتوبر',amount:100,date:'2026-10-15'},{id:'e2',item:'علف نوفمبر',amount:250,date:'2026-11-15'},{id:'e3',item:'مصروف مستقبلي',amount:888,date:'2026-12-01'});
  h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-11-30';h.sandbox.renderFinance();
  assert.equal(h.values.allNetTotal.textContent,'750.00');
  assert.equal(h.values.netTotal.textContent,'450.00');
