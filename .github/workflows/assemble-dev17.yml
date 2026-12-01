@@ -51,6 +51,9 @@ jobs:
           cp "$ROOT15/test-data/herd-100-demo.json" test-data/herd-100-demo.json
           cp "$ROOT15/BUILD_STATUS_AR.md" BUILD_STATUS_AR.md
           cp "$ROOT15/RELEASE_NOTES_0.8.32_DEV15_AR.md" RELEASE_NOTES_0.8.32_DEV15_AR.md
+          # Keep the Android build workflow aligned with the dev15 safety-tested source.
+          mkdir -p .github/workflows
+          cp "$ROOT15/.github/workflows/android-apk.yml" .github/workflows/android-apk.yml
           # Give the assembled branch its own version and cache namespace.
           node <<'NODE'
           const fs = require('node:fs');
