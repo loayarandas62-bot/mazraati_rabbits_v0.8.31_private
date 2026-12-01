@@ -339,8 +339,14 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  try {
-  const endpoint=window.MAZRAATI_AI_ENDPOINT || (window.Capacitor?.isNativePlatform?.() ? '' : '/api/voice');
-  if(!endpoint)throw new Error('AI endpoint is not configured for this Android build');
+  let endpoint=String(window.MAZRAATI_AI_ENDPOINT||'').trim();
+  if(!endpoint){try{endpoint=String(localStorage.getItem('mazraatiAiEndpoint')||'').trim()}catch{}}
+  if(!endpoint&&window.Capacitor?.isNativePlatform?.()){
+   endpoint=String(window.prompt('أدخل رابط خدمة المساعد الذكي المنشورة على الإنترنت')||'').trim();
+   if(endpoint){if(!/\/api\/voice$/.test(endpoint))endpoint=endpoint.replace(/\/+$/,'')+'/api/voice';try{localStorage.setItem('mazraatiAiEndpoint',endpoint)}catch{}}
+  }
+  if(!endpoint)endpoint='/api/voice';
+  if(window.Capacitor?.isNativePlatform?.()&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
