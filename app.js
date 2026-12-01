@@ -339,12 +339,6 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  try {
-  const context = {
-   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(r=>!!r.litterId).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
-   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
-   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
-   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
-  };
   const response=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
@@ -386,12 +380,13 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(`إجمالي المبيعات ${income.toFixed(2)}، والمصروفات ${expense.toFixed(2)}، والصافي ${net.toFixed(2)}.`);return;
  }
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة ${active.length}`);return}
- void askMazraatiAI(raw,const context = {
-   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(r=>!!r.litterId).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
-   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
-   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
-   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
-  };);
+ const aiContext={
+  totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(r=>!!r.litterId).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
+  rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
+  expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
+  finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
+ };
+ void askMazraatiAI(raw,aiContext);
 
 }
 let activeVoiceRecognition=null;
