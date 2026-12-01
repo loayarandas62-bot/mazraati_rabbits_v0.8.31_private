@@ -136,7 +136,7 @@ function renderFinance(){
  if(!$('financeFrom').value){const d=new Date();d.setDate(1);$('financeFrom').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;}
  if(!$('financeTo').value)$('financeTo').value=today();
  const from=$('financeFrom').value,to=$('financeTo').value,valid=validDate(from)&&validDate(to)&&from<=to;
- const allIncome=db.sales.reduce((n,x)=>n+Number(x.amount||0),0),allExpense=db.expenses.reduce((n,x)=>n+Number(x.amount||0),0);
+ const currentDay=today(),allIncome=db.sales.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+Number(x.amount||0),0),allExpense=db.expenses.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+Number(x.amount||0),0);
  const sales=db.sales.filter(x=>valid&&x.date>=from&&x.date<=to),expenses=db.expenses.filter(x=>valid&&x.date>=from&&x.date<=to);
  const income=sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=expenses.reduce((n,x)=>n+Number(x.amount||0),0);
  $('allNetTotal').textContent=(allIncome-allExpense).toFixed(2);
