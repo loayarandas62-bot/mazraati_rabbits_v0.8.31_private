@@ -309,6 +309,9 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /fetch\(endpoint/);
   assert.match(app, /async function askMazraatiAI\(raw,context\)/);
   assert.match(app, /window\.MAZRAATI_AI_ENDPOINT/);
+  assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
+  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
+  assert.match(app, /window\.prompt\('أدخل رابط خدمة المساعد الذكي/);
   assert.match(api, /process\.env\.OPENAI_API_KEY/);
   assert.match(api, /api\.openai\.com\/v1\/chat\/completions/);
   assert.match(api, /العربية الفلسطينية/);
