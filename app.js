@@ -339,7 +339,9 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  try {
-  const response=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
+  const endpoint=window.MAZRAATI_AI_ENDPOINT || (window.Capacitor?.isNativePlatform?.() ? '' : '/api/voice');
+  if(!endpoint)throw new Error('AI endpoint is not configured for this Android build');
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
   const answer=String(payload.answer||'').trim();
