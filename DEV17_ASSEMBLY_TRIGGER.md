@@ -1,1 +1,1 @@
-Trigger validation of the corrected dev17 assembly workflow. This file is a workflow trigger marker only.
+Trigger validation of corrected dev17 assembly workflow (version/cache tests aligned to dev17).
