@@ -9,6 +9,7 @@ on:
       - 'app.js'
       - 'index.html'
       - 'package.json'
+      - 'tests/**'
 
 permissions:
   contents: read
