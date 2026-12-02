@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
-const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
+const androidWorkflow = fs.readFileSync('.github/workflows/blank.yml', 'utf8');
 
 test('mating workflow supports the three agreed statuses and closes unsuccessful attempts', () => {
   for (const status of ['بانتظار الفحص', 'حامل', 'لم يحدث حمل']) assert.ok(app.includes(status));
@@ -57,15 +57,15 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the checked-out dev17 branch source directly', () => {
-  assert.ok(androidWorkflow.includes('branches: [dev17]'));
+test('Android workflow builds the checked-out dev18 branch source directly', () => {
+  assert.ok(androidWorkflow.includes('branches: [dev18]'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
   assert.match(androidWorkflow, /id="speakerBtn"/);
   assert.match(androidWorkflow, /MazraatiSpeechRecognition/);
   assert.match(androidWorkflow, /MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
-  assert.match(androidWorkflow, /upload-artifact@v4/);
+  assert.match(androidWorkflow, /upload-artifact@v4/);\n  assert.match(androidWorkflow, /backupDetailDialog/);
 });
 
 test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
