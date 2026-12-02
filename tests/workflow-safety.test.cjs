@@ -62,8 +62,9 @@ test('Android workflow builds the checked-out dev18 branch source directly', () 
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
-  assert.match(html, /MazraatiSpeechRecognition/);
-  assert.match(html, /MazraatiTextToSpeech/);
+  const voiceBridge = fs.readFileSync('voice-bridge.js', 'utf8');
+  assert.match(voiceBridge, /window\.MazraatiSpeechRecognition/);
+  assert.match(voiceBridge, /window\.MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
   assert.match(androidWorkflow, /upload-artifact@v4/);
