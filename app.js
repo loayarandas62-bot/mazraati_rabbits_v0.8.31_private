@@ -490,7 +490,7 @@ function renderArabicDatePicker(){
 }
 function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
 document.addEventListener('click',event=>{
- const opener=event.target.closest('.ar-date-open');
+ const opener=event.target.closest('.ar-date-open,.ar-date-display');
  if(opener){
   activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
   const base=validDate(activeDateInput.value)?activeDateInput.value:today();
