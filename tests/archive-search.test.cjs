@@ -27,7 +27,7 @@ test('archive search uses normalized query and includes archive metadata', () =>
 
 test('archive return and backup restore buttons have distinct explicit labels', () => {
   assert.match(app, /data-restore="\$\{r\.id\}">إرجاع للقطيع<\/button>/);
-  assert.match(app, /data-backup-restore="\$\{b\.id\}">استعادة النسخة<\/button>/);
+  assert.match(app, /data-backup-restore="\$\{esc\(b\.id\)\}">استعادة النسخة<\/button>/);
   assert.match(app, /استعادة هذه النسخة/);
   assert.match(app, /استعادة \$\{targets\.length\} أرنباً/);
 });
