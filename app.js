@@ -223,7 +223,7 @@ $('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').val
  const parseIds=value=>String(value||'').split(/[,،;؛\\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
  if(type==='purchase'){
   const ids=parseIds($('purchaseRabbitIds').value),birth=$('purchaseRabbitBirth').value,cage=$('purchaseRabbitCage').value.trim(),breed=$('purchaseRabbitBreed').value.trim();
-  if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>! /^[MF]\\d{1,4}$/.test(id))||ids.some(id=>idWasUsed(id))||(birth&&(!validDate(birth)||birth>item.date))){alert('أرقام الشراء غير صحيحة أو مكررة/مستخدمة. أدخل أرقاماً فريدة مثل M021، F011، مع تاريخ ميلاد صحيح.');return}
+  if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>! /^[MF]\d{1,4}$/.test(id))||ids.some(id=>idWasUsed(id))||(birth&&(!validDate(birth)||birth>item.date))){alert('أرقام الشراء غير صحيحة أو مكررة/مستخدمة. أدخل أرقاماً فريدة مثل M021، F011، مع تاريخ ميلاد صحيح.');return}
   const message=ids.length===1?`تأكيد شراء الأرنب ${ids[0]} وإضافته إلى القطيع بسعر ${item.amount}؟`:`تأكيد شراء ${ids.length} أرانب (${ids.join('، ')}) وإضافتها إلى القطيع بإجمالي ${item.amount}؟`;
   if(!confirm(message))return;
   item.kind='purchase';item.rabbitIds=ids;item.rabbitId=ids[0];item.item='شراء أرانب: '+ids.join('، ');
