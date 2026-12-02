@@ -36,4 +36,6 @@ test('Android date fields use the in-app Arabic Gregorian calendar while preserv
   assert.match(app, /data-date-value/);
   assert.match(app, /activeDateInput\.value=day\.dataset\.dateValue/);
   assert.match(app, /new MutationObserver/);
+  assert.match(app, /root\.matches\?\.\('input\[type="date"\]'\)/, 'newly inserted date input nodes are enhanced even when the input itself is the added node');
+  assert.match(app, /inputs\.push\(\.\.\.root\.querySelectorAll\('input\[type="date"\]'\)\)/, 'nested date controls are enhanced too');
 });
