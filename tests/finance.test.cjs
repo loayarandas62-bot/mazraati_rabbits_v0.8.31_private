@@ -73,11 +73,11 @@ test('all-time net remains independent of the selected period',()=>{
  assert.equal(h.values.expenseTotal.textContent,'250.00');
 });
 
-test('sales can be recorded as an aggregate without rabbit IDs, while linked sales still archive selected rabbits',()=>{
- assert.match(app,/const linked=ids\.length>0/);
- assert.match(app,/تأكيد تسجيل إيراد بيع إجمالي بقيمة/);
- assert.match(app,/if\(linked\)item\.rabbitIds=ids;db\.sales\.push\(item\)/);
+test('sale requires one or more active rabbit IDs and archives every linked rabbit',()=>{
+ assert.match(app,/if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
+ assert.match(app,/item\.rabbitIds=ids;db\.sales\.push\(item\)/);
  assert.match(app,/selected\.forEach\(r=>\{r\.archived=true;r\.archiveReason='تم بيعه'/);
+ assert.doesNotMatch(app,/تأكيد تسجيل إيراد بيع إجمالي بقيمة/);
 });
 test('sales accept any active rabbit identifier including unknown-sex kits, without sex filtering',()=>{
  assert.match(app,/ids\.map\(id=>db\.rabbits\.find\(r=>r\.id\.toUpperCase\(\)===id&&!r\.archived\)\)/);
