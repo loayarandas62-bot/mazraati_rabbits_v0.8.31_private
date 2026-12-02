@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 backup-details build revision 2'
+        run: echo 'dev18 JSON-export fix revision 1'
 
       - name: Check out the dev18 source
         uses: actions/checkout@v4
@@ -44,11 +44,22 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.18"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.19"
           npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
           npm run check
+
+      - name: Verify Android JSON export uses native file sharing with browser fallback
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const js = fs.readFileSync('www/app.js', 'utf8');
+          if (!js.includes('navigator.canShare({files:[file]})')) throw new Error('Native JSON file sharing is missing');
+          if (!js.includes('60000')) throw new Error('Download URL retention fallback is missing');
+          if (!js.includes('async function exportBackup(data=db)')) throw new Error('Async backup export is missing');
+          console.log('Verified native JSON file sharing and browser download fallback.');
+          NODE
 
       - name: Verify backup details are included in the web app
         run: |
@@ -87,7 +98,7 @@ jobs:
           grep -q 'id="backupDetailDialog"' "$BASE/index.html"
           grep -q 'data-backup-details' "$BASE/app.js"
           grep -q 'الأرانب النشطة' "$BASE/app.js"
-          echo 'FINAL APK VERIFIED: backup details and active/archive counts are packaged.'
+          grep -q 'navigator.canShare({files:\[file\]})' "$BASE/app.js"\n          echo 'FINAL APK VERIFIED: backup details and Android JSON export are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
