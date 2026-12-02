@@ -19,6 +19,8 @@ test('Arabic and Persian digits normalize to Western digits for archive lookup',
 test('archive search uses normalized query and includes archive metadata', () => {
   assert.match(app, /function renderArchive\(\)\{const q=normalizeRabbitLookup/);
   assert.match(app, /r\.archiveDate,r\.archiveSaleId/);
+  assert.match(app, /const sale=r\.archiveSaleId\?db\.sales\.find\(s=>s\.id===r\.archiveSaleId\):null/);
+  assert.match(app, /مبلغ البيع المسجل:.*تاريخ البيع:/);
   assert.match(app, /normalizeRabbitLookup\(v\)\.includes\(q\)/);
 });
 
