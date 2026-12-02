@@ -1,0 +1,7 @@
+name = "mazraati-rabbits-ai"
+main = "cloudflare-worker.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = true
+
+[vars]
+OPENAI_MODEL = "gpt-4o-mini"
