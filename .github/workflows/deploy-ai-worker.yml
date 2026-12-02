@@ -2,12 +2,6 @@ name: Deploy Mazraati AI Voice Worker
 
 on:
   workflow_dispatch:
-  push:
-    branches: [dev17]
-    paths:
-      - "cloudflare-worker.mjs"
-      - "wrangler.toml"
-      - ".github/workflows/deploy-ai-worker.yml"
 
 permissions:
   contents: read
