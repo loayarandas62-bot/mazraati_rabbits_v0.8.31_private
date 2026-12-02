@@ -17,3 +17,13 @@ test('date formatter uses January-to-December Arabic month names without changin
   assert.equal(context.formatDate('2026-03-05'), '5 مارس 2026');
   assert.equal(context.formatDate('2026-12-05'), '5 ديسمبر 2026');
 });
+
+test('all native date controls explicitly request Egyptian Arabic Gregorian month names', () => {
+  const index = fs.readFileSync('index.html', 'utf8');
+  const dynamicApp = fs.readFileSync('app.js', 'utf8');
+  const controls = [...index.matchAll(/<input\\b[^>]*type="(?:date|datetime-local)"[^>]*>/g)].map(x => x[0]);
+  const dynamicControls = [...dynamicApp.matchAll(/<input\\b[^>]*type="date"[^>]*>/g)].map(x => x[0]);
+  assert.ok(controls.length >= 8, 'all static date controls are covered');
+  assert.ok(dynamicControls.length >= 3, 'all dynamically created date controls are covered');
+  for (const control of [...controls, ...dynamicControls]) assert.match(control, /lang="ar-EG"/);
+});
