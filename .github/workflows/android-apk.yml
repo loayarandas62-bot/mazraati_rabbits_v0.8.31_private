@@ -63,6 +63,7 @@ jobs:
           const js = fs.readFileSync('www/app.js', 'utf8');
           const bridge = fs.readFileSync('www/voice-bridge.js', 'utf8');
           if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Wrong microphone placement in web assets');
+          if (!html.includes('id="speakerBtn"') || !js.includes("$('speakerBtn')?.addEventListener('click'")) throw new Error('Speaker output button or handler is missing');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Microphone click handler missing from web assets');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Native speech input/output bridge was not bundled');
           if (html.indexOf('voice-bridge.js') > html.indexOf('app.js')) throw new Error('Voice bridge must load before app.js');
@@ -83,6 +84,7 @@ jobs:
           const js = fs.readFileSync(base + 'app.js', 'utf8');
           const bridge = fs.readFileSync(base + 'voice-bridge.js', 'utf8');
           if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Android packaged HTML does not contain the corrected top-bar microphone UI');
+          if (!html.includes('id="speakerBtn"') || !js.includes("$('speakerBtn')?.addEventListener('click'")) throw new Error('Android packaged speaker output button or handler is missing');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Android packaged app.js is missing microphone click handler');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Android packaged voice input/output bridge is missing');
           console.log('Verified all three voice assets in Android project.');
@@ -107,6 +109,8 @@ jobs:
           unzip -q "$APK" -d /tmp/mazraati-apk-check
           BASE=/tmp/mazraati-apk-check/assets/public
           grep -q 'class="voice-btn"' "$BASE/index.html"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q "speakerBtn.*addEventListener" "$BASE/app.js"
           ! grep -q 'class="voice-fab"' "$BASE/index.html"
           grep -q "voiceBtn.*addEventListener\|addEventListener.*handleVoiceButton" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
