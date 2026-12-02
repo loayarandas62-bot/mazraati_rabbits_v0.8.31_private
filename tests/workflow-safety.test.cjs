@@ -34,7 +34,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 
 test('patch release advances offline cache namespace', () => {
   assert.equal(pkg.version, '0.8.32-dev.18');
-  assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v64|CACHE_NAME = `\$\{CACHE_PREFIX\}v64`/);
+  assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v65|CACHE_NAME = `\$\{CACHE_PREFIX\}v65`/);
 });
 
 
@@ -60,9 +60,10 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 test('Android workflow builds the checked-out dev18 branch source directly', () => {
   assert.ok(androidWorkflow.includes('branches: [dev18]'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
-  assert.match(androidWorkflow, /id="speakerBtn"/);
-  assert.match(androidWorkflow, /MazraatiSpeechRecognition/);
-  assert.match(androidWorkflow, /MazraatiTextToSpeech/);
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /id="speakerBtn"/);
+  assert.match(html, /MazraatiSpeechRecognition/);
+  assert.match(html, /MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
   assert.match(androidWorkflow, /upload-artifact@v4/);
