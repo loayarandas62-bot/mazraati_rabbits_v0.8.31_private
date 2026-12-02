@@ -33,8 +33,8 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('patch release advances offline cache namespace', () => {
-  assert.equal(pkg.version, '0.8.32-dev.18');
-  assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v65|CACHE_NAME = `\$\{CACHE_PREFIX\}v65`/);
+  assert.equal(pkg.version, '0.8.32-dev.19');
+  assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v66|CACHE_NAME = `\$\{CACHE_PREFIX\}v66`/);
 });
 
 
