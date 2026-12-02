@@ -463,7 +463,7 @@ function enhanceDateInputs(root=document){
   input.dataset.arDateReady='1';
   const wrap=document.createElement('span');wrap.className='ar-date-field';
   input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
-  input.classList.add('ar-date-source');input.setAttribute('aria-hidden','true');input.tabIndex=-1;
+  input.classList.add('ar-date-source');input.type='hidden';input.required=false;input.setAttribute('aria-hidden','true');input.tabIndex=-1;
   const display=document.createElement('input');display.type='text';display.readOnly=true;display.className='ar-date-display';display.placeholder='اختر التاريخ';display.value=displayArabicDate(input.value);display.setAttribute('aria-label','التاريخ');
   const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
   wrap.append(display,button);
