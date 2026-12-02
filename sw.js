@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v61`; 
+const CACHE_NAME = `${CACHE_PREFIX}v62`; 
 const APP_SHELL = [
   './',
   './index.html',
