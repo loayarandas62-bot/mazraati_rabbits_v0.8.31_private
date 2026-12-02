@@ -57,19 +57,16 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow accepts the current versioned ZIP archive for cloud APK builds', () => {
-  assert.match(androidWorkflow, /-name 'mazraati-rabbits-0\.8\.32-dev\.17\*\.zip'/);
-  assert.match(androidWorkflow, /Expected exactly one dev17 ZIP/);
-  assert.match(androidWorkflow, /0\.8\.32-dev\.17/);
-  assert.match(androidWorkflow, /Android packaged HTML does not contain the corrected top-bar microphone UI/);
-  assert.match(androidWorkflow, /FINAL APK VERIFIED/);
+test('Android workflow builds the checked-out dev17 branch source directly', () => {
+  assert.match(androidWorkflow, /branches: \\[dev17\\]/);
+  assert.match(androidWorkflow, /ref: dev17/);
+  assert.match(androidWorkflow, /id="speakerBtn"/);
   assert.match(androidWorkflow, /MazraatiSpeechRecognition/);
   assert.match(androidWorkflow, /MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
   assert.match(androidWorkflow, /upload-artifact@v4/);
 });
-
 
 test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
