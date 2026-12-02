@@ -132,7 +132,8 @@ function renderStats(){
 }
 function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${from} إلى ${to}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
 
-function calculateFinanceTotals(sales,expenses,from,to,currentDay){
+function renderFinance(){
+ const calculateFinanceTotals=function(sales,expenses,from,to,currentDay){
  const amount=x=>Number(x.amount||0);
  const beforeOrToday=x=>validDate(x.date)&&x.date<=currentDay;
  const inPeriod=x=>validDate(from)&&validDate(to)&&from<=to&&validDate(x.date)&&x.date>=from&&x.date<=to;
@@ -142,7 +143,7 @@ function calculateFinanceTotals(sales,expenses,from,to,currentDay){
  const income=periodSales.reduce((n,x)=>n+amount(x),0),expense=periodExpenses.reduce((n,x)=>n+amount(x),0);
  return {allNet:allIncome-allExpense,income,expense,net:income-expense};
 }
-function renderFinance(){
+
  if(!$('financeFrom').value){const d=new Date();d.setDate(1);$('financeFrom').value=String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';}
  if(!$('financeTo').value)$('financeTo').value=today();
  const from=$('financeFrom').value,to=$('financeTo').value,valid=validDate(from)&&validDate(to)&&from<=to;
