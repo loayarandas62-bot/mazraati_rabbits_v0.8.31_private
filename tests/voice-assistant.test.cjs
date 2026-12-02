@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v66`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v67`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -73,7 +73,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice && npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.19'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.20'));
 });
 
 
@@ -328,4 +328,19 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(api, /store: false/);
   assert.match(api, /gemini-3\.8-flash/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
+});
+
+
+test('Android JSON backup creates a native file and shares its URI', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
+  assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
+  assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
+  assert.ok(bridge.includes("from '@capacitor/filesystem'"));
+  assert.ok(bridge.includes("from '@capacitor/share'"));
+  assert.ok(bridge.includes('window.MazraatiBackup'));
+  const start = app.indexOf('async function exportBackup(data=db)');
+  const end = app.indexOf('function normalizeImported', start);
+  const source = app.slice(start, end);
+  for (const marker of ['Filesystem.writeFile','Directory.Cache','Filesystem.getUri','Share.share','saved.uri']) assert.ok(source.includes(marker), marker);
 });
