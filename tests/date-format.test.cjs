@@ -27,3 +27,13 @@ test('all native date controls explicitly request Egyptian Arabic Gregorian mont
   assert.ok(dynamicControls.length >= 3, 'all dynamically created date controls are covered');
   for (const control of [...controls, ...dynamicControls]) assert.match(control, /lang="ar-EG"/);
 });
+
+test('Android date fields use the in-app Arabic Gregorian calendar while preserving ISO values', () => {
+  assert.match(app, /function enhanceDateInputs\(root=document\)/);
+  assert.match(app, /input\.type='hidden';input\.required=false/);
+  assert.match(app, /function displayArabicDate\(value\)/);
+  assert.match(app, /const AR_MONTHS=\['يناير','فبراير','مارس'/);
+  assert.match(app, /data-date-value/);
+  assert.match(app, /activeDateInput\.value=day\.dataset\.dateValue/);
+  assert.match(app, /new MutationObserver/);
+});
