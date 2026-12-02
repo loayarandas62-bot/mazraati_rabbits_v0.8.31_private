@@ -20,13 +20,14 @@ test('changing a kit gender updates the same rabbit references and preserves its
   const context = { db: {
     rabbits: [{id:'B1',parentIds:{}}, {id:'child',parentIds:{mother:'B1',father:'B1'}}],
     matings:[{female:'B1',male:'B1'}], litters:[{mother:'B1',father:'B1'}],
-    sales:[{rabbitIds:['B1']}], expenses:[{rabbitId:'B1',rabbitIds:['B1','F002']}]
+    sales:[{rabbitId:'B1',rabbitIds:['B1']}], expenses:[{rabbitId:'B1',rabbitIds:['B1','F002']}]
   }};
   require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
   context.replace('B1','M011');
   assert.equal(context.db.rabbits[1].parentIds.mother,'M011');
   assert.equal(context.db.matings[0].female,'M011');
   assert.equal(context.db.litters[0].father,'M011');
+  assert.equal(context.db.sales[0].rabbitId,'M011');
   assert.deepEqual(Array.from(context.db.sales[0].rabbitIds),['M011']);
   assert.equal(context.db.expenses[0].rabbitId,'M011');
   assert.deepEqual(Array.from(context.db.expenses[0].rabbitIds),['M011','F002']);
