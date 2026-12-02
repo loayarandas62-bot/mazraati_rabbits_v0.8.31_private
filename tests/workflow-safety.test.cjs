@@ -58,7 +58,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 
 
 test('Android workflow builds the checked-out dev17 branch source directly', () => {
-  assert.match(androidWorkflow, /branches: \\[dev17\\]/);
+  assert.ok(androidWorkflow.includes('branches: [dev17]'));
   assert.match(androidWorkflow, /ref: dev17/);
   assert.match(androidWorkflow, /id="speakerBtn"/);
   assert.match(androidWorkflow, /MazraatiSpeechRecognition/);
