@@ -459,7 +459,10 @@ function displayArabicDate(value){
  return parts[2]+' '+AR_MONTHS[parts[1]-1]+' '+parts[0];
 }
 function enhanceDateInputs(root=document){
- root.querySelectorAll('input[type="date"]:not([data-ar-date-ready])').forEach(input=>{
+ const inputs=[];
+ if(root.nodeType===1&&root.matches?.('input[type="date"]'))inputs.push(root);
+ inputs.push(...root.querySelectorAll('input[type="date"]'));
+ inputs.filter(input=>!input.dataset.arDateReady).forEach(input=>{
   input.dataset.arDateReady='1';
   const wrap=document.createElement('span');wrap.className='ar-date-field';
   input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
