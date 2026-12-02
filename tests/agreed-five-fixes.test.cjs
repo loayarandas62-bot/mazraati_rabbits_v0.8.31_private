@@ -58,3 +58,10 @@ test('editing or deleting a litter recalculates the mother latest birth date', (
   assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(h=>h\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
   assert.match(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
 });
+
+
+test('legacy birth-history entries without litter IDs are matched by date and count before editing or deleting', () => {
+  assert.match(app, /!h\.litterId&&h\.date===l\.date&&Number\(h\.count\)===Number\(l\.count\)/);
+  assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(l\.count\)/);
+  assert.match(app, /historyIndex>=0\)mother\.birthHistory\.splice\(historyIndex,1\)/);
+});
