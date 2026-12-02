@@ -304,6 +304,16 @@ test('Arabic speech finance period understands الشهر اللي فات', () =
 });
 
 
+
+test('spoken assistant questions never execute rabbit, birth, or finance mutations', () => {
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition', start);
+  const source = app.slice(start, end);
+  assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
+  assert.match(source, /answerVoiceFinancePeriod\(t\)/);
+  assert.match(source, /askMazraatiAI\(raw,aiContext\)/);
+});
+
 test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
   const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(app, /fetch\(endpoint/);
