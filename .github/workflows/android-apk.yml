@@ -3,10 +3,7 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - 'mazraati-rabbits-0.8.32-dev.17*.zip'
-      - '.github/workflows/android-apk.yml'
+    branches: [dev17]
 
 permissions:
   contents: read
