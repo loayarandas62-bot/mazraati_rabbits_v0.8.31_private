@@ -36,29 +36,19 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Select and verify the exact dev17 source archive
+      - name: Verify the checked-out dev17 source
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.17*.zip' -print | sort)
-          if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev17 ZIP in repository root; found ${#archives[@]}"
-            printf '%s\n' "${archives[@]}"
-            exit 1
-          fi
-          ZIP="${archives[0]}"
-          unzip -t "$ZIP"
-          mkdir source
-          unzip -q "$ZIP" -d source
-          mapfile -t packages < <(find source -type f -name package.json -not -path '*/node_modules/*' | sort)
-          test "${#packages[@]}" -eq 1
-          PACKAGE_JSON="${packages[0]}"
-          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
-          VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
+          test -s package.json
+          test -s app.js
+          test -s index.html
+          test -s capacitor.config.json
+          VERSION="$(node -p "require('./package.json').version")"
           test "$VERSION" = '0.8.32-dev.17'
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "Selected and verified: $ZIP ($VERSION)"
+          echo "Verified repository source directly: $VERSION"
 
       - name: Install dependencies, build voice bridge, and run tests
         shell: bash
