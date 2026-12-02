@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev17 APK (v7)
+name: Build and verify Mazraati Rabbits dev17 APK (v8)
 
 on:
   workflow_dispatch:
@@ -97,12 +97,15 @@ jobs:
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          echo 'APK package contains the verified voice input/output assets.'
+          grep -q 'function enhanceDateInputs' "$BASE/app.js"
+          grep -q 'يناير' "$BASE/app.js"
+          grep -q 'ar-date-picker' "$BASE/styles.css"
+          echo 'APK package contains the verified Arabic Gregorian date picker and voice assets.'
 
       - name: Upload dev17 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.17-apk
+          name: mazraati-rabbits-0.8.32-dev.18-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
