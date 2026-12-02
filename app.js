@@ -132,15 +132,23 @@ function renderStats(){
 }
 function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${from} إلى ${to}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
 
+function calculateFinanceTotals(sales,expenses,from,to,currentDay){
+ const amount=x=>Number(x.amount||0);
+ const beforeOrToday=x=>validDate(x.date)&&x.date<=currentDay;
+ const inPeriod=x=>validDate(from)&&validDate(to)&&from<=to&&validDate(x.date)&&x.date>=from&&x.date<=to;
+ const allIncome=sales.filter(beforeOrToday).reduce((n,x)=>n+amount(x),0);
+ const allExpense=expenses.filter(beforeOrToday).reduce((n,x)=>n+amount(x),0);
+ const periodSales=sales.filter(inPeriod),periodExpenses=expenses.filter(inPeriod);
+ const income=periodSales.reduce((n,x)=>n+amount(x),0),expense=periodExpenses.reduce((n,x)=>n+amount(x),0);
+ return {allNet:allIncome-allExpense,income,expense,net:income-expense};
+}
 function renderFinance(){
- if(!$('financeFrom').value){const d=new Date();d.setDate(1);$('financeFrom').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;}
+ if(!$('financeFrom').value){const d=new Date();d.setDate(1);$('financeFrom').value=String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';}
  if(!$('financeTo').value)$('financeTo').value=today();
  const from=$('financeFrom').value,to=$('financeTo').value,valid=validDate(from)&&validDate(to)&&from<=to;
- const currentDay=today(),allIncome=db.sales.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+Number(x.amount||0),0),allExpense=db.expenses.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+Number(x.amount||0),0);
- const sales=db.sales.filter(x=>valid&&x.date>=from&&x.date<=to),expenses=db.expenses.filter(x=>valid&&x.date>=from&&x.date<=to);
- const income=sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=expenses.reduce((n,x)=>n+Number(x.amount||0),0);
- $('allNetTotal').textContent=(allIncome-allExpense).toFixed(2);
- $('incomeTotal').textContent=income.toFixed(2);$('expenseTotal').textContent=expense.toFixed(2);$('netTotal').textContent=(income-expense).toFixed(2);
+ const totals=calculateFinanceTotals(db.sales,db.expenses,from,to,today());
+ $('allNetTotal').textContent=totals.allNet.toFixed(2);
+ $('incomeTotal').textContent=totals.income.toFixed(2);$('expenseTotal').textContent=totals.expense.toFixed(2);$('netTotal').textContent=totals.net.toFixed(2);
  const rows=[...db.sales.map(x=>({...x,kind:'sale',label:'مبيعات'})),...db.expenses.map(x=>({...x,kind:x.kind==='purchase'?'purchase':'expense',label:x.kind==='purchase'?'شراء أرنب':'مصروف'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  $('financeList').innerHTML=rows.length?rows.map(x=>`<article class="rabbit-card"><div><h3>${esc(x.item||x.label)}</h3><div class="muted">${esc(formatDate(x.date))} · ${x.label} · ${esc(x.notes||'—')}</div></div><div class="rabbit-actions"><strong>${x.kind==='sale'?'+':'−'}${Number(x.amount||0).toFixed(2)}</strong><button class="small-btn" type="button" data-finance-edit="${esc(x.id)}" data-finance-kind="${x.kind}">تعديل</button><button class="small-btn" type="button" data-finance-delete="${esc(x.id)}" data-finance-kind="${x.kind}">حذف</button></div></article>`).join(''):'<div class="empty">لا توجد حركات مالية مسجلة.</div>';
  if(!valid)$('netTotal').textContent='تحقق من الفترة';
