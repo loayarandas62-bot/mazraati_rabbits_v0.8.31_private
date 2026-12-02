@@ -52,7 +52,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
-  assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:true/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
