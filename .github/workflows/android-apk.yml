@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [dev17]
+    branches: [dev18]
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify the checked-out dev17 source
+      - name: Verify the checked-out dev18 source
         shell: bash
         run: |
           set -euo pipefail
@@ -45,7 +45,7 @@ jobs:
           test -s index.html
           test -s capacitor.config.json
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = '0.8.32-dev.18'
+          test "$VERSION" = '0.8.32-dev.21'
           echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Verified repository source directly: $VERSION"
@@ -121,7 +121,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.18-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.21-verified-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
