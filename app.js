@@ -74,29 +74,33 @@ function renderBackups(){const list=readBackups().slice().reverse();$('backupLis
 async function exportBackup(data=db){
  const filename=`نسخة-مزرعتي-${today()}.json`;
  const json=JSON.stringify(data,null,2);
- // Android WebView may ignore download attributes on Blob links; use the
- // native Android share sheet for a real JSON file whenever supported.
+ // Native Android: create a real JSON file and share its content URI.
  try{
-  const file=new File([json],filename,{type:'application/json'});
-  if(window.Capacitor?.isNativePlatform?.()&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
-   await navigator.share({title:'نسخة احتياطية من مزرعتي للأرانب',files:[file]});
+  const nativeBackup=window.MazraatiBackup;
+  if(window.Capacitor?.isNativePlatform?.()&&nativeBackup?.Filesystem&&nativeBackup?.Share){
+   const path=`mazraati-backups/${filename}`;
+   await nativeBackup.Filesystem.writeFile({path,data:json,directory:nativeBackup.Directory.Cache,encoding:nativeBackup.Encoding.UTF8,recursive:true});
+   const saved=await nativeBackup.Filesystem.getUri({path,directory:nativeBackup.Directory.Cache});
+   if(!saved?.uri)throw Error('تعذر الحصول على مسار ملف النسخة');
+   await nativeBackup.Share.share({title:'نسخة احتياطية من مزرعتي للأرانب',text:'ملف النسخة الاحتياطية بصيغة JSON',url:saved.uri,dialogTitle:'حفظ أو مشاركة النسخة الاحتياطية'});
    return true;
   }
  }catch(error){
   if(error?.name==='AbortError')return false;
-  console.warn('native-backup-share-failed',error);
+  console.error('native-backup-export-failed',error);
+  alert('تعذر إنشاء أو مشاركة ملف النسخة الاحتياطية على الجهاز. لم تتغير بيانات القطيع.');
+  return false;
  }
- // Standard browser fallback: keep the object URL alive long enough for
- // Android's download manager to consume it.
+ // Browser fallback for non-native web use.
  try{
   const blob=new Blob([json],{type:'application/json;charset=utf-8'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=filename;link.style.display='none';document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   return true;
  }catch(error){
   console.error('backup-export-failed',error);
-  alert('تعذر تصدير ملف JSON. لم تتغير بيانات القطيع؛ جرّب من قائمة النسخ الاحتياطي مرة أخرى.');
+  alert('تعذر تصدير ملف JSON. لم تتغير بيانات القطيع؛ جرّب مرة أخرى.');
   return false;
  }
 }
