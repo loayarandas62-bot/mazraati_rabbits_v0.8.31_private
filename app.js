@@ -387,9 +387,7 @@ async function askMazraatiAI(raw,context){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
- if(handleVoiceRabbitCommand(t))return;
- if(handleVoiceBirthCommand(t))return;
- if(handleVoiceFinance(t))return;
+ // Voice assistant is read-only: never create or change farm/finance records.
  if(answerVoiceFinancePeriod(t))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
