@@ -312,8 +312,8 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(app, /window\.prompt\('أدخل رابط خدمة المساعد الذكي/);
-  assert.match(api, /process\.env\.OPENAI_API_KEY/);
-  assert.match(api, /api\.openai\.com\/v1\/chat\/completions/);
-  assert.match(api, /العربية الفلسطينية/);
+  assert.match(api, /process\.env\.GEMINI_API_KEY/);
+  assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
+  assert.match(api, /العربية الفلسطينية/);\n  assert.match(api, /store: false/);\n  assert.match(api, /gemini-3\\.8-flash/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
