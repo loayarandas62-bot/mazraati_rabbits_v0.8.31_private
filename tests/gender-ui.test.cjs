@@ -56,5 +56,5 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.match(html, /styles\.css\?v=0\.8\.32-dev\.17/);
+  assert.match(html, /styles\\.css\\?v=0\\.8\\.32-dev\\.18/);
 });
