@@ -65,7 +65,8 @@ test('Android workflow builds the checked-out dev18 branch source directly', () 
   assert.match(androidWorkflow, /MazraatiTextToSpeech/);
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
-  assert.match(androidWorkflow, /upload-artifact@v4/);\n  assert.match(androidWorkflow, /backupDetailDialog/);
+  assert.match(androidWorkflow, /upload-artifact@v4/);
+  assert.match(androidWorkflow, /backupDetailDialog/);
 });
 
 test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
