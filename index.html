@@ -102,12 +102,17 @@
         <label>البند<input id="financeItem" maxlength="80" placeholder="بيع أرنب، علف، علاج..."></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
         <label>التاريخ<input id="financeDate" type="date" required></label>
+        <div id="saleFields" class="form-card">
+          <h3>الأرانب المباعة</h3>
+          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M001، F002، B12" autocomplete="off" required></label>
+          <small>أدخل رقم أرنب واحداً أو عدة أرقام، وافصل بينها بفاصلة أو مسافة.</small>
+        </div>
         <div id="purchaseFields" class="form-card hidden">
-          <h3>بيانات الأرنب المشترى</h3>
-          <label>رقم الأرنب<input id="purchaseRabbitId" maxlength="5" placeholder="M021 أو F011"></label>
-          <div class="two-cols"><label>الجنس<select id="purchaseRabbitSex"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></label><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري"></label></div>
-          <label>تاريخ الميلاد<input id="purchaseRabbitBirth" type="date"></label>
-          <label>السلالة<input id="purchaseRabbitBreed" placeholder="اختياري"></label>
+          <h3>الأرانب المشترَاة</h3>
+          <label>أرقام الأرانب <input id="purchaseRabbitIds" placeholder="M021، F011" autocomplete="off"></label>
+          <small>أدخل رقماً أو عدة أرقام؛ يبدأ رقم الذكر بـ M ورقم الأنثى بـ F.</small>
+          <div class="two-cols"><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري ويُطبق على الجميع"></label><label>تاريخ الميلاد<input id="purchaseRabbitBirth" type="date"></label></div>
+          <label>السلالة<input id="purchaseRabbitBreed" placeholder="اختياري ويُطبق على الجميع"></label>
         </div>
         <label>ملاحظات<textarea id="financeNotes" rows="2"></textarea></label>
         <button class="primary" type="submit">حفظ الحركة المالية</button>
