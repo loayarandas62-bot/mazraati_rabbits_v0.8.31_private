@@ -458,6 +458,7 @@ function displayArabicDate(value){
  const parts=value.split('-').map(Number);
  return parts[2]+' '+AR_MONTHS[parts[1]-1]+' '+parts[0];
 }
+// Date fields added dynamically are enhanced even when the input itself is the inserted node.
 function enhanceDateInputs(root=document){
  const inputs=[];
  if(root.nodeType===1&&root.matches?.('input[type="date"]'))inputs.push(root);
