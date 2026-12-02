@@ -5,8 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mazraati-rabbits-0.8.32-dev.15*.zip'
-      - '.github/workflows/android-apk.yml'
+      - 'mazraati-rabbits-0.8.32-dev.16*.zip'
 
 permissions:
   contents: read
@@ -36,17 +35,15 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Select and verify the exact dev15 source archive
+      - name: Select and verify the exact dev16 source archive
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.15*.zip' -print | sort)
+          mapfile -t archives < <(find . -maxdepth 1 -type f -name 'mazraati-rabbits-0.8.32-dev.16*.zip' -print | sort)
           if [ "${#archives[@]}" -ne 1 ]; then
-            echo "Expected exactly one dev15 ZIP in repository root; found ${#archives[@]}"
-            printf '%s\n' "${archives[@]}"
+            echo "Expected exactly one dev16 ZIP in repository root; found ${#archives[@]}"
+            printf '%s\\n' "${archives[@]}"
             exit 1
           fi
           ZIP="${archives[0]}"
@@ -58,7 +55,7 @@ jobs:
           PACKAGE_JSON="${packages[0]}"
           PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
           VERSION="$(node -p "require('./' + process.argv[1]).version" "$PACKAGE_JSON")"
-          test "$VERSION" = '0.8.32-dev.15'
+          test "$VERSION" = '0.8.32-dev.16'
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Selected and verified: $ZIP ($VERSION)"
@@ -78,8 +75,11 @@ jobs:
           if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Wrong microphone placement in web assets');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Microphone click handler missing from web assets');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Native speech input/output bridge was not bundled');
+          if (!js.includes('[r.id,r.name,r.cage,r.cageBeforeArchive,r.archiveReason,r.archivedAt,r.archiveDate]')) throw new Error('Archive ID search fix is missing');
+          if (js.includes('data-litter-delete')) throw new Error('Permanent birth-record deletion must not be present');
+          if (!html.includes('id="litterEditDate"') || !html.includes('id="financeEditDate"')) throw new Error('Visible birth/finance edit forms are missing');
           if (html.indexOf('voice-bridge.js') > html.indexOf('app.js')) throw new Error('Voice bridge must load before app.js');
-          console.log('Verified top-bar microphone, click handler, and native voice bridge.');
+          console.log('Verified microphone, voice bridge, archive search, and edit forms.');
           NODE
 
       - name: Add and synchronize Android project
@@ -95,10 +95,12 @@ jobs:
           const html = fs.readFileSync(base + 'index.html', 'utf8');
           const js = fs.readFileSync(base + 'app.js', 'utf8');
           const bridge = fs.readFileSync(base + 'voice-bridge.js', 'utf8');
-          if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Android packaged HTML does not contain the corrected top-bar microphone UI');
+          if (!html.includes('class="voice-btn"') || html.includes('class="voice-fab"')) throw new Error('Android packaged HTML has incorrect microphone placement');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Android packaged app.js is missing microphone click handler');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Android packaged voice input/output bridge is missing');
-          console.log('Verified all three voice assets in Android project.');
+          if (!js.includes('[r.id,r.name,r.cage,r.cageBeforeArchive,r.archiveReason,r.archivedAt,r.archiveDate]') || js.includes('data-litter-delete')) throw new Error('Android package is missing dev16 archive/birth safeguards');
+          if (!html.includes('id="litterEditDate"') || !html.includes('id="financeEditDate"')) throw new Error('Android package is missing visible edit forms');
+          console.log('Verified voice, archive search, birth protection, and edit forms in Android project.');
           NODE
 
       - name: Build Android debug APK
@@ -121,15 +123,19 @@ jobs:
           BASE=/tmp/mazraati-apk-check/assets/public
           grep -q 'class="voice-btn"' "$BASE/index.html"
           ! grep -q 'class="voice-fab"' "$BASE/index.html"
-          grep -q "voiceBtn.*addEventListener\|addEventListener.*handleVoiceButton" "$BASE/app.js"
+          grep -q "voiceBtn.*addEventListener\\|addEventListener.*handleVoiceButton" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
+          strings /tmp/mazraati-apk-check/classes.dex | grep -q 'SpeechRecognitionPlugin'
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          echo 'FINAL APK VERIFIED: top-bar microphone, packaged speech recognition bridge, and Arabic text-to-speech bridge.'
+          grep -q 'litterEditDate' "$BASE/index.html"
+          grep -q 'financeEditDate' "$BASE/index.html"
+          ! grep -q 'data-litter-delete' "$BASE/app.js"
+          echo 'FINAL APK VERIFIED: microphone, native speech recognition, Arabic text-to-speech, archive search, and edit forms.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.15-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.16-verified-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
