@@ -27,10 +27,10 @@ test('voice update advances offline cache version', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v61`/);
 });
 
-test('voice assistant parses and confirms spoken income and expense before saving', () => {
+test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
-  assert.match(app, /if\(handleVoiceFinance\(t\)\)return/);
+  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(t\)/);
   assert.match(app, /if\(!confirm\(question\)\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
@@ -84,13 +84,13 @@ test('voice recognition uses an Arabic locale and confirms transcript before exe
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
 
-test('voice assistant parses and confirms rabbit creation before saving without duplicate names', () => {
+test('voice rabbit parser and confirmation handler remain available without automatic command execution', () => {
   assert.match(app, /function parseVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /function handleVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
   assert.match(app, /هذا الاسم مسجل بالفعل/);
   assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),name,sex,status:'سليم'/);
-  assert.match(app, /if\(handleVoiceRabbitCommand\(t\)\)return/);
+  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(t\)/);
   assert.match(app, /جبت|اشتريت/);
 });
 
@@ -120,9 +120,9 @@ test('spoken birth parser extracts Arabic number words, mother identifier, and k
   assert.match(context.parse('ولدت أرنبة في القفص 3').error, /عدد الصغار/);
 });
 
-test('spoken birth workflow requires mother, one unambiguous prior mating, and confirmation before saving', () => {
+test('spoken birth handler validates mother and mating without automatic command execution', () => {
   assert.match(app, /function handleVoiceBirthCommand\(transcript\)/);
-  assert.match(app, /if\(handleVoiceBirthCommand\(t\)\)return/);
+  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\(t\)/);
   assert.match(app, /لم تذكر رقم الأم/);
   assert.match(app, /candidates\.length!==1/);
   assert.match(app, /هل تؤكد الحفظ/);
