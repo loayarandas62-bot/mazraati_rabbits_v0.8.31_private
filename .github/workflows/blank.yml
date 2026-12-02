@@ -98,12 +98,13 @@ jobs:
           grep -q 'id="backupDetailDialog"' "$BASE/index.html"
           grep -q 'data-backup-details' "$BASE/app.js"
           grep -q 'الأرانب النشطة' "$BASE/app.js"
-          grep -q 'navigator.canShare({files:\[file\]})' "$BASE/app.js"\n          echo 'FINAL APK VERIFIED: backup details and Android JSON export are packaged.'
+          grep -Fq 'navigator.canShare({files:[file]})' "$BASE/app.js"
+          echo 'FINAL APK VERIFIED: backup details and Android JSON export are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.18-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.19-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
