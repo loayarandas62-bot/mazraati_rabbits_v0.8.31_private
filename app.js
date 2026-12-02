@@ -71,7 +71,35 @@ function save(){
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,sales=(Array.isArray(data?.sales)?data.sales:[]).reduce((n,x)=>n+Number(x.amount||0),0),expenses=(Array.isArray(data?.expenses)?data.expenses:[]).reduce((n,x)=>n+Number(x.amount||0),0);return {total:rabbits.length,active,archived,sales,expenses,net:sales-expenses}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
 function renderBackups(){const list=readBackups().slice().reverse();$('backupList').innerHTML=list.length?list.map(b=>{let stats={total:0,active:0,archived:0};try{stats=backupStats(JSON.parse(b.data))}catch{}return `<article class="rabbit-card"><div><h3>${esc(formatDateTime(b.at))}</h3><div class="muted">${esc(b.reason)} · نشط ${stats.active} · أرشيف ${stats.archived} · الإجمالي ${stats.total}</div></div><div class="rabbit-actions"><button class="small-btn" data-backup-details="${esc(b.id)}">تفاصيل</button><button class="small-btn" data-backup-restore="${esc(b.id)}">استعادة النسخة</button></div></article>`}).join(''):'<div class="empty">لا توجد نسخ محفوظة بعد.</div>'}
-function exportBackup(data=db){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`نسخة-مزرعتي-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function exportBackup(data=db){
+ const filename=`نسخة-مزرعتي-${today()}.json`;
+ const json=JSON.stringify(data,null,2);
+ // Android WebView may ignore download attributes on Blob links; use the
+ // native Android share sheet for a real JSON file whenever supported.
+ try{
+  const file=new File([json],filename,{type:'application/json'});
+  if(window.Capacitor?.isNativePlatform?.()&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
+   await navigator.share({title:'نسخة احتياطية من مزرعتي للأرانب',files:[file]});
+   return true;
+  }
+ }catch(error){
+  if(error?.name==='AbortError')return false;
+  console.warn('native-backup-share-failed',error);
+ }
+ // Standard browser fallback: keep the object URL alive long enough for
+ // Android's download manager to consume it.
+ try{
+  const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return true;
+ }catch(error){
+  console.error('backup-export-failed',error);
+  alert('تعذر تصدير ملف JSON. لم تتغير بيانات القطيع؛ جرّب من قائمة النسخ الاحتياطي مرة أخرى.');
+  return false;
+ }
+}
 function normalizeImported(d){
  if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.rabbits)||!Array.isArray(d.matings))throw Error('invalid backup structure');
  for(const k of Object.keys(fresh()))if(d[k]===undefined&&['litters','reminders','alerts','expenses','sales'].includes(k))d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid backup collection');
