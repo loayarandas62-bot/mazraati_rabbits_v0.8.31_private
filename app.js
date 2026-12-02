@@ -286,7 +286,36 @@ $('resetDataBtn').onclick=()=>{
  if(save())alert('تمت إعادة ضبط بيانات التجربة بنجاح. التطبيق جاهز لإدخال بيانات جديدة.');
 };
 $('importBackupBtn').onclick=()=>$('restoreInput').click();
-$('restoreInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const payload=JSON.parse(await f.text());let imported,migrationNotice='';if(payload?.app==='mazraati-rabbits'&&payload?.schemaVersion===1){if(typeof window.convertFlootBackup!=='function')throw Error('تعذر تحميل أداة تحويل Floot.');imported=window.convertFlootBackup(payload);const warnings=imported.migration.warnings||[];migrationNotice=`\n\nهذا ملف Floot وسيحوّل إلى صيغة التطبيق المستقل.\nالأرانب: ${imported.rabbits.length} | التزاوج: ${imported.matings.length} | الولادات: ${imported.litters.length}\nملاحظات تحتاج مراجعة: ${warnings.length}${warnings.length?'\n\nأول الملاحظات:\n'+warnings.slice(0,5).join('\n'):''}\n\nستُحفظ النسخة المصدرية كاملة داخل سجل التحويل.`;}else imported=payload;imported=normalizeImported(imported);if(!Array.isArray(imported.rabbits)||!Array.isArray(imported.matings))throw Error();if(confirm((migrationNotice||'')+'\n\nسيتم حفظ نسخة أمان من بياناتك الحالية أولاً، ثم استبدالها بالبيانات المستوردة. هل توافق؟')){makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=imported;if(!save())throw Error('save');alert('تمت الاستعادة بنجاح.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));}}catch(err){alert(err.message==='تعذر تحميل أداة تحويل Floot.'?err.message:'ملف النسخة غير صالح أو تعذر حفظها. لم يتم تأكيد الاستعادة.')}e.target.value=''};
+$('restoreInput').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ let stage='قراءة ملف JSON';
+ try{
+  const payload=JSON.parse(await file.text());
+  let imported,migrationNotice='';
+  stage='فحص بنية النسخة';
+  if(payload?.app==='mazraati-rabbits'&&payload?.schemaVersion===1){
+   if(typeof window.convertFlootBackup!=='function')throw Error('تعذر تحميل أداة تحويل Floot.');
+   imported=window.convertFlootBackup(payload);
+   const warnings=imported.migration.warnings||[];
+   migrationNotice=`\n\nهذا ملف Floot وسيحوّل إلى صيغة التطبيق المستقل.\nالأرانب: ${imported.rabbits.length} | التزاوج: ${imported.matings.length} | الولادات: ${imported.litters.length}\nملاحظات تحتاج مراجعة: ${warnings.length}${warnings.length?'\n\nأول الملاحظات:\n'+warnings.slice(0,5).join('\n'):''}\n\nستُحفظ النسخة المصدرية كاملة داخل سجل التحويل.`;
+  }else imported=payload;
+  imported=normalizeImported(imported);
+  if(!Array.isArray(imported.rabbits)||!Array.isArray(imported.matings))throw Error('بنية النسخة لا تحتوي سجلات القطيع والتزاوج.');
+  if(confirm((migrationNotice||'')+'\n\nسيتم حفظ نسخة أمان من بياناتك الحالية أولاً، ثم استبدالها بالبيانات المستوردة. هل توافق؟')){
+   stage='إنشاء نسخة أمان للبيانات الحالية';
+   makeBackup(db,'نسخة أمان قبل الاستعادة');
+   stage='حفظ البيانات المستوردة';
+   storageLoadError=null;db=imported;
+   if(!save())throw Error('تعذر حفظ البيانات في مساحة التخزين؛ لم تكتمل الاستعادة.');
+   alert('تمت الاستعادة بنجاح.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));
+  }
+ }catch(err){
+  console.error('backup-import-failed',stage,err);
+  const detail=err?.message||String(err)||'خطأ غير معروف';
+  alert('فشل الاستيراد أثناء: '+stage+'.\nالتفصيل: '+detail+'\nلم يتم تأكيد الاستعادة.');
+ }
+ e.target.value='';
+};
 $('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
