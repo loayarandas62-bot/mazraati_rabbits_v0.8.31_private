@@ -42,7 +42,7 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(app,/item\.rabbitIds=ids;item\.rabbitId=ids\[0\]/);
  assert.match(app,/ids\.forEach\(id=>\{const sex=id\.startsWith\('M'\)/);
  assert.match(app,/selected\.some\(r=>!r\)/);
- assert.match(app,/item\\.rabbitIds=ids;db\\.sales\\.push\\(item\\);[\\s\\S]*?selected\\.forEach/);
+ assert.match(app,/item\.rabbitIds=ids;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
  assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
