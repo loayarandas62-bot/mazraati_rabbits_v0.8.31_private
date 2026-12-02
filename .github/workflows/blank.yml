@@ -95,3 +95,5 @@ jobs:
           retention-days: 30
 
 # dev18 test alignment trigger
+
+# rerun after workflow test syntax fix
