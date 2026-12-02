@@ -448,5 +448,79 @@ $('voiceBtn').addEventListener('click',handleVoiceButton);
 $('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAnswer||'المساعد الصوتي جاهز. اضغط احكي معي للتحدث.')});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// Arabic Gregorian date picker: ISO values remain unchanged for application logic.
+const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const AR_WEEKDAYS=['ح','ن','ث','ر','خ','ج','س'];
+let activeDateInput=null,shownDateMonth=null;
+function displayArabicDate(value){
+ if(!validDate(value))return '';
+ const parts=value.split('-').map(Number);
+ return parts[2]+' '+AR_MONTHS[parts[1]-1]+' '+parts[0];
+}
+function enhanceDateInputs(root=document){
+ root.querySelectorAll('input[type="date"]:not([data-ar-date-ready])').forEach(input=>{
+  input.dataset.arDateReady='1';
+  const wrap=document.createElement('span');wrap.className='ar-date-field';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  input.classList.add('ar-date-source');input.setAttribute('aria-hidden','true');input.tabIndex=-1;
+  const display=document.createElement('input');display.type='text';display.readOnly=true;display.className='ar-date-display';display.placeholder='اختر التاريخ';display.value=displayArabicDate(input.value);display.setAttribute('aria-label','التاريخ');
+  const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
+  wrap.append(display,button);
+  input.addEventListener('change',()=>{display.value=displayArabicDate(input.value)});
+ });
+}
+function renderArabicDatePicker(){
+ if(!activeDateInput)return;
+ const parts=shownDateMonth.split('-').map(Number),year=parts[0],month=parts[1];
+ const first=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+ const days=new Date(Date.UTC(year,month,0)).getUTCDate();
+ const min=activeDateInput.min||'',max=activeDateInput.max||'';
+ let cells=AR_WEEKDAYS.map(x=>'<span class="ar-date-weekday">'+x+'</span>').join('');
+ for(let i=0;i<first;i++)cells+='<span class="ar-date-empty"></span>';
+ for(let day=1;day<=days;day++){
+  const iso=year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  const disabled=(min&&iso<min)||(max&&iso>max);
+  cells+='<button type="button" class="ar-date-day'+(iso===activeDateInput.value?' selected':'')+'" data-date-value="'+iso+'" '+(disabled?'disabled':'')+'>'+day+'</button>';
+ }
+ let panel=document.getElementById('arDatePicker');
+ if(!panel){panel=document.createElement('section');panel.id='arDatePicker';panel.className='ar-date-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','اختيار التاريخ');document.body.appendChild(panel)}
+ panel.innerHTML='<div class="ar-date-head"><button type="button" data-date-nav="-1" aria-label="الشهر السابق">‹</button><strong>'+AR_MONTHS[month-1]+' '+year+'</strong><button type="button" data-date-nav="1" aria-label="الشهر التالي">›</button><button type="button" data-date-close class="ar-date-close">×</button></div><div class="ar-date-grid">'+cells+'</div><div class="ar-date-foot"><button type="button" data-date-clear>مسح التاريخ</button><button type="button" data-date-today>اليوم</button></div>';
+ panel.hidden=false;
+}
+function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
+document.addEventListener('click',event=>{
+ const opener=event.target.closest('.ar-date-open');
+ if(opener){
+  activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
+  const base=validDate(activeDateInput.value)?activeDateInput.value:today();
+  shownDateMonth=base.slice(0,7);renderArabicDatePicker();return;
+ }
+ const panel=event.target.closest('#arDatePicker');
+ if(!panel){if(activeDateInput&&!event.target.closest('.ar-date-field'))closeArabicDatePicker();return}
+ const nav=event.target.closest('[data-date-nav]');
+ if(nav){const p=shownDateMonth.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1+Number(nav.dataset.dateNav),1));shownDateMonth=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');renderArabicDatePicker();return}
+ if(event.target.closest('[data-date-close]')){closeArabicDatePicker();return}
+ const day=event.target.closest('[data-date-value]');
+ if(day&&activeDateInput){
+  activeDateInput.value=day.dataset.dateValue;
+  const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=displayArabicDate(activeDateInput.value);
+  activeDateInput.dispatchEvent(new Event('input',{bubbles:true}));activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
+  closeArabicDatePicker();return;
+ }
+ if(event.target.closest('[data-date-clear]')&&activeDateInput){
+  activeDateInput.value='';const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value='';
+  activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));closeArabicDatePicker();return;
+ }
+ if(event.target.closest('[data-date-today]')&&activeDateInput){
+  const now=today();if((!activeDateInput.min||now>=activeDateInput.min)&&(!activeDateInput.max||now<=activeDateInput.max)){
+   activeDateInput.value=now;const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=displayArabicDate(now);
+   activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
+  }closeArabicDatePicker();
+ }
+});
+enhanceDateInputs();
+new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)enhanceDateInputs(node)}))).observe(document.body,{childList:true,subtree:true});
+
 render();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
