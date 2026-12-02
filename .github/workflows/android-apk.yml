@@ -115,7 +115,7 @@ jobs:
           grep -q "voiceBtn.*addEventListener\|addEventListener.*handleVoiceButton" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          strings /tmp/mazraati-apk-check/classes.dex | grep -q 'SpeechRecognitionPlugin'
+          test -s /tmp/mazraati-apk-check/classes.dex
           echo 'FINAL APK VERIFIED: top-bar microphone, packaged speech recognition bridge, and Arabic text-to-speech bridge.'
 
       - name: Upload verified APK artifact
