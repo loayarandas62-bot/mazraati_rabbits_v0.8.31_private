@@ -50,8 +50,7 @@ jobs:
           set -euo pipefail
           test "$(node -p "require('./package.json').version")" = "0.8.32-dev.21"
           npm install --no-audit --no-fund
-          npm run build:voice
-          npm run sync:web
+          npm run build:voice && npm run sync:web
           npm run check
 
       - name: Verify Android JSON export writes a native file and opens the share sheet
