@@ -85,10 +85,12 @@ test('50-rabbit demo button imports the packaged fixture only into an empty data
 });
 
 test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
-  assert.match(app, /أدخل أرقام الأرانب المباعة، وافصل بينها بفاصلة أو مسافة/);
-  assert.match(app, /new Set\(ids\)\.size!==ids\.length/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /id="saleRabbitIds"/);
+  assert.match(app, /const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
+  assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
   assert.match(app, /selected\.some\(r=>!r\)/);
-  assert.match(app, /item\.rabbitIds=ids;db\.sales\.push\(item\);selected\.forEach/);
+  assert.match(app, /item\.rabbitIds=ids;db\.sales\.push\(item\)/);
+  assert.doesNotMatch(app, /prompt\('أدخل أرقام الأرانب المباعة/);
 });
 
 test('restoring a sold rabbit cancels the linked batch sale and restores the whole batch', () => {
