@@ -51,3 +51,10 @@ test('editing a birth keeps the litter count synchronized with individual kit re
   assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
   assert.match(app, /parentIds:\{mother:l\.mother,father:l\.father\}/);
 });
+
+
+test('editing or deleting a litter recalculates the mother latest birth date', () => {
+  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
+  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(h=>h\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
+  assert.match(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
+});
