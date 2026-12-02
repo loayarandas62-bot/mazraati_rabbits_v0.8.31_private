@@ -394,7 +394,7 @@ function answerVoiceQuestion(transcript){
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
  };
- void askMazraatiAI(raw,aiContext);
+ if(window.MAZRAATI_AI_ENABLED===true)void askMazraatiAI(raw,aiContext);else speakVoiceAnswer('لم أفهم السؤال بشكل محدد. جرّب سؤالاً مثل: كم عدد الإناث؟ أو كم ولادة متوقعة؟ أو ما صافي الحسابات؟');
 
 }
 let activeVoiceRecognition=null;
