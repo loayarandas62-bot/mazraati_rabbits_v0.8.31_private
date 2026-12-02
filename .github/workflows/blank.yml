@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 JSON-export fix revision 2'
+        run: echo 'dev18 native JSON-file export revision 3'
 
       - name: Check out the dev18 source
         uses: actions/checkout@v4
@@ -44,21 +44,23 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.19"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.20"
           npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
           npm run check
 
-      - name: Verify Android JSON export uses native file sharing with browser fallback
+      - name: Verify Android JSON export writes a native file and opens the share sheet
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const js = fs.readFileSync('www/app.js', 'utf8');
-          if (!js.includes('navigator.canShare({files:[file]})')) throw new Error('Native JSON file sharing is missing');
-          if (!js.includes('60000')) throw new Error('Download URL retention fallback is missing');
-          if (!js.includes('async function exportBackup(data=db)')) throw new Error('Async backup export is missing');
-          console.log('Verified native JSON file sharing and browser download fallback.');
+          const bridge = fs.readFileSync('www/voice-bridge.js', 'utf8');
+          for (const marker of ['Filesystem.writeFile', 'Directory.Cache', 'Filesystem.getUri', 'Share.share']) {
+            if (!js.includes(marker)) throw new Error('Missing native JSON export step: ' + marker);
+          }
+          if (!bridge.includes('MazraatiBackup')) throw new Error('Native backup plugins are missing');
+          console.log('Verified native JSON file creation and Android share sheet.');
           NODE
 
       - name: Verify backup details are included in the web app
@@ -98,13 +100,14 @@ jobs:
           grep -q 'id="backupDetailDialog"' "$BASE/index.html"
           grep -q 'data-backup-details' "$BASE/app.js"
           grep -q 'الأرانب النشطة' "$BASE/app.js"
-          grep -Fq 'navigator.canShare({files:[file]})' "$BASE/app.js"
-          echo 'FINAL APK VERIFIED: backup details and Android JSON export are packaged.'
+          grep -Fq 'Filesystem.writeFile' "$BASE/app.js"
+          grep -Fq 'Share.share' "$BASE/app.js"
+          echo 'FINAL APK VERIFIED: backup details and native JSON export are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.19-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.20-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
