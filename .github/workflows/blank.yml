@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 JSON-export fix revision 1'
+        run: echo 'dev18 JSON-export fix revision 2'
 
       - name: Check out the dev18 source
         uses: actions/checkout@v4
