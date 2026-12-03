@@ -90,6 +90,6 @@ test('archive and last-used summary tiles are not left with the white default st
 });
 
 test('calendar button opens directly without relying on document event delegation', () => {
-  assert.match(app,/button\\.addEventListener\\('click',event=>\\{event\\.preventDefault\\(\\);event\\.stopPropagation\\(\\);activeDateInput=input;/);
-  assert.match(app,/shownDateMonth=base\\.slice\\(0,7\\);renderArabicDatePicker\\(\\)/);
+  assert.match(app,/button\.addEventListener\\('click',event=>\\{event\.preventDefault\\(\\);event\.stopPropagation\\(\\);activeDateInput=input;/);
+  assert.match(app,/shownDateMonth=base\.slice\\(0,7\\);renderArabicDatePicker\\(\\)/);
 });
