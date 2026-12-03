@@ -65,3 +65,6 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .ar-date-day:disabled{opacity:.28}
 .ar-date-foot{display:flex;justify-content:space-between;margin-top:12px}
 .ar-date-foot button{font-size:14px}
+
+/* Keep the custom calendar inside native modal bounds on Android WebView. */
+.ar-date-picker.ar-date-in-dialog{position:sticky;inset:auto;bottom:8px;left:auto;right:auto;width:100%;max-width:440px;margin:12px auto 0}
