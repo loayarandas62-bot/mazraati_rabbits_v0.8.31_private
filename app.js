@@ -236,7 +236,10 @@ function detail(r){$('detailTitle').textContent=`سجل ${r.id}`;const weights=(
  $('cageForm').onsubmit=e=>{e.preventDefault();const next=$('newCage').value.trim(),date=normalizeDateInput($('cageDate').value);if(!next||!validDate(date)||date>today()){alert('أدخل رقم قفص وتاريخ نقل صحيحاً ليس في المستقبل.');return}if(next!==String(r.cage||'')){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:next,date});r.cage=next;if(save())detail(r)}else detail(r)};
  $('weightForm').onsubmit=e=>{e.preventDefault();const value=Number($('weightValue').value),date=normalizeDateInput($('weightDate').value);if(!Number.isFinite(value)||value<=0||!validDate(date)||date>today()){alert('أدخل وزناً صحيحاً بالغرام وتاريخاً تقويمياً صحيحاً ليس في المستقبل.');return}r.weights ||= [];r.weights.push({value,date});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save())detail(r)};
  $('archiveRabbit').onclick=()=>{const reason=prompt('اكتب سبب الأرشفة فقط: تم بيعه أو نافق','تم بيعه');if(reason===null)return;const value=reason.trim();if(!['تم بيعه','نافق'].includes(value)){alert('الأرشفة مسموحة فقط عند البيع أو النفوق.');return}r.archived=true;r.archiveReason=value;r.statusBeforeArchive=r.status;r.status=value;r.archivedAt=today();r.archiveDate=today();r.cageBeforeArchive=r.cage;r.cage='';if(save())closeAppDialog($('detailDialog'))}}
-function activateTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));['rabbits','mating','births','alerts','archive','finance','cages','stats','backups'].forEach(n=>$(n+'Panel').classList.toggle('hidden',n!==name))}
+function activateTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));['rabbits','mating','births','alerts','archive','finance','cages','stats','backups','settings'].forEach(n=>$(n+'Panel').classList.toggle('hidden',n!==name))}
+// Every section ends with a clear X control that returns to the dashboard.
+document.querySelectorAll('.panel').forEach(panel=>{const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='panel-close';closeButton.textContent='× إغلاق والعودة للرئيسية';closeButton.setAttribute('aria-label','إغلاق القسم والعودة للرئيسية');closeButton.addEventListener('click',()=>activateTab('home'));panel.appendChild(closeButton)});
+
 function activateSummary(card){const kind=card.dataset.summary;if(kind==='due'){activateTab('mating');return}if(kind==='kits'){activateTab('births');return}summaryFilter=kind;$('searchInput').value='';activateTab('rabbits');render()}
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});
@@ -467,6 +470,9 @@ $('restoreInput').onchange=async e=>{
 $('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
+const aiEndpointInput=$('aiEndpointInput');
+try{aiEndpointInput.value=localStorage.getItem('mazraatiAiEndpoint')||'';if(aiEndpointInput.value)$('aiEndpointStatus').textContent='يوجد رابط محفوظ على هذا الجهاز.'}catch{}
+$('saveAiEndpointBtn').onclick=()=>{const raw=String(aiEndpointInput.value||'').trim();if(!raw){try{localStorage.removeItem('mazraatiAiEndpoint')}catch{}$('aiEndpointStatus').textContent='تم مسح الرابط المحفوظ.';return}try{const url=new URL(raw);if(url.protocol!=='https:')throw Error('https');if(!/\/api\/voice\/?$/.test(url.pathname))url.pathname=url.pathname.replace(/\/+$/,'')+'/api/voice';url.hash='';localStorage.setItem('mazraatiAiEndpoint',url.toString().replace(/\/$/,''));aiEndpointInput.value=url.toString().replace(/\/$/,'');$('aiEndpointStatus').textContent='تم حفظ رابط خدمة المساعد على هذا الجهاز.'}catch{$('aiEndpointStatus').textContent='الرابط غير صحيح؛ استخدم رابط HTTPS صالحاً.'}};
 let lastVoiceAnswer='';
 async function speakVoiceAnswer(message){lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;const nativeTts=window.MazraatiTextToSpeech;if(nativeTts?.speak){try{await nativeTts.speak({text:lastVoiceAnswer,lang:'ar-SA',rate:0.92,pitch:1,volume:1});return}catch(error){console.warn('native-voice-output-failed',error)}}if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;utterance.onerror=()=>alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.');speechSynthesis.speak(utterance)}catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}}
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
@@ -581,12 +587,10 @@ async function askMazraatiAI(raw,context){
  try {
   let endpoint=String(window.MAZRAATI_AI_ENDPOINT||'').trim();
   if(!endpoint){try{endpoint=String(localStorage.getItem('mazraatiAiEndpoint')||'').trim()}catch{}}
-  if(!endpoint&&window.Capacitor?.isNativePlatform?.()){
-   endpoint=String(window.prompt('أدخل رابط خدمة المساعد الذكي المنشورة على الإنترنت')||'').trim();
-   if(endpoint){if(!/\/api\/voice$/.test(endpoint))endpoint=endpoint.replace(/\/+$/,'')+'/api/voice';try{localStorage.setItem('mazraatiAiEndpoint',endpoint)}catch{}}
-  }
+  const nativeApp=Boolean(window.Capacitor?.isNativePlatform?.());
+  if(!endpoint&&nativeApp){activateTab('settings');speakVoiceAnswer('افتح الإعدادات وأدخل رابط خدمة المساعد بعد نشرها. لا تضع مفتاح Gemini في التطبيق.');return}
   if(!endpoint)endpoint='/api/voice';
-  if(window.Capacitor?.isNativePlatform?.()&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
+  if(nativeApp&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
