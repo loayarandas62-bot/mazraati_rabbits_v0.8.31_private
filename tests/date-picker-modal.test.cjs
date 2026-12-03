@@ -19,3 +19,23 @@ test('date selection continues to dispatch input and change events to applicatio
   assert.match(app, /activeDateInput\.dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);
   assert.match(app, /activeDateInput\.dispatchEvent\(new Event\('change',\{bubbles:true\}\)\)/);
 });
+
+test('date fields allow manual entry in Arabic or English digits as well as the calendar', () => {
+  assert.match(app, /display\.type='text';display\.inputMode='numeric';display\.required=wasRequired/);
+  assert.doesNotMatch(app, /display\.readOnly=true/);
+  assert.match(app, /function commitArabicDateInput\(display,input\)/);
+  assert.match(app, /const date=normalizeDateInput\(raw\)/);
+  assert.match(app, /display\.addEventListener\('blur',\(\)=>commitArabicDateInput\(display,input\)\)/);
+  assert.match(app, /const opener=event\.target\.closest\('\.ar-date-open'\)/);
+});
+
+test('manual date entry validates real dates and preserves the ISO date for app logic', () => {
+  const start=app.indexOf('function commitArabicDateInput(display,input)');
+  const end=app.indexOf('// Date fields added dynamically',start);
+  const helper=app.slice(start,end);
+  assert.match(helper, /if\(!validDate\(date\)\)/);
+  assert.match(helper, /input\.value=date/);
+  assert.match(helper, /input\.min&&date<input\.min/);
+  assert.match(helper, /input\.max&&date>input\.max/);
+  assert.match(helper, /new Event\('change',\{bubbles:true\}\)/);
+});
