@@ -70,3 +70,27 @@ test('ordinary search matches one exact current or previous ID, not partial mult
   assert.match(app,/const rabbitMatches=q\?active\.filter\(r=>normalizeRabbitLookup\(r\.id\)===lookup\|\|\(r\.previousIds\|\|\[\]\)\.some/);
   assert.doesNotMatch(app,/String\(r\.name\|\|''\)\.toLocaleLowerCase\(\)\.includes\(q\)/);
 });
+
+test('serial display follows the latest assigned rabbit and includes archived records', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\\nfunction render()', start);
+  const context = { db: { rabbits: [
+    {id:'M998',createdAt:'2026-12-01T08:00:00.000Z'},
+    {id:'F1000',createdAt:'2026-12-02T08:00:00.000Z',archived:true},
+    {id:'M999',idAssignedAt:'2026-12-03T08:00:00.000Z',createdAt:'2026-11-30T08:00:00.000Z'}
+  ] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.latest=latestAssignedRabbitId;', context);
+  assert.equal(context.latest(context.db.rabbits), 'M999');
+});
+
+test('sequential IDs continue beyond 999 and never reuse archived or historical IDs', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\\nfunction render()', start);
+  const context = { db: { rabbits: [
+    {id:'M999',archived:true},
+    {id:'M1000',previousIds:['M1001']},
+    {id:'F004',previousIds:['M1002']}
+  ] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.next=nextSequentialId;', context);
+  assert.equal(context.next('M'), 'M1003');
+});
