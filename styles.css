@@ -73,3 +73,7 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#526b73,#78939a)!important;border:0!important;color:#fff!important}
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#3f6470,#5f8790)!important;border:0!important;color:#fff!important}
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) strong,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) strong{color:#fff!important}
+
+/* dev30: give archive and last-used sequence tiles distinct colors too. */
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#176b55,#269879)!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#8a4f16,#c88932)!important}
