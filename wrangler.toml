@@ -1,6 +1,6 @@
-name = "mazraati-rabbits-ai"
+name = "mazraati-gemini-ai"
 main = "cloudflare-worker.mjs"
-compatibility_date = "2026-12-02"
+compatibility_date = "2026-12-03"
 workers_dev = true
 
 [vars]
