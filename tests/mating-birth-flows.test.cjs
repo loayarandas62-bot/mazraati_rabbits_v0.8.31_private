@@ -49,6 +49,7 @@ test('mating rejects invalid, impossible, and future dates', () => {
 });
 
 test('mating rejects an invalid or archived selected male', () => {
+  assert.notEqual(matingValidation('F001', '', '2026-11-20', herd, []), '');
   assert.notEqual(matingValidation('F001', 'X001', '2026-11-20', herd, []), '');
   assert.notEqual(matingValidation('F001', 'M002', '2026-11-20', herd, []), '');
 });
