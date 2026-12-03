@@ -13,7 +13,7 @@ test('gender summary and mating selectors remain visible and correctly filtered'
   assert.match(html, /<span>الإناث<\/span><strong id="femaleCount">/);
   assert.match(html, /<span>الذكور<\/span><strong id="maleCount">/);
   assert.match(html, /<select id="matingFemale" required><\/select>/);
-  assert.match(html, /<select id="matingMale"><\/select>/);
+  assert.match(html, /<select id="matingMale" required><\/select>/);
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\)/);
@@ -38,12 +38,15 @@ test('female production comparison is displayed and sorted by births then kits',
 });
 
 test('dashboard summary cards are keyboard-accessible and open their matching details', () => {
-  assert.equal((html.match(/data-summary=/g)||[]).length, 4);
+  assert.equal((html.match(/data-summary=/g)||[]).length, 5);
   assert.match(html, /role="button" tabindex="0" data-summary="female"/);
   assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('click'/);
   assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('keydown'/);
   assert.match(app, /summaryFilter==='female'&&r\.sex==='أنثى'/);
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
+  assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
+  assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(r=>Boolean\(r\.litterId\)\)\.length/);
+  assert.match(app, /if\(kind==='kits'\)\{activateTab\('births'\);return\}/);
   assert.match(css, /\.summary-female\{background:linear-gradient/);
 });
 
