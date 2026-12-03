@@ -150,7 +150,7 @@ function render(){const active=activeRabbits();$('totalCount').textContent=activ
  const females=active.filter(r=>r.sex==='أنثى'),males=active.filter(r=>r.sex==='ذكر');
  $('matingFemale').innerHTML='<option value="">اختر الأم</option>'+females.map(r=>`<option value="${r.id}">${esc(r.id)}</option>`).join('');$('matingFemale').disabled=!females.length;
  $('matingMale').innerHTML='<option value="">اختر الذكر (اختياري)</option>'+(males.length?males.map(r=>`<option value="${r.id}">${esc(r.id)}</option>`).join(''):'<option value="__none" disabled>لا توجد ذكور مسجلة بعد</option>');$('matingMale').disabled=false;
- $('matingList').innerHTML=db.matings.length?db.matings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);const left=Math.ceil((new Date(m.due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">التزاوج: ${esc(formatDate(m.date))} · الولادة المتوقعة: ${esc(formatDate(m.due))} · الذكر: ${esc(male?.id||'غير محدد')}</div></div><div class="rabbit-actions"><span class="muted">${esc(m.outcome||(m.done?'تمت الولادة':'بانتظار الفحص'))}${!m.done&&m.outcome!=='لم يحدث حمل'?` · ${left>=0?`باقي ${left} يوم`:'تجاوز الموعد'}`:''}</span><button class="small-btn" data-mating-status="${m.id}">تحديث الحالة</button><button class="small-btn" data-edit-mating="${m.id}" ${m.done?'disabled':''}>تعديل التاريخ</button></div></article>`}).join(''):'<div class="empty">لا توجد سجلات تزاوج.</div>';
+ $('matingList').innerHTML=db.matings.length?db.matings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);const left=Math.ceil((new Date(m.due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">التزاوج: ${esc(formatDate(m.date))} · الولادة المتوقعة: ${esc(formatDate(m.due))} · الذكر: ${esc(male?.id||'غير محدد')}</div></div><div class="rabbit-actions"><span class="muted">${db.litters.some(l=>l.matingId===m.id||l.id===m.litterId)?`الولادة الفعلية: ${esc(formatDate(m.actualBirth||db.litters.find(l=>l.matingId===m.id||l.id===m.litterId)?.date))}`:`${left>=0?`باقي ${left} يوم`:'تجاوز الموعد'}`}</span><button class="small-btn" data-edit-mating="${m.id}">تعديل التاريخ</button></div></article>`}).join(''):'<div class="empty">لا توجد سجلات تزاوج.</div>';
  renderAlerts();renderArchive();renderBirths();renderFinance();renderCages();renderStats();if($('backupList'))renderBackups();}
 
 function renderCages(){
@@ -195,7 +195,7 @@ function renderBirths(){
  $('birthMating').innerHTML='<option value="">'+(eligible.length?'اختر سجل التزاوج / الأم':'لا توجد سجلات تزاوج متاحة بعد')+'</option>'+eligible.map(m=>{const f=db.rabbits.find(r=>r.id===m.female);return `<option value="${m.id}">${esc(f?.id||'أنثى')} · موعد متوقع ${esc(formatDate(m.due))}</option>`}).join('');
  $('birthMating').disabled=!eligible.length;
  $('birthSave').disabled=!eligible.length;
- $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>ولادة ${esc(f?.id||'أم غير موجودة')}</h3><div class="muted">${esc(formatDate(l.date))} · عدد الخلفة: ${l.count} · الصغار المسجلون: ${kits.length}</div></div><span class="muted">${kits.map(k=>esc(k.name)).join('، ')}</span><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل الولادة</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
+ $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>ولادة ${esc(f?.id||'أم غير موجودة')}</h3><div class="muted">${esc(formatDate(l.date))} · عدد الخلفة: ${l.count} · الصغار المسجلون: ${kits.length}</div></div><span class="muted">${kits.map(k=>esc(k.name)).join('، ')}</span><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-date-edit="${esc(l.id)}">تعديل تاريخ الولادة</button><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل عدد الخلفة</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
  const young=db.rabbits.filter(r=>isOffspringRecord(r)&&!r.archived).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));$('kitList').innerHTML=young.length?young.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father);return `<article class="rabbit-card"><div><h3>${esc(r.id)} · ${esc(r.sex)}</h3><div class="muted">${esc(formatDate(r.birth))} · الأم ${esc(mother?.id||'—')} · الأب ${esc(father?.id||'—')} · القفص ${esc(r.cage||'—')}</div></div><button class="small-btn" type="button" data-kit-edit="${esc(r.id)}">تحديد الجنس / تعديل السجل</button></article>`}).join(''):'<div class="empty">لا توجد خلفة صغيرة مسجلة.</div>';
 }
 function renderAlerts(){const items=[];db.matings.filter(m=>!m.done&&!m.seen).forEach(m=>{const f=db.rabbits.find(r=>r.id===m.female);items.push({id:m.id,title:`موعد ولادة متوقع: ${f?.name||'أنثى'}`,at:m.due,kind:'mating',seen:false})});db.reminders.filter(r=>!r.seen).forEach(r=>items.push({...r,kind:'reminder'}));$('alertList').innerHTML=items.length?items.map(a=>`<article class="rabbit-card"><div><h3>${esc(a.title)}</h3><div class="muted">${esc(formatDateTime(a.at))} ${a.seen?'· تمت المشاهدة':'· لم تتم المشاهدة'}</div></div><button class="small-btn" data-seen="${a.id}" data-kind="${a.kind}">اطلعت</button></article>`).join(''):'<div class="empty">لا توجد تنبيهات غير مؤكدة حالياً.</div>'}
@@ -250,40 +250,85 @@ $('seedDemoBtn').onclick=async()=>{
   if(save())alert('تم تحميل 50 أرنباً تجريبياً بنجاح. البيانات تشمل 10 ذكور و10 إناث و30 مولوداً مجهول الجنس بمعرّفات B، و10 أقفاص، وسجلات تزاوج وحمل وولادات ومصاريف ومبيعات.');
  }catch(error){alert('تعذر تحميل البيانات التجريبية أو التحقق منها. لم تُستبدل سجلات المزرعة.');}
 };
-$('matingDate').value=today();$('matingForm').onsubmit=e=>{e.preventDefault();const female=$('matingFemale').value,male=$('matingMale').value,date=$('matingDate').value,error=matingValidation(female,male,date,db.rabbits,db.matings);if(error){alert(error);return}db.matings.push({id:uid(),female,male,date,due:dateAdd(date,30),done:false,outcome:'بانتظار الفحص',history:[]});if(save())alert('تم حفظ التزاوج وحساب موعد الولادة المتوقع.')};
-$('matingList').onclick=e=>{const statusBtn=e.target.closest('[data-mating-status]');if(statusBtn){const item=db.matings.find(x=>x.id===statusBtn.dataset.matingStatus);if(!item)return;const choice=prompt('اكتب حالة التزاوج كما هي: بانتظار الفحص / حامل / لم يحدث حمل',item.outcome||'بانتظار الفحص');if(choice===null)return;const allowed=['بانتظار الفحص','حامل','لم يحدث حمل'];if(!allowed.includes(choice.trim())){alert('الحالة غير صحيحة. اختر: بانتظار الفحص أو حامل أو لم يحدث حمل.');return}item.outcome=choice.trim();if(item.outcome==='لم يحدث حمل'){item.done=true;item.seen=true}else{item.done=false;item.seen=false}save();return}const b=e.target.closest('[data-edit-mating]');if(!b)return;const m=db.matings.find(x=>x.id===b.dataset.editMating);if(!m||m.done)return;const entered=prompt('أدخل تاريخ التزاوج الجديد بصيغة YYYY-MM-DD',m.date);if(entered===null)return;const next=normalizeDateInput(entered);if(next===m.date)return;if(!validDate(next)||next>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return}try{const due=dateAdd(next,30);m.history||=[];m.history.push({date:m.date,due:m.due,changedAt:today()});m.date=next;m.due=due;m.seen=false;if(save())alert('تم تعديل التزاوج وإعادة حساب موعد الولادة.');}catch{alert('التاريخ غير صالح.')}};
+$('matingDate').value=today();$('matingForm').onsubmit=e=>{e.preventDefault();const female=$('matingFemale').value,male=$('matingMale').value,date=$('matingDate').value,error=matingValidation(female,male,date,db.rabbits,db.matings);if(error){alert(error);return}db.matings.push({id:uid(),female,male,date,due:dateAdd(date,30),done:false,history:[]});if(save())alert('تم حفظ التزاوج وحساب موعد الولادة المتوقع.')};
+$('matingList').onclick=e=>{const b=e.target.closest('[data-edit-mating]');if(!b)return;const m=db.matings.find(x=>x.id===b.dataset.editMating);if(m)openMatingDateEditor(m.id)};
 $('kitList').addEventListener('click',e=>{const b=e.target.closest('[data-kit-edit]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.kitEdit);if(rabbit)openRabbit(rabbit)}});
-$('litterList').addEventListener('click',e=>{
- const edit=e.target.closest('[data-litter-edit]');
- if(!edit)return;
- const l=db.litters.find(x=>x.id===edit.dataset.litterEdit);
- if(!l)return;
+let dateEditTarget=null;
+function openDateEditor(target){
+ dateEditTarget=target;
+ const isBirth=target.type==='birth';
+ $('dateEditTitle').textContent=isBirth?'تعديل تاريخ الولادة الفعلي':'تعديل تاريخ التزاوج';
+ $('dateEditLabelText').textContent=isBirth?'تاريخ الولادة الفعلي':'تاريخ التزاوج';
+ $('dateEditInput').value=target.date||today();
+ showAppDialog($('dateEditDialog'));
+}
+function openMatingDateEditor(matingId){
+ const m=db.matings.find(x=>x.id===matingId);if(!m)return;
+ const l=db.litters.find(x=>x.matingId===m.id||x.id===m.litterId);
+ openDateEditor(l?{type:'birth',matingId:m.id,litterId:l.id,date:m.actualBirth||l.date}:{type:'mating',matingId:m.id,date:m.date});
+}
+function openLitterDateEditor(litterId){
+ const l=db.litters.find(x=>x.id===litterId);if(!l)return;
+ const m=db.matings.find(x=>x.id===l.matingId||x.litterId===l.id);
+ if(!m){alert('لم أجد سجل التزاوج المرتبط؛ لم يتم تعديل التاريخ.');return;}
+ openDateEditor({type:'birth',matingId:m.id,litterId:l.id,date:m.actualBirth||l.date});
+}
+function applyLitterBirthDate(l,date){
  const mating=db.matings.find(m=>m.id===l.matingId||m.litterId===l.id);
- const entered=prompt('تاريخ الولادة الجديد (YYYY-MM-DD):',l.date);
- if(entered===null)return;
- const date=normalizeDateInput(entered);
- const countText=prompt('عدد الخلفة:',String(l.count));
- if(countText===null)return;
- const count=Number(countText);
- if(!validDate(date)||date>today()||(mating&&date<mating.date)||!Number.isInteger(count)||count<1||count>30){alert('التاريخ أو العدد غير صحيح؛ لم يتم التعديل.');return;}
- const kits=db.rabbits.filter(r=>r.litterId===l.id);
- if(count<kits.length){alert(`لا يمكن تخفيض العدد إلى ${count}؛ يوجد بالفعل ${kits.length} سجلاً فردياً للصغار. لم تُحذف أي أرانب.`);return;}
- const oldDate=l.date,oldCount=l.count;
- const mother=db.rabbits.find(r=>r.id===l.mother);
- for(let i=kits.length;i<count;i++){
-  const kitId=nextKitId();
-  db.rabbits.push({id:kitId,name:kitId,sex:'غير محدد',status:'سليم',breed:mother?.breed||'',cage:mother?.cage||'',birth:date,notes:'مولود جديد',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId:l.id,parentIds:{mother:l.mother,father:l.father},weaningDate:null});
- }
- l.date=date;l.count=count;
+ if(!mating){alert('سجل التزاوج المرتبط غير موجود؛ لم يتم تعديل التاريخ.');return false;}
+ if(!validDate(date)||date>today()||date<mating.date){alert('تاريخ الولادة يجب أن يكون صحيحاً بين تاريخ التزاوج واليوم.');return false;}
+ const oldDate=l.date,oldCount=l.count,mother=db.rabbits.find(r=>r.id===l.mother);
+ l.date=date;
+ db.rabbits.filter(r=>r.litterId===l.id).forEach(r=>r.birth=date);
+ mating.actualBirth=date;mating.done=true;mating.litterId=l.id;mating.outcome='تمت الولادة';
  if(mother){
   mother.birthHistory||=[];
   const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(oldCount));
-  if(h){h.date=date;h.count=count;h.litterId=l.id}else mother.birthHistory.push({date,count,litterId:l.id});
+  if(h){h.date=date;h.count=oldCount;h.litterId=l.id}else mother.birthHistory.push({date,count:oldCount,litterId:l.id});
   mother.lastBirth=(mother.birthHistory||[]).map(x=>x.date).filter(validDate).sort().at(-1)||null;
  }
- db.rabbits.filter(r=>r.litterId===l.id).forEach(r=>r.birth=date);
- if(mating){mating.actualBirth=date;mating.done=true;mating.outcome='تمت الولادة';mating.litterId=l.id;}
- save();
+ return true;
+}
+$('dateEditForm').onsubmit=e=>{
+ e.preventDefault();
+ const target=dateEditTarget,date=normalizeDateInput($('dateEditInput').value);
+ if(!target){alert('لم يتم تحديد السجل المطلوب تعديله.');return;}
+ if(!validDate(date)||date>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return;}
+ if(target.type==='mating'){
+  const m=db.matings.find(x=>x.id===target.matingId);if(!m)return;
+  if(date===m.date){closeAppDialog($('dateEditDialog'));dateEditTarget=null;return;}
+  try{const due=dateAdd(date,30);m.history||=[];m.history.push({date:m.date,due:m.due,changedAt:today()});m.date=date;m.due=due;m.seen=false;}
+  catch{alert('تاريخ التزاوج غير صالح.');return;}
+ }else{
+  const l=db.litters.find(x=>x.id===target.litterId);if(!l)return;
+  if(!applyLitterBirthDate(l,date))return;
+ }
+ if(save()){closeAppDialog($('dateEditDialog'));dateEditTarget=null;}
+};
+$('closeDateEdit').onclick=()=>{closeAppDialog($('dateEditDialog'));dateEditTarget=null};
+$('matingList').onclick=e=>{const b=e.target.closest('[data-edit-mating]');if(!b)return;const m=db.matings.find(x=>x.id===b.dataset.editMating);if(m)openMatingDateEditor(m.id)};
+$('litterList').addEventListener('click',e=>{
+ const dateEdit=e.target.closest('[data-litter-date-edit]');
+ if(dateEdit){openLitterDateEditor(dateEdit.dataset.litterDateEdit);return;}
+ const edit=e.target.closest('[data-litter-edit]');
+ if(!edit)return;
+ const l=db.litters.find(x=>x.id===edit.dataset.litterEdit);if(!l)return;
+ const countText=prompt('عدد الخلفة الجديد:',String(l.count));if(countText===null)return;
+ const count=Number(countText),kits=db.rabbits.filter(r=>r.litterId===l.id);
+ if(!Number.isInteger(count)||count<1||count>30){alert('عدد الخلفة يجب أن يكون من 1 إلى 30. لم يتم التعديل.');return;}
+ if(count<kits.length){alert(`لا يمكن تخفيض العدد إلى ${count}؛ يوجد بالفعل ${kits.length} سجلاً فردياً للصغار. لم تُحذف أي أرانب.`);return;}
+ const oldDate=l.date,oldCount=l.count,mother=db.rabbits.find(r=>r.id===l.mother);
+ for(let i=kits.length;i<count;i++){
+  const kitId=nextKitId();
+  db.rabbits.push({id:kitId,name:kitId,sex:'غير محدد',status:'سليم',breed:mother?.breed||'',cage:mother?.cage||'',birth:l.date,notes:'مولود جديد',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId:l.id,parentIds:{mother:l.mother,father:l.father},weaningDate:null});
+ }
+ l.count=count;
+ if(mother){
+  mother.birthHistory||=[];
+  const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(oldCount));
+  if(h){h.count=count;h.litterId=l.id}else mother.birthHistory.push({date:l.date,count,litterId:l.id});
+ }
+ if(save())alert('تم تحديث عدد الخلفة مع الحفاظ على سجلات الصغار الموجودة.');
 });
 $('birthDate').value=today();$('financeDate').value=today();
 $('birthForm').onsubmit=e=>{e.preventDefault();const mating=db.matings.find(m=>m.id===$('birthMating').value);if(!mating||mating.done||db.litters.some(l=>l.matingId===mating.id||l.id===mating.litterId)){alert('سجل التزاوج غير متاح أو سبق تسجيل ولادته؛ لم يُنشأ سجل مكرر.');renderBirths();return}const date=$('birthDate').value,count=Number($('birthCount').value);if(!validDate(date)||date>today()||date<mating.date||!Number.isInteger(count)||count<1||count>30){alert('أدخل تاريخ ولادة صحيحاً بين تاريخ التزاوج واليوم، وعدداً صحيحاً من 1 إلى 30.');return}const mother=db.rabbits.find(r=>r.id===mating.female),father=mating.male?db.rabbits.find(r=>r.id===mating.male):null;if(!mother||mother.archived||mother.sex!=='أنثى'||!mating.male||!father||father.archived||father.sex!=='ذكر'){alert('يجب ربط الولادة بأم نشطة وأب ذكر نشط؛ لم تُسجل الولادة.');return}const litterId=uid();const litter={id:litterId,matingId:mating.id,mother:mating.female,father:mating.male,date,count};db.litters.push(litter);for(let i=1;i<=count;i++){const kitId=nextKitId();db.rabbits.push({id:kitId,name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage:mother.cage||'',birth:date,notes:'مولود جديد',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mating.female,father:mating.male},weaningDate:null})}mating.done=true;mating.outcome='تمت الولادة';mating.actualBirth=date;mating.litterId=litterId;mother.birthHistory ||= [];mother.birthHistory.push({date,count,litterId});mother.lastBirth=date;if(!save())return;alert(`تم تسجيل الولادة وإنشاء ${count} سجلاً فردياً للصغار.`);$('birthForm').reset();$('birthDate').value=today()};
