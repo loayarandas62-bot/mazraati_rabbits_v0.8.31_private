@@ -737,9 +737,12 @@ function renderArabicDatePicker(){
  // A native modal dialog makes the rest of document.body inert. Keep the picker
  // inside the same dialog as its date input so Android WebView can receive taps.
  const host=activeDateInput.closest('dialog')||document.body;
+ const inDialog=host instanceof HTMLDialogElement;
+ panel.classList.toggle('ar-date-in-dialog',inDialog);
  if(panel.parentElement!==host)host.appendChild(panel);
  panel.innerHTML='<div class="ar-date-head"><button type="button" data-date-nav="-1" aria-label="الشهر السابق">‹</button><strong>'+AR_MONTHS[month-1]+' '+year+'</strong><button type="button" data-date-nav="1" aria-label="الشهر التالي">›</button><button type="button" data-date-close class="ar-date-close">×</button></div><div class="ar-date-grid">'+cells+'</div><div class="ar-date-foot"><button type="button" data-date-clear>مسح التاريخ</button><button type="button" data-date-today>اليوم</button></div>';
  panel.hidden=false;
+ if(inDialog)panel.scrollIntoView({block:'nearest',behavior:'auto'});
 }
 function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
 // Closing a form dialog must also dismiss its calendar and release the input reference.
