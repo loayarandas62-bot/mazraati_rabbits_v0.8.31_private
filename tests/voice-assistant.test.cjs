@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v77`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v78`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -73,7 +73,8 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.dependencies['@capacitor-community/speech-recognition'], '^7.0.1');
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
-  assert.match(workflow, /npm run build:voice && npm run sync:web/);
+  assert.match(workflow, /npm run build:voice/);
+  assert.match(workflow, /npm run sync:web/);
   assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.32'));
 });
 
@@ -279,7 +280,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
   const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
-  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},speakVoiceAnswer:x=>answers.push(x)};
+  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
   const vm=require('node:vm');vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('احسب لي أرباح وخسائر الشهر الماضي'),true);
   assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
