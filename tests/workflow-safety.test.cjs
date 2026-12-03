@@ -121,3 +121,13 @@ test('backup import reads files with File.text and falls back to FileReader for 
   assert.equal(await sandbox.readBackupFile({ text: async () => '{"rabbits":[]}' }), '{"rabbits":[]}');
   assert.equal(await sandbox.readBackupFile({ mockText: '{"matings":[]}' }), '{"matings":[]}');
 });
+
+
+test('main summary shows archived rabbits separately and the latest used identifier including archived records', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /id="archivedCount"/);
+  assert.match(html, /id="lastUsedId"/);
+  assert.match(app, /\$\('archivedCount'\)\.textContent=db\.rabbits\.filter\(r=>r\.archived\)\.length/);
+  assert.match(app, /const lastUsed=\[\.\.\.db\.rabbits\]\.sort/);
+  assert.match(app, /\$\('lastUsedId'\)\.textContent=lastUsed\?\.id\|\|'—'/);
+});
