@@ -144,7 +144,7 @@ const nextKitId=()=>{let n=latestUsedSerial()+1,id='';do{id='B'+n++}while(idWasU
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
- const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\\d+)$/i.exec(String(id||''))).filter(Boolean);
+ const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\d+)$/i.exec(String(id||''))).filter(Boolean);
  const serial=Math.max(rabbits.length,...serials.map(m=>Number(m[2])),0);
  if(!serial)return '—';
  const latest=rabbits.slice().sort((a,b)=>String(b.idAssignedAt||b.createdAt||'').localeCompare(String(a.idAssignedAt||a.createdAt||'')))[0]||rabbits[rabbits.length-1];
