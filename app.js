@@ -264,7 +264,7 @@ $('litterList').addEventListener('click',e=>{
  if(!validDate(date)||date>today()||(mating&&date<mating.date)||!Number.isInteger(count)||count<1||count>30){alert('التاريخ أو العدد غير صحيح؛ لم يتم التعديل.');return;}
  const kits=db.rabbits.filter(r=>r.litterId===l.id);
  if(count<kits.length){alert(`لا يمكن تخفيض العدد إلى ${count}؛ يوجد بالفعل ${kits.length} سجلاً فردياً للصغار. لم تُحذف أي أرانب.`);return;}
- const oldDate=l.date;
+ const oldDate=l.date,oldCount=l.count;
  const mother=db.rabbits.find(r=>r.id===l.mother);
  for(let i=kits.length;i<count;i++){
   const kitId=nextKitId();
@@ -273,7 +273,7 @@ $('litterList').addEventListener('click',e=>{
  l.date=date;l.count=count;
  if(mother){
   mother.birthHistory||=[];
-  const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(l.count));
+  const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(oldCount));
   if(h){h.date=date;h.count=count;h.litterId=l.id}else mother.birthHistory.push({date,count,litterId:l.id});
   mother.lastBirth=(mother.birthHistory||[]).map(x=>x.date).filter(validDate).sort().at(-1)||null;
  }
