@@ -58,7 +58,7 @@ test('finance tab button opens the finance panel and is wired to tab navigation'
  assert.match(html,/<button class="tab" data-tab="finance">المال والإنتاج<\/button>/);
  assert.match(html,/<section id="financePanel" class="panel hidden">/);
  assert.match(app,/document\.querySelectorAll\('\.tab'\)\.forEach\(b=>b\.onclick=\(\)=>activateTab\(b\.dataset\.tab\)\)/);
- assert.match(app,/function activateTab\(name\)[\s\S]*?getElementById\(String\(name\)\+'Panel'\)[\s\S]*?panel!==target/);
+ assert.match(html,/<section id="homePanel" class="summary-grid"/);\n assert.match(app,/function activateTab\(name\)[\s\S]*?const isHome=String\(name\)==='home'[\s\S]*?panel!==target/);
 });
 
 
@@ -82,4 +82,13 @@ test('sale requires one or more active rabbit IDs and archives every linked rabb
 test('sales accept any active rabbit identifier including unknown-sex kits, without sex filtering',()=>{
  assert.match(app,/ids\.map\(findRabbitByInputId\)/);
  assert.doesNotMatch(app,/sex===.*بيع/);
+});
+
+
+test('finance edits use one combined form instead of sequential prompts',()=>{
+ assert.match(app,/function editFinanceRecord\(item,kind\)[\s\S]*?showAppDialog\(\$\('financeEditDialog'\)\)/);
+ assert.match(app,/\$\('financeEditForm'\)\.onsubmit=/);
+ assert.match(app,/\$\('financeEditDate'\)\.value/);
+ assert.match(fs.readFileSync('index.html','utf8'),/id="financeEditDialog"/);
+ assert.doesNotMatch(app,/prompt\('البند:'/);
 });
