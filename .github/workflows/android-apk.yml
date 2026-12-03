@@ -2,16 +2,6 @@ name: Build and verify Mazraati Rabbits dev32 Android APK (stable signing)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/stable-android-signing-dev29]
-    paths:
-      - 'app.js'
-      - 'index.html'
-      - 'package.json'
-      - 'sw.js'
-      - 'tests/**'
-      - 'package-lock.json'
-      - '.github/workflows/package-dev32-stable-apk.yml'
 
 permissions:
   contents: read
