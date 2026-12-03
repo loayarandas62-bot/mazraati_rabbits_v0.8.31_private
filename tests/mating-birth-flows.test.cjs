@@ -150,3 +150,11 @@ test('latest assigned rabbit identifier follows ID assignment time, including a 
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
+
+test('birth registration requires a valid active father and never creates an unlinked litter', () => {
+  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+  const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
+  const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
+  const voiceHandler = app.slice(start, end);
+  assert.match(voiceHandler, /if\(!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+});
