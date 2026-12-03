@@ -77,3 +77,8 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 /* dev30: give archive and last-used sequence tiles distinct colors too. */
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#176b55,#269879)!important}
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#8a4f16,#c88932)!important}
+
+/* Clear section exit control and settings URL field. */
+.panel-close{display:block;width:100%;margin:18px 0 2px;padding:12px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation}
+.panel-close:active{transform:scale(.99)}
+#aiEndpointInput{direction:ltr;text-align:left;font-size:13px}
