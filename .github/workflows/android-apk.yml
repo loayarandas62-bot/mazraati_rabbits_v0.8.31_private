@@ -131,7 +131,7 @@ jobs:
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
-          grep -q "const target=document.getElementById(String(name)+'Panel')" "$BASE/app.js"
+          grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q "closeButton.className='panel-close'" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
