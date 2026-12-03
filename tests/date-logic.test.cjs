@@ -57,10 +57,10 @@ assert.match(matingValidation('', 'm1', today(), rabbitsForMating, []), /اخت�
 assert.match(matingValidation('m1', '', today(), rabbitsForMating, []), /اختر أنثى/);
 assert.match(matingValidation('f2', '', today(), rabbitsForMating, []), /اختر أنثى/);
 assert.match(matingValidation('f1', 'x1', today(), rabbitsForMating, []), /الذكر المختار/);
-assert.match(matingValidation('f1', '', '2026-02-30', rabbitsForMating, []), /تاريخ التزاوج/);
-assert.match(matingValidation('f1', '', '2999-01-01', rabbitsForMating, []), /تاريخ التزاوج/);
-assert.match(matingValidation('f1', '', today(), rabbitsForMating, [{ female: 'f1', done: false }]), /تزاوج غير منتهٍ/);
-assert.equal(matingValidation('f1', '', today(), rabbitsForMating, [{ female: 'f1', done: true }]), '');
+assert.match(matingValidation('f1', 'm1', '2026-02-30', rabbitsForMating, []), /تاريخ التزاوج/);
+assert.match(matingValidation('f1', 'm1', '2999-01-01', rabbitsForMating, []), /تاريخ التزاوج/);
+assert.match(matingValidation('f1', 'm1', today(), rabbitsForMating, [{ female: 'f1', done: false }]), /تزاوج غير منتهٍ/);
+assert.equal(matingValidation('f1', 'm1', today(), rabbitsForMating, [{ female: 'f1', done: true }]), '');
 assert.throws(() => dateAdd('2026-02-30', 30));
 assert.throws(() => normalizeImported({}), 'empty object must not be accepted as a backup');
 assert.throws(() => normalizeImported({rabbits:[],matings:[{id:'m1',female:'missing',date:today(),due:dateAdd(today(),30),done:false}]}), 'mating cannot reference a missing female');
