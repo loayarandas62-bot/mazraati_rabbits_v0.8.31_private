@@ -82,3 +82,7 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .panel-close{display:block;width:100%;margin:18px 0 2px;padding:12px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation}
 .panel-close:active{transform:scale(.99)}
 #aiEndpointInput{direction:ltr;text-align:left;font-size:13px}
+
+/* dev34: keep every top-bar control visible on narrow Android screens. */
+.topbar{flex-wrap:wrap;gap:12px}.topbar-actions{width:100%;justify-content:space-between;gap:8px}.topbar-actions .voice-btn{flex:1;justify-content:center;min-width:0}.topbar-actions .icon-btn{flex:0 0 44px;min-width:44px;padding:10px 8px}
+@media(min-width:600px){.topbar{flex-wrap:nowrap}.topbar-actions{width:auto;justify-content:flex-end}.topbar-actions .voice-btn{flex:initial}}
