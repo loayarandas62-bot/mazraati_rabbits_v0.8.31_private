@@ -290,6 +290,7 @@ function editFinanceRecord(item,kind){
   nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(rabbit){rabbit.purchaseDate=d;rabbit.purchaseFinanceId=item.id}});
   item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='شراء أرانب: '+nextIds.join('، ');
  }
+ if(!isSale&&!isPurchase)item.item=name.trim();
  Object.assign(item,{item:item.item||name.trim(),amount:n,date:d,notes:notes.trim()});
  save();
 }
