@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev32 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev33 Android APK (stable signing)
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev32-stable-apk-${{ github.ref }}
+  group: mazraati-dev33-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,10 +34,10 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev32 source and persistent signing key
+      - name: Verify dev33 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.32'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.33'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -58,9 +58,12 @@ jobs:
           if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
-          if (!html.includes('0.8.32-dev.32')) throw new Error('HTML asset version is stale');
-          if (!sw.includes('v79')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev32 date synchronization, global sequence display, and cache refresh.');
+          if (!html.includes('0.8.32-dev.33')) throw new Error('HTML asset version is stale');
+          if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
+          if (!app.includes("$('settingsQuickBtn').onclick=()=>activateTab('settings')")) throw new Error('Quick settings button is not wired');
+          if (!app.includes("closeButton.className='panel-close'")) throw new Error('Section close controls are missing');
+          if (!sw.includes('v80')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev33 date synchronization, global sequence display, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -106,24 +109,26 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev32-check
-          unzip -q "$APK" -d /tmp/mazraati-dev32-check
-          BASE=/tmp/mazraati-dev32-check/assets/public
-          grep -q '0.8.32-dev.32' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev33-check
+          unzip -q "$APK" -d /tmp/mazraati-dev33-check
+          BASE=/tmp/mazraati-dev33-check/assets/public
+          grep -q '0.8.32-dev.33' "$BASE/index.html"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
           grep -q 'const latestAssignedRabbitId' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
+          grep -q "closeButton.className='panel-close'" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-dev32-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev32-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev32-cert.txt
+          test -s /tmp/mazraati-dev33-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev33-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev33-cert.txt
 
-      - name: Upload stable-signed dev32 APK
+      - name: Upload stable-signed dev33 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.32-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.33-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
