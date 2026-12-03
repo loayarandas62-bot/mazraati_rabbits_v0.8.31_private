@@ -380,3 +380,43 @@ test('dashboard navigation remains available without optional section X controls
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(html, /لا تضع مفتاح Gemini السري في التطبيق/);
 });
+
+
+test('native Android speaker sends Arabic text to the Capacitor text-to-speech plugin', async () => {
+  const vm = require('node:vm');
+  const calls = [];
+  const context = {
+    window: { MazraatiTextToSpeech: { speak: async options => { calls.push(options); } } },
+    console
+  };
+  vm.createContext(context);
+  const start = app.indexOf("let lastVoiceAnswer='';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  assert.ok(start >= 0 && end > start, 'voice output implementation is present');
+  vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
+  await context.speak('عدد الإناث ثلاثة');
+  assert.equal(context.last(), 'عدد الإناث ثلاثة');
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.92, pitch: 1, volume: 1 });
+});
+
+test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
+  const vm = require('node:vm');
+  const spoken = [];
+  class Utterance { constructor(text) { this.text = text; } }
+  const context = {
+    window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } } },
+    speechSynthesis: { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) },
+    SpeechSynthesisUtterance: Utterance,
+    console,
+    alert: message => { throw new Error(message); }
+  };
+  vm.createContext(context);
+  const start = app.indexOf("let lastVoiceAnswer='';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
+  await context.speak('تم تسجيل الولادة');
+  assert.equal(spoken.length, 1);
+  assert.equal(spoken[0].text, 'تم تسجيل الولادة');
+  assert.equal(spoken[0].lang, 'ar-SA');
+});
