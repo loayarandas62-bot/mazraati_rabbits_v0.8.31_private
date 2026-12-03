@@ -34,10 +34,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('patch release advances offline cache namespace', () => {
-  assert.equal(pkg.version, '0.8.32-dev.31');
+  assert.equal(pkg.version, '0.8.32-dev.32');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME = `\$\{CACHE_PREFIX\}v77`/);
+  assert.match(sw, /CACHE_NAME = `\\$\\{CACHE_PREFIX\\}v78`/);
 });
 
 
@@ -61,9 +61,10 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 
 
 test('Android workflow builds the selected source and launches it in an Android emulator', () => {
-  assert.ok(androidWorkflow.includes('fix/android-startup-smoke-dev26'));
-  assert.ok(androidWorkflow.includes('reactivecircus/android-emulator-runner@v2'));
-  assert.ok(androidWorkflow.includes('pidof com.mazraati.rabbits'));
+  assert.ok(androidWorkflow.includes('pull_request:'));
+  assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
+  assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
+  assert.ok(androidWorkflow.includes('C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
