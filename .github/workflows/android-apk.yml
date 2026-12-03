@@ -2,6 +2,8 @@ name: Build and verify Mazraati Rabbits dev33 Android APK (stable signing)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/settings-button-close-dev33]
 
 permissions:
   contents: read
