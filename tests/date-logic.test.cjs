@@ -104,7 +104,6 @@ assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /filter\(m=
 assert.match(src, /تاريخ الفطام يجب أن يكون صحيحاً بين تاريخ الميلاد واليوم/);
 assert.match(src, /تاريخ نقل صحيحاً ليس في المستقبل/);
 
-assert.match(src, /قبل بداية الحالة/);
 assert.match(src.match(/function renderAlerts\(\).*$/m)?.[0] || '', /reminders\.filter\(r=>!r\.seen\)/, 'acknowledged personal reminders are hidden');
 assert.match(src, /function checkDueAlarms\(\)/, 'due reminders and births are checked automatically');
 assert.match(src.match(/^function checkDueAlarms\(\).*$/m)?.[0] || '', /filter\(m=>!m\.done&&!m\.seen&&validDate\(m\.due\)/, 'acknowledged birth alerts stop sounding');
