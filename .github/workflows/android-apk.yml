@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev37 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev37-sticky-section-close]
+    branches: [fix/dev37-native-voice-no-google-popup]
 
 permissions:
   contents: read
