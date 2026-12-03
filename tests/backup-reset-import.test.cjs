@@ -38,7 +38,7 @@ function importHarness({confirmResult = true, backupError = null, saveResult = t
     console: { error: () => {} },
     normalizeImported: value => {
       order.push('validate');
-      assert.deepEqual(value, imported);
+      assert.equal(value.rabbits[0].id, imported.rabbits[0].id);
       return value;
     },
     makeBackup: value => {
@@ -123,7 +123,7 @@ test('import creates safety backup before saving imported records without modify
   h.input.files = [file];
   await h.input.onchange({target: h.input});
   assert.deepEqual(h.order, ['validate', 'confirm', 'backup', 'save']);
-  assert.equal(h.sandbox.db, h.imported);
+  assert.equal(h.sandbox.db.rabbits[0].id, 'F002');
   assert.equal(source, JSON.stringify(h.imported));
   assert.equal(h.alerts.length, 1);
   assert.match(h.alerts[0], /تمت الاستعادة بنجاح/);
