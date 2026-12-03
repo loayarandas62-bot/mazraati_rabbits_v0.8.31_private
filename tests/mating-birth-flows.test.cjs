@@ -142,7 +142,7 @@ test('editing litter count never deletes existing kit records', () => {
 test('birth and mating sections are included in the app tab navigation', () => {
   assert.match(html, /data-tab="mating"/);
   assert.match(html, /data-tab="births"/);
-  assert.match(app, /'mating','births'/);
+  assert.match(app, /function activateTab\(name\)[\s\S]*?getElementById\(String\(name\)\+'Panel'\)/);
 });
 
 test('latest serial display uses the highest global number across all rabbit types', () => {
