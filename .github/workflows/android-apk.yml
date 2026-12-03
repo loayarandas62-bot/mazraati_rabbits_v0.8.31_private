@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev39 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev39-arabic-voice-stability]
+    branches: [fix/dev39-native-recognizer-reuse]
 
 permissions:
   contents: read
@@ -99,7 +99,7 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 38", s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 39", s, count=1)
           s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.39"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
