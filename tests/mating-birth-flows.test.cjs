@@ -69,10 +69,11 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
   assert.throws(() => dateAdd('2026-02-30', 30));
 });
 
-test('mating form saves female, male, date, expected date, and pending status', () => {
+test('mating form saves the parents and dates without a user-facing status workflow', () => {
   const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
-  assert.match(handler, /female,male,date,due:dateAdd\(date,30\),done:false,outcome:'بانتظار الفحص'/);
+  assert.match(handler, /female,male,date,due:dateAdd\(date,30\),done:false,history:\[\]/);
+  assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
   assert.match(html, /id="matingFemale"/);
   assert.match(html, /id="matingMale"/);
   assert.match(html, /id="matingDate"/);
@@ -117,15 +118,24 @@ test('birth screen lists pending matings and displays litter and parent links', 
   assert.match(render, /data-kit-edit/);
 });
 
-test('editing a litter preserves existing individual kit records and updates linked birth data', () => {
+test('actual birth date editor synchronizes the litter, mating record, mother history, and individual kits', () => {
+  assert.match(html, /id="dateEditDialog"/);
+  assert.match(app, /data-litter-date-edit/);
+  assert.match(app, /function openMatingDateEditor\(matingId\)/);
+  assert.match(app, /function applyLitterBirthDate\(l,date\)/);
+  assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
+  assert.match(app, /mating\.actualBirth=date;mating\.done=true/);
+  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
+  assert.match(app, /تعديل تاريخ الولادة الفعلي/);
+});
+
+test('editing litter count never deletes existing kit records', () => {
   const start=app.indexOf("$('litterList').addEventListener('click'");
   const end=app.indexOf("$('birthDate').value",start);
   const handler=app.slice(start,end);
   assert.match(handler, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
   assert.match(handler, /count<kits\.length/);
   assert.match(handler, /for\(let i=kits\.length;i<count;i\+\+\)/);
-  assert.match(handler, /r=>r\.birth=date/);
-  assert.match(handler, /mating\.actualBirth=date/);
   assert.doesNotMatch(handler, /delete r\.litterId/);
 });
 
