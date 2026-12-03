@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits Android APK
-# dev25 retry after package-version correction
+# dev25 retry after cache-test correction
 
 on:
   workflow_dispatch:
