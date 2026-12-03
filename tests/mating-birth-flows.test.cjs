@@ -177,7 +177,9 @@ test('rabbit birth date accepts ISO and Arabic/localized calendar input on add a
   assert.ok(helper, 'date input normalizer must exist');
   const context = {};
   vm.createContext(context);
-  vm.runInContext(helper + ';this.normalize=normalizeDateInput', context);
+  const validDateHelper = app.match(/^const validDate=.*;$/m)?.[0];
+  assert.ok(validDateHelper, 'date validator must exist');
+  vm.runInContext(validDateHelper + '\\n' + helper + ';this.normalize=normalizeDateInput', context);
   assert.equal(context.normalize('2026-12-03'), '2026-12-03');
   assert.equal(context.normalize('03/12/2026'), '2026-12-03');
   assert.equal(context.normalize('٠٣/١٢/٢٠٢٦'), '2026-12-03');
