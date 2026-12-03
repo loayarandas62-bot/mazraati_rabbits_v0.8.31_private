@@ -18,8 +18,9 @@ test('reset cancellation leaves current records untouched', () => {
   let cleared = false;
   let saved = false;
   const alerts = [];
+  const button = {};
   const sandbox = {
-    $: () => ({ onclick: null }),
+    $: () => button,
     confirm: () => false,
     makeBackup: () => { backedUp = true; },
     db: { rabbits: [{ id: 'M001' }] },
@@ -28,7 +29,7 @@ test('reset cancellation leaves current records untouched', () => {
     alert: message => alerts.push(message)
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
-  sandbox.$('resetDataBtn').onclick();
+  button.onclick();
   assert.equal(backedUp, false);
   assert.equal(cleared, false);
   assert.equal(saved, false);
@@ -38,8 +39,9 @@ test('reset cancellation leaves current records untouched', () => {
 
 test('reset creates a safety backup before clearing and saving', () => {
   const order = [];
+  const button = {};
   const sandbox = {
-    $: () => ({ onclick: null }),
+    $: () => button,
     confirm: () => true,
     makeBackup: () => order.push('backup'),
     db: { rabbits: [{ id: 'M001' }] },
@@ -48,7 +50,7 @@ test('reset creates a safety backup before clearing and saving', () => {
     alert: message => order.push('alert')
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
-  sandbox.$('resetDataBtn').onclick();
+  button.onclick();
   assert.deepEqual(order, ['backup', 'fresh', 'save', 'alert']);
   assert.deepEqual(sandbox.db.rabbits, []);
 });
@@ -56,8 +58,9 @@ test('reset creates a safety backup before clearing and saving', () => {
 test('backup failure prevents reset and preserves the current in-memory records', () => {
   const original = { rabbits: [{ id: 'F004' }] };
   let saved = false;
+  const button = {};
   const sandbox = {
-    $: () => ({ onclick: null }),
+    $: () => button,
     confirm: () => true,
     makeBackup: () => { throw new Error('quota'); },
     db: original,
@@ -66,7 +69,7 @@ test('backup failure prevents reset and preserves the current in-memory records'
     alert: () => {}
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
-  sandbox.$('resetDataBtn').onclick();
+  button.onclick();
   assert.equal(sandbox.db, original);
   assert.equal(sandbox.db.rabbits[0].id, 'F004');
   assert.equal(saved, false);
