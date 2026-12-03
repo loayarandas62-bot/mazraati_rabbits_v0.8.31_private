@@ -26,6 +26,7 @@
     </section>
 
     <nav class="tabs" aria-label="أقسام التطبيق">
+      <button class="tab" data-tab="home">الرئيسية</button>
       <button class="tab active" data-tab="rabbits">الأرانب</button>
       <button class="tab" data-tab="mating">التزاوج</button>
       <button class="tab" data-tab="births">الولادات</button>
@@ -35,6 +36,7 @@
       <button class="tab" data-tab="cages">الأقفاص</button>
       <button class="tab" data-tab="stats">الإحصائيات</button>
       <button class="tab" data-tab="backups">النسخ الاحتياطي</button>
+      <button class="tab" data-tab="settings">الإعدادات</button>
     </nav>
 
     <section id="rabbitsPanel" class="panel">
@@ -149,6 +151,17 @@
       <div class="form-card"><p class="muted">النسخ التلقائية محفوظة على هذا الجهاز فقط. احتفظ أيضاً بملف JSON خارجي، لأن حذف بيانات التطبيق أو الجهاز قد يحذف النسخ المحلية.</p><button id="manualBackupBtn" class="primary" type="button">⬇ تصدير نسخة JSON</button><button id="importBackupBtn" class="small-btn" type="button">استعادة من ملف JSON</button></div>
       <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح سجلات الأرانب والتزاوج والولادات والتنبيهات والمبيعات والمصاريف من التطبيق دفعة واحدة. لا يحذف التطبيق أو إعداداته أو النسخ الاحتياطية المحفوظة.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح جميع بيانات التجربة</button></div>
       <h3>النسخ المحلية السابقة</h3><div id="backupList" class="rabbit-list"></div>
+    </section>
+
+
+    <section id="settingsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
+      <div class="form-card">
+        <p class="muted">أدخل رابط خدمة المساعد بعد نشرها. لا تضع مفتاح Gemini السري هنا؛ يُحفظ المفتاح في إعدادات الخادم الآمنة فقط.</p>
+        <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://اسم-الخدمة.workers.dev/api/voice" autocomplete="url"></label>
+        <button id="saveAiEndpointBtn" class="primary" type="button">حفظ رابط المساعد</button>
+        <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
+      </div>
     </section>
 
     <div class="offline-note"><span class="dot"></span> تُحفظ بياناتك على هذا الجهاز ويعمل التطبيق دون إنترنت.</div>
