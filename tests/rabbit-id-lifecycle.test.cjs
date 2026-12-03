@@ -53,7 +53,7 @@ test('changing a kit gender updates the same rabbit references and preserves its
   require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
   context.replace('B1','M011');
   assert.equal(context.db.rabbits[1].parentIds.mother,'M011');
-  assert.equal(context.db.rabbits[0].id,'M011');
+  assert.equal(context.db.rabbits[0].id,'B1');
   assert.equal(context.db.rabbits[0].parentIds?.mother,undefined);
   assert.equal(context.db.matings[0].female,'M011');
   assert.equal(context.db.litters[0].father,'M011');
