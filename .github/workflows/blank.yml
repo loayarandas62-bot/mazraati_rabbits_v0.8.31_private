@@ -9,13 +9,14 @@ on:
       - 'app.js'
       - 'index.html'
       - 'package.json'
+      - 'package-lock.json'
       - 'tests/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-android-apk-${{ github.ref }}
+  group: mazraati-android-apk-json-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
