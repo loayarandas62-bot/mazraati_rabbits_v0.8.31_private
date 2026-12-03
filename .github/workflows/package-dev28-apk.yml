@@ -3,7 +3,7 @@ name: Package Mazraati Rabbits dev32 APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [hold-dev32-until-tests-pass]
+    branches: [fix/stable-android-signing-dev29]
     paths:
       - 'app.js'
       - 'index.html'
@@ -69,7 +69,7 @@ jobs:
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
           if (!html.includes('0.8.32-dev.32')) throw new Error('HTML asset version is stale');
-          if (!sw.includes('v78')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v79')) throw new Error('Offline cache version is stale');
           console.log('Verified dev32 date synchronization, global sequence display, and cache refresh.');
           NODE
 
