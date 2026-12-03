@@ -3,7 +3,7 @@ name: Package Mazraati Rabbits dev32 APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/stable-android-signing-dev29]
+    branches: [hold-dev32-until-tests-pass]
     paths:
       - 'app.js'
       - 'index.html'
