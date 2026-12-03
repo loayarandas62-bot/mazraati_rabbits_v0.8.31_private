@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v78`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v79`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -367,4 +367,16 @@ test('last used rabbit sequence includes all archived and historical identifiers
   rabbits[30].archived=true;
   assert.equal(context.latest(rabbits),'M041');
   assert.equal(context.latest([]),'—');
+});
+
+
+test('each section has a return-to-home X control and settings stores only the HTTPS worker endpoint', () => {
+  assert.match(html, /data-tab="home">الرئيسية/);
+  assert.match(html, /data-tab="settings">الإعدادات/);
+  assert.match(html, /id="settingsPanel"/);
+  assert.match(html, /id="aiEndpointInput"/);
+  assert.match(app, /className='panel-close'/);
+  assert.match(app, /closeButton\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
+  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
+  assert.match(html, /لا تضع مفتاح Gemini السري هنا/);
 });
