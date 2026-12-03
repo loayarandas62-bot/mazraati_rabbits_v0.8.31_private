@@ -370,13 +370,13 @@ test('last used rabbit sequence includes all archived and historical identifiers
 });
 
 
-test('each section has a return-to-home X control and settings stores only the HTTPS worker endpoint', () => {
+test('dashboard navigation remains available without optional section X controls and settings stores only the HTTPS worker endpoint', () => {
   assert.match(html, /data-tab="home">الرئيسية/);
   assert.match(html, /data-tab="settings">الإعدادات/);
   assert.match(html, /id="settingsPanel"/);
   assert.match(html, /id="aiEndpointInput"/);
-  assert.match(app, /className='panel-close'/);
-  assert.match(app, /closeButton\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
+  assert.doesNotMatch(app, /panel-close|closeButton/);
+  assert.match(app, /activateTab\('home'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(html, /لا تضع مفتاح Gemini السري في التطبيق/);
 });
