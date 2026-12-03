@@ -33,7 +33,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('patch release advances offline cache namespace', () => {
-  assert.equal(pkg.version, '0.8.32-dev.22');
+  assert.equal(pkg.version, '0.8.32-dev.23');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v69|CACHE_NAME = `\$\{CACHE_PREFIX\}v69`/);
@@ -128,8 +128,8 @@ test('main summary shows archived rabbits separately and the latest used identif
   assert.match(html, /id="archivedCount"/);
   assert.match(html, /id="lastUsedId"/);
   assert.match(app, /\$\('archivedCount'\)\.textContent=db\.rabbits\.filter\(r=>r\.archived\)\.length/);
-  assert.match(app, /const lastUsed=\[\.\.\.db\.rabbits\]\.sort/);
-  assert.match(app, /\$\('lastUsedId'\)\.textContent=lastUsed\?\.id\|\|'—'/);
+  assert.match(app, /const latestAssignedRabbitId=rabbits=>/);
+  assert.match(app, /\$\('lastUsedId'\)\.textContent=latestAssignedRabbitId\(db\.rabbits\)/);
 });
 
 
