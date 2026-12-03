@@ -131,3 +131,14 @@ test('main summary shows archived rabbits separately and the latest used identif
   assert.match(app, /const lastUsed=\[\.\.\.db\.rabbits\]\.sort/);
   assert.match(app, /\$\('lastUsedId'\)\.textContent=lastUsed\?\.id\|\|'—'/);
 });
+
+
+test('editing linked sale and purchase records updates rabbit IDs and quantities without deleting rabbit records', () => {
+  assert.match(app, /function parseFinanceRabbitIds/);
+  assert.match(app, /function restoreSaleRabbit/);
+  assert.match(app, /function editFinanceRecord/);
+  assert.match(app, /oldIds\.filter\(id=>!nextSet\.has\(id\)\)/);
+  assert.match(app, /nextIds\.forEach\(id=>\{const rabbit=db\.rabbits\.find\(r=>r\.id===id\)/);
+  assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
+  assert.match(app, /editFinanceRecord\(item,edit\.dataset\.financeKind\)/);
+});
