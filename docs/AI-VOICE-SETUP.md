@@ -1,21 +1,16 @@
-# تشغيل المساعد الذكي عبر Cloudflare Workers
+# Gemini AI voice setup — Mazraati Rabbits
 
-## لماذا هذا البديل؟
-هذا المشروع يستخدم Cloudflare Worker كخادم وسيط بدلاً من Vercel. ملف الخادم الجاهز هو `cloudflare-worker.mjs` في جذر المستودع، ومساره هو `/api/voice` مثلما يتوقع التطبيق الحالي. لا يلزم إنشاء APK جديد لمجرد تغيير عنوان الخادم.
+The AI feature flag is already enabled in `index.html` and unmatched questions are sent to `/api/voice`. The Cloudflare Worker source is `cloudflare-worker.mjs`; deployment is handled by `.github/workflows/deploy-ai-worker.yml`.
 
-## النشر من الهاتف
-1. افتح لوحة Cloudflare: https://dash.cloudflare.com/ ثم ادخل إلى **Workers & Pages**.
-2. اختر **Create application** ثم **Create Worker** ثم **Deploy**.
-3. افتح العامل الذي أنشأته واختر **Edit Code**. استبدل المثال كاملاً بمحتوى الملف `cloudflare-worker.mjs` من فرع `dev17` في GitHub، ثم اختر **Deploy**.
-4. افتح **Settings** ثم **Variables and Secrets** ثم **Add**، واختر النوع **Secret**.
-5. اسم المتغير: `OPENAI_API_KEY`، والقيمة مفتاح OpenAI الخاص بك. لا تضع المفتاح في GitHub أو في التطبيق أو في المحادثة. احفظ ثم اضغط **Deploy**.
-6. انسخ عنوان العامل الذي ينتهي بـ `.workers.dev`. عنوان الخدمة الذي سيُدخل في التطبيق يكون: `https://اسم-العامل.اسم-حسابك.workers.dev/api/voice`.
+## Required GitHub Actions secrets
+Add these under **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `GEMINI_API_KEY`
 
-## ربط تطبيق Android
-عند أول سؤال غير محلي في المساعد الصوتي، أدخل عنوان الخدمة الكامل أعلاه. يحفظ التطبيق العنوان على الجهاز، ويستمر باستخدامه. لا تُدخل رابط Vercel.
+Never put these secrets in source files or send them in chat.
 
-## اختبار الخدمة
-افتح عنوان العامل مع المسار `/api/voice` في المتصفح؛ ظهور `Method not allowed` يعني أن العامل يرد على المسار، لأن الاختبار النهائي يجب أن يكون بطلب POST من التطبيق. بعد إدخال الرابط في التطبيق، اسأله سؤالاً لا تجيب عنه الأوامر المحلية. لا نعدّ الربط ناجحاً حتى يظهر رد حقيقي.
+## Deploy from the current development branch
+Open **Actions → Deploy Mazraati Gemini Voice Worker**, then run it on branch `dev18`. After a successful deployment, use the Worker URL with `/api/voice` as the Android app endpoint.
 
-## ما لم يُنجز بعد
-إضافة ملف العامل إلى GitHub وتجهيز التعليمات لا تنشر العامل تلقائياً، ولا تنشئ مفتاح OpenAI. يلزم نشر العامل في حساب Cloudflare، إضافة المفتاح كـ Secret، ثم إدخال عنوانه واختبار رد حقيقي.
+Verify `/health` returns `ok: true`, then test an open-ended farm question and spoken output on the Android phone. The integration is not complete until microphone input and speaker output are tested on-device.
