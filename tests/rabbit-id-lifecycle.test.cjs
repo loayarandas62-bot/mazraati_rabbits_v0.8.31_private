@@ -16,7 +16,7 @@ test('temporary B identifiers are sequential and normalize padded adult IDs for 
 
 test('legacy B IDs and converted adult IDs remain visible as offspring', () => {
   const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\\nfunction render()', start);
+  const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [] } };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;', context);
   const isKitRecord=context.isKitRecord;
