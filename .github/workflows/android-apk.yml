@@ -3,11 +3,14 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mating-birth-date]
+    branches: [fix/mating-birth-date, fix/manual-date-entry-dev25]
     paths:
       - 'app.js'
       - 'index.html'
       - 'tests/**'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -50,7 +53,7 @@ jobs:
           test -s index.html
           test -s capacitor.config.json
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = '0.8.32-dev.24'
+          test "$VERSION" = '0.8.32-dev.25'
           echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Verified repository source directly: $VERSION"
@@ -129,7 +132,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.24-mating-date-fixed-apk
+          name: mazraati-rabbits-0.8.32-dev.25-manual-date-entry-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
