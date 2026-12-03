@@ -63,7 +63,8 @@ jobs:
           if (!html.includes('0.8.32-dev.34')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
           if (!app.includes("$('settingsQuickBtn').onclick=()=>activateTab('settings')")) throw new Error('Quick settings button is not wired');
-          if (!app.includes("const target=document.getElementById(String(name)+'Panel')")) throw new Error('Safe panel navigation is missing');
+          if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
+          if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel visibility switching is missing');
           if (!app.includes("closeButton.className='panel-close'")) throw new Error('Section close controls are missing');
           if (!sw.includes('v81')) throw new Error('Offline cache version is stale');
