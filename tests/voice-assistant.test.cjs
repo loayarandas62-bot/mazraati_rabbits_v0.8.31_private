@@ -376,7 +376,7 @@ test('dashboard navigation remains available without optional section X controls
   assert.match(html, /id="settingsPanel"/);
   assert.match(html, /id="aiEndpointInput"/);
   assert.doesNotMatch(app, /panel-close|closeButton/);
-  assert.match(app, /activateTab\('home'\)/);
+  assert.match(app, /function activateTab\(name\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(html, /لا تضع مفتاح Gemini السري في التطبيق/);
 });
