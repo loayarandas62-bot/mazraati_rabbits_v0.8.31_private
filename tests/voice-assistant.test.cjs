@@ -53,7 +53,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:true/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
