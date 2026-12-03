@@ -2,8 +2,6 @@ name: Build and verify Mazraati Rabbits Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [dev18]
 
 permissions:
   contents: write
