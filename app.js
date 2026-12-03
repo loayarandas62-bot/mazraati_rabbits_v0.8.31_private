@@ -348,46 +348,59 @@ $('birthForm').onsubmit=e=>{e.preventDefault();const mating=db.matings.find(m=>m
 function parseFinanceRabbitIds(value){return String(value||'').split(/[,،;؛\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean)}
 function restoreSaleRabbit(r){r.archived=false;r.archivedAt=null;r.archiveReason='';r.status=r.statusBeforeArchive||'سليم';delete r.statusBeforeArchive;if(!r.cage)r.cage=r.cageBeforeArchive||'';delete r.cageBeforeArchive;delete r.archiveSaleId;delete r.archiveDate}
 function editFinanceRecord(item,kind){
- const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase';
- const oldIds=isSale?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):(isPurchase?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[]);
- const name=prompt('البند:',item.item||'');if(name===null)return;
- const amount=prompt('المبلغ:',String(item.amount));if(amount===null)return;
- const date=prompt('التاريخ YYYY-MM-DD:',item.date);if(date===null)return;
- const notes=prompt('ملاحظات:',item.notes||'');if(notes===null)return;
- const n=Number(amount),d=normalizeDateInput(date);
- if(!name.trim()||!Number.isFinite(n)||n<=0||!validDate(d)||d>today()){alert('البيانات غير صحيحة؛ لم يتم التعديل.');return}
- let nextIds=oldIds.slice();
- if(isSale||isPurchase){
-  const entered=prompt('أرقام الأرانب بعد التعديل، مفصولة بفاصلة أو مسافة. العدد يتغير تلقائياً حسب الأرقام:',oldIds.join('، '));
-  if(entered===null)return;
-  nextIds=parseFinanceRabbitIds(entered);
-  if(!nextIds.length||new Set(nextIds).size!==nextIds.length){alert('أدخل أرقاماً صحيحة دون تكرار؛ لم يتم التعديل.');return}
-  if(isPurchase){
-   if(nextIds.some(id=>! /^[MF]\d{1,4}$/.test(id))||nextIds.some(id=>!oldIds.includes(id)&&idWasUsed(id))){alert('رقم الشراء الجديد غير صالح أو مستخدم سابقاً. لم يتم التعديل.');return}
-  }else{
-   const selected=nextIds.map(findRabbitByInputId);
-   if(selected.some((rabbit,i)=>!rabbit||selected.indexOf(rabbit)!==i||(!oldIds.includes(rabbit.id)&&rabbit.archived)||(oldIds.includes(rabbit.id)&&rabbit.archived&&rabbit.archiveSaleId!==item.id))){alert('يجب أن تكون الأرقام موجودة ونشطة، أو مرتبطة بعملية البيع الحالية فقط. لم يتم التعديل.');return}
-   nextIds=selected.map(r=>r.id);
+  const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase';
+  const linked=isSale||isPurchase;
+  const ids=isSale?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):(isPurchase?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[]);
+  $('financeEditId').value=item.id;
+  $('financeEditKind').value=kind;
+  $('financeEditItem').value=item.item||'';
+  $('financeEditAmount').value=String(item.amount??'');
+  $('financeEditDate').value=item.date||'';
+  $('financeEditNotes').value=item.notes||'';
+  $('financeEditRabbitIds').value=ids.join('، ');
+  $('financeEditRabbitIdsWrap').classList.toggle('hidden',!linked);
+  $('financeEditRabbitIdsLabel').textContent=isSale?'أرقام الأرانب المباعة':'أرقام الأرانب المشتراة';
+  $('financeEditItem').readOnly=linked;
+  showAppDialog($('financeEditDialog'));
+ }
+ $('financeEditForm').onsubmit=e=>{
+  e.preventDefault();
+  const kind=$('financeEditKind').value,list=kind==='sale'?db.sales:db.expenses,item=list.find(x=>x.id===$('financeEditId').value);
+  if(!item){alert('لم أجد الحركة المالية المطلوبة؛ لم يتم الحفظ.');return}
+  const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase',linked=isSale||isPurchase;
+  const name=$('financeEditItem').value.trim(),n=Number($('financeEditAmount').value),d=normalizeDateInput($('financeEditDate').value),notes=$('financeEditNotes').value.trim();
+  if((!linked&&!name)||!Number.isFinite(n)||n<=0||!validDate(d)||d>today()){alert('تحقق من البند والمبلغ والتاريخ؛ لم يتم التعديل.');return}
+  const oldIds=linked?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[];
+  let nextIds=oldIds.slice();
+  if(linked){
+   nextIds=parseFinanceRabbitIds($('financeEditRabbitIds').value);
+   if(!nextIds.length||new Set(nextIds).size!==nextIds.length){alert('أدخل أرقام أرانب صحيحة دون تكرار؛ لم يتم التعديل.');return}
+   if(isPurchase){
+    if(nextIds.some(id=>! /^[MF]\d{1,4}$/.test(id))||nextIds.some(id=>!oldIds.includes(id)&&idWasUsed(id))){alert('رقم الشراء الجديد غير صالح أو مستخدم سابقاً. لم يتم التعديل.');return}
+   }else{
+    const selected=nextIds.map(findRabbitByInputId);
+    if(selected.some((rabbit,i)=>!rabbit||selected.indexOf(rabbit)!==i||(!oldIds.includes(rabbit.id)&&rabbit.archived)||(oldIds.includes(rabbit.id)&&rabbit.archived&&rabbit.archiveSaleId!==item.id))){alert('يجب أن تكون الأرقام موجودة ونشطة، أو مرتبطة بعملية البيع الحالية فقط. لم يتم التعديل.');return}
+    nextIds=selected.map(r=>r.id);
+   }
   }
- }
- const confirmText=isSale?'تأكيد تعديل البيع إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستُحدّث حالة الأرشيف والتاريخ والمبلغ.':isPurchase?'تأكيد تعديل الشراء إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستبقى السجلات التي أزلتها محفوظة في القطيع دون ربط بحركة الشراء.':'تأكيد تعديل الحركة المالية؟';
- if(!confirm(confirmText))return;
- if(isSale){
-  const nextSet=new Set(nextIds);
-  oldIds.filter(id=>!nextSet.has(id)).forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id&&r.archived&&r.archiveSaleId===item.id);if(rabbit)restoreSaleRabbit(rabbit)});
-  nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(!rabbit.archived){rabbit.archived=true;rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';rabbit.archiveSaleId=item.id}rabbit.archiveDate=d;rabbit.archivedAt=d});
-  item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='بيع أرانب: '+nextIds.join('، ');
- }else if(isPurchase){
-  const nextSet=new Set(nextIds);
-  oldIds.filter(id=>!nextSet.has(id)).forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id&&r.purchaseFinanceId===item.id);if(rabbit){delete rabbit.purchaseFinanceId;delete rabbit.purchaseDate}});
-  nextIds.filter(id=>!oldIds.includes(id)).forEach(id=>{const sex=id.startsWith('M')?'ذكر':'أنثى';db.rabbits.push({id,name:id,sex,status:'سليم',breed:'',cage:'',birth:'',notes:'أُضيف عند تعديل حركة شراء',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),purchaseDate:d,purchaseFinanceId:item.id})});
-  nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(rabbit){rabbit.purchaseDate=d;rabbit.purchaseFinanceId=item.id}});
-  item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='شراء أرانب: '+nextIds.join('، ');
- }
- if(!isSale&&!isPurchase)item.item=name.trim();
- Object.assign(item,{item:item.item||name.trim(),amount:n,date:d,notes:notes.trim()});
- save();
-}
+  const confirmText=isSale?'تأكيد تعديل البيع إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستُحدّث حالة الأرشيف والتاريخ والمبلغ.':isPurchase?'تأكيد تعديل الشراء إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستبقى السجلات التي أزلتها محفوظة في القطيع دون ربط بحركة الشراء.':'تأكيد تعديل الحركة المالية؟';
+  if(!confirm(confirmText))return;
+  if(isSale){
+   const nextSet=new Set(nextIds);
+   oldIds.filter(id=>!nextSet.has(id)).forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id&&r.archived&&r.archiveSaleId===item.id);if(rabbit)restoreSaleRabbit(rabbit)});
+   nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(!rabbit.archived){rabbit.archived=true;rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';rabbit.archiveSaleId=item.id}rabbit.archiveDate=d;rabbit.archivedAt=d});
+   item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='بيع أرانب: '+nextIds.join('، ');
+  }else if(isPurchase){
+   const nextSet=new Set(nextIds);
+   oldIds.filter(id=>!nextSet.has(id)).forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id&&r.purchaseFinanceId===item.id);if(rabbit){delete rabbit.purchaseFinanceId;delete rabbit.purchaseDate}});
+   nextIds.filter(id=>!oldIds.includes(id)).forEach(id=>{const sex=id.startsWith('M')?'ذكر':'أنثى';db.rabbits.push({id,name:id,sex,status:'سليم',breed:'',cage:'',birth:'',notes:'أُضيف عند تعديل حركة شراء',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),purchaseDate:d,purchaseFinanceId:item.id})});
+   nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(rabbit){rabbit.purchaseDate=d;rabbit.purchaseFinanceId=item.id}});
+   item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='شراء أرانب: '+nextIds.join('، ');
+  }else item.item=name;
+  Object.assign(item,{item:item.item,amount:n,date:d,notes});
+  if(save())closeAppDialog($('financeEditDialog'));
+ };
+
 $('financeList').addEventListener('click',e=>{const edit=e.target.closest('[data-finance-edit]'),del=e.target.closest('[data-finance-delete]');if(del){const list=del.dataset.financeKind==='sale'?db.sales:db.expenses;const i=list.findIndex(x=>x.id===del.dataset.financeDelete);if(i>=0&&(list[i].rabbitIds?.length||list[i].rabbitId)){alert('لا يمكن حذف حركة مرتبطة بسجل أرنب حتى لا ينفصل المال عن الأرشيف أو القطيع. صحّح السجل المرتبط أولاً.');return}if(!confirm('هل تريد حذف هذه الحركة المالية؟'))return;if(i>=0){list.splice(i,1);save()}return}if(edit){const list=edit.dataset.financeKind==='sale'?db.sales:db.expenses;const item=list.find(x=>x.id===edit.dataset.financeEdit);if(!item)return;editFinanceRecord(item,edit.dataset.financeKind)}});
 $('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').value;const item={id:uid(),item:$('financeItem').value.trim(),amount:Number($('financeAmount').value),date:$('financeDate').value,notes:$('financeNotes').value.trim()};if(type==='purchase'&&!item.item)item.item='شراء أرانب';if(!item.item||!Number.isFinite(item.amount)||item.amount<=0||!validDate(item.date)||item.date>today()){alert('تحقق من البند والمبلغ، وأدخل تاريخاً صحيحاً ليس في المستقبل.');return}
  const parseIds=value=>String(value||'').split(/[,،;؛\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
@@ -470,6 +483,7 @@ $('restoreInput').onchange=async e=>{
 };
 $('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
+ $('closeFinanceEdit').onclick=()=>closeAppDialog($('financeEditDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
 const aiEndpointInput=$('aiEndpointInput');
