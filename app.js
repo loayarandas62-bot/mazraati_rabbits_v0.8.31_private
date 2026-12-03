@@ -291,7 +291,7 @@ function applyLitterBirthDate(l,date){
 }
 $('dateEditForm').onsubmit=e=>{
  e.preventDefault();
- const target=dateEditTarget,date=normalizeDateInput($('dateEditInput').value);
+ const target=dateEditTarget,entered=$('dateEditInput').value,date=normalizeDateInput(entered);
  if(!target){alert('لم يتم تحديد السجل المطلوب تعديله.');return;}
  if(!validDate(date)||date>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return;}
  if(target.type==='mating'){
