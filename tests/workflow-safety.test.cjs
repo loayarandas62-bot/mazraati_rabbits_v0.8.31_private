@@ -105,3 +105,19 @@ test('restoring a sold rabbit cancels the linked batch sale and restores the who
   assert.match(app, /targets\.forEach\(item=>\{item\.archived=false/);
   assert.match(app, /delete item\.archiveSaleId;delete item\.archiveDate/);
 });
+
+
+test('backup import reads files with File.text and falls back to FileReader for Android WebView compatibility', async () => {
+  const start = app.indexOf('async function readBackupFile(file)');
+  const end = app.indexOf("$('restoreInput').onchange", start);
+  assert.ok(start >= 0 && end > start, 'backup file reader helper exists before the import handler');
+  assert.match(app.slice(end, end + 500), /JSON\.parse\(await readBackupFile\(file\)\)/);
+  const sandbox = {
+    FileReader: class {
+      readAsText(file) { this.result = file.mockText; this.onload(); }
+    }
+  };
+  vm.runInNewContext(app.slice(start, end) + '\\nthis.readBackupFile = readBackupFile;', sandbox);
+  assert.equal(await sandbox.readBackupFile({ text: async () => '{"rabbits":[]}' }), '{"rabbits":[]}');
+  assert.equal(await sandbox.readBackupFile({ mockText: '{"matings":[]}' }), '{"matings":[]}');
+});
