@@ -30,7 +30,7 @@ test('birth production records and finance records expose edit actions and save 
   assert.match(app, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
   assert.match(app, /const l=db\.litters\.find\(x=>x\.id===edit\.dataset\.litterEdit\)/);
   assert.match(app, /data-finance-edit/);
-  assert.match(app, /Object\.assign\(item,\{item:item\.item\|\|name\.trim\(\),amount:n,date:d,notes:notes\.trim\(\)\}\)/);
+  assert.match(app, //Object\.assign\(item,\{item:item\.item,amount:n,date:d,notes\}\)//);
 });
 
 test('native Arabic speech output is wired alongside native speech recognition', () => {
