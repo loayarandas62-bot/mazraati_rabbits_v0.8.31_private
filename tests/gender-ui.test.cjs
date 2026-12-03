@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
 test('gender summary and mating selectors remain visible and correctly filtered', () => {
-  assert.match(html, /<section class="summary-grid"[^>]*aria-label="ملخص المزرعة"/);
+  assert.match(html, /<section [^>]*class="summary-grid"[^>]*aria-label="ملخص المزرعة"/);
   assert.match(html, /<span>الإناث<\/span><strong id="femaleCount">/);
   assert.match(html, /<span>الذكور<\/span><strong id="maleCount">/);
   assert.match(html, /<select id="matingFemale" required><\/select>/);
