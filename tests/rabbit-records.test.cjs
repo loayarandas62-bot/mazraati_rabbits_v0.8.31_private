@@ -47,6 +47,8 @@ test('weight and cage transfer forms submit normalized dates and preserve the sa
   assert.ok(weight.includes("normalizeDateInput($('weightDate').value)"));
   assert.match(html, /id="cageDate" type="date"/);
   assert.match(html, /id="weightDate" type="date"/);
+  assert.match(app, /<button class="primary" type="submit">حفظ النقل<\/button>/);
+  assert.match(app, /<button class="primary" type="submit">حفظ الوزن<\/button>/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.weights\.push\(\{value,date\}\)/);
 });
