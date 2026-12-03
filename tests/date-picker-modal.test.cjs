@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
+// dev29 regression coverage for Android WebView calendar taps and all date fields.
 const app = fs.readFileSync('app.js', 'utf8');
 
 test('date picker is mounted inside the active native dialog', () => {
