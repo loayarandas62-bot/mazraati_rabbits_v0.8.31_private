@@ -1,9 +1,9 @@
-name: Package Mazraati Rabbits dev28 APK
+name: Package Mazraati Rabbits dev29 APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mating-birth-date-dev28]
+    branches: [fix/mating-birth-date-dev29]
 
 permissions:
   contents: read
@@ -28,10 +28,10 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev28 source
+      - name: Verify dev29 source
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.28'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.29'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -66,10 +66,10 @@ jobs:
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
           test -s /tmp/mazraati-check/classes.dex
-      - name: Upload dev28 APK
+      - name: Upload dev29 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.28-apk
+          name: mazraati-rabbits-0.8.32-dev.29-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
