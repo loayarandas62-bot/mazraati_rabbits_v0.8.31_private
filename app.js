@@ -690,7 +690,7 @@ function enhanceDateInputs(root=document){
   const display=document.createElement('input');display.type='text';display.readOnly=true;display.className='ar-date-display';display.placeholder='اختر التاريخ';display.value=displayArabicDate(input.value);display.setAttribute('aria-label','التاريخ');
   const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
   wrap.append(display,button);
-  input.addEventListener('change',()=>{display.value=displayArabicDate(input.value)});
+  input.addEventListener('change',()=>{display.value=displayArabicDate(input.value);display.setCustomValidity('')});
  });
 }
 function renderArabicDatePicker(){
