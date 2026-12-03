@@ -58,7 +58,8 @@ test('finance tab button opens the finance panel and is wired to tab navigation'
  assert.match(html,/<button class="tab" data-tab="finance">المال والإنتاج<\/button>/);
  assert.match(html,/<section id="financePanel" class="panel hidden">/);
  assert.match(app,/document\.querySelectorAll\('\.tab'\)\.forEach\(b=>b\.onclick=\(\)=>activateTab\(b\.dataset\.tab\)\)/);
- assert.match(html,/<section id="homePanel" class="summary-grid"/);\n assert.match(app,/function activateTab\(name\)[\s\S]*?const isHome=String\(name\)==='home'[\s\S]*?panel!==target/);
+ assert.match(html,/<section id="homePanel" class="summary-grid"/);
+ assert.match(app,/function activateTab\(name\)[\s\S]*?const isHome=String\(name\)==='home'[\s\S]*?panel!==target/);
 });
 
 
