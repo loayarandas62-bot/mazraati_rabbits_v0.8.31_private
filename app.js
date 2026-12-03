@@ -733,7 +733,7 @@ function renderArabicDatePicker(){
   cells+='<button type="button" class="ar-date-day'+(iso===activeDateInput.value?' selected':'')+'" data-date-value="'+iso+'" '+(disabled?'disabled':'')+'>'+day+'</button>';
  }
  let panel=document.getElementById('arDatePicker');
- if(!panel){panel=document.createElement('section');panel.id='arDatePicker';panel.className='ar-date-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','اختيار التاريخ')}
+ if(!panel){panel=document.createElement('section');panel.id='arDatePicker';panel.className='ar-date-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','اختيار التاريخ');attachArabicDatePickerPanel(panel)}
  // A native modal dialog makes the rest of document.body inert. Keep the picker
  // inside the same dialog as its date input so Android WebView can receive taps.
  const host=activeDateInput.closest('dialog')||document.body;
@@ -747,15 +747,8 @@ function renderArabicDatePicker(){
 function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
 // Closing a form dialog must also dismiss its calendar and release the input reference.
 document.addEventListener('close',event=>{if(event.target instanceof HTMLDialogElement&&activeDateInput&&event.target.contains(activeDateInput))closeArabicDatePicker()},true);
-document.addEventListener('click',event=>{
- const opener=event.target.closest('.ar-date-open');
- if(opener){
-  activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
-  const base=validDate(activeDateInput.value)?activeDateInput.value:today();
-  shownDateMonth=base.slice(0,7);renderArabicDatePicker();return;
- }
- const panel=event.target.closest('#arDatePicker');
- if(!panel){if(activeDateInput&&!event.target.closest('.ar-date-field'))closeArabicDatePicker();return}
+function handleArabicDatePickerPanelClick(event){
+ event.stopPropagation();
  const nav=event.target.closest('[data-date-nav]');
  if(nav){const p=shownDateMonth.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1+Number(nav.dataset.dateNav),1));shownDateMonth=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');renderArabicDatePicker();return}
  if(event.target.closest('[data-date-close]')){closeArabicDatePicker();return}
@@ -776,7 +769,29 @@ document.addEventListener('click',event=>{
    activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
   }closeArabicDatePicker();
  }
+}
+function attachArabicDatePickerPanel(panel){
+ if(panel.dataset.eventsReady)return;
+ panel.dataset.eventsReady='1';
+ // Handle taps on the calendar itself before they can bubble to the document's
+ // outside-click closer. Android WebView may retarget the first tap in dialogs.
+ panel.addEventListener('click',handleArabicDatePickerPanelClick);
+}
+document.addEventListener('click',event=>{
+ const opener=event.target.closest('.ar-date-open');
+ if(opener){
+  event.preventDefault();
+  activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
+  if(!activeDateInput)return;
+  const base=validDate(activeDateInput.value)?activeDateInput.value:today();
+  shownDateMonth=base.slice(0,7);renderArabicDatePicker();return;
+ }
+ if(activeDateInput&&!event.target.closest('#arDatePicker')&&!event.target.closest('.ar-date-field'))closeArabicDatePicker();
 });
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&activeDateInput)closeArabicDatePicker();
+});
+
 enhanceDateInputs();
 new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)enhanceDateInputs(node)}))).observe(document.body,{childList:true,subtree:true});
 
