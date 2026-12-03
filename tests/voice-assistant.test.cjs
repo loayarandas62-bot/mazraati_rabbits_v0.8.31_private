@@ -53,7 +53,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:true/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
@@ -79,12 +79,14 @@ test('native speech plugin is built before Android sync and loaded before the ap
 });
 
 
-test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
+test('voice recognition uses Arabic locale and answers without blocking confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
-  assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
+  assert.match(app, /answerVoiceQuestion\\(clean\\)/);
+  assert.doesNotMatch(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
+  assert.match(app, /lang:'ar-JO'/);
 });
 
 test('voice rabbit parser and confirmation handler remain available without automatic command execution', () => {
