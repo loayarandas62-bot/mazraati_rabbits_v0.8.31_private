@@ -164,7 +164,7 @@ test('production import validator accepts a minimal valid independent backup', (
   const data = {rabbits:[{id:'M001',name:'ذكر',sex:'ذكر'}],matings:[]};
   const result = normalize(data);
   assert.equal(result.rabbits.length, 1);
-  assert.deepEqual(Object.keys(result).sort(), ['alerts','expenses','litters','matings','rabbits','reminders','sales']);
+  assert.equal(Object.keys(result).sort().join(','), 'alerts,expenses,litters,matings,rabbits,reminders,sales');
 });
 
 test('production import validator rejects duplicate rabbit identifiers', () => {
