@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
-const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
+const androidWorkflow = fs.readFileSync('.github/workflows/package-dev28-apk.yml', 'utf8');
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
@@ -60,7 +60,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the selected source and launches it in an Android emulator', () => {
+test('Android workflow builds the stable-signed dev32 source and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
