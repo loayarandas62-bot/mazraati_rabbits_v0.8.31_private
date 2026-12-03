@@ -147,7 +147,8 @@ const latestAssignedRabbitId=rabbits=>{
  const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\d+)$/i.exec(String(id||''))).filter(Boolean);
  const serial=Math.max(rabbits.length,...serials.map(m=>Number(m[2])),0);
  if(!serial)return '—';
- const latest=rabbits.slice().sort((a,b)=>String(b.idAssignedAt||b.createdAt||'').localeCompare(String(a.idAssignedAt||a.createdAt||'')))[0]||rabbits[rabbits.length-1];
+ const hasAssignmentDates=rabbits.some(r=>r.idAssignedAt||r.createdAt);
+ const latest=hasAssignmentDates?rabbits.slice().sort((a,b)=>String(b.idAssignedAt||b.createdAt||'').localeCompare(String(a.idAssignedAt||a.createdAt||'')))[0]:rabbits[rabbits.length-1];
  const prefix=/^([MFB])/i.exec(String(latest?.id||''))?.[1]?.toUpperCase()||(latest?.sex==='ذكر'?'M':latest?.sex==='أنثى'?'F':'B');
  return prefix+String(serial).padStart(3,'0');
 };
