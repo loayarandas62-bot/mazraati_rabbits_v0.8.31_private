@@ -44,3 +44,41 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .close{background:#3b5d4b;color:#fff}
 .reset-card{background:#482d31;border-color:#a65c63}.reset-card h3{color:#ffd7d7}
 .search-result-summary{border-right-color:#58c4a0}
+
+
+/* Arabic Gregorian calendar: independent of Android locale settings. */
+.ar-date-field{display:flex;align-items:stretch;gap:7px;width:100%;direction:rtl}
+.ar-date-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.ar-date-field .ar-date-display{flex:1;min-width:0;width:100%;text-align:right;cursor:pointer}
+.ar-date-open{flex:0 0 48px;border:1px solid #7ca18b;border-radius:12px;background:#e1f2e7;color:#174c38;font-size:22px;font-weight:800}
+.ar-date-picker{position:fixed;z-index:100000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:auto;padding:14px;border:1px solid #71917d;border-radius:20px;background:#20392e;color:#f4faf5;box-shadow:0 12px 48px #0009;direction:rtl}
+.ar-date-picker[hidden]{display:none}
+.ar-date-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ar-date-head strong{font-size:18px;color:#f1c76b}
+.ar-date-head button,.ar-date-foot button{border:1px solid #6b927b;border-radius:10px;padding:8px 12px;background:#345542;color:#fff;font-size:18px}
+.ar-date-head .ar-date-close{margin-right:auto;background:#704044}
+.ar-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.ar-date-weekday{padding:7px 0;color:#b9d8c5;font-weight:800}
+.ar-date-empty{min-height:40px}
+.ar-date-day{min-height:42px;border:1px solid #567863;border-radius:10px;background:#31513f;color:#fff;font-size:16px}
+.ar-date-day.selected{background:#f1c76b;color:#20392e;border-color:#f1c76b;font-weight:900}
+.ar-date-day:disabled{opacity:.28}
+.ar-date-foot{display:flex;justify-content:space-between;margin-top:12px}
+.ar-date-foot button{font-size:14px}
+
+/* Keep the custom calendar inside native modal bounds on Android WebView. */
+.ar-date-picker.ar-date-in-dialog{position:sticky;inset:auto;bottom:8px;left:auto;right:auto;width:100%;max-width:440px;margin:12px auto 0;z-index:2147483000;pointer-events:auto}
+
+/* dev29: distinct colors for the two remaining dashboard summary tiles. */
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#526b73,#78939a)!important;border:0!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#3f6470,#5f8790)!important;border:0!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) strong,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) strong{color:#fff!important}
+
+/* dev30: give archive and last-used sequence tiles distinct colors too. */
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#176b55,#269879)!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#8a4f16,#c88932)!important}
+
+/* Clear section exit control and settings URL field. */
+.panel-close{display:block;width:100%;margin:18px 0 2px;padding:12px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation}
+.panel-close:active{transform:scale(.99)}
+#aiEndpointInput{direction:ltr;text-align:left;font-size:13px}
