@@ -144,7 +144,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     db:{rabbits:[mother,{id:'rabbit-20',name:'M020',sex:'ذكر',cage:'C002'}],matings:[mating],litters:[]},
     today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
-    nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\\d+$/.test(r.id)).length+1}`,
+    nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,
     save:()=>true, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
@@ -164,7 +164,7 @@ test('spoken birth refuses ambiguous mating history without mutating records', (
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   let saved=0; const spoken=[];
   const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1'};
-  const context={db:{rabbits:[mother],matings:[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}],litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\\d+$/.test(r.id)).length+1}`,save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
+  const context={db:{rabbits:[mother],matings:[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}],litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
   vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   context.handle('اليوم ولدت أرنبة جابت خمسة');
   assert.equal(context.db.litters.length,0);assert.equal(context.db.rabbits.length,1);assert.equal(saved,0);
