@@ -2,6 +2,11 @@ name: Build and verify Mazraati Rabbits dev32 Android APK (stable signing)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/backup-reset-import-verification]
+    paths:
+      - 'tests/**'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read

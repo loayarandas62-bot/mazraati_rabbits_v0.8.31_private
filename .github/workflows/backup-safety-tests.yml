@@ -1,0 +1,26 @@
+name: Backup and import safety tests
+
+on:
+  pull_request:
+    branches:
+      - fix/stable-android-signing-dev29
+    paths:
+      - 'app.js'
+      - 'tests/backup-reset-import.test.cjs'
+      - '.github/workflows/backup-safety-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  backup-import-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed changes
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated safety tests
+        run: node --test tests/backup-reset-import.test.cjs
