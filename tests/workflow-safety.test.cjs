@@ -93,8 +93,8 @@ test('one sale transaction can archive multiple distinct active rabbits atomical
   assert.match(fs.readFileSync('index.html', 'utf8'), /id="saleRabbitIds"/);
   assert.match(app, /const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
   assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
-  assert.match(app, /selected\.some\(r=>!r\)/);
-  assert.match(app, /item\.rabbitIds=ids;db\.sales\.push\(item\)/);
+  assert.match(app, /selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
+  assert.match(app, /item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
   assert.doesNotMatch(app, /prompt\('أدخل أرقام الأرانب المباعة/);
 });
 
