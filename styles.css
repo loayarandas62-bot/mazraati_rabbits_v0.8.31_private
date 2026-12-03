@@ -78,8 +78,8 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#176b55,#269879)!important}
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#8a4f16,#c88932)!important}
 
-/* Clear section exit control and settings URL field. */
-.panel-close{display:block;width:100%;margin:18px 0 2px;padding:12px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation}
+/* dev35: keep section exit control visible while scrolling long panels. */
+.panel-close{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:100;display:flex;align-items:center;justify-content:center;width:auto;min-width:92px;margin:0 0 14px auto;padding:10px 16px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 12px #17324b30}
 .panel-close:active{transform:scale(.99)}
 #aiEndpointInput{direction:ltr;text-align:left;font-size:13px}
 
