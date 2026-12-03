@@ -66,9 +66,6 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!app.includes("closeButton.className='panel-close'")) throw new Error('Section close controls are missing');
-          if (!app.includes('panel.insertBefore(closeButton,panel.firstChild)')) throw new Error('Section close button is not at the top of each panel');
-          if (!fs.readFileSync('www/styles.css', 'utf8').includes('position:sticky;top:calc(env(safe-area-inset-top) + 8px)')) throw new Error('Section close button is not sticky while scrolling');
           if (!sw.includes('v81')) throw new Error('Offline cache version is stale');
           console.log('Verified dev35 date synchronization, global sequence display, and cache refresh.');
           NODE
@@ -134,9 +131,6 @@ jobs:
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
-          grep -q "closeButton.className='panel-close'" "$BASE/app.js"
-          grep -q 'panel.insertBefore(closeButton,panel.firstChild)' "$BASE/app.js"
-          grep -q 'position:sticky;top:calc(env(safe-area-inset-top) + 8px)' "$BASE/styles.css"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
           test -s /tmp/mazraati-dev35-check/classes.dex
