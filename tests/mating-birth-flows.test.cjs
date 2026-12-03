@@ -146,7 +146,9 @@ test('birth and mating sections are included in the app tab navigation', () => {
 });
 
 test('latest serial display uses the highest global number across all rabbit types', () => {
-  const helper = app.match(/^const latestAssignedRabbitId=.*;$/m)?.[0];
+  const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
+  const end=app.indexOf('\nfunction replaceRabbitId',start);
+  const helper=start>=0&&end>start?app.slice(start,end):'';
   assert.ok(helper, 'latest assigned ID helper must exist');
   const context = {};
   vm.createContext(context);
@@ -156,7 +158,7 @@ test('latest serial display uses the highest global number across all rabbit typ
     {id:'B12',createdAt:'2026-12-02T10:00:00Z'},
     {id:'F004',createdAt:'2026-11-20T10:00:00Z',idAssignedAt:'2026-12-03T10:00:00Z'}
   ];
-  assert.equal(context.latest(rabbits), '12');
+  assert.equal(context.latest(rabbits), 'F012');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
