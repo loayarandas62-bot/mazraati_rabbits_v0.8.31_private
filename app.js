@@ -439,7 +439,8 @@ function handleVoiceRabbitCommand(transcript){
  if(db.rabbits.some(r=>!r.archived&&String(r.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase())){speakVoiceAnswer('هذا الاسم مسجل بالفعل. لم أنشئ سجلاً مكرراً.');return true;}
  const question=`سأضيف أرنباً جديداً: ${name}، الجنس ${sex}، القفص ${cage||'غير محدد'}. هل تؤكد؟`;
  if(!confirm(question)){speakVoiceAnswer('ألغيت الإضافة ولم أحفظ شيئاً.');return true;}
- db.rabbits.push({id:nextSequentialId(sex==='ذكر'?'M':'F'),name,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString()});
+ const createdAt=new Date().toISOString();
+ db.rabbits.push({id:nextSequentialId(sex==='ذكر'?'M':'F'),name,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt});
  if(save()){render();speakVoiceAnswer('تمت إضافة الأرنب بنجاح.');}
  return true;
 }
