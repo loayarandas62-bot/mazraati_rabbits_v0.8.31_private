@@ -134,3 +134,5 @@ jobs:
 # rerun after regression assertion corrections
 
 # rerun after correcting voice bridge test target
+
+# Build current dev23 after voice-added serial timestamp regression fix.
