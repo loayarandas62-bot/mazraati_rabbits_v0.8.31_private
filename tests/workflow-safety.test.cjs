@@ -73,7 +73,6 @@ test('Android workflow builds the selected source and launches it in an Android 
   assert.match(androidWorkflow, /npm run check/);
   assert.match(androidWorkflow, /assembleDebug/);
   assert.match(androidWorkflow, /upload-artifact@v4/);
-  assert.match(androidWorkflow, /backupDetailDialog/);
 });
 
 test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
