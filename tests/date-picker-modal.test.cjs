@@ -39,3 +39,8 @@ test('manual date entry validates real dates and preserves the ISO date for app 
   assert.match(helper, /input\.max&&date>input\.max/);
   assert.match(helper, /new Event\('change',\{bubbles:true\}\)/);
 });
+
+test('calendar opened from a modal stays inside the modal hit area on Android WebView', () => {
+  assert.match(app, /panel\.classList\.toggle\('ar-date-in-dialog',inDialog\)/);
+  assert.match(app, /if\(inDialog\)panel\.scrollIntoView\(\{block:'nearest',behavior:'auto'\}\)/);
+});
