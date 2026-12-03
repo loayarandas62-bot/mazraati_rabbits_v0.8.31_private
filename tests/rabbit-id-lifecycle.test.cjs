@@ -88,7 +88,7 @@ test('serial display reports the global serial count including archived records'
     {id:'M999',idAssignedAt:'2026-12-03T08:00:00.000Z',createdAt:'2026-11-30T08:00:00.000Z'}
   ] } };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.latest=latestAssignedRabbitId;', context);
-  assert.equal(context.latest(context.db.rabbits), '1000');
+  assert.equal(context.latest(context.db.rabbits), 'M1000');
 });
 
 test('sequential IDs continue beyond 999 and never reuse archived or historical IDs', () => {
@@ -107,7 +107,7 @@ test('global serial number includes all rabbit prefixes and archived records', (
   const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
   const context={db:{rabbits:Array.from({length:41},(_,i)=>({id:i===40?'B30':(i%2?'M':'F')+String(i+1).padStart(3,'0'),archived:i===0}))}};
   require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId,nextSequentialId,nextKitId};',context);
-  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'41');
+  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'F041');
   assert.equal(context.api.nextSequentialId('M'),'M042');
   assert.equal(context.api.nextKitId(),'B42');
 });
