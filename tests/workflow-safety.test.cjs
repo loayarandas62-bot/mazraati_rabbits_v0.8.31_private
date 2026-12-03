@@ -8,10 +8,11 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 const androidWorkflow = fs.readFileSync('.github/workflows/blank.yml', 'utf8');
 
-test('mating workflow supports the three agreed statuses and closes unsuccessful attempts', () => {
-  for (const status of ['بانتظار الفحص', 'حامل', 'لم يحدث حمل']) assert.ok(app.includes(status));
-  assert.match(app, /item\.outcome==='لم يحدث حمل'\)\{item\.done=true/);
-  assert.match(app, /m\.female===femaleId&&!m\.done&&\(m\.outcome\|\|'بانتظار الفحص'\)!=='لم يحدث حمل'/);
+test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
+  assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
+  assert.match(app, /m\.female===femaleId&&!m\.done/);
+  assert.match(app, /data-edit-mating/);
+  assert.match(app, /function openMatingDateEditor\(matingId\)/);
 });
 
 test('archive is restricted to sale or death and keeps prior status and cage for restoration', () => {
