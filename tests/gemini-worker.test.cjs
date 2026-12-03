@@ -1,0 +1,74 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const source = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
+const deployment = fs.readFileSync('.github/workflows/deploy-ai-worker.yml', 'utf8');
+const context = { module: { exports: {} }, fetch: async () => new Response('{}'), console, URL, Response, TextEncoder };
+vm.createContext(context);
+vm.runInContext(source.replace('export default', 'module.exports ='), context);
+const worker = context.module.exports;
+
+test('Gemini worker has an explicit Wrangler script name and entrypoint', () => {
+  assert.match(deployment, /wrangler secret put GEMINI_API_KEY --name mazraati-gemini-ai/);
+  assert.match(deployment, /wrangler deploy cloudflare-worker\.mjs --name mazraati-gemini-ai/);
+  assert.match(deployment, /CLOUDFLARE_API_TOKEN/);
+  assert.match(deployment, /CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(deployment, /GEMINI_API_KEY/);
+});
+
+test('health endpoint answers without requiring an API key', async () => {
+  const response = await worker.fetch(new Request('https://worker.example/health'), {});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, service: 'mazraati-gemini-ai' });
+});
+
+test('voice endpoint rejects missing API key and invalid request bodies safely', async () => {
+  const missingKey = await worker.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'مرحبا' })
+  }), {});
+  assert.equal(missingKey.status, 503);
+
+  const invalid = await worker.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{'
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(invalid.status, 400);
+});
+
+test('voice endpoint sends the prompt to Gemini and returns only its text answer', async () => {
+  let upstreamUrl = '';
+  let upstreamBody = null;
+  const mockFetch = async (url, options) => {
+    upstreamUrl = url;
+    upstreamBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ steps: [
+      { type: 'thought', content: [] },
+      { type: 'model_output', content: [{ type: 'text', text: 'عدد الإناث ثلاث.' }] }
+    ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'capacitor://localhost' },
+    body: JSON.stringify({ message: 'كم عدد الإناث؟', context: { totals: { female: 3 } } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
+  assert.deepEqual(await response.json(), { answer: 'عدد الإناث ثلاث.' });
+  assert.equal(upstreamUrl, 'https://generativelanguage.googleapis.com/v1beta/interactions');
+  assert.equal(upstreamBody.model, 'gemini-3.8-flash');
+  assert.match(upstreamBody.input, /كم عدد الإناث/);
+  assert.equal(upstreamBody.store, false);
+});
+
+test('voice endpoint rejects oversized payloads and disallowed methods', async () => {
+  const tooLarge = await worker.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', body: 'x'.repeat(18001)
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(tooLarge.status, 413);
+  const method = await worker.fetch(new Request('https://worker.example/api/voice', { method: 'GET' }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(method.status, 405);
+});
