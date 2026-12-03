@@ -349,15 +349,15 @@ test('Android JSON backup creates a native file and shares its URI', () => {
 
 
 test('date field programmatic updates stay synchronized with the Android-safe visible input', () => {
-  assert.match(app, /function setDateFieldValue\\(input,value\\)/);
-  assert.match(app, /setDateFieldValue\\(\\$\\('dateEditInput'\\),target\\.date\\|\\|today\\(\\)\\)/);
-  assert.match(app, /setDateFieldValue\\(\\$\\('rabbitBirth'\\),r\\?\\.birth\\|\\|' '\)/);
-  assert.doesNotMatch(app, /\\$\\('(matingDate|birthDate|financeFrom|financeTo|financeDate|purchaseRabbitBirth|statsFrom|statsTo|rabbitBirth|dateEditInput)'\\)\\.value\\s*=/);
+  assert.ok(app.includes('function setDateFieldValue(input,value)'));
+  assert.ok(app.includes("setDateFieldValue($('dateEditInput'),target.date||today())"));
+  assert.ok(app.includes("setDateFieldValue($('rabbitBirth'),r?.birth||'')"));
+  assert.doesNotMatch(app, /\$\('(matingDate|birthDate|financeFrom|financeTo|financeDate|purchaseRabbitBirth|statsFrom|statsTo|rabbitBirth|dateEditInput)'\)\.value\s*=/);
 });
 
 test('last used rabbit sequence includes all archived and historical identifiers and displays a prefixed serial', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
-  const end=app.indexOf('\\nfunction replaceRabbitId',start);
+  const end=app.indexOf('\nfunction replaceRabbitId',start);
   assert.ok(start>=0&&end>start);
   const vm=require('node:vm'),context={};
   vm.createContext(context);
