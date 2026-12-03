@@ -14,6 +14,12 @@ test('temporary B identifiers are sequential and normalize padded adult IDs for 
   assert.equal(context.api.normalizeRabbitLookup('m001'), 'M1');
 });
 
+test('voice-created rabbits receive assignment timestamps for the latest-used serial display', () => {
+  const start = app.indexOf("notes:'أُضيف بالصوت'");
+  assert.ok(start >= 0);
+  assert.match(app.slice(start, start + 300), /createdAt,idAssignedAt:createdAt/);
+});
+
 test('legacy B IDs and converted adult IDs remain visible as offspring', () => {
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
