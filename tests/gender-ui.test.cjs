@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary:nth-child\(2\) span\{color:#a94736\}/);
   assert.match(css, /\.summary:nth-child\(3\) span\{color:#805b0e\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v68`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v69`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -46,7 +46,7 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$('kitCount')\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.match(app, /if\\(kind==='kits'\\)\\{activateTab\\('births'\\);return\\}/);
+  assert.match(app, /if\(kind==='kits'\)\{activateTab\('births'\);return\}/);
   assert.match(css, /\.summary-female\{background:linear-gradient/);
 });
 
