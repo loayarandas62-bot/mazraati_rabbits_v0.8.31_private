@@ -147,8 +147,8 @@ function loadNormalizeImported() {
   const code = app.slice(start, end);
   const sandbox = {
     fresh: () => ({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}),
-    validDate: value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value+'T00:00:00Z').toISOString().slice(0,10) === value,
-    validDateTime: value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value),
+    validDate: value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value+'T00:00:00Z').toISOString().slice(0,10) === value,
+    validDateTime: value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value),
     dateAdd: (date, days) => {
       const d = new Date(date+'T00:00:00Z');
       d.setUTCDate(d.getUTCDate()+days);
