@@ -53,14 +53,14 @@ test('editing a birth keeps the litter count synchronized with individual kit re
 });
 
 
-test('editing or deleting a litter recalculates the mother latest birth date', () => {
+test('editing a litter recalculates the mother latest birth date', () => {
   assert.doesNotMatch(app, /mother\.lastBirth=mother\.birthHistory\.map\(h=>h\.date\)/);
   assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
   assert.match(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
 });
 
 
-test('legacy birth-history entries without litter IDs are matched by date and count before editing or deleting', () => {
+test('legacy birth-history entries without litter IDs are matched by the original date and count when editing', () => {
   assert.match(app, /!h\.litterId&&h\.date===l\.date&&Number\(h\.count\)===Number\(l\.count\)/);
   assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(oldCount\)/);
   assert.match(app, /const oldDate=l\.date,oldCount=l\.count/);
