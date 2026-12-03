@@ -707,11 +707,17 @@ function renderArabicDatePicker(){
   cells+='<button type="button" class="ar-date-day'+(iso===activeDateInput.value?' selected':'')+'" data-date-value="'+iso+'" '+(disabled?'disabled':'')+'>'+day+'</button>';
  }
  let panel=document.getElementById('arDatePicker');
- if(!panel){panel=document.createElement('section');panel.id='arDatePicker';panel.className='ar-date-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','اختيار التاريخ');document.body.appendChild(panel)}
+ if(!panel){panel=document.createElement('section');panel.id='arDatePicker';panel.className='ar-date-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','اختيار التاريخ')}
+ // A native modal dialog makes the rest of document.body inert. Keep the picker
+ // inside the same dialog as its date input so Android WebView can receive taps.
+ const host=activeDateInput.closest('dialog')||document.body;
+ if(panel.parentElement!==host)host.appendChild(panel);
  panel.innerHTML='<div class="ar-date-head"><button type="button" data-date-nav="-1" aria-label="الشهر السابق">‹</button><strong>'+AR_MONTHS[month-1]+' '+year+'</strong><button type="button" data-date-nav="1" aria-label="الشهر التالي">›</button><button type="button" data-date-close class="ar-date-close">×</button></div><div class="ar-date-grid">'+cells+'</div><div class="ar-date-foot"><button type="button" data-date-clear>مسح التاريخ</button><button type="button" data-date-today>اليوم</button></div>';
  panel.hidden=false;
 }
 function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
+// Closing a form dialog must also dismiss its calendar and release the input reference.
+document.addEventListener('close',event=>{if(event.target instanceof HTMLDialogElement&&activeDateInput&&event.target.contains(activeDateInput))closeArabicDatePicker()},true);
 document.addEventListener('click',event=>{
  const opener=event.target.closest('.ar-date-open,.ar-date-display');
  if(opener){
