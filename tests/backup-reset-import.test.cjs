@@ -77,9 +77,9 @@ test('file import parses a separate in-memory object and never writes to the sel
   const end = app.indexOf("\n$('backupList').onclick", start);
   assert.ok(start >= 0 && end > start, 'import handler exists');
   const handler = app.slice(start, end);
-  assert.match(handler, /JSON\\.parse\\(await readBackupFile\\(file\\)\\)/);
-  assert.match(handler, /makeBackup\\(db,'نسخة أمان قبل الاستعادة'\\)/);
+  assert.match(handler, /JSON\.parse\(await readBackupFile\(file\)\)/);
+  assert.match(handler, /makeBackup\(db,'نسخة أمان قبل الاستعادة'\)/);
   assert.match(handler, /db=imported/);
-  assert.doesNotMatch(handler, /file\\.(write|textContent|name)\\s*=/);
-  assert.doesNotMatch(handler, /FileSystem\\.writeFile|writeAsText|createWriter/);
+  assert.doesNotMatch(handler, /file\.(write|textContent|name)\s*=/);
+  assert.doesNotMatch(handler, /FileSystem\.writeFile|writeAsText|createWriter/);
 });
