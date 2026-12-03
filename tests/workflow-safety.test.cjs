@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
-const androidWorkflow = fs.readFileSync('.github/workflows/blank.yml', 'utf8');
+const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
@@ -34,7 +34,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('patch release advances offline cache namespace', () => {
-  assert.equal(pkg.version, '0.8.32-dev.25');
+  assert.equal(pkg.version, '0.8.32-dev.26');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME = `\$\{CACHE_PREFIX\}v71`/);
@@ -61,7 +61,9 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 
 
 test('Android workflow builds the checked-out dev18 branch source directly', () => {
-  assert.ok(androidWorkflow.includes('branches: [dev18]'));
+  assert.ok(androidWorkflow.includes('fix/android-startup-smoke-dev26'));
+  assert.ok(androidWorkflow.includes('reactivecircus/android-emulator-runner@v2'));
+  assert.ok(androidWorkflow.includes('pidof com.mazraati.rabbits'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
