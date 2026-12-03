@@ -11,7 +11,7 @@ on:
       - 'sw.js'
       - 'tests/**'
       - 'package-lock.json'
-      - '.github/workflows/package-dev32-stable-apk.yml'
+      - '.github/workflows/package-dev28-apk.yml'
 
 permissions:
   contents: read
