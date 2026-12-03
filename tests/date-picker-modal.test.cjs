@@ -51,7 +51,7 @@ test('calendar taps are handled on the panel before document outside-click logic
   assert.match(app, /panel\.addEventListener\('click',handleArabicDatePickerPanelClick\)/);
   assert.match(app, /function handleArabicDatePickerPanelClick\(event\)\{\s*event\.stopPropagation\(\)/);
   assert.match(app, /const insidePicker=path\.some\(node=>node instanceof Element&&\(node\.id==='arDatePicker'\|\|node\.classList\.contains\('ar-date-field'\)\)\)/);
-  assert.match(app, /if\(activeDateInput&&!insidePicker\)closeArabicDatePicker\(\)/);
+  assert.match(app, /if\(activeDateInput&&!insidePicker&&!insideActiveDialog\)closeArabicDatePicker\(\)/);
 });
 
 test('Android WebView retargeted taps to the active dialog do not close the calendar', () => {
