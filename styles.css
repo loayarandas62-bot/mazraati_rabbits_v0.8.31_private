@@ -68,3 +68,8 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 
 /* Keep the custom calendar inside native modal bounds on Android WebView. */
 .ar-date-picker.ar-date-in-dialog{position:sticky;inset:auto;bottom:8px;left:auto;right:auto;width:100%;max-width:440px;margin:12px auto 0}
+
+/* dev29: distinct colors for the two remaining dashboard summary tiles. */
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6){background:linear-gradient(135deg,#526b73,#78939a)!important;border:0!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7){background:linear-gradient(135deg,#3f6470,#5f8790)!important;border:0!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(6) strong,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card:nth-child(7) strong{color:#fff!important}
