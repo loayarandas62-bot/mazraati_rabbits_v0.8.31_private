@@ -145,7 +145,7 @@ test('birth and mating sections are included in the app tab navigation', () => {
   assert.match(app, /'mating','births'/);
 });
 
-test('latest assigned rabbit identifier follows ID assignment time, including a kit promoted into the main herd', () => {
+test('latest serial display uses the highest global number across all rabbit types', () => {
   const helper = app.match(/^const latestAssignedRabbitId=.*;$/m)?.[0];
   assert.ok(helper, 'latest assigned ID helper must exist');
   const context = {};
@@ -156,7 +156,7 @@ test('latest assigned rabbit identifier follows ID assignment time, including a 
     {id:'B12',createdAt:'2026-12-02T10:00:00Z'},
     {id:'F004',createdAt:'2026-11-20T10:00:00Z',idAssignedAt:'2026-12-03T10:00:00Z'}
   ];
-  assert.equal(context.latest(rabbits), 'F004');
+  assert.equal(context.latest(rabbits), '12');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
