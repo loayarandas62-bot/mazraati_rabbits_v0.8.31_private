@@ -427,8 +427,9 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
 test('Android speech plugin patch keeps one recognizer instance between utterances', () => {
   const patch = fs.readFileSync(path.join(root, 'scripts/patch-speech-recognition.cjs'), 'utf8');
   assert.match(patch, /MAZRAATI_REUSE_RECOGNIZER/);
-  assert.match(patch, /if \(speechRecognizer == null\)/);
-  assert.doesNotMatch(patch, /speechRecognizer\.destroy\(\)/);
+  const replacementBlock = patch.split('const newBlock = `')[1]?.split('`;')[0] || '';
+  assert.match(replacementBlock, /if \(speechRecognizer == null\)/);
+  assert.doesNotMatch(replacementBlock, /speechRecognizer\.destroy\(\)/);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts.postinstall, 'node scripts/patch-speech-recognition.cjs');
 });
