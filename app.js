@@ -1,3 +1,4 @@
+// Rabbit birth date inputs are normalized before validation and persistence.
 const KEY='mazraati_rabbits_v1';
 const BACKUP_KEY='mazraati_rabbits_backups_v1';
 const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
