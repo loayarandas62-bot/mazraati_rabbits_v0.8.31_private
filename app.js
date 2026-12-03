@@ -716,7 +716,12 @@ function enhanceDateInputs(root=document){
   const display=document.createElement('input');display.type='text';display.inputMode='numeric';display.required=wasRequired;display.className='ar-date-display';display.placeholder='يوم/شهر/سنة أو اختر من التقويم';display.value=dateEntryDisplay(input.value);display.setAttribute('aria-label','التاريخ');
   const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
   wrap.append(display,button);
-  display.addEventListener('input',()=>display.setCustomValidity(''));
+  display.addEventListener('input',()=>{
+   display.setCustomValidity('');
+   // Android numeric keyboards may omit '/' and '-'. Insert separators for DDMMYYYY.
+   const digits=display.value.replace(/\D/g,'').slice(0,8);
+   if(digits.length===8)display.value=digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4);
+  });
   display.addEventListener('blur',()=>commitArabicDateInput(display,input));
   input.addEventListener('change',()=>{display.value=dateEntryDisplay(input.value);display.setCustomValidity('')});
  });
@@ -744,28 +749,29 @@ function renderArabicDatePicker(){
  if(panel.parentElement!==host)host.appendChild(panel);
  panel.innerHTML='<div class="ar-date-head"><button type="button" data-date-nav="-1" aria-label="الشهر السابق">‹</button><strong>'+AR_MONTHS[month-1]+' '+year+'</strong><button type="button" data-date-nav="1" aria-label="الشهر التالي">›</button><button type="button" data-date-close class="ar-date-close">×</button></div><div class="ar-date-grid">'+cells+'</div><div class="ar-date-foot"><button type="button" data-date-clear>مسح التاريخ</button><button type="button" data-date-today>اليوم</button></div>';
  panel.hidden=false;
- if(inDialog)panel.scrollIntoView({block:'nearest',behavior:'auto'});
+ // Avoid scrolling/focusing the native dialog when the custom picker opens.
 }
 function closeArabicDatePicker(){const p=document.getElementById('arDatePicker');if(p)p.hidden=true;activeDateInput=null}
 // Closing a form dialog must also dismiss its calendar and release the input reference.
 document.addEventListener('close',event=>{if(event.target instanceof HTMLDialogElement&&activeDateInput&&event.target.contains(activeDateInput))closeArabicDatePicker()},true);
 function handleArabicDatePickerPanelClick(event){
  event.stopPropagation();
- const nav=event.target.closest('[data-date-nav]');
+ const target=event.composedPath?.()[0]||event.target;
+ const nav=target.closest('[data-date-nav]');
  if(nav){const p=shownDateMonth.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1+Number(nav.dataset.dateNav),1));shownDateMonth=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');renderArabicDatePicker();return}
- if(event.target.closest('[data-date-close]')){closeArabicDatePicker();return}
- const day=event.target.closest('[data-date-value]');
+ if(target.closest('[data-date-close]')){closeArabicDatePicker();return}
+ const day=target.closest('[data-date-value]');
  if(day&&activeDateInput){
   activeDateInput.value=day.dataset.dateValue;
   const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=dateEntryDisplay(activeDateInput.value);
   activeDateInput.dispatchEvent(new Event('input',{bubbles:true}));activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
   closeArabicDatePicker();return;
  }
- if(event.target.closest('[data-date-clear]')&&activeDateInput){
+ if(target.closest('[data-date-clear]')&&activeDateInput){
   activeDateInput.value='';const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value='';
   activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));closeArabicDatePicker();return;
  }
- if(event.target.closest('[data-date-today]')&&activeDateInput){
+ if(target.closest('[data-date-today]')&&activeDateInput){
   const now=today();if((!activeDateInput.min||now>=activeDateInput.min)&&(!activeDateInput.max||now<=activeDateInput.max)){
    activeDateInput.value=now;const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=dateEntryDisplay(now);
    activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
@@ -780,7 +786,10 @@ function attachArabicDatePickerPanel(panel){
  panel.addEventListener('click',handleArabicDatePickerPanelClick);
 }
 document.addEventListener('click',event=>{
- const opener=event.target.closest('.ar-date-open');
+ // Android WebView may retarget taps inside a native dialog. Inspect the
+ // composed event path so a calendar tap is never mistaken for an outside tap.
+ const path=event.composedPath?.()||[event.target];
+ const opener=path.find(node=>node instanceof Element&&node.matches('.ar-date-open'));
  if(opener){
   event.preventDefault();
   activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
@@ -788,7 +797,8 @@ document.addEventListener('click',event=>{
   const base=validDate(activeDateInput.value)?activeDateInput.value:today();
   shownDateMonth=base.slice(0,7);renderArabicDatePicker();return;
  }
- if(activeDateInput&&!event.target.closest('#arDatePicker')&&!event.target.closest('.ar-date-field'))closeArabicDatePicker();
+ const insidePicker=path.some(node=>node instanceof Element&&(node.id==='arDatePicker'||node.classList.contains('ar-date-field')));
+ if(activeDateInput&&!insidePicker)closeArabicDatePicker();
 });
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&activeDateInput)closeArabicDatePicker();
