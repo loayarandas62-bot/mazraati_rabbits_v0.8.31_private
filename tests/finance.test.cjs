@@ -50,7 +50,7 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
  assert.match(app,/r\.archiveSaleId=item\.id/);
  assert.match(app,/لا يمكن حذف حركة مرتبطة بسجل أرنب/);
- assert.match(app,/if\(save\(\)\)\{e\.target\.reset\(\);\$\('financeDate'\)\.value=today\(\);\$\('purchaseFields'\)/);
+ assert.match(app,/if\(save\(\)\)\{e\.target\.reset\(\);setDateFieldValue\(\$\('financeDate'\),today\(\)\);\$\('purchaseFields'\)/);
 });
 
 test('finance tab button opens the finance panel and is wired to tab navigation',()=>{
