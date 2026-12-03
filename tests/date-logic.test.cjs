@@ -18,6 +18,12 @@ vm.createContext(context);
 vm.runInContext(`${todayLine}\n${normalizeDateInputLine}\n${validDateLine}\n${validDateTimeLine}\n${formatDateLine}\n${formatDateTimeLine}\n${dateAddLine}\n${matingValidationLine}\n${ageLine}\nconst fresh=()=>({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});\n${normalizeImportedBlock}\nthis.api={validDate,validDateTime,formatDate,formatDateTime,dateAdd,matingValidation,age,today,normalizeDateInput,normalizeImported};`, context);
 const { validDate, validDateTime, formatDate, formatDateTime, dateAdd, matingValidation, age, today, normalizeDateInput, normalizeImported } = context.api;
 assert.equal(normalizeDateInput('٢٠٢٦-١١-٢٣'), '2026-11-23');
+
+assert.equal(normalizeDateInput('23/11/2026'), '2026-11-23');
+assert.equal(normalizeDateInput('2026/11/23'), '2026-11-23');
+assert.equal(normalizeDateInput('٢٠٢٦/١١/٢٣'), '2026-11-23');
+assert.equal(normalizeDateInput('23112026'), '2026-11-23');
+assert.equal(normalizeDateInput('31/02/2026'), '31/02/2026', 'invalid calendar dates are rejected without normalization');
 assert.equal(normalizeDateInput('۲۰۲۶-۱۱-۲۳'), '2026-11-23');
 assert.equal(normalizeDateInput(' 2026-11-23 '), '2026-11-23');
 assert.equal(validDate(normalizeDateInput('٢٠٢٦-١١-٢٣')), true);
