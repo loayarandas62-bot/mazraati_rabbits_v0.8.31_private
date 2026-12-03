@@ -1,41 +1,58 @@
-name: Package Mazraati Rabbits dev31 APK (stable signing)
+name: Package Mazraati Rabbits dev32 APK (stable signing)
 
 on:
   workflow_dispatch:
   push:
     branches: [fix/stable-android-signing-dev29]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'package.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'package-lock.json'
+      - '.github/workflows/package-dev32-stable-apk.yml'
 
 permissions:
   contents: read
 
+concurrency:
+  group: mazraati-dev32-stable-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev31 source
+
+      - name: Verify dev32 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.31'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.32'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
           test -s signing/mazraati-debug.keystore
+
       - name: Install, synchronize, and run project tests
         run: |
           set -euo pipefail
@@ -43,11 +60,25 @@ jobs:
           npm run build:voice
           npm run sync:web
           npm run check
+          node <<'NODE'
+          const fs = require('node:fs');
+          const app = fs.readFileSync('www/app.js', 'utf8');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const sw = fs.readFileSync('www/sw.js', 'utf8');
+          if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
+          if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
+          if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
+          if (!html.includes('0.8.32-dev.32')) throw new Error('HTML asset version is stale');
+          if (!sw.includes('v78')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev32 date synchronization, global sequence display, and cache refresh.');
+          NODE
+
       - name: Add and synchronize Android project
         run: |
           set -euo pipefail
           npx cap add android
           npx cap sync android
+
       - name: Configure persistent Android signing key
         run: |
           set -euo pipefail
@@ -72,6 +103,7 @@ jobs:
           s = s.replace(marker, config, 1)
           p.write_text(s)
           PY
+
       - name: Build Android APK
         working-directory: android
         run: |
@@ -79,24 +111,29 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Verify APK contents and signing certificate
+
+      - name: Verify APK contents and stable signing certificate
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-check
-          unzip -q "$APK" -d /tmp/mazraati-check
-          BASE=/tmp/mazraati-check/assets/public
-          grep -q 'class="voice-btn"' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev32-check
+          unzip -q "$APK" -d /tmp/mazraati-dev32-check
+          BASE=/tmp/mazraati-dev32-check/assets/public
+          grep -q '0.8.32-dev.32' "$BASE/index.html"
+          grep -q 'function setDateFieldValue' "$BASE/app.js"
+          grep -q 'const latestAssignedRabbitId' "$BASE/app.js"
+          grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-cert.txt
-      - name: Upload dev31 APK
+          test -s /tmp/mazraati-dev32-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev32-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev32-cert.txt
+
+      - name: Upload stable-signed dev32 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.31-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.32-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
