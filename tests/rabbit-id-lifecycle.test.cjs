@@ -73,7 +73,7 @@ test('ordinary search matches one exact current or previous ID, not partial mult
 
 test('serial display follows the latest assigned rabbit and includes archived records', () => {
   const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\\nfunction render()', start);
+  const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [
     {id:'M998',createdAt:'2026-12-01T08:00:00.000Z'},
     {id:'F1000',createdAt:'2026-12-02T08:00:00.000Z',archived:true},
@@ -85,7 +85,7 @@ test('serial display follows the latest assigned rabbit and includes archived re
 
 test('sequential IDs continue beyond 999 and never reuse archived or historical IDs', () => {
   const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\\nfunction render()', start);
+  const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [
     {id:'M999',archived:true},
     {id:'M1000',previousIds:['M1001']},
