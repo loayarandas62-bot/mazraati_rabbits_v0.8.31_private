@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v83-dev38`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v84-dev39`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -422,4 +422,13 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   assert.equal(spoken.length, 1);
   assert.equal(spoken[0].text, 'تم تسجيل الولادة');
   assert.equal(spoken[0].lang, 'ar-SA');
+});
+
+test('Android speech plugin patch keeps one recognizer instance between utterances', () => {
+  const patch = fs.readFileSync(path.join(root, 'scripts/patch-speech-recognition.cjs'), 'utf8');
+  assert.match(patch, /MAZRAATI_REUSE_RECOGNIZER/);
+  assert.match(patch, /if \(speechRecognizer == null\)/);
+  assert.doesNotMatch(patch, /speechRecognizer\.destroy\(\)/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts.postinstall, 'node scripts/patch-speech-recognition.cjs');
 });
