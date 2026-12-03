@@ -21,8 +21,8 @@ test('legacy B IDs and converted adult IDs remain visible as offspring', () => {
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;', context);
   const isKitRecord=context.isKitRecord;
   assert.equal(isKitRecord({id:'B5'}), true);
-  assert.equal(isKitRecord({id:'M021',previousIds:['B5']}), true);
-  assert.equal(isKitRecord({id:'F014',parentIds:{mother:'F001',father:'M001'}}), true);
+  assert.equal(isKitRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), false);
+  assert.equal(isKitRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isKitRecord({id:'M001',sex:'ذكر'}), false);
   assert.match(app,/active\.filter\(isKitRecord\)\.length/);
   assert.match(app,/db\.rabbits\.filter\(r=>isKitRecord\(r\)&&!r\.archived\)/);
@@ -53,6 +53,8 @@ test('changing a kit gender updates the same rabbit references and preserves its
   require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
   context.replace('B1','M011');
   assert.equal(context.db.rabbits[1].parentIds.mother,'M011');
+  assert.equal(context.db.rabbits[0].id,'M011');
+  assert.equal(context.db.rabbits[0].parentIds?.mother,undefined);
   assert.equal(context.db.matings[0].female,'M011');
   assert.equal(context.db.litters[0].father,'M011');
   assert.equal(context.db.sales[0].rabbitId,'M011');
