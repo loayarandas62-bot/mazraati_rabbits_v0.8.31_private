@@ -104,14 +104,16 @@ test('birth screen lists pending matings and displays litter and parent links', 
   assert.match(render, /data-kit-edit/);
 });
 
-test('editing and deleting a litter preserve the stated safety rules and update links', () => {
-  const handler = app.split('\n').find(line => line.includes("$('litterList').addEventListener('click'")) || '';
-  assert.match(handler, /if\(!confirm\(/);
-  assert.match(handler, /delete r\.litterId/);
-  assert.match(handler, /mating\.done=false/);
+test('editing a litter preserves existing individual kit records and updates linked birth data', () => {
+  const start=app.indexOf("$('litterList').addEventListener('click'");
+  const end=app.indexOf("$('birthDate').value",start);
+  const handler=app.slice(start,end);
+  assert.match(handler, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
   assert.match(handler, /count<kits\.length/);
-  assert.match(handler, /r\.birth=date/);
+  assert.match(handler, /for\(let i=kits\.length;i<count;i\+\+\)/);
+  assert.match(handler, /r=>r\.birth=date/);
   assert.match(handler, /mating\.actualBirth=date/);
+  assert.doesNotMatch(handler, /delete r\.litterId/);
 });
 
 test('birth and mating sections are included in the app tab navigation', () => {
