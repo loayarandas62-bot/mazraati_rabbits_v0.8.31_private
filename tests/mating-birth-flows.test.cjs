@@ -148,4 +148,5 @@ test('latest assigned rabbit identifier follows ID assignment time, including a 
   ];
   assert.equal(context.latest(rabbits), 'F004');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
+  assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
