@@ -41,8 +41,8 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitIds"/);
  assert.match(app,/item\.rabbitIds=ids;item\.rabbitId=ids\[0\]/);
  assert.match(app,/ids\.forEach\(id=>\{const sex=id\.startsWith\('M'\)/);
- assert.match(app,/selected\.some\(r=>!r\)/);
- assert.match(app,/item\.rabbitIds=ids;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
+ assert.match(app,/selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
+ assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
  assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
@@ -75,11 +75,11 @@ test('all-time net remains independent of the selected period',()=>{
 
 test('sale requires one or more active rabbit IDs and archives every linked rabbit',()=>{
  assert.match(app,/if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
- assert.match(app,/item\.rabbitIds=ids;db\.sales\.push\(item\)/);
+ assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
  assert.match(app,/selected\.forEach\(r=>\{r\.archived=true;r\.archiveReason='تم بيعه'/);
  assert.doesNotMatch(app,/تأكيد تسجيل إيراد بيع إجمالي بقيمة/);
 });
 test('sales accept any active rabbit identifier including unknown-sex kits, without sex filtering',()=>{
- assert.match(app,/ids\.map\(id=>db\.rabbits\.find\(r=>r\.id\.toUpperCase\(\)===id&&!r\.archived\)\)/);
+ assert.match(app,/ids\.map\(findRabbitByInputId\)/);
  assert.doesNotMatch(app,/sex===.*بيع/);
 });
