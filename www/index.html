@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.32">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.37">
   <title>مزرعتي للأرانب</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1></div>
-    <div class="topbar-actions"><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.37</div><h1>مزرعتي للأرانب</h1></div>
+    <div class="topbar-actions"><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
-    <section class="summary-grid" aria-label="ملخص المزرعة">
+    <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
       <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
       <article class="summary summary-card summary-female" role="button" tabindex="0" data-summary="female" aria-label="عرض الإناث"><span>الإناث</span><strong id="femaleCount">0</strong></article>
       <article class="summary summary-card summary-male" role="button" tabindex="0" data-summary="male" aria-label="عرض الذكور"><span>الذكور</span><strong id="maleCount">0</strong></article>
@@ -157,7 +157,7 @@
     <section id="settingsPanel" class="panel hidden">
       <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
       <div class="form-card">
-        <p class="muted">أدخل رابط خدمة المساعد بعد نشرها. لا تضع مفتاح Gemini السري هنا؛ يُحفظ المفتاح في إعدادات الخادم الآمنة فقط.</p>
+        <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
         <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://اسم-الخدمة.workers.dev/api/voice" autocomplete="url"></label>
         <button id="saveAiEndpointBtn" class="primary" type="button">حفظ رابط المساعد</button>
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
@@ -194,10 +194,22 @@
       <button class="primary full" type="submit">حفظ التاريخ</button>
     </form>
   </dialog>
+  <dialog id="financeEditDialog">
+    <form id="financeEditForm" class="dialog-form">
+      <div class="dialog-head"><h2>تعديل الحركة المالية</h2><button id="closeFinanceEdit" class="close" type="button" aria-label="إغلاق">×</button></div>
+      <input id="financeEditId" type="hidden"><input id="financeEditKind" type="hidden">
+      <label>البند<input id="financeEditItem" maxlength="80" required></label>
+      <label>المبلغ<input id="financeEditAmount" type="number" min="0.01" step="0.01" required></label>
+      <label>التاريخ<input id="financeEditDate" type="date" lang="ar-EG" required></label>
+      <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M001، F002" autocomplete="off"></label>
+      <label>ملاحظات<textarea id="financeEditNotes" rows="2"></textarea></label>
+      <button class="primary full" type="submit">حفظ التعديل</button>
+    </form>
+  </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
-  <script src="floot-migration.js?v=0.8.32-dev.32"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.32"></script>
+  <script src="floot-migration.js?v=0.8.32-dev.35"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.37"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.32"></script>
+  <script src="app.js?v=0.8.32-dev.37"></script>
 </body>
 </html>
