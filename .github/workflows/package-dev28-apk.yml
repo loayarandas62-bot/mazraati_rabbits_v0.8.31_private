@@ -3,7 +3,7 @@ name: Package Mazraati Rabbits dev30 APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/stable-android-signing-dev30]
+    branches: [fix/stable-android-signing-dev29]
 
 permissions:
   contents: read
