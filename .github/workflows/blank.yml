@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.21"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.22"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           npm run check
@@ -121,7 +121,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.21-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.22-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
