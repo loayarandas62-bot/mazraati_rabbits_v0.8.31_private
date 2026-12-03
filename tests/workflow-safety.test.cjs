@@ -37,7 +37,7 @@ test('patch release advances offline cache namespace', () => {
   assert.equal(pkg.version, '0.8.32-dev.26');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME = `\$\{CACHE_PREFIX\}v71`/);
+  assert.match(sw, /CACHE_NAME = `\$\{CACHE_PREFIX\}v72`/);
 });
 
 
@@ -60,7 +60,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the checked-out dev18 branch source directly', () => {
+test('Android workflow builds the selected source and launches it in an Android emulator', () => {
   assert.ok(androidWorkflow.includes('fix/android-startup-smoke-dev26'));
   assert.ok(androidWorkflow.includes('reactivecircus/android-emulator-runner@v2'));
   assert.ok(androidWorkflow.includes('pidof com.mazraati.rabbits'));
