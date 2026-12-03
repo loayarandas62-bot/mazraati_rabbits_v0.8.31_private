@@ -28,6 +28,7 @@ const herd = [
   { id: 'F001', sex: 'أنثى' },
   { id: 'M001', sex: 'ذكر' },
   { id: 'F002', sex: 'أنثى', archived: true },
+  { id: 'M002', sex: 'ذكر', archived: true },
   { id: 'X001', sex: 'غير محدد' }
 ];
 
