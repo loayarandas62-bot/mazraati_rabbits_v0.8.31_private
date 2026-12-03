@@ -27,7 +27,7 @@ test('date fields allow manual entry in Arabic or English digits as well as the 
   assert.match(app, /function commitArabicDateInput\(display,input\)/);
   assert.match(app, /const date=normalizeDateInput\(raw\)/);
   assert.match(app, /display\.addEventListener\('blur',\(\)=>commitArabicDateInput\(display,input\)\)/);
-  assert.match(app, /const opener=event\.target\.closest\('\.ar-date-open'\)/);
+  assert.match(app, /const opener=path\.find\(node=>node instanceof Element&&node\.matches\('\.ar-date-open'\)\)/);
 });
 
 test('manual date entry validates real dates and preserves the ISO date for app logic', () => {
@@ -43,13 +43,15 @@ test('manual date entry validates real dates and preserves the ISO date for app 
 
 test('calendar opened from a modal stays inside the modal hit area on Android WebView', () => {
   assert.match(app, /panel\.classList\.toggle\('ar-date-in-dialog',inDialog\)/);
-  assert.match(app, /if\(inDialog\)panel\.scrollIntoView\(\{block:'nearest',behavior:'auto'\}\)/);
+  assert.match(app, /const host=activeDateInput\.closest\('dialog'\)\|\|document\.body/);
+  assert.doesNotMatch(app, /panel\.scrollIntoView/);
 });
 
 test('calendar taps are handled on the panel before document outside-click logic', () => {
   assert.match(app, /panel\.addEventListener\('click',handleArabicDatePickerPanelClick\)/);
   assert.match(app, /function handleArabicDatePickerPanelClick\(event\)\{\s*event\.stopPropagation\(\)/);
-  assert.match(app, /if\(activeDateInput&&!event\.target\.closest\('#arDatePicker'\)&&!event\.target\.closest\('\.ar-date-field'\)\)closeArabicDatePicker\(\)/);
+  assert.match(app, /const insidePicker=path\.some\(node=>node instanceof Element&&\(node\.id==='arDatePicker'\|\|node\.classList\.contains\('ar-date-field'\)\)\)/);
+  assert.match(app, /if\(activeDateInput&&!insidePicker\)closeArabicDatePicker\(\)/);
 });
 
 test('all date inputs, including dynamically added fields, use the same calendar', () => {
