@@ -677,6 +677,29 @@ function displayArabicDate(value){
  const parts=value.split('-').map(Number);
  return parts[2]+' '+AR_MONTHS[parts[1]-1]+' '+parts[0];
 }
+function dateEntryDisplay(value){
+ if(!validDate(value))return '';
+ const [year,month,day]=value.split('-');
+ return day+'/'+month+'/'+year;
+}
+function commitArabicDateInput(display,input){
+ const raw=String(display.value||'').trim();
+ if(!raw){
+  input.value='';
+  display.setCustomValidity(display.required?'هذا التاريخ مطلوب.':'');
+  if(!display.required){input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}
+  return !display.required;
+ }
+ const date=normalizeDateInput(raw);
+ if(!validDate(date)){display.setCustomValidity('صيغة التاريخ غير صحيحة. اكتب يوم/شهر/سنة أو اختر التاريخ من التقويم.');return false;}
+ if((input.min&&date<input.min)||(input.max&&date>input.max)){display.setCustomValidity('التاريخ خارج النطاق المسموح.');return false;}
+ input.value=date;
+ display.value=dateEntryDisplay(date);
+ display.setCustomValidity('');
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+ input.dispatchEvent(new Event('change',{bubbles:true}));
+ return true;
+}
 // Date fields added dynamically are enhanced even when the input itself is the inserted node.
 function enhanceDateInputs(root=document){
  const inputs=[];
@@ -684,13 +707,16 @@ function enhanceDateInputs(root=document){
  inputs.push(...root.querySelectorAll('input[type="date"]'));
  inputs.filter(input=>!input.dataset.arDateReady).forEach(input=>{
   input.dataset.arDateReady='1';
+  const wasRequired=input.required;
   const wrap=document.createElement('span');wrap.className='ar-date-field';
   input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
   input.classList.add('ar-date-source');input.type='hidden';input.required=false;input.setAttribute('aria-hidden','true');input.tabIndex=-1;
-  const display=document.createElement('input');display.type='text';display.readOnly=true;display.className='ar-date-display';display.placeholder='اختر التاريخ';display.value=displayArabicDate(input.value);display.setAttribute('aria-label','التاريخ');
+  const display=document.createElement('input');display.type='text';display.inputMode='numeric';display.required=wasRequired;display.className='ar-date-display';display.placeholder='يوم/شهر/سنة أو اختر من التقويم';display.value=dateEntryDisplay(input.value);display.setAttribute('aria-label','التاريخ');
   const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
   wrap.append(display,button);
-  input.addEventListener('change',()=>{display.value=displayArabicDate(input.value);display.setCustomValidity('')});
+  display.addEventListener('input',()=>display.setCustomValidity(''));
+  display.addEventListener('blur',()=>commitArabicDateInput(display,input));
+  input.addEventListener('change',()=>{display.value=dateEntryDisplay(input.value);display.setCustomValidity('')});
  });
 }
 function renderArabicDatePicker(){
@@ -719,7 +745,7 @@ function closeArabicDatePicker(){const p=document.getElementById('arDatePicker')
 // Closing a form dialog must also dismiss its calendar and release the input reference.
 document.addEventListener('close',event=>{if(event.target instanceof HTMLDialogElement&&activeDateInput&&event.target.contains(activeDateInput))closeArabicDatePicker()},true);
 document.addEventListener('click',event=>{
- const opener=event.target.closest('.ar-date-open,.ar-date-display');
+ const opener=event.target.closest('.ar-date-open');
  if(opener){
   activeDateInput=opener.parentElement.querySelector('input.ar-date-source');
   const base=validDate(activeDateInput.value)?activeDateInput.value:today();
@@ -733,7 +759,7 @@ document.addEventListener('click',event=>{
  const day=event.target.closest('[data-date-value]');
  if(day&&activeDateInput){
   activeDateInput.value=day.dataset.dateValue;
-  const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=displayArabicDate(activeDateInput.value);
+  const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=dateEntryDisplay(activeDateInput.value);
   activeDateInput.dispatchEvent(new Event('input',{bubbles:true}));activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
   closeArabicDatePicker();return;
  }
@@ -743,7 +769,7 @@ document.addEventListener('click',event=>{
  }
  if(event.target.closest('[data-date-today]')&&activeDateInput){
   const now=today();if((!activeDateInput.min||now>=activeDateInput.min)&&(!activeDateInput.max||now<=activeDateInput.max)){
-   activeDateInput.value=now;const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=displayArabicDate(now);
+   activeDateInput.value=now;const display=activeDateInput.parentElement.querySelector('.ar-date-display');if(display)display.value=dateEntryDisplay(now);
    activeDateInput.dispatchEvent(new Event('change',{bubbles:true}));
   }closeArabicDatePicker();
  }
