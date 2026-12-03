@@ -286,11 +286,26 @@ $('resetDataBtn').onclick=()=>{
  if(save())alert('تمت إعادة ضبط بيانات التجربة بنجاح. التطبيق جاهز لإدخال بيانات جديدة.');
 };
 $('importBackupBtn').onclick=()=>$('restoreInput').click();
+async function readBackupFile(file){
+ if(!file)throw Error('لم يتم اختيار ملف.');
+ let textError=null;
+ if(typeof file.text==='function'){
+  try{const value=await file.text();if(typeof value==='string')return value;throw Error('قراءة الملف لم تُرجع نصاً.')}catch(error){textError=error}
+ }
+ if(typeof FileReader==='undefined')throw(textError||Error('ميزة قراءة الملفات غير متاحة على هذا الجهاز.'));
+ return await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>typeof reader.result==='string'?resolve(reader.result):reject(Error('تعذر قراءة محتوى الملف كنص.'));
+  reader.onerror=()=>reject(reader.error||textError||Error('حدث خطأ أثناء قراءة الملف.'));
+  reader.onabort=()=>reject(Error('أُلغيت قراءة الملف قبل اكتمالها.'));
+  try{reader.readAsText(file,'UTF-8')}catch(error){reject(error)}
+ });
+}
 $('restoreInput').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  let stage='قراءة ملف JSON';
  try{
-  const payload=JSON.parse(await file.text());
+  const payload=JSON.parse(await readBackupFile(file));
   let imported,migrationNotice='';
   stage='فحص بنية النسخة';
   if(payload?.app==='mazraati-rabbits'&&payload?.schemaVersion===1){
