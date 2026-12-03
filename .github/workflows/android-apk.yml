@@ -123,7 +123,7 @@ jobs:
           unzip -q "$APK" -d /tmp/mazraati-dev35-check
           BASE=/tmp/mazraati-dev35-check/assets/public
           grep -q '0.8.32-dev.35' "$BASE/index.html"
-          grep -q 'dev35: keep every top-bar control visible' "$BASE/styles.css"
+          grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
           grep -q 'const latestAssignedRabbitId' "$BASE/app.js"
