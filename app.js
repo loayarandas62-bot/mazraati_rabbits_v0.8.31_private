@@ -138,11 +138,12 @@ function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاري
 function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
-const nextSequentialId=prefix=>{const re=new RegExp('^'+prefix+'(\\d+)$','i'),nums=allRabbitIdentifiers().map(id=>re.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id=prefix+String(n++).padStart(3,'0')}while(idWasUsed(id));return id};
-const nextKitId=()=>{const nums=allRabbitIdentifiers().map(id=>/^B(\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
+const latestUsedSerial=()=>Math.max(db.rabbits.length,...allRabbitIdentifiers().map(id=>/^[MFB](\\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1])),0);
+const nextSequentialId=prefix=>{let n=latestUsedSerial()+1,id='';do{id=prefix+String(n++).padStart(3,'0')}while(idWasUsed(id));return id};
+const nextKitId=()=>{let n=latestUsedSerial()+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
-const latestAssignedRabbitId=rabbits=>rabbits.slice().sort((a,b)=>{const at=Date.parse(a.idAssignedAt||a.createdAt||'')||0,bt=Date.parse(b.idAssignedAt||b.createdAt||'')||0;return at-bt}).at(-1)?.id||'—';
+const latestAssignedRabbitId=()=>String(latestUsedSerial()||'—');
 function replaceRabbitId(oldId,newId){if(oldId===newId)return;for(const r of db.rabbits){if(r.parentIds?.mother===oldId)r.parentIds.mother=newId;if(r.parentIds?.father===oldId)r.parentIds.father=newId}for(const m of db.matings){if(m.female===oldId)m.female=newId;if(m.male===oldId)m.male=newId}for(const l of db.litters){if(l.mother===oldId)l.mother=newId;if(l.father===oldId)l.father=newId}for(const sale of db.sales){if(sale.rabbitId===oldId)sale.rabbitId=newId;if(Array.isArray(sale.rabbitIds))sale.rabbitIds=sale.rabbitIds.map(id=>id===oldId?newId:id)}for(const expense of db.expenses){if(expense.rabbitId===oldId)expense.rabbitId=newId;if(Array.isArray(expense.rabbitIds))expense.rabbitIds=expense.rabbitIds.map(id=>id===oldId?newId:id)}}
 const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).trim().replace(/[\u064B-\u065F\u0670]/g,'').toLocaleUpperCase().replace(/\s+/g,'').replace(/^([MFB])0+(\d+)$/,'$1$2');
 const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
@@ -716,6 +717,8 @@ function enhanceDateInputs(root=document){
   const display=document.createElement('input');display.type='text';display.inputMode='numeric';display.required=wasRequired;display.className='ar-date-display';display.placeholder='يوم/شهر/سنة أو اختر من التقويم';display.value=dateEntryDisplay(input.value);display.setAttribute('aria-label','التاريخ');
   const button=document.createElement('button');button.type='button';button.className='ar-date-open';button.textContent='▦';button.setAttribute('aria-label','فتح التقويم');
   wrap.append(display,button);
+  // Bind directly: Android WebView can retarget delegated document clicks inside <dialog>.
+  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();activeDateInput=input;const base=validDate(input.value)?input.value:today();shownDateMonth=base.slice(0,7);renderArabicDatePicker()});
   display.addEventListener('input',()=>{
    display.setCustomValidity('');
    // Android numeric keyboards may omit '/' and '-'. Insert separators for DDMMYYYY.
