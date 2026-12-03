@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <div><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1></div>
-    <div class="topbar-actions"><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button></div>
+    <div class="topbar-actions"><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
     <section class="summary-grid" aria-label="ملخص المزرعة">
@@ -157,7 +157,7 @@
     <section id="settingsPanel" class="panel hidden">
       <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
       <div class="form-card">
-        <p class="muted">أدخل رابط خدمة المساعد بعد نشرها. لا تضع مفتاح Gemini السري هنا؛ يُحفظ المفتاح في إعدادات الخادم الآمنة فقط.</p>
+        <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
         <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://اسم-الخدمة.workers.dev/api/voice" autocomplete="url"></label>
         <button id="saveAiEndpointBtn" class="primary" type="button">حفظ رابط المساعد</button>
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
