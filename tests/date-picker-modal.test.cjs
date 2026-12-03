@@ -44,3 +44,14 @@ test('calendar opened from a modal stays inside the modal hit area on Android We
   assert.match(app, /panel\.classList\.toggle\('ar-date-in-dialog',inDialog\)/);
   assert.match(app, /if\(inDialog\)panel\.scrollIntoView\(\{block:'nearest',behavior:'auto'\}\)/);
 });
+
+test('calendar taps are handled on the panel before document outside-click logic', () => {
+  assert.match(app, /panel\.addEventListener\('click',handleArabicDatePickerPanelClick\)/);
+  assert.match(app, /function handleArabicDatePickerPanelClick\(event\)\{\s*event\.stopPropagation\(\)/);
+  assert.match(app, /if\(activeDateInput&&!event\.target\.closest\('#arDatePicker'\)&&!event\.target\.closest\('\.ar-date-field'\)\)closeArabicDatePicker\(\)/);
+});
+
+test('all date inputs, including dynamically added fields, use the same calendar', () => {
+  assert.match(app, /inputs\.push\(\.\.\.root\.querySelectorAll\('input\[type="date"\]'\)\)/);
+  assert.match(app, /new MutationObserver\(records=>records\.forEach\(record=>record\.addedNodes\.forEach\(node=>\{if\(node\.nodeType===1\)enhanceDateInputs\(node\)\}\)\)\)/);
+});
