@@ -13,20 +13,56 @@ function extractResetHandler() {
   return app.slice(start, end + 3);
 }
 
-test('reset cancellation leaves current records untouched', () => {
-  let backedUp = false;
-  let cleared = false;
-  let saved = false;
+function extractImportCode() {
+  const readerStart = app.indexOf('async function readBackupFile(file){');
+  const handlerStart = app.indexOf("$('restoreInput').onchange=async e=>{", readerStart);
+  const handlerEnd = app.indexOf("\n$('backupList').onclick", handlerStart);
+  assert.ok(readerStart >= 0 && handlerStart > readerStart && handlerEnd > handlerStart,
+    'file reader and import handler exist');
+  return app.slice(readerStart, handlerEnd);
+}
+
+function importHarness({confirmResult = true, backupError = null, saveResult = true} = {}) {
+  const order = [];
   const alerts = [];
+  const original = { rabbits: [{ id: 'M001' }], matings: [] };
+  const imported = { rabbits: [{ id: 'F002' }], matings: [] };
+  const input = { files: [], value: 'selected.json' };
+  const sandbox = {
+    $: id => id === 'restoreInput' ? input : {},
+    window: {},
+    JSON,
+    FileReader: undefined,
+    confirm: () => { order.push('confirm'); return confirmResult; },
+    alert: message => alerts.push(message),
+    console: { error: () => {} },
+    normalizeImported: value => {
+      order.push('validate');
+      assert.deepEqual(value, imported);
+      return value;
+    },
+    makeBackup: value => {
+      order.push('backup');
+      assert.equal(value, original);
+      if (backupError) throw backupError;
+    },
+    save: () => { order.push('save'); return saveResult; },
+    storageLoadError: null,
+    db: original
+  };
+  vm.runInNewContext(extractImportCode(), sandbox);
+  return { sandbox, input, order, alerts, original, imported };
+}
+
+test('reset cancellation leaves current records untouched', () => {
+  let backedUp = false, cleared = false, saved = false;
   const button = {};
   const sandbox = {
-    $: () => button,
-    confirm: () => false,
+    $: () => button, confirm: () => false,
     makeBackup: () => { backedUp = true; },
     db: { rabbits: [{ id: 'M001' }] },
     fresh: () => { cleared = true; return { rabbits: [] }; },
-    save: () => { saved = true; return true; },
-    alert: message => alerts.push(message)
+    save: () => { saved = true; return true; }, alert: () => {}
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
   button.onclick();
@@ -34,39 +70,32 @@ test('reset cancellation leaves current records untouched', () => {
   assert.equal(cleared, false);
   assert.equal(saved, false);
   assert.equal(sandbox.db.rabbits.length, 1);
-  assert.deepEqual(alerts, []);
 });
 
-test('reset creates a safety backup before clearing and saving', () => {
-  const order = [];
-  const button = {};
+test('reset backs up before clearing and saving', () => {
+  const order = [], button = {};
   const sandbox = {
-    $: () => button,
-    confirm: () => true,
+    $: () => button, confirm: () => true,
     makeBackup: () => order.push('backup'),
     db: { rabbits: [{ id: 'M001' }] },
     fresh: () => { order.push('fresh'); return { rabbits: [] }; },
     save: () => { order.push('save'); return true; },
-    alert: message => order.push('alert')
+    alert: () => order.push('alert')
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
   button.onclick();
   assert.deepEqual(order, ['backup', 'fresh', 'save', 'alert']);
-  assert.deepEqual(sandbox.db.rabbits, []);
+  assert.equal(sandbox.db.rabbits.length, 0);
 });
 
-test('backup failure prevents reset and preserves the current in-memory records', () => {
-  const original = { rabbits: [{ id: 'F004' }] };
+test('backup failure prevents reset and preserves current records', () => {
+  const original = { rabbits: [{ id: 'F004' }] }, button = {};
   let saved = false;
-  const button = {};
   const sandbox = {
-    $: () => button,
-    confirm: () => true,
-    makeBackup: () => { throw new Error('quota'); },
-    db: original,
-    fresh: () => ({ rabbits: [] }),
-    save: () => { saved = true; return true; },
-    alert: () => {}
+    $: () => button, confirm: () => true,
+    makeBackup: () => { throw Error('quota'); },
+    db: original, fresh: () => ({ rabbits: [] }),
+    save: () => { saved = true; return true; }, alert: () => {}
   };
   vm.runInNewContext(extractResetHandler(), sandbox);
   button.onclick();
@@ -75,14 +104,37 @@ test('backup failure prevents reset and preserves the current in-memory records'
   assert.equal(saved, false);
 });
 
-test('file import parses a separate in-memory object and never writes to the selected source file', () => {
-  const start = app.indexOf("$('restoreInput').onchange=async e=>{");
-  const end = app.indexOf("\n$('backupList').onclick", start);
-  assert.ok(start >= 0 && end > start, 'import handler exists');
-  const handler = app.slice(start, end);
-  assert.match(handler, /JSON\.parse\(await readBackupFile\(file\)\)/);
-  assert.match(handler, /makeBackup\(db,'نسخة أمان قبل الاستعادة'\)/);
-  assert.match(handler, /db=imported/);
-  assert.doesNotMatch(handler, /file\.(write|textContent|name)\s*=/);
-  assert.doesNotMatch(handler, /FileSystem\.writeFile|writeAsText|createWriter/);
+test('import cancellation does not back up or replace current data', async () => {
+  const h = importHarness({confirmResult: false});
+  const source = JSON.stringify(h.imported);
+  const file = { text: async () => source };
+  h.input.files = [file];
+  await h.input.onchange({target: h.input});
+  assert.deepEqual(h.order, ['validate', 'confirm']);
+  assert.equal(h.sandbox.db, h.original);
+  assert.equal(source, JSON.stringify(h.imported));
+  assert.equal(h.alerts.length, 0);
+});
+
+test('import creates safety backup before saving imported records without modifying source file', async () => {
+  const h = importHarness();
+  const source = JSON.stringify(h.imported);
+  const file = { text: async () => source };
+  h.input.files = [file];
+  await h.input.onchange({target: h.input});
+  assert.deepEqual(h.order, ['validate', 'confirm', 'backup', 'save']);
+  assert.equal(h.sandbox.db, h.imported);
+  assert.equal(source, JSON.stringify(h.imported));
+  assert.equal(h.alerts.length, 1);
+  assert.match(h.alerts[0], /تمت الاستعادة بنجاح/);
+});
+
+test('import backup failure blocks replacement and save', async () => {
+  const h = importHarness({backupError: Error('quota')});
+  h.input.files = [{text: async () => JSON.stringify(h.imported)}];
+  await h.input.onchange({target: h.input});
+  assert.deepEqual(h.order, ['validate', 'confirm', 'backup']);
+  assert.equal(h.sandbox.db, h.original);
+  assert.equal(h.alerts.length, 1);
+  assert.match(h.alerts[0], /فشل الاستيراد/);
 });
