@@ -139,7 +139,7 @@ function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
 const nextSequentialId=prefix=>{const re=new RegExp('^'+prefix+'(\\d+)$','i'),nums=allRabbitIdentifiers().map(id=>re.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id=prefix+String(n++).padStart(3,'0')}while(idWasUsed(id));return id};
-const nextKitId=()=>{const nums=allRabbitIdentifiers().map(id=>/^B(\\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
+const nextKitId=()=>{const nums=allRabbitIdentifiers().map(id=>/^B(\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>rabbits.slice().sort((a,b)=>{const at=Date.parse(a.idAssignedAt||a.createdAt||'')||0,bt=Date.parse(b.idAssignedAt||b.createdAt||'')||0;return at-bt}).at(-1)?.id||'—';
