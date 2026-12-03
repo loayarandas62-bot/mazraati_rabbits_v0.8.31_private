@@ -117,7 +117,7 @@ test('backup import reads files with File.text and falls back to FileReader for 
       readAsText(file) { this.result = file.mockText; this.onload(); }
     }
   };
-  vm.runInNewContext(app.slice(start, end) + '\\nthis.readBackupFile = readBackupFile;', sandbox);
+  vm.runInNewContext(app.slice(start, end) + '\nthis.readBackupFile = readBackupFile;', sandbox);
   assert.equal(await sandbox.readBackupFile({ text: async () => '{"rabbits":[]}' }), '{"rabbits":[]}');
   assert.equal(await sandbox.readBackupFile({ mockText: '{"matings":[]}' }), '{"matings":[]}');
 });
