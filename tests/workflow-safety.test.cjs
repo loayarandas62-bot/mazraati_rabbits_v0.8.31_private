@@ -37,7 +37,7 @@ test('patch release advances offline cache namespace', () => {
   assert.equal(pkg.version, '0.8.32-dev.24');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /mazraati-rabbits-\$\{CACHE_PREFIX\}v70|CACHE_NAME = `\$\{CACHE_PREFIX\}v69`/);
+  assert.match(sw, /CACHE_NAME = `\$\{CACHE_PREFIX\}v70`/);
 });
 
 
