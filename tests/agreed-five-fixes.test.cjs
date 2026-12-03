@@ -27,7 +27,8 @@ test('all Gregorian month labels are Arabic while stored dates remain ISO', () =
 
 test('birth production records and finance records expose edit actions and save handlers', () => {
   assert.match(app, /data-litter-edit/);
-  assert.match(app, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);\n  assert.match(app, /const l=db\.litters\.find\(x=>x\.id===edit\.dataset\.litterEdit\)/);
+  assert.match(app, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
+  assert.match(app, /const l=db\.litters\.find\(x=>x\.id===edit\.dataset\.litterEdit\)/);
   assert.match(app, /data-finance-edit/);
   assert.match(app, /Object\.assign\(item,\{item:item\.item\|\|name\.trim\(\),amount:n,date:d,notes:notes\.trim\(\)\}\)/);
 });
@@ -61,7 +62,6 @@ test('editing a litter recalculates the mother latest birth date', () => {
 
 
 test('legacy birth-history entries without litter IDs are matched by the original date and count when editing', () => {
-  assert.match(app, /!h\.litterId&&h\.date===l\.date&&Number\(h\.count\)===Number\(l\.count\)/);
   assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(oldCount\)/);
   assert.match(app, /const oldDate=l\.date,oldCount=l\.count/);
 });
