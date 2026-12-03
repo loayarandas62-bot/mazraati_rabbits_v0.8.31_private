@@ -668,6 +668,7 @@ $('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAn
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
+// dev29 calendar regression fix: keep panel taps inside the picker event boundary.
 // Arabic Gregorian date picker: ISO values remain unchanged for application logic.
 const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const AR_WEEKDAYS=['ح','ن','ث','ر','خ','ج','س'];
