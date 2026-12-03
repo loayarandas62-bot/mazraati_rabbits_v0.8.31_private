@@ -39,3 +39,14 @@ test('rabbit details include parents, offspring, mating history and birth histor
   assert.match(app, /سجل الولادات/);
   assert.match(app, /الصغار المرتبطون/);
 });
+
+test('weight and cage transfer forms submit normalized dates and preserve the same rabbit', () => {
+  const cage = app.split('\n').find(line => line.includes("$('cageForm').onsubmit=")) || '';
+  const weight = app.split('\n').find(line => line.includes("$('weightForm').onsubmit=")) || '';
+  assert.ok(cage.includes("normalizeDateInput($('cageDate').value)"));
+  assert.ok(weight.includes("normalizeDateInput($('weightDate').value)"));
+  assert.match(html, /id="cageDate" type="date"/);
+  assert.match(html, /id="weightDate" type="date"/);
+  assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
+  assert.match(app, /r\.weights\.push\(\{value,date\}\)/);
+});
