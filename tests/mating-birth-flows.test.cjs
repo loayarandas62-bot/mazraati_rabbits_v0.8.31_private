@@ -86,6 +86,19 @@ test('birth form rejects invalid dates and counts outside 1..30', () => {
   assert.match(html, /id="birthCount"/);
 });
 
+test('birth registration rejects reused mating records and invalid or archived parents', () => {
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /mating\.done\|\|db\.litters\.some\(l=>l\.matingId===mating\.id/);
+  assert.match(handler, /mother\.archived\|\|mother\.sex!=='أنثى'/);
+  assert.match(handler, /father\.archived\|\|father\.sex!=='ذكر'/);
+});
+
+test('birth form reports success and resets only after a successful save', () => {
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /if\(!save\(\)\)return;alert\(/);
+  assert.ok(handler.indexOf('if(!save())return;') < handler.indexOf("$('birthForm').reset()"));
+});
+
 test('recording a birth creates individual kits linked to the litter and both parents', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /db\.litters\.push\(litter\)/);
