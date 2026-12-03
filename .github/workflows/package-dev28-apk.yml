@@ -3,7 +3,7 @@ name: Package Mazraati Rabbits dev29 APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mating-birth-date-dev29]
+    branches: [fix/date-picker-tap-dev29]
 
 permissions:
   contents: read
