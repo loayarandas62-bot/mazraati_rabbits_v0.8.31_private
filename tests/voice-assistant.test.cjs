@@ -74,7 +74,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice && npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.31'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.32'));
 });
 
 
@@ -345,4 +345,25 @@ test('Android JSON backup creates a native file and shares its URI', () => {
   const end = app.indexOf('function normalizeImported', start);
   const source = app.slice(start, end);
   for (const marker of ['Filesystem.writeFile','Directory.Cache','Filesystem.getUri','Share.share','saved.uri']) assert.ok(source.includes(marker), marker);
+});
+
+
+test('date field programmatic updates stay synchronized with the Android-safe visible input', () => {
+  assert.match(app, /function setDateFieldValue\\(input,value\\)/);
+  assert.match(app, /setDateFieldValue\\(\\$\\('dateEditInput'\\),target\\.date\\|\\|today\\(\\)\\)/);
+  assert.match(app, /setDateFieldValue\\(\\$\\('rabbitBirth'\\),r\\?\\.birth\\|\\|' '\)/);
+  assert.doesNotMatch(app, /\\$\\('(matingDate|birthDate|financeFrom|financeTo|financeDate|purchaseRabbitBirth|statsFrom|statsTo|rabbitBirth|dateEditInput)'\\)\\.value\\s*=/);
+});
+
+test('last used rabbit sequence includes all archived and historical identifiers and displays a prefixed serial', () => {
+  const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
+  const end=app.indexOf('\\nfunction replaceRabbitId',start);
+  assert.ok(start>=0&&end>start);
+  const vm=require('node:vm'),context={};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.latest=latestAssignedRabbitId',context);
+  const rabbits=Array.from({length:41},(_,i)=>({id:i===30?'B030':(i%2?'F':'M')+String(i+1).padStart(3,'0'),sex:i%2?'أنثى':'ذكر',createdAt:new Date(2026,0,i+1).toISOString()}));
+  rabbits[30].archived=true;
+  assert.equal(context.latest(rabbits),'M041');
+  assert.equal(context.latest([]),'—');
 });
