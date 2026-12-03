@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
-const androidWorkflow = fs.readFileSync('.github/workflows/package-dev28-apk.yml', 'utf8');
+const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
