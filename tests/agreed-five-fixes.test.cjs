@@ -29,7 +29,7 @@ test('birth production records and finance records expose edit actions and save 
   assert.match(app, /data-litter-edit/);
   assert.match(app, /if\(edit\)\{const l=db\.litters\.find/);
   assert.match(app, /data-finance-edit/);
-  assert.match(app, /Object\.assign\(item,\{item:name\.trim\(\),amount:n,date:d,notes:notes\.trim\(\)\}\);if\(item\.kind==='purchase'\)/);
+  assert.match(app, /Object\.assign\(item,\{item:item\.item\|\|name\.trim\(\),amount:n,date:d,notes:notes\.trim\(\)\}\)/);
 });
 
 test('native Arabic speech output is wired alongside native speech recognition', () => {
