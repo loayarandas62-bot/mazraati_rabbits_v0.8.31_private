@@ -56,3 +56,27 @@ test('all date inputs, including dynamically added fields, use the same calendar
   assert.match(app, /inputs\.push\(\.\.\.root\.querySelectorAll\('input\[type="date"\]'\)\)/);
   assert.match(app, /new MutationObserver\(records=>records\.forEach\(record=>record\.addedNodes\.forEach\(node=>\{if\(node\.nodeType===1\)enhanceDateInputs\(node\)\}\)\)\)/);
 });
+
+
+test('sequential identifiers never reuse current or historical IDs, including archived rabbits', () => {
+  const start=app.indexOf('const idWasUsed=');
+  const end=app.indexOf('const isKitRecord=',start);
+  assert.ok(start>=0&&end>start,'numbering helpers must exist');
+  const helpers=app.slice(start,end);
+  const db={rabbits:[
+    {id:'M001',archived:true,previousIds:['B1']},
+    {id:'F002',previousIds:['f001']},
+    {id:'B3',previousIds:[]}
+  ]};
+  const api=new Function('db',helpers+';return {nextSequentialId,nextKitId,idWasUsed};')(db);
+  assert.equal(api.nextSequentialId('M'),'M002');
+  assert.equal(api.nextSequentialId('F'),'F003');
+  assert.equal(api.nextKitId(),'B4');
+  assert.equal(api.idWasUsed('f001'),true);
+});
+
+test('archive and last-used summary tiles are not left with the white default style', () => {
+  const css=fs.readFileSync('styles.css','utf8');
+  assert.match(css,/summary-card:nth-child\(6\)\{background:linear-gradient/);
+  assert.match(css,/summary-card:nth-child\(7\)\{background:linear-gradient/);
+});
