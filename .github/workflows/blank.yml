@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 offspring lifecycle and birth-count verification revision 5'
+        run: echo 'dev18 offspring lifecycle and birth-count verification revision 6'
 
       - name: Check out the dev18 source
         uses: actions/checkout@v4
