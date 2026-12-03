@@ -140,6 +140,7 @@ const nextKitId=()=>{const nums=db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[
 const isKitRecord=r=>Boolean(r&&(r.litterId||r.parentIds?.mother||r.parentIds?.father||/^B\d+$/.test(String(r.id||''))||(r.previousIds||[]).some(id=>/^B\d+$/.test(String(id||'')))));
 function replaceRabbitId(oldId,newId){if(oldId===newId)return;for(const r of db.rabbits){if(r.parentIds?.mother===oldId)r.parentIds.mother=newId;if(r.parentIds?.father===oldId)r.parentIds.father=newId}for(const m of db.matings){if(m.female===oldId)m.female=newId;if(m.male===oldId)m.male=newId}for(const l of db.litters){if(l.mother===oldId)l.mother=newId;if(l.father===oldId)l.father=newId}for(const sale of db.sales){if(sale.rabbitId===oldId)sale.rabbitId=newId;if(Array.isArray(sale.rabbitIds))sale.rabbitIds=sale.rabbitIds.map(id=>id===oldId?newId:id)}for(const expense of db.expenses){if(expense.rabbitId===oldId)expense.rabbitId=newId;if(Array.isArray(expense.rabbitIds))expense.rabbitIds=expense.rabbitIds.map(id=>id===oldId?newId:id)}}
 const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).trim().replace(/[\u064B-\u065F\u0670]/g,'').toLocaleUpperCase().replace(/\s+/g,'').replace(/^([MFB])0+(\d+)$/,'$1$2');
+const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
 function render(){const active=activeRabbits();$('totalCount').textContent=active.length;$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length;$('maleCount').textContent=active.filter(r=>r.sex==='ذكر').length;$('kitCount').textContent=active.filter(isKitRecord).length;$('dueCount').textContent=db.matings.filter(m=>!m.done&&m.outcome!=='لم يحدث حمل'&&m.due>=today()).length;$('archivedCount').textContent=db.rabbits.filter(r=>r.archived).length;const lastUsed=[...db.rabbits].sort((a,b)=>{const at=Date.parse(a.createdAt||''),bt=Date.parse(b.createdAt||'');if(Number.isFinite(at)&&Number.isFinite(bt))return at-bt;if(Number.isFinite(at))return 1;if(Number.isFinite(bt))return -1;return 0}).at(-1);$('lastUsedId').textContent=lastUsed?.id||'—';
  const q=$('searchInput').value.trim();const lookup=normalizeRabbitLookup(q);const list=active.filter(r=>(summaryFilter==='all'||(summaryFilter==='female'&&r.sex==='أنثى')||(summaryFilter==='male'&&r.sex==='ذكر'))&&(!q||normalizeRabbitLookup(r.id)===lookup||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===lookup)||String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()||String(r.name||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()));
  $('rabbitList').innerHTML=list.length?list.map(r=>`<article class="rabbit-card"><div><h3>${esc(r.id)}</h3><div class="muted">${esc(r.sex)} · ${esc(r.status)} · القفص ${esc(r.cage||'—')} · العمر ${age(r.birth)}</div></div><div class="rabbit-actions"><button class="small-btn" data-detail="${r.id}">السجل</button><button class="small-btn" data-edit="${r.id}">تعديل</button></div></article>`).join(''):'<div class="empty">لا توجد نتائج.</div>';
@@ -304,8 +305,9 @@ function editFinanceRecord(item,kind){
   if(isPurchase){
    if(nextIds.some(id=>! /^[MF]\d{1,4}$/.test(id))||nextIds.some(id=>!oldIds.includes(id)&&idWasUsed(id))){alert('رقم الشراء الجديد غير صالح أو مستخدم سابقاً. لم يتم التعديل.');return}
   }else{
-   const selected=nextIds.map(id=>db.rabbits.find(r=>r.id===id));
-   if(selected.some((rabbit,i)=>!rabbit||(!oldIds.includes(nextIds[i])&&rabbit.archived)||(oldIds.includes(nextIds[i])&&rabbit.archived&&rabbit.archiveSaleId!==item.id))){alert('يجب أن تكون الأرقام موجودة ونشطة، أو مرتبطة بعملية البيع الحالية فقط. لم يتم التعديل.');return}
+   const selected=nextIds.map(findRabbitByInputId);
+   if(selected.some((rabbit,i)=>!rabbit||selected.indexOf(rabbit)!==i||(!oldIds.includes(rabbit.id)&&rabbit.archived)||(oldIds.includes(rabbit.id)&&rabbit.archived&&rabbit.archiveSaleId!==item.id))){alert('يجب أن تكون الأرقام موجودة ونشطة، أو مرتبطة بعملية البيع الحالية فقط. لم يتم التعديل.');return}
+   nextIds=selected.map(r=>r.id);
   }
  }
  const confirmText=isSale?'تأكيد تعديل البيع إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستُحدّث حالة الأرشيف والتاريخ والمبلغ.':isPurchase?'تأكيد تعديل الشراء إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستبقى السجلات التي أزلتها محفوظة في القطيع دون ربط بحركة الشراء.':'تأكيد تعديل الحركة المالية؟';
@@ -340,11 +342,12 @@ $('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').val
  }else if(type==='sale'){
   const ids=parseIds($('saleRabbitIds').value);
   if(!ids.length||new Set(ids).size!==ids.length){alert('أدخل رقم أرنب واحداً على الأقل دون تكرار.');return}
-  const selected=ids.map(id=>db.rabbits.find(r=>r.id.toUpperCase()===id&&!r.archived));
-  if(selected.some(r=>!r)){alert('يوجد رقم غير صحيح أو أرنب غير نشط/مؤرشف. لم يُسجل أي بيع.');return}
-  const message=ids.length===1?`تأكيد بيع الأرنب ${ids[0]} بمبلغ ${item.amount}؟ سيُنقل سجله إلى الأرشيف ويُخصم من العدد.`:`تأكيد بيع ${ids.length} أرانب (${ids.join('، ')}) بإجمالي ${item.amount}؟ ستُنقل سجلاتها إلى الأرشيف وتُخصم من العدد.`;
+  const selected=ids.map(findRabbitByInputId);
+  if(selected.some((r,i)=>!r||r.archived||selected.indexOf(r)!==i)){alert('يوجد رقم غير صحيح أو أرنب غير نشط/مؤرشف أو رقم مكرر بصيغة مختلفة. لم يُسجل أي بيع.');return}
+  const canonicalIds=selected.map(r=>r.id);
+  const message=canonicalIds.length===1?`تأكيد بيع الأرنب ${canonicalIds[0]} بمبلغ ${item.amount}؟ سيُنقل سجله إلى الأرشيف ويُخصم من العدد.`:`تأكيد بيع ${canonicalIds.length} أرانب (${canonicalIds.join('، ')}) بإجمالي ${item.amount}؟ ستُنقل سجلاتها إلى الأرشيف وتُخصم من العدد.`;
   if(!confirm(message))return;
-  item.rabbitIds=ids;db.sales.push(item);
+  item.rabbitIds=canonicalIds;db.sales.push(item);
   selected.forEach(r=>{r.archived=true;r.archiveReason='تم بيعه';r.statusBeforeArchive=r.status;r.status='تم بيعه';r.archivedAt=item.date;r.archiveDate=item.date;r.archiveSaleId=item.id;r.cageBeforeArchive=r.cage;r.cage=''});
  }else if(type==='expense')db.expenses.push(item);
  if(save()){e.target.reset();$('financeDate').value=today();$('purchaseFields').classList.add('hidden');$('saleFields').classList.remove('hidden');$('saleRabbitIds').required=true;$('purchaseRabbitIds').value='';$('saleRabbitIds').value='';$('purchaseRabbitBirth').value='';$('purchaseRabbitCage').value='';$('purchaseRabbitBreed').value='';}
