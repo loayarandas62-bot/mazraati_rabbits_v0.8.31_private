@@ -141,7 +141,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
   const mother = {id:'rabbit-15',name:'M015',sex:'أنثى',cage:'C001',breed:'بلدي'};
   const mating = {id:'mating-1',female:'rabbit-15',male:'rabbit-20',date:'2026-10-25',done:false};
   const context = {
-    db:{rabbits:[mother],matings:[mating],litters:[]},
+    db:{rabbits:[mother,{id:'rabbit-20',name:'M020',sex:'ذكر',cage:'C002'}],matings:[mating],litters:[]},
     today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
     nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\\d+$/.test(r.id)).length+1}`,
@@ -151,9 +151,9 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   assert.equal(context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
-  assert.equal(context.db.rabbits.length,6);
+  assert.equal(context.db.rabbits.length,7);
   assert.equal(context.db.litters[0].mother,'rabbit-15');
-  assert.equal(context.db.rabbits[1].cage,'3');
+  assert.equal(context.db.rabbits[2].cage,'3');
   assert.equal(context.db.matings[0].done,true);
   assert.match(spoken.at(-1),/تم تسجيل الولادة/);
 });
