@@ -79,9 +79,9 @@ test('native speech plugin is built before Android sync and loaded before the ap
 
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
-  assert.match(app, /rec\.lang='ar-SA'/);
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
+  assert.match(app, /rec\.lang='ar-PS'/);
+  assert.match(app, /native\.start\(\{language:speechLanguage/);
+  assert.match(app, /preferredArabicSpeechLanguage\(native\)/);\n  assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
 
