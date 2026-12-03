@@ -657,7 +657,7 @@ function answerVoiceQuestion(transcript){
 let activeVoiceRecognition=null;
 function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث ببطء ثم أعد المحاولة.');return}if(!confirm(`هذا ما سمعته:\n«${clean}»\n\nهل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك.`))return;answerVoiceQuestion(clean)}
 async function preferredArabicSpeechLanguage(native){
- const preferred=['ar-PS','ar-JO','ar-EG','ar-SA'];
+ const preferred=['ar-SA','ar-EG','ar-JO','ar-PS'];
  if(native?.getSupportedLanguages){
   try{
    const result=await native.getSupportedLanguages();
@@ -668,7 +668,7 @@ async function preferredArabicSpeechLanguage(native){
    if(arabic)return arabic;
   }catch(error){console.warn('speech-language-list-unavailable',error)}
  }
- return 'ar-PS';
+ return 'ar-SA';
 }
 async function handleVoiceButton(event){event?.preventDefault?.();const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';button.disabled=true;label.textContent='جاري تشغيل الميكروفون…';try{
  const native=window.MazraatiSpeechRecognition;
