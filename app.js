@@ -136,9 +136,10 @@ function normalizeImported(d){
 }
 function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاريخ غير صالح';const current=today();if(b>current)return 'لم يولد بعد';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=current.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(ny,nm-1,0)).getUTCDate();days+=daysInPreviousMonth}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
 function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
-const idWasUsed=id=>db.rabbits.some(r=>r.id===id||(r.previousIds||[]).includes(id));
-const nextSequentialId=prefix=>{const nums=db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>new RegExp('^'+prefix+'(\\d+)$').exec(String(id||''))).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id=prefix+String(n++).padStart(3,'0')}while(idWasUsed(id));return id};
-const nextKitId=()=>{const nums=db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^B(\d+)$/.exec(String(id||''))).filter(Boolean).map(m=>Number(m[1]));return 'B'+(Math.max(0,...nums)+1)};
+const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
+const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
+const nextSequentialId=prefix=>{const re=new RegExp('^'+prefix+'(\\d+)$','i'),nums=allRabbitIdentifiers().map(id=>re.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id=prefix+String(n++).padStart(3,'0')}while(idWasUsed(id));return id};
+const nextKitId=()=>{const nums=allRabbitIdentifiers().map(id=>/^B(\\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1]));let n=Math.max(0,...nums)+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>rabbits.slice().sort((a,b)=>{const at=Date.parse(a.idAssignedAt||a.createdAt||'')||0,bt=Date.parse(b.idAssignedAt||b.createdAt||'')||0;return at-bt}).at(-1)?.id||'—';
