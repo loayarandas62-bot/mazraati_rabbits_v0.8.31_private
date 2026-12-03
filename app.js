@@ -669,7 +669,7 @@ $('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAn
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-// dev29 calendar regression fix: keep panel taps inside the picker event boundary.
+// dev31 calendar regression fix: tolerate Android WebView retargeting taps to the active dialog.
 // Arabic Gregorian date picker: ISO values remain unchanged for application logic.
 const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const AR_WEEKDAYS=['ح','ن','ث','ر','خ','ج','س'];
@@ -798,7 +798,11 @@ document.addEventListener('click',event=>{
   shownDateMonth=base.slice(0,7);renderArabicDatePicker();return;
  }
  const insidePicker=path.some(node=>node instanceof Element&&(node.id==='arDatePicker'||node.classList.contains('ar-date-field')));
- if(activeDateInput&&!insidePicker)closeArabicDatePicker();
+ // Android WebView may retarget a calendar tap to the native dialog itself.
+ // Treat the active dialog as inside the picker boundary so its first tap cannot close it.
+ const activeDialog=activeDateInput?.closest('dialog');
+ const insideActiveDialog=Boolean(activeDialog&&path.includes(activeDialog));
+ if(activeDateInput&&!insidePicker&&!insideActiveDialog)closeArabicDatePicker();
 });
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&activeDateInput)closeArabicDatePicker();
