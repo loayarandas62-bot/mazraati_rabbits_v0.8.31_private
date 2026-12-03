@@ -719,7 +719,7 @@ function enhanceDateInputs(root=document){
   display.addEventListener('input',()=>{
    display.setCustomValidity('');
    // Android numeric keyboards may omit '/' and '-'. Insert separators for DDMMYYYY.
-   const digits=display.value.replace(/\D/g,'').slice(0,8);
+   const digits=display.value.replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).replace(/\D/g,'').slice(0,8);
    if(digits.length===8)display.value=digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4);
   });
   display.addEventListener('blur',()=>commitArabicDateInput(display,input));
