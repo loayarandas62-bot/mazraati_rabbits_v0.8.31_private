@@ -1,0 +1,119 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const app = fs.readFileSync('app.js', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8');
+
+const validDateLine = app.match(/^const validDate=.*;$/m)?.[0];
+const dateAddLine = app.match(/^const dateAdd=.*;$/m)?.[0];
+const matingValidationLine = app.match(/^const matingValidation=.*;$/m)?.[0];
+const todayLine = app.match(/^const today=.*;$/m)?.[0];
+assert.ok(validDateLine && dateAddLine && matingValidationLine && todayLine,
+  'date and mating validation helpers must exist');
+
+const context = {};
+vm.createContext(context);
+vm.runInContext([
+  todayLine,
+  validDateLine,
+  dateAddLine,
+  matingValidationLine,
+  'this.api={validDate,dateAdd,matingValidation};'
+].join('\n'), context);
+const { validDate, dateAdd, matingValidation } = context.api;
+
+const herd = [
+  { id: 'F001', sex: 'أنثى' },
+  { id: 'M001', sex: 'ذكر' },
+  { id: 'F002', sex: 'أنثى', archived: true },
+  { id: 'X001', sex: 'غير محدد' }
+];
+
+test('mating accepts an active female and an active male', () => {
+  assert.equal(matingValidation('F001', 'M001', '2026-11-20', herd, []), '');
+});
+
+test('mating rejects missing, male, unknown-sex, and archived females', () => {
+  for (const id of ['', 'M001', 'X001', 'F002']) {
+    assert.notEqual(matingValidation(id, '', '2026-11-20', herd, []), '');
+  }
+});
+
+test('mating rejects invalid, impossible, and future dates', () => {
+  assert.notEqual(matingValidation('F001', '', '2026-02-30', herd, []), '');
+  assert.notEqual(matingValidation('F001', '', '2999-01-01', herd, []), '');
+  assert.equal(validDate('2024-02-29'), true);
+  assert.equal(validDate('2026-02-29'), false);
+});
+
+test('mating rejects an invalid or archived selected male', () => {
+  assert.notEqual(matingValidation('F001', 'X001', '2026-11-20', herd, []), '');
+  assert.notEqual(matingValidation('F001', 'M002', '2026-11-20', herd, []), '');
+});
+
+test('an unfinished mating prevents a duplicate open mating for the same female', () => {
+  const open = [{ id: 'MAT1', female: 'F001', done: false, outcome: 'حامل' }];
+  assert.notEqual(matingValidation('F001', 'M001', '2026-11-20', herd, open), '');
+  assert.equal(matingValidation('F001', 'M001', '2026-11-20', herd,
+    [{ id: 'MAT1', female: 'F001', done: true, outcome: 'لم يحدث حمل' }]), '');
+});
+
+test('expected birth is calculated as 30 calendar days across month, year, and leap boundaries', () => {
+  assert.equal(dateAdd('2026-11-20', 30), '2026-12-20');
+  assert.equal(dateAdd('2026-12-15', 30), '2027-01-14');
+  assert.equal(dateAdd('2024-02-01', 30), '2024-03-02');
+  assert.throws(() => dateAdd('2026-02-30', 30));
+});
+
+test('mating form saves female, male, date, expected date, and pending status', () => {
+  const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
+  assert.match(handler, /female,male,date,due:dateAdd\(date,30\),done:false,outcome:'بانتظار الفحص'/);
+  assert.match(html, /id="matingFemale"/);
+  assert.match(html, /id="matingMale"/);
+  assert.match(html, /id="matingDate"/);
+});
+
+test('birth form rejects invalid dates and counts outside 1..30', () => {
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|date<mating\.date/);
+  assert.match(handler, /!Number\.isInteger\(count\)\|\|count<1\|\|count>30/);
+  assert.match(html, /id="birthDate"/);
+  assert.match(html, /id="birthCount"/);
+});
+
+test('recording a birth creates individual kits linked to the litter and both parents', () => {
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /db\.litters\.push\(litter\)/);
+  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
+  assert.match(handler, /mating\.done=true/);
+  assert.match(handler, /mating\.actualBirth=date/);
+  assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
+});
+
+test('birth screen lists pending matings and displays litter and parent links', () => {
+  const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
+  assert.match(render, /db\.matings\.filter\(m=>!m\.done\)/);
+  assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
+  assert.match(render, /r\.parentIds\?\.mother/);
+  assert.match(render, /r\.parentIds\?\.father/);
+  assert.match(render, /data-kit-edit/);
+});
+
+test('editing and deleting a litter preserve the stated safety rules and update links', () => {
+  const handler = app.split('\n').find(line => line.includes("$('litterList').addEventListener('click'")) || '';
+  assert.match(handler, /if\(!confirm\(/);
+  assert.match(handler, /delete r\.litterId/);
+  assert.match(handler, /mating\.done=false/);
+  assert.match(handler, /count<kits\.length/);
+  assert.match(handler, /r\.birth=date/);
+  assert.match(handler, /mating\.actualBirth=date/);
+});
+
+test('birth and mating sections are included in the app tab navigation', () => {
+  assert.match(html, /data-tab="mating"/);
+  assert.match(html, /data-tab="births"/);
+  assert.match(app, /'mating','births'/);
+});
