@@ -488,18 +488,33 @@ function answerVoiceQuestion(transcript){
 }
 let activeVoiceRecognition=null;
 function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث ببطء ثم أعد المحاولة.');return}if(!confirm(`هذا ما سمعته:\n«${clean}»\n\nهل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك.`))return;answerVoiceQuestion(clean)}
+async function preferredArabicSpeechLanguage(native){
+ const preferred=['ar-PS','ar-JO','ar-EG','ar-SA'];
+ if(native?.getSupportedLanguages){
+  try{
+   const result=await native.getSupportedLanguages();
+   const languages=Array.isArray(result?.languages)?result.languages:[];
+   const exact=preferred.find(code=>languages.includes(code));
+   if(exact)return exact;
+   const arabic=languages.find(code=>/^ar(?:-|$)/i.test(code));
+   if(arabic)return arabic;
+  }catch(error){console.warn('speech-language-list-unavailable',error)}
+ }
+ return 'ar-PS';
+}
 async function handleVoiceButton(event){event?.preventDefault?.();const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';button.disabled=true;label.textContent='جاري تشغيل الميكروفون…';try{
  const native=window.MazraatiSpeechRecognition;
  if(native&&window.Capacitor?.isNativePlatform?.()){
   const available=await native.available();if(!available?.available){alert('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');return}
   let permission=await native.checkPermissions();if(permission?.speechRecognition!=='granted')permission=await native.requestPermissions();if(permission?.speechRecognition!=='granted'){alert('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');return}
-  label.textContent='أسمعك الآن…';const result=await native.start({language:'ar-SA',maxResults:3,popup:true,prompt:'تحدث الآن بالعربية',partialResults:false});
+  const speechLanguage=await preferredArabicSpeechLanguage(native);
+  label.textContent='أسمعك الآن…';const result=await native.start({language:speechLanguage,maxResults:3,popup:true,prompt:'تحدث الآن بالعربية',partialResults:false});
   const matches=Array.isArray(result?.matches)?result.matches:[];const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
   acceptVoiceTranscript(transcript);return;
  }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('التعرف على الكلام غير مدعوم هنا بعد. استخدم الكتابة مؤقتاً.');return}
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return}
- const rec=new SR();activeVoiceRecognition=rec;rec.lang='ar-SA';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;label.textContent='أسمعك الآن… يمكنك التحدث بجمل متعددة، واضغط الميكروفون عند الانتهاء.';
+ const rec=new SR();activeVoiceRecognition=rec;rec.lang='ar-PS';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;label.textContent='أسمعك الآن… يمكنك التحدث بجمل متعددة، واضغط الميكروفون عند الانتهاء.';
  let receivedResult=false,reportedError=false,transcripts=[];
  rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح. جرّب الاتصال أو استخدم نسخة أندرويد الأصلية.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون مجدداً وتحدث بعد سماع عبارة «أسمعك الآن».');else if(e.error!=='aborted')alert(`تعذر تشغيل التعرف الصوتي (${e.error||'خطأ غير معروف'}).`) };
