@@ -14,6 +14,20 @@ test('temporary B identifiers are sequential and normalize padded adult IDs for 
   assert.equal(context.api.normalizeRabbitLookup('m001'), 'M1');
 });
 
+test('legacy B IDs and converted adult IDs remain visible as offspring', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\\nfunction render()', start);
+  const context = { db: { rabbits: [] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;', context);
+  const isKitRecord=context.isKitRecord;
+  assert.equal(isKitRecord({id:'B5'}), true);
+  assert.equal(isKitRecord({id:'M021',previousIds:['B5']}), true);
+  assert.equal(isKitRecord({id:'F014',parentIds:{mother:'F001',father:'M001'}}), true);
+  assert.equal(isKitRecord({id:'M001',sex:'ذكر'}), false);
+  assert.match(app,/active\.filter\(isKitRecord\)\.length/);
+  assert.match(app,/db\.rabbits\.filter\(r=>isKitRecord\(r\)&&!r\.archived\)/);
+});
+
 test('changing a kit gender updates the same rabbit references and preserves its old B ID', () => {
   const start = app.indexOf('function replaceRabbitId(');
   const end = app.indexOf('\nconst normalizeRabbitLookup', start);
