@@ -4,33 +4,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
-const line = prefix => app.split('\n').find(value => value.startsWith(prefix)) || '';
-
-test('recording illness appends a dated health entry and marks the same rabbit as sick', () => {
-  const handler = line(" $('healthForm').onsubmit=");
-  assert.ok(handler, 'health form handler exists');
-  assert.match(handler, /r\.healthHistory\.push\(\{id:uid\(\),symptoms,date,action:\$\('healthAction'\)\.value\.trim\(\),recovered:null\}\)/);
-  assert.match(handler, /r\.statusHistory\.push\(\{from:r\.status,to:'مريض',date\}\)/);
-  assert.match(handler, /r\.status='مريض'/);
-  assert.match(handler, /if\(save\(\)\)detail\(r\)/);
+test('rabbit record UI no longer exposes illness status or health-history forms', () => {
+  assert.doesNotMatch(html, /id="rabbitStatus"/);
+  assert.doesNotMatch(app, /id="healthForm"|id="recoverForm"|id="healthDate"|id="recoveryDate"/);
+  assert.doesNotMatch(app, /\$\('healthForm'\)\.onsubmit|\$\('recoverForm'\)\.onsubmit/);
+  assert.doesNotMatch(app, /<h3>السجل الصحي<\/h3>/);
 });
 
-test('recovery closes the latest open health entry without deleting earlier history', () => {
-  const handler = line(" $('recoverForm').onsubmit=");
-  assert.ok(handler, 'recovery form handler exists');
-  assert.match(handler, /\.slice\(\)\.reverse\(\)\.find\(x=>!x\.recovered\)/);
-  assert.match(handler, /if\(open\)open\.recovered=date/);
-  assert.match(handler, /r\.statusHistory\.push\(\{from:r\.status,to:'سليم',date\}\)/);
-  assert.match(handler, /r\.status='سليم'/);
-  assert.doesNotMatch(handler, /healthHistory\s*=\s*\[\]/);
-});
-
-test('health history validates symptoms and dates, including recovery chronology', () => {
-  const illness = line(" $('healthForm').onsubmit=");
-  const recovery = line(" $('recoverForm').onsubmit=");
-  assert.match(illness, /!symptoms\|\|!validDate\(date\)\|\|date>today\(\)/);
-  assert.match(recovery, /date<open\.date/);
-  assert.match(app, /typeof h\.symptoms!=='string'\|\|!h\.symptoms\.trim\(\)/);
-  assert.match(app, /h\.recovered\&&!validDate\(h\.recovered\)/);
+test('legacy health fields remain tolerated in stored records without being shown in the UI', () => {
+  assert.match(app, /r\.healthHistory \|\|= \[\]/);
+  assert.match(app, /r\.statusHistory \|\|= \[\]/);
+  assert.match(app, /healthHistory/);
+  assert.match(app, /statusHistory/);
 });
