@@ -142,3 +142,13 @@ test('editing linked sale and purchase records updates rabbit IDs and quantities
   assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
   assert.match(app, /editFinanceRecord\(item,edit\.dataset\.financeKind\)/);
 });
+
+
+test('linked finance edits validate new identifiers, restore removed sale rabbits, and preserve removed purchase rabbits', () => {
+  assert.match(app, /function editFinanceRecord/);
+  assert.match(app, /nextIds\.some\(id=>!oldIds\.includes\(id\)&&idWasUsed\(id\)\)/);
+  assert.match(app, /oldIds\.filter\(id=>!nextSet\.has\(id\)\)/);
+  assert.match(app, /restoreSaleRabbit\(rabbit\)/);
+  assert.match(app, /delete rabbit\.purchaseFinanceId;delete rabbit\.purchaseDate/);
+  assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
+});
