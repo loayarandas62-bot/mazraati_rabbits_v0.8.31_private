@@ -45,7 +45,7 @@ jobs:
           test -s index.html
           test -s capacitor.config.json
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = '0.8.32-dev.21'
+          test "$VERSION" = '0.8.32-dev.22'
           echo "PROJECT_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           echo "PROJECT_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Verified repository source directly: $VERSION"
@@ -66,6 +66,7 @@ jobs:
           if (!html.includes('id="speakerBtn"') || !js.includes("$('speakerBtn')?.addEventListener('click'")) throw new Error('Speaker output button or handler is missing');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Microphone click handler missing from web assets');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Native speech input/output bridge was not bundled');
+          if (js.includes('data-litter-delete')) throw new Error('Birth records must never expose a delete action');
           if (html.indexOf('voice-bridge.js') > html.indexOf('app.js')) throw new Error('Voice bridge must load before app.js');
           console.log('Verified top-bar microphone, click handler, and native voice bridge.');
           NODE
@@ -87,6 +88,7 @@ jobs:
           if (!html.includes('id="speakerBtn"') || !js.includes("$('speakerBtn')?.addEventListener('click'")) throw new Error('Android packaged speaker output button or handler is missing');
           if (!js.includes("$('voiceBtn').addEventListener('click',handleVoiceButton)")) throw new Error('Android packaged app.js is missing microphone click handler');
           if (!bridge.includes('MazraatiSpeechRecognition') || !bridge.includes('MazraatiTextToSpeech')) throw new Error('Android packaged voice input/output bridge is missing');
+          if (js.includes('data-litter-delete')) throw new Error('Android package exposes a forbidden birth-record delete action');
           console.log('Verified all three voice assets in Android project.');
           NODE
 
@@ -115,13 +117,14 @@ jobs:
           grep -q "voiceBtn.*addEventListener\|addEventListener.*handleVoiceButton" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
+          ! grep -q 'data-litter-delete' "$BASE/app.js"
           test -s /tmp/mazraati-apk-check/classes.dex
           echo 'FINAL APK VERIFIED: top-bar microphone, packaged speech recognition bridge, and Arabic text-to-speech bridge.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.21-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.22-verified-apk
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
