@@ -404,9 +404,10 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   const vm = require('node:vm');
   const spoken = [];
   class Utterance { constructor(text) { this.text = text; } }
+  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) };
   const context = {
-    window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } } },
-    speechSynthesis: { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) },
+    window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } }, speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance },
+    speechSynthesis: synthesis,
     SpeechSynthesisUtterance: Utterance,
     console,
     alert: message => { throw new Error(message); }
