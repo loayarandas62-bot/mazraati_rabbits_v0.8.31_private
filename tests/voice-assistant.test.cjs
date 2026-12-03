@@ -324,7 +324,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /window\.MAZRAATI_AI_ENDPOINT/);
   assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
-  assert.match(app, /window\.prompt\('أدخل رابط خدمة المساعد الذكي/);
+  assert.match(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /process\.env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
   assert.match(api, /العربية الفلسطينية/);
