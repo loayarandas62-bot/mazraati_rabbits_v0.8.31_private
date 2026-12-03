@@ -45,7 +45,7 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify the checked-out dev18 source
+      - name: Verify the checked-out dev26 source
         shell: bash
         run: |
           set -euo pipefail
@@ -111,9 +111,12 @@ jobs:
           test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Launch APK on Android emulator and verify it stays open
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
           target: google_apis
           arch: x86_64
           profile: pixel_2
