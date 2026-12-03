@@ -168,3 +168,19 @@ test('birth registration requires a valid active father and never creates an unl
   const voiceHandler = app.slice(start, end);
   assert.match(voiceHandler, /if\(!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
 });
+
+
+test('rabbit birth date accepts ISO and Arabic/localized calendar input on add and edit', () => {
+  const helper = app.match(/^const normalizeDateInput=.*;$/m)?.[0];
+  assert.ok(helper, 'date input normalizer must exist');
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(helper + ';this.normalize=normalizeDateInput', context);
+  assert.equal(context.normalize('2026-12-03'), '2026-12-03');
+  assert.equal(context.normalize('03/12/2026'), '2026-12-03');
+  assert.equal(context.normalize('٠٣/١٢/٢٠٢٦'), '2026-12-03');
+  assert.equal(context.normalize('2026/12/3'), '2026-12-03');
+  const handler = app.split('\\n').find(line => line.includes("$('rabbitForm').onsubmit=")) || '';
+  assert.match(handler, /birth:normalizeDateInput\\(\\$\\('rabbitBirth'\\)\\.value\\)/);
+  assert.match(handler, /if\\(data\\.birth&&\\(!validDate\\(data\\.birth\\)\\|\\|data\\.birth>today\\(\\)\\)\\)/);
+});
