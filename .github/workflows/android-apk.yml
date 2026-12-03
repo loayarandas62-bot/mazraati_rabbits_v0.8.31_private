@@ -63,6 +63,8 @@ jobs:
           if (!html.includes('0.8.32-dev.33')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
           if (!app.includes("$('settingsQuickBtn').onclick=()=>activateTab('settings')")) throw new Error('Quick settings button is not wired');
+          if (!app.includes("const target=document.getElementById(String(name)+'Panel')")) throw new Error('Safe panel navigation is missing');
+          if (!app.includes("document.querySelectorAll('main .panel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel visibility switching is missing');
           if (!app.includes("closeButton.className='panel-close'")) throw new Error('Section close controls are missing');
           if (!sw.includes('v80')) throw new Error('Offline cache version is stale');
           console.log('Verified dev33 date synchronization, global sequence display, and cache refresh.');
@@ -121,6 +123,7 @@ jobs:
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
+          grep -q "const target=document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q "closeButton.className='panel-close'" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
