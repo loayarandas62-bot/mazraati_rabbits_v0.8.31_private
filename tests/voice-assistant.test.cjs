@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v81-dev35`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v82-dev36`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -75,7 +75,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.35'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.36'));
 });
 
 
@@ -84,7 +84,7 @@ test('voice recognition uses Arabic locale and answers without blocking confirma
   assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
-  assert.match(app, /answerVoiceQuestion\\(clean\\)/);
+  assert.ok(app.includes('answerVoiceQuestion(clean)'));
   assert.doesNotMatch(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
   assert.match(app, /lang:'ar-JO'/);
 });
@@ -262,7 +262,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
   assert.match(bridge, /TextToSpeech/);
-  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-JO'/);
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
 
@@ -399,14 +399,14 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.92, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-JO', rate: 0.92, pitch: 1, volume: 1 });
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
   const vm = require('node:vm');
   const spoken = [];
   class Utterance { constructor(text) { this.text = text; } }
-  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) };
+  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-JO' }], speak: utterance => spoken.push(utterance) };
   const context = {
     window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } }, speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance },
     speechSynthesis: synthesis,
@@ -421,5 +421,5 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   await context.speak('تم تسجيل الولادة');
   assert.equal(spoken.length, 1);
   assert.equal(spoken[0].text, 'تم تسجيل الولادة');
-  assert.equal(spoken[0].lang, 'ar-SA');
+  assert.equal(spoken[0].lang, 'ar-JO');
 });
