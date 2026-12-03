@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary:nth-child\(2\) span\{color:#a94736\}/);
   assert.match(css, /\.summary:nth-child\(3\) span\{color:#805b0e\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v78`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v79`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
