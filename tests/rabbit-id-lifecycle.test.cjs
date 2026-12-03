@@ -28,6 +28,20 @@ test('legacy B IDs and converted adult IDs remain visible as offspring', () => {
   assert.match(app,/db\.rabbits\.filter\(r=>isKitRecord\(r\)&&!r\.archived\)/);
 });
 
+test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\nfunction render()', start);
+  const context = { db: { rabbits: [
+    {id:'M001'}, {id:'F003'}, {id:'B4'},
+    {id:'M002'}, {id:'M02'}
+  ] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.find=findRabbitByInputId;', context);
+  assert.equal(context.find('m1').id, 'M001');
+  assert.equal(context.find('F3').id, 'F003');
+  assert.equal(context.find('b04').id, 'B4');
+  assert.equal(context.find('M2'), null);
+});
+
 test('changing a kit gender updates the same rabbit references and preserves its old B ID', () => {
   const start = app.indexOf('function replaceRabbitId(');
   const end = app.indexOf('\nconst normalizeRabbitLookup', start);
