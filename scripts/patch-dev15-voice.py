@@ -43,4 +43,5 @@ for test_path in (root / "tests").glob("*.test.cjs"):
     test_text = test_text.replace('assert.equal(pkg.version, "0.8.32-dev.15")', 'assert.equal(pkg.version, "0.8.32-dev.16")')
     test_path.write_text(test_text, encoding="utf-8")
 
-    test_text = test_text.replace(r"styles\\.css\\?v=0\\.8\\.32-dev\\.15", r"styles\\.css\\?v=0\\.8\\.32-dev\\.16")
+    test_text = test_text.replace("dev\\.15", "dev\\.16")
+    test_path.write_text(test_text, encoding="utf-8")
