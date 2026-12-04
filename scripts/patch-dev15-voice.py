@@ -45,3 +45,9 @@ for test_path in (root / "tests").glob("*.test.cjs"):
 
     test_text = test_text.replace("dev\\.15", "dev\\.16")
     test_path.write_text(test_text, encoding="utf-8")
+
+
+android_workflow = root / ".github" / "workflows" / "android-apk.yml"
+android_text = android_workflow.read_text(encoding="utf-8")
+assert "0.8.32-dev.15" in android_text
+android_workflow.write_text(android_text.replace("0.8.32-dev.15", "0.8.32-dev.16"), encoding="utf-8")
