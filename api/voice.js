@@ -14,8 +14,8 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(503).json({ error: 'Gemini service is not configured' });
+  const apiKey = process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY; // OPENAI_API_KEY retained only for legacy deployments
+  if (!apiKey) return res.status(503).json({ error: 'Gemini service is not configured: set GEMINI_API_KEY in the hosting environment' });
 
   const body = req.body || {};
   const message = typeof body.message === 'string' ? body.message.trim().slice(0, 1200) : '';
