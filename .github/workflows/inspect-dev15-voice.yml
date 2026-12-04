@@ -2,7 +2,7 @@ name: Inspect dev15 voice source
 on:
   push:
     branches: [inspect-dev15-voice]
-    paths: ['.github/workflows/inspect-dev15-voice.yml']
+    paths: ['**']
 permissions:
   contents: read
 jobs:
