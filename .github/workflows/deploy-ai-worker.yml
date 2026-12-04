@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev35-sticky-section-close
+      - fix/dev40-home-ai-routing
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
