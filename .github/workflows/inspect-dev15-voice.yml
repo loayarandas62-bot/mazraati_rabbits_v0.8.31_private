@@ -1,0 +1,27 @@
+name: Inspect dev15 voice source
+on:
+  push:
+    branches: [inspect-dev15-voice]
+    paths: ['.github/workflows/inspect-dev15-voice.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract exact dev15 source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q mazraati-rabbits-0.8.32-dev.15-complete.zip -d /tmp/dev15
+          ROOT=/tmp/dev15/mazraati-rabbits-0.8.32-dev.15
+          mkdir -p inspect
+          cp "$ROOT/www/voice-bridge.js" "$ROOT/www/app.js" "$ROOT/www/index.html" "$ROOT/package.json" inspect/
+          cp "$ROOT/tests/voice-assistant.test.cjs" "$ROOT/RELEASE_NOTES_0.8.32_DEV15_AR.md" inspect/
+          cp "$ROOT/.github/workflows/android-apk.yml" inspect/source-android-apk.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev15-voice-source-inspection
+          path: inspect/
+          retention-days: 3
