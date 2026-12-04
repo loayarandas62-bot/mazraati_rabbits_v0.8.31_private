@@ -31,3 +31,14 @@ test('voice assistant responds to an Arabic greeting', () => {
 """
 tests.write_text(t,encoding="utf-8")
 (root/"RELEASE_NOTES_0.8.32_DEV16_AR.md").write_text("# تحديث dev.16 — منع نافذة Google الخارجية وتحسين التحية الصوتية\n- على Android لا يعود التطبيق إلى Web Speech API عند غياب محرك Capacitor؛ تظهر رسالة واضحة بدلاً من نافذة Google.\n- إبقاء التعرف الأصلي مع popup=false.\n- إضافة رد مباشر على «صباح الخير».\n- رفع النسخة إلى 0.8.32-dev.16 وتحديث ذاكرة التخزين المؤقت.\n- يلزم اختبار APK على الهاتف؛ نجاح البناء لا يثبت دقة التعرف الفعلية.\n",encoding="utf-8")
+
+
+# Keep the source's version-sensitive regression assertions aligned with dev16.
+for test_path in (root / "tests").glob("*.test.cjs"):
+    test_text = test_path.read_text(encoding="utf-8")
+    test_text = test_text.replace("v58", "v59")
+    test_text = test_text.replace("styles.css?v=0.8.32-dev.15", "styles.css?v=0.8.32-dev.16")
+    test_text = test_text.replace("app.js?v=0.8.32-dev.15", "app.js?v=0.8.32-dev.16")
+    test_text = test_text.replace("assert.equal(pkg.version, '0.8.32-dev.15')", "assert.equal(pkg.version, '0.8.32-dev.16')")
+    test_text = test_text.replace('assert.equal(pkg.version, "0.8.32-dev.15")', 'assert.equal(pkg.version, "0.8.32-dev.16")')
+    test_path.write_text(test_text, encoding="utf-8")
