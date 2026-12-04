@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev40 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev40-native-recognizer-reuse]
+    branches: [fix/dev40-home-ai-routing]
 
 permissions:
   contents: read
