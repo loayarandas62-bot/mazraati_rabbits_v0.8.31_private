@@ -485,6 +485,7 @@ $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
  $('closeFinanceEdit').onclick=()=>closeAppDialog($('financeEditDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
+$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
 const aiEndpointInput=$('aiEndpointInput');
 try{aiEndpointInput.value=localStorage.getItem('mazraatiAiEndpoint')||'';if(aiEndpointInput.value)$('aiEndpointStatus').textContent='يوجد رابط محفوظ على هذا الجهاز.'}catch{}
 $('saveAiEndpointBtn').onclick=()=>{const raw=String(aiEndpointInput.value||'').trim();if(!raw){try{localStorage.removeItem('mazraatiAiEndpoint')}catch{}$('aiEndpointStatus').textContent='تم مسح الرابط المحفوظ.';return}try{const url=new URL(raw);if(url.protocol!=='https:')throw Error('https');if(!/\/api\/voice\/?$/.test(url.pathname))url.pathname=url.pathname.replace(/\/+$/,'')+'/api/voice';url.hash='';localStorage.setItem('mazraatiAiEndpoint',url.toString().replace(/\/$/,''));aiEndpointInput.value=url.toString().replace(/\/$/,'');$('aiEndpointStatus').textContent='تم حفظ رابط خدمة المساعد على هذا الجهاز.'}catch{$('aiEndpointStatus').textContent='الرابط غير صحيح؛ استخدم رابط HTTPS صالحاً.'}};
