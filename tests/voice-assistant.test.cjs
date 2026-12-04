@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v84-dev39`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v85-dev40`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -432,4 +432,17 @@ test('Android speech plugin patch keeps one recognizer instance between utteranc
   assert.doesNotMatch(replacementBlock, /speechRecognizer\.destroy\(\)/);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts.postinstall, 'node scripts/patch-speech-recognition.cjs');
+});
+
+
+test('persistent home button is visible in the top bar and returns from any section', () => {
+  assert.match(html, /id="homeQuickBtn"/);
+  assert.match(app, /\$\('homeQuickBtn'\)\?\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
+  assert.match(app, /const isHome=String\(name\)==='home'/);
+});
+
+test('unknown voice questions are routed to the configured Gemini assistant', () => {
+  assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
+  assert.match(app, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
+  assert.match(app, /GEMINI_API_ENDPOINT|MAZRAATI_AI_ENDPOINT/);
 });
