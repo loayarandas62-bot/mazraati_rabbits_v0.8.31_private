@@ -1,27 +1,67 @@
-name: Inspect dev15 voice source
+name: Build and verify dev16 voice fix
 on:
   push:
     branches: [inspect-dev15-voice]
-    paths: ['**']
+    paths:
+      - '.github/workflows/inspect-dev15-voice.yml'
+      - 'scripts/patch-dev15-voice.py'
 permissions:
   contents: read
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Extract exact dev15 source files
-        shell: bash
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Extract source and patch
         run: |
           set -euo pipefail
-          unzip -q mazraati-rabbits-0.8.32-dev.15-complete.zip -d /tmp/dev15
-          ROOT=/tmp/dev15/mazraati-rabbits-0.8.32-dev.15
-          mkdir -p inspect
-          cp "$ROOT/www/voice-bridge.js" "$ROOT/www/app.js" "$ROOT/www/index.html" "$ROOT/package.json" inspect/
-          cp "$ROOT/tests/voice-assistant.test.cjs" "$ROOT/RELEASE_NOTES_0.8.32_DEV15_AR.md" inspect/
-          cp "$ROOT/.github/workflows/android-apk.yml" inspect/source-android-apk.yml
+          unzip -q mazraati-rabbits-0.8.32-dev.15-complete.zip -d source
+          ROOT=source/mazraati-rabbits-0.8.32-dev.15
+          cp scripts/patch-dev15-voice.py "$ROOT/scripts/"
+          cd "$ROOT"
+          python3 scripts/patch-dev15-voice.py
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE/$ROOT" >> "$GITHUB_ENV"
+      - name: Install and test
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          unzip -q "$PROJECT_DIR/android/app/build/outputs/apk/debug/app-debug.apk" -d /tmp/dev16-apk
+          BASE=/tmp/dev16-apk/assets/public
+          grep -q '0.8.32-dev.16' "$BASE/index.html"
+          grep -q 'androidDevice' "$BASE/app.js"
+          grep -q 'popup:false' "$BASE/app.js"
+          strings /tmp/dev16-apk/classes.dex | grep -q 'SpeechRecognitionPlugin'
       - uses: actions/upload-artifact@v4
         with:
-          name: dev15-voice-source-inspection
-          path: inspect/
-          retention-days: 3
+          name: mazraati-rabbits-0.8.32-dev.16-voice-fix-apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
