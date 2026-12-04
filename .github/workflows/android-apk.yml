@@ -68,7 +68,7 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v84-dev40')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v85-dev40')) throw new Error('Offline cache version is stale');
           console.log('Verified dev40 date synchronization, global sequence display, and cache refresh.');
           NODE
 
@@ -101,7 +101,7 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 39", s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 40", s, count=1)
           s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.40"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
@@ -132,6 +132,8 @@ jobs:
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
+          grep -q 'id="homeQuickBtn"' "$BASE/index.html"
+          grep -q "$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))" "$BASE/app.js"
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
