@@ -13,7 +13,7 @@ const oldLifecycle = [
 '',
 '                        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(bridge.getActivity());',
 '                        SpeechRecognitionListener listener = new SpeechRecognitionListener();'
-].join('\\n');
+].join('\n');
 const newLifecycle = [
 '                        // MAZRAATI_REUSE_RECOGNIZER: retain the recognizer between normal utterances.',
 '                        // Recreating it on every start can race Android recognition service.',
@@ -22,7 +22,7 @@ const newLifecycle = [
 '                        }',
 '                        previousPartialResults = new JSONArray();',
 '                        SpeechRecognitionListener listener = new SpeechRecognitionListener();'
-].join('\\n');
+].join('\n');
 if (!source.includes('MAZRAATI_REUSE_RECOGNIZER')) { if (!source.includes(oldLifecycle)) { console.error('Expected upstream v7.0.1 recognizer lifecycle block was not found; refusing an unsafe patch.'); process.exit(1); } source = source.replace(oldLifecycle, newLifecycle); }
 const oldError = [
 '        @Override',
@@ -34,7 +34,7 @@ const oldError = [
 '                call.reject(errorMssg);',
 '            }',
 '        }'
-].join('\\n');
+].join('\n');
 const newError = [
 '        @Override',
 '        public void onError(int error) {',
@@ -57,7 +57,7 @@ const newError = [
 '                call.reject(errorMssg);',
 '            }',
 '        }'
-].join('\\n');
+].join('\n');
 if (!source.includes('MAZRAATI_RECOVER_RECOGNIZER_ON_ERROR')) { if (!source.includes(oldError)) { console.error('Expected upstream v7.0.1 onError block was not found; refusing an unsafe recovery patch.'); process.exit(1); } source = source.replace(oldError, newError); }
 fs.writeFileSync(target, source);
 console.log('Applied Mazraati speech-recognizer reuse and error-recovery patches.');
