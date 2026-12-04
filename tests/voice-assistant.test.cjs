@@ -427,9 +427,9 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
 test('Android speech plugin reuses healthy recognizer and recreates it after native errors', () => {
   const patch = fs.readFileSync(path.join(root, 'scripts/patch-speech-recognition.cjs'), 'utf8');
   assert.match(patch, /MAZRAATI_REUSE_RECOGNIZER/);
-  assert.match(patch, /if \\(speechRecognizer == null\\)/);
+  assert.match(patch, /if \(speechRecognizer == null\)/);
   assert.match(patch, /MAZRAATI_RECOVER_RECOGNIZER_ON_ERROR/);
-  assert.match(patch, /speechRecognizer\\.destroy\\(\\)/);
+  assert.match(patch, /speechRecognizer\.destroy\(\)/);
   assert.match(patch, /speechRecognizer = null/);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts.postinstall, 'node scripts/patch-speech-recognition.cjs');
