@@ -17,7 +17,7 @@
 ## النشر
 1. افتح **Actions** في المستودع.
 2. اختر **Deploy Mazraati Gemini Voice Worker**.
-3. اختر **Run workflow** على الفرع `dev18`.
+3. اختر **Run workflow** على الفرع `fix/dev40-home-ai-routing`.
 4. بعد نجاح النشر، افتح سجل التشغيل وخذ عنوان Worker الذي ينتهي بـ `.workers.dev`.
 
 ## ربط التطبيق واختباره
