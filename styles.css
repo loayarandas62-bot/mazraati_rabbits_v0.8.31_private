@@ -86,3 +86,7 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 /* dev34: keep every top-bar control visible on narrow Android screens. */
 .topbar{flex-wrap:wrap;gap:12px}.topbar-actions{width:100%;justify-content:space-between;gap:8px}.topbar-actions .voice-btn{flex:1;justify-content:center;min-width:0}.topbar-actions .icon-btn{flex:0 0 44px;min-width:44px;padding:10px 8px}
 @media(min-width:600px){.topbar{flex-wrap:nowrap}.topbar-actions{width:auto;justify-content:flex-end}.topbar-actions .voice-btn{flex:initial}}
+
+/* dev.41: dedicated weight log section */
+#weightsPanel .form-card{border-right:5px solid #d6a52f}
+#farmWeightList .rabbit-card{align-items:center}
