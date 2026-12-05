@@ -41,7 +41,7 @@ test('Android date fields use the in-app Arabic Gregorian calendar while preserv
 });
 
 test('purchased rabbit sex is selected and its ID is generated automatically', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="purchaseRabbitSex"/);
   assert.match(html, /value="غير محدد">صغير \/ الجنس غير معروف/);
   assert.match(html, /id="purchaseRabbitIdPreview"[^>]*readonly/);
