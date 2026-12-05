@@ -53,19 +53,14 @@ test('birth history remains visible but its date and count are no longer edited 
 });
 
 
-test('editing a litter recalculates the mother latest birth date', () => {
-  assert.doesNotMatch(app, /mother\.lastBirth=mother\.birthHistory\.map\(h=>h\.date\)/);
-  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
-  assert.match(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
+test('completed birth records are immutable: date and litter count cannot be edited', () => {
+  assert.doesNotMatch(app,/function openLitterDateEditor|function applyLitterBirthDate/);
+  assert.match(app,/if\(!target\|\|target\.type!=='mating'\)/);
+  assert.doesNotMatch(app,/openDateEditor\(l\?\{type:'birth'/);
+  const render=app.split('\\n').find(line=>line.includes("$('litterList').innerHTML="))||'';
+  assert.doesNotMatch(render,/data-litter-date-edit|data-litter-edit|تعديل العدد/);
 });
-
-
-test('legacy birth-history entries without litter IDs are matched by the original date and count when editing', () => {
-  assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(oldCount\)/);
-  assert.match(app, /const oldDate=l\.date,oldCount=l\.count/);
-});
-
-
+ 
 test('birth-history search accepts the female name, current ID, and previous ID',()=>{
  assert.match(app,/String\(r\.name\|\|''\)\.trim\(\)\.toLocaleUpperCase\(\)===normalizedQuery/);
  assert.match(app,/r\.previousIds\|\|\[\]\)\.some/);
