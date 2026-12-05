@@ -377,7 +377,9 @@ test('dashboard navigation includes section X controls and settings stores only 
   assert.match(html, /data-tab="settings">الإعدادات/);
   assert.match(html, /id="settingsPanel"/);
   assert.match(html, /id="aiEndpointInput"/);
-  assert.match(app, /function installPanelCloseButtons\(\)/);\n  assert.match(app, /button\.className='panel-close'/);\n  assert.match(app, /button\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
+  assert.match(app, /function installPanelCloseButtons\(\)/);
+  assert.match(app, /button\.className='panel-close'/);
+  assert.match(app, /button\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
   assert.match(app, /function activateTab\(name\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(html, /لا تضع مفتاح Gemini السري في التطبيق/);
