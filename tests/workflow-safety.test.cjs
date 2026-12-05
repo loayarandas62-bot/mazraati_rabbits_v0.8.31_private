@@ -132,12 +132,14 @@ test('one sale transaction can archive multiple distinct active rabbits atomical
   assert.doesNotMatch(app, /prompt\('أدخل أرقام الأرانب المباعة/);
 });
 
-test('restoring a sold rabbit cancels the linked batch sale and restores the whole batch', () => {
+test('restoring a sold rabbit refunds the linked batch sale and restores the whole batch', () => {
   assert.match(app, /const sale=r\.archiveSaleId\?db\.sales\.find/);
   assert.match(app, /const ids=sale&&Array\.isArray\(sale\.rabbitIds\)/);
-  assert.match(app, /if\(sale\)db\.sales=db\.sales\.filter/);
+  assert.match(app, /kind:'sale_refund',saleId:sale\.id/);
+  assert.match(app, /sale\.refundExpenseId=refundId/);
   assert.match(app, /targets\.forEach\(item=>\{item\.archived=false/);
   assert.match(app, /delete item\.archiveSaleId;delete item\.archiveDate/);
+  assert.doesNotMatch(app, /if\(sale\)db\.sales=db\.sales\.filter/);
 });
 
 
