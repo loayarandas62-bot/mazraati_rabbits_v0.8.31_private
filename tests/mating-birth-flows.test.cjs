@@ -9,8 +9,9 @@ const html = fs.readFileSync('index.html', 'utf8');
 const validDateLine = app.match(/^const validDate=.*;$/m)?.[0];
 const dateAddLine = app.match(/^const dateAdd=.*;$/m)?.[0];
 const matingValidationLine = app.match(/^const matingValidation=.*;$/m)?.[0];
+const findReplaceableMatingLine = app.match(/^const findReplaceableMating=.*;$/m)?.[0];
 const todayLine = app.match(/^const today=.*;$/m)?.[0];
-assert.ok(validDateLine && dateAddLine && matingValidationLine && todayLine,
+assert.ok(validDateLine && dateAddLine && matingValidationLine && findReplaceableMatingLine && todayLine,
   'date and mating validation helpers must exist');
 
 const context = {};
@@ -20,9 +21,10 @@ vm.runInContext([
   validDateLine,
   dateAddLine,
   matingValidationLine,
-  'this.api={validDate,dateAdd,matingValidation};'
+  findReplaceableMatingLine,
+  'this.api={validDate,dateAdd,matingValidation,findReplaceableMating};'
 ].join('\n'), context);
-const { validDate, dateAdd, matingValidation } = context.api;
+const { validDate, dateAdd, matingValidation, findReplaceableMating } = context.api;
 
 const herd = [
   { id: 'F001', sex: 'أنثى' },
@@ -55,11 +57,14 @@ test('mating rejects an invalid or archived selected male', () => {
   assert.notEqual(matingValidation('F001', 'M002', '2026-11-20', herd, []), '');
 });
 
-test('an unfinished mating prevents a duplicate open mating for the same female', () => {
-  const open = [{ id: 'MAT1', female: 'F001', done: false, outcome: 'حامل' }];
-  assert.notEqual(matingValidation('F001', 'M001', '2026-11-20', herd, open), '');
-  assert.equal(matingValidation('F001', 'M001', '2026-11-20', herd,
-    [{ id: 'MAT1', female: 'F001', done: true, outcome: 'لم يحدث حمل' }]), '');
+test('a new mating is permitted and selects only a replaceable attempt after confirmation', () => {
+  const open = { id: 'MAT1', female: 'F001', male: 'M001', date: '2026-11-01', done: false, outcome: 'حامل' };
+  assert.equal(matingValidation('F001', 'M001', '2026-11-20', herd, [open]), '');
+  assert.equal(findReplaceableMating('F001', [open]), open);
+  const failed = { id: 'MAT2', female: 'F001', date: '2026-10-01', done: true, outcome: 'لم يحدث حمل' };
+  assert.equal(findReplaceableMating('F001', [failed]), failed);
+  const birth = { id: 'MAT3', female: 'F001', done: true, outcome: 'تمت الولادة', actualBirth: '2026-10-01', litterId: 'L1' };
+  assert.equal(findReplaceableMating('F001', [birth]), null);
 });
 
 test('expected birth is calculated as 30 calendar days across month, year, and leap boundaries', () => {
@@ -72,7 +77,10 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
 test('mating form saves the parents and dates without a user-facing status workflow', () => {
   const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
-  assert.match(handler, /female,male,date,due:dateAdd\(date,30\),done:false,history:\[\]/);
+  assert.match(handler, /existing=findReplaceableMating\(female,db\.matings\)/);
+  assert.match(handler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
+  assert.match(handler, /existing\.history\.push/);
+  assert.match(handler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
   assert.match(html, /id="matingFemale"/);
   assert.match(html, /id="matingMale"/);
@@ -211,5 +219,5 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(birthSave, /weights:\[\]/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.cage=next/);
-  assert.match(app, /القفص الحالي: \$\{esc\(x\.rabbit\.cage\|\|'غير محدد'\)\}/);
+  assert.match(app, /القفص الحالي: \$\{esc\(x\.rabbit\.archived\?/);
 });
