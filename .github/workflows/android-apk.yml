@@ -38,7 +38,7 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev41 source and persistent signing key
+      - name: Verify dev42 source and persistent signing key
         run: |
           set -euo pipefail
           test "$(node -p "require('./package.json').version")" = '0.8.32-dev.42'
@@ -71,7 +71,7 @@ jobs:
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
           if (!sw.includes('v88-dev42')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev41 date synchronization, global sequence display, and cache refresh.');
+          console.log('Verified dev42 date synchronization, global sequence display, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -123,9 +123,9 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev41-check
-          unzip -q "$APK" -d /tmp/mazraati-dev41-check
-          BASE=/tmp/mazraati-dev41-check/assets/public
+          mkdir -p /tmp/mazraati-dev42-check
+          unzip -q "$APK" -d /tmp/mazraati-dev42-check
+          BASE=/tmp/mazraati-dev42-check/assets/public
           grep -q '0.8.32-dev.42' "$BASE/index.html"
           grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
@@ -141,11 +141,11 @@ jobs:
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-dev41-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev41-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev41-cert.txt
+          test -s /tmp/mazraati-dev42-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev42-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev42-cert.txt
 
-      - name: Upload stable-signed dev41 APK
+      - name: Upload stable-signed dev42 APK
         uses: actions/upload-artifact@v4
         with:
           name: mazraati-rabbits-0.8.32-dev.42-stable-signed-apk
