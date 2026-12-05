@@ -149,10 +149,12 @@ test('editing litter count never deletes existing kit records', () => {
 
 
 test('birth registration uses the requested concise Arabic labels',()=>{
-  assert.match(html,/<h3>2\\. تسجيل الولادة<\\/h3>/);
-  assert.match(html,/<label>تاريخ الولادة<input id="birthDate"/);
-  assert.match(html,/<h3>سجل الولادات<\\/h3>/);
-  assert.doesNotMatch(html,/تسجيل الولادة الفعلية|تاريخ الولادة الفعلي|سجل الولادات الفعلية/);
+  assert.ok(html.includes('<h3>2. تسجيل الولادة</h3>'));
+  assert.ok(html.includes('<label>تاريخ الولادة<input id="birthDate"'));
+  assert.ok(html.includes('<h3>سجل الولادات</h3>'));
+  assert.ok(!html.includes('تسجيل الولادة الفعلية'));
+  assert.ok(!html.includes('تاريخ الولادة الفعلي'));
+  assert.ok(!html.includes('سجل الولادات الفعلية'));
 });
 
 test('mating and birth share one combined breeding section in app navigation', () => {
