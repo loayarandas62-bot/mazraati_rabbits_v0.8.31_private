@@ -119,7 +119,7 @@ test('recording a birth creates individual kits linked to the litter and both pa
 
 test('birth screen lists pending matings and displays litter and parent links', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(render, /db\.matings\.filter\(m=>!m\.done\)/);
+  assert.match(render, /db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /r\.parentIds\?\.mother/);
   assert.match(render, /r\.parentIds\?\.father/);
@@ -134,7 +134,7 @@ test('actual birth date editor synchronizes the litter, mating record, mother hi
   assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
   assert.match(app, /mating\.actualBirth=date;mating\.done=true/);
   assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
-  assert.match(app, /تعديل تاريخ الولادة الفعلي/);
+  assert.match(app, /تعديل تاريخ الولادة/);
 });
 
 test('editing litter count never deletes existing kit records', () => {
@@ -157,6 +157,19 @@ test('mating and birth share one combined breeding section in app navigation', (
   assert.ok(app.includes("getElementById(String(name)+'Panel')"));
 });;
 
+test('mating and birth fields share one card and the mother is selected only once', () => {
+  const cardStart=html.indexOf('class="form-card breeding-combined-card"');
+  const cardEnd=html.indexOf('</div>\n      <div id="matingList"',cardStart);
+  assert.ok(cardStart>=0&&cardEnd>cardStart,'one combined breeding card exists');
+  const card=html.slice(cardStart,cardEnd);
+  assert.ok(card.includes('id="matingForm"')&&card.includes('id="birthForm"'));
+  assert.ok(card.includes('id="matingFemale"')&&card.includes('id="matingMale"'));
+  assert.ok(card.includes('id="matingDate"')&&card.includes('id="birthDate"')&&card.includes('id="birthCount"'));
+  assert.match(card,/id="birthMating"[^>]*hidden/);
+  assert.match(card,/label>تاريخ الولادة</);
+  assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
+  assert.match(app,/db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
+});
 test('latest serial display uses the highest global number across all rabbit types', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
   const end=app.indexOf('\nfunction replaceRabbitId',start);
