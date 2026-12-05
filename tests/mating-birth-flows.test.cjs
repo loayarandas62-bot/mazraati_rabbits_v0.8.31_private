@@ -145,7 +145,8 @@ test('mating and birth share one combined breeding section in app navigation', (
   assert.match(html, /مسار واحد: سجّل التزاوج والموعد المتوقع/);
   assert.match(html, /id="matingForm"/);
   assert.match(html, /id="birthForm"/);
-  assert.ok(app.includes('function activateTab(name)'));\n  assert.ok(app.includes("getElementById(String(name)+'Panel')"));
+  assert.ok(app.includes('function activateTab(name)'));
+  assert.ok(app.includes("getElementById(String(name)+'Panel')"));
 });;
 
 test('latest serial display uses the highest global number across all rabbit types', () => {
