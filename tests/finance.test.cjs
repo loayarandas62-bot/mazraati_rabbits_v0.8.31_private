@@ -209,7 +209,7 @@ test('birth history search card belongs to statistics, not breeding',()=>{
  const stats=html.indexOf('<section id="statsPanel"');
  const card=html.indexOf('id="birthHistorySearchCard"');
  const breeding=html.indexOf('<section id="breedingPanel"');
- const finance=html.indexOf('<section id="financePanel"');
- assert.ok(card>stats&&card<finance,'birth history search is inside statistics panel');
+ const backups=html.indexOf('<section id="backupsPanel"');
+ assert.ok(card>stats&&card<backups,'birth history search is inside statistics panel');
  assert.ok(card>breeding,'birth history search is no longer in breeding panel');
 });
