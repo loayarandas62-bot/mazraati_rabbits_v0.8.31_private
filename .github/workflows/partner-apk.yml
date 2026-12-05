@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mazraati-partner-apk-\${{ github.ref }}
+  group: mazraati-partner-apk
   cancel-in-progress: true
 jobs:
   partner-apk:
