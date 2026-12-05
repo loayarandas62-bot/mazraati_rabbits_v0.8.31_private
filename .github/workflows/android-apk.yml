@@ -1,15 +1,15 @@
-name: Build and verify Mazraati Rabbits dev40 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev41 Android APK (stable signing) (stable signing)
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev40-home-ai-routing]
+    branches: [fix/dev41-home-ai-routing, feature/dev41-weights-standalone]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev40-stable-apk-${{ github.ref }}
+  group: mazraati-dev41-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -36,10 +36,10 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev40 source and persistent signing key
+      - name: Verify dev41 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.40'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.41'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -60,7 +60,7 @@ jobs:
           if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
-          if (!html.includes('0.8.32-dev.40')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.41')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -68,8 +68,8 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v86-dev40')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev40 date synchronization, global sequence display, and cache refresh.');
+          if (!sw.includes('v87-dev41')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev41 date synchronization, global sequence display, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -101,8 +101,8 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 40", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.40"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 41", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.41"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           p.write_text(s)
@@ -121,10 +121,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev40-check
-          unzip -q "$APK" -d /tmp/mazraati-dev40-check
-          BASE=/tmp/mazraati-dev40-check/assets/public
-          grep -q '0.8.32-dev.40' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev41-check
+          unzip -q "$APK" -d /tmp/mazraati-dev41-check
+          BASE=/tmp/mazraati-dev41-check/assets/public
+          grep -q '0.8.32-dev.41' "$BASE/index.html"
           grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
@@ -133,20 +133,22 @@ jobs:
           grep -q 'الموعد المتوقع:' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'id="weightsPanel"' "$BASE/index.html"
+          grep -q 'weightSectionForm' "$BASE/app.js"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
           grep -q 'id="homeQuickBtn"' "$BASE/index.html"
           grep -q 'homeQuickBtn' "$BASE/app.js"
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-dev40-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev40-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev40-cert.txt
+          test -s /tmp/mazraati-dev41-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev41-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev41-cert.txt
 
-      - name: Upload stable-signed dev40 APK
+      - name: Upload stable-signed dev41 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.40-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.41-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
