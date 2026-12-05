@@ -144,3 +144,11 @@ test('mother production and profile display the live offspring count and preserv
 test('offspring cards show the temporary rabbit ID beside its mother ID', () => {
   assert.match(app, /<h3>\$\{esc\(r\.id\)\} · \$\{esc\(mother\?\.id\|\|'F؟'\)\} · \$\{esc\(r\.sex\)\}<\/h3>/);
 });
+
+test('finance form has no item field and birth history cannot edit date or litter count', () => {
+ const html=fs.readFileSync('index.html','utf8');
+ assert.doesNotMatch(html,/id="financeItem"|id="financeItemLabel"/);
+ assert.doesNotMatch(app,/function openLitterDateEditor|function applyLitterBirthDate/);
+ assert.match(app,/if\(!target\|\|target\.type!=='mating'\)/);
+ assert.doesNotMatch(app,/openDateEditor\(l\?\{type:'birth'/);
+});
