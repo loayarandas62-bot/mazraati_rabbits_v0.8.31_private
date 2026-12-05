@@ -145,3 +145,11 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
  assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
  assert.match(app,/db.expenses.push\(item\)/);
 });
+
+
+test('restoring a sold rabbit reverses its linked sale, so all-time net changes by the sale amount',()=>{
+ assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find\(x=>x\.id===r\.archiveSaleId\):null/);
+ assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter\(x=>x\.id!==sale\.id\)/);
+ assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
+ assert.match(app,/const allNet=allIncome-allExpense/);
+});
