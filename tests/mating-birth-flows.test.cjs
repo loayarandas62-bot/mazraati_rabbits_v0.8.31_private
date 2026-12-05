@@ -194,19 +194,13 @@ test('rabbit birth date accepts ISO and Arabic/localized calendar input on add a
 });
 
 
-test('weight and cage are read from the rabbit record throughout mating and birth without duplicate storage', () => {
+test('weight history is independent from mating and birth while cage stays in the rabbit record', () => {
   assert.match(app, /function latestRabbitWeight\(r\)/);
   assert.match(app, /function rabbitWeightLabel\(r\)/);
   const render = app.split('\n').find(line => line.includes("$('matingList').innerHTML=")) || '';
   const births = app.split('\n').find(line => line.includes("$('litterList').innerHTML=")) || '';
-  assert.match(render, /rabbitWeightLabel\(f\)/);
-  assert.match(render, /rabbitWeightLabel\(male\)/);
-  assert.match(render, /f\?\.cage/);
-  assert.match(render, /male\?\.cage/);
-  assert.match(births, /rabbitWeightLabel\(f\)/);
-  assert.match(births, /rabbitWeightLabel\(father\)/);
-  assert.match(births, /f\?\.cage/);
-  assert.match(births, /father\?\.cage/);
+  assert.doesNotMatch(render, /rabbitWeightLabel/);
+  assert.doesNotMatch(births, /rabbitWeightLabel/);
   const kits = app.split('\n').find(line => line.includes("$('kitList').innerHTML=")) || '';
   assert.match(kits, /r\.cage\|\|'—'/);
   assert.match(kits, /rabbitWeightLabel\(r\)/);
@@ -215,4 +209,7 @@ test('weight and cage are read from the rabbit record throughout mating and birt
   const birthSave = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(birthSave, /cage:mother\.cage\|\|''/);
   assert.match(birthSave, /weights:\[\]/);
+  assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
+  assert.match(app, /r\.cage=next/);
+  assert.match(app, /القفص الحالي: \$\{esc\(x\.rabbit\.cage\|\|'غير محدد'\)\}/);
 });
