@@ -21,3 +21,10 @@ x = calc({value:1000,date:'2026-11-05'},{value:1100,date:'2026-11-01'});
 assert.ok(x.days < 0);
 assert.equal(x.gramsPerDay, null);
 console.log('Weight change calculations passed');
+
+
+assert.match(src, /calculateWeightChange\(weights\[index-1\],w\)/);
+assert.match(src, /فرق الوزن:/);
+assert.match(src, /غ\/اليوم/);
+assert.match(src, /لا يوجد قياس سابق/);
+console.log('Weight history display and daily rate passed');
