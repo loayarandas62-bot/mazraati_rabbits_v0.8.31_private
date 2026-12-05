@@ -10,7 +10,10 @@ const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'ut
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
-  assert.match(app, /m\.female===femaleId&&!m\.done/);
+  assert.match(app, /findReplaceableMating\(female,db\.matings\)/);
+  assert.match(app, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
+  assert.match(app, /existing\.history\.push/);
+  assert.doesNotMatch(app, /data-mating-no-pregnancy|>لم يحدث حمل<\\/button>/);
   assert.match(app, /data-edit-mating/);
   assert.match(app, /function openMatingDateEditor\(matingId\)/);
 });
@@ -34,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('patch release advances offline cache namespace', () => {
-  assert.equal(pkg.version, '0.8.32-dev.41');
+  assert.equal(pkg.version, '0.8.32-dev.42');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v87-dev41/);
+  assert.match(sw, /CACHE_NAME.*v88-dev42/);
 });
 
 
@@ -60,13 +63,13 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the stable-signed dev41 source and verifies its certificate', () => {
+test('Android workflow builds the stable-signed dev42 source and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
   assert.ok(androidWorkflow.includes('C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
-  assert.ok(androidWorkflow.includes('0.8.32-dev.41'));
+  assert.ok(androidWorkflow.includes('0.8.32-dev.42'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
   const voiceBridge = fs.readFileSync('voice-bridge.js', 'utf8');
