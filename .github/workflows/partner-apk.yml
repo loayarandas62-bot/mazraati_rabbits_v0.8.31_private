@@ -2,7 +2,7 @@ name: Build isolated Mazraati partner APK
 on:
   workflow_dispatch:
   push:
-    branches: [feature/partner-version-prep]
+    branches: [feature/partner-version-prep, fix/partner-offspring-lineage-dec06]
     paths: ['.github/workflows/partner-apk.yml','scripts/prepare-partner-build.cjs','app.js','index.html','package.json','capacitor.config.json','manifest.webmanifest','partner-icon.svg','partner-assets/**','sw.js','tests/**']
 permissions:
   contents: read
@@ -44,6 +44,9 @@ jobs:
           grep -q 'mazraati_rabbits_partner_v1' www/app.js
           grep -q "_mazraatiEdition:'partner'" www/app.js
           grep -q 'مزرعتي للأرانب - الشريك' www/index.html
+          grep -q 'const liveOffspringCount=' app.js
+          grep -q 'الخلفة الحية: ${liveKits}' app.js
+          grep -q '· ${esc(mother?.id||' app.js
       - name: Add Android project and verify application ID
         run: |
           set -euo pipefail
