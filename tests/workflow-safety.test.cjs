@@ -43,6 +43,17 @@ test('dev47 advances offline cache namespace and uses a separate Android package
   assert.match(sw, /CACHE_NAME.*v92-dev47/);
 });
 
+test('dev47 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
+  const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
+  assert.match(androidWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
+  assert.match(androidWorkflow, /applicationId/);
+  assert.match(app, /async function exportBackup/);
+  assert.match(app, /function normalizeImported/);
+  assert.match(app, /JSON\\.parse\\(await readBackupFile\\(file\\)\\)/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /id="importBackupBtn"/);
+});
+
 
 test('test-data reset requires confirmation, backs up first, and clears only app records', () => {
   assert.match(app, /\$\('resetDataBtn'\)\.onclick/);
@@ -63,7 +74,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the stable-signed dev46 source and verifies its certificate', () => {
+test('Android workflow builds the stable-signed dev47 package and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
