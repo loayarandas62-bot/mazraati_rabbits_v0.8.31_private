@@ -69,16 +69,6 @@
       </div>
       <div id="matingList" class="rabbit-list"></div>
       <h3>سجل الولادات</h3><div id="litterList" class="rabbit-list"></div>
-      <div class="form-card" id="birthHistorySearchCard">
-        <h3>البحث في سجل ولادات الأنثى</h3>
-        <label>اسم الأنثى أو رقمها<input id="birthHistoryFemale" placeholder="مثلاً F001 أو اسم الأنثى" autocomplete="off"></label>
-        <div class="two-cols">
-          <label>من تاريخ (اختياري)<input id="birthHistoryFrom" type="date" lang="ar-EG"></label>
-          <label>إلى تاريخ (اختياري)<input id="birthHistoryTo" type="date" lang="ar-EG"></label>
-        </div>
-        <button id="birthHistorySearch" class="small-btn" type="button">بحث عن الولادات</button>
-        <div id="birthHistoryResult" aria-live="polite"></div>
-      </div>
       <details class="kits-details"><summary>عرض سجلات الصغار الفردية</summary><p class="muted">لكل صغير معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ المعرّف السابق.</p><div id="kitList" class="rabbit-list"></div></details>
     </section>
 
@@ -158,6 +148,16 @@
     <section id="statsPanel" class="panel hidden">
       <div class="section-head"><div><h2>إحصائيات المزرعة</h2><p>ملخص الأعداد والإنتاج والمرضى والولادات</p></div></div>
       <div id="statsSummary" class="summary-grid"></div>
+      <div class="form-card" id="birthHistorySearchCard">
+        <h3>البحث في سجل ولادات الأنثى</h3>
+        <label>اسم الأنثى أو رقمها<input id="birthHistoryFemale" placeholder="مثلاً F001 أو اسم الأنثى" autocomplete="off"></label>
+        <div class="two-cols">
+          <label>من تاريخ (اختياري)<input id="birthHistoryFrom" type="date" lang="ar-EG"></label>
+          <label>إلى تاريخ (اختياري)<input id="birthHistoryTo" type="date" lang="ar-EG"></label>
+        </div>
+        <button id="birthHistorySearch" class="small-btn" type="button">بحث عن الولادات</button>
+        <div id="birthHistoryResult" aria-live="polite"></div>
+      </div>
       <h3>الإنتاج خلال فترة</h3>
       <div class="form-card">
         <label>من تاريخ<input id="statsFrom" type="date" lang="ar-EG"></label>
