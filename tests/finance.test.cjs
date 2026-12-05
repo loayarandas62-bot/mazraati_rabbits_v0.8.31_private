@@ -181,3 +181,35 @@ test('finance date validation accepts today and yesterday and rejects a future d
  assert.equal(sandbox.validFinanceDate('2026-12-04'),true);
  assert.equal(sandbox.validFinanceDate('2026-12-06'),false);
 });
+
+
+test('period totals exclude future-dated records just like all-time totals',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',item:'بيع حالي',amount:120,date:'2026-11-20'},{id:'s2',item:'بيع بتاريخ مستقبلي',amount:900,date:'2026-12-01'});
+ h.db.expenses.push({id:'e1',item:'مصروف حالي',amount:30,date:'2026-11-21'},{id:'e2',item:'مصروف بتاريخ مستقبلي',amount:700,date:'2026-12-01'});
+ h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-12-31';
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'90.00');
+ assert.equal(h.values.incomeTotal.textContent,'120.00');
+ assert.equal(h.values.expenseTotal.textContent,'30.00');
+ assert.equal(h.values.netTotal.textContent,'90.00');
+});
+
+test('a period with no recorded movements displays zero sales, expenses and net',()=>{
+ const h=financeHarness();
+ h.values.financeFrom.value='2026-08-01';h.values.financeTo.value='2026-08-31';
+ h.sandbox.renderFinance();
+ assert.equal(h.values.incomeTotal.textContent,'0.00');
+ assert.equal(h.values.expenseTotal.textContent,'0.00');
+ assert.equal(h.values.netTotal.textContent,'0.00');
+});
+
+test('birth history search card belongs to statistics, not breeding',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const stats=html.indexOf('<section id="statsPanel"');
+ const card=html.indexOf('id="birthHistorySearchCard"');
+ const breeding=html.indexOf('<section id="breedingPanel"');
+ const finance=html.indexOf('<section id="financePanel"');
+ assert.ok(card>stats&&card<finance,'birth history search is inside statistics panel');
+ assert.ok(card>breeding,'birth history search is no longer in breeding panel');
+});
