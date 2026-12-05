@@ -28,8 +28,7 @@
     <nav class="tabs" aria-label="أقسام التطبيق">
       <button class="tab" data-tab="home">الرئيسية</button>
       <button class="tab active" data-tab="rabbits">الأرانب</button>
-      <button class="tab" data-tab="mating">التزاوج</button>
-      <button class="tab" data-tab="births">الولادات</button>
+      <button class="tab" data-tab="breeding">التزاوج والولادات</button>
       <button class="tab" data-tab="alerts">التنبيهات</button>
       <button class="tab" data-tab="archive">الأرشيف</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
@@ -46,8 +45,9 @@
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
     </section>
 
-    <section id="matingPanel" class="panel hidden">
-      <div class="section-head"><div><h2>التزاوج الجاري</h2><p>متابعة التزاوج وموعد الولادة المتوقع؛ تظهر الولادات الفعلية في قسم الولادات فقط.</p></div></div>
+    <section id="breedingPanel" class="panel hidden">
+      <div class="section-head"><div><h2>التزاوج والولادات</h2><p>مسار واحد: سجّل التزاوج والموعد المتوقع، ثم سجّل تاريخ الولادة الحقيقي مرة واحدة.</p></div></div>
+      <h3>1. التزاوج الجاري</h3>
       <form id="matingForm" class="form-card">
         <label>الأنثى<select id="matingFemale" required></select></label>
         <label>الذكر<select id="matingMale" required></select></label>
@@ -55,17 +55,15 @@
         <button class="primary" type="submit">حفظ التزاوج وحساب الموعد</button>
       </form>
       <div id="matingList" class="rabbit-list"></div>
-    </section>
-
-    <section id="birthsPanel" class="panel hidden">
-      <div class="section-head"><div><h2>تسجيل الولادات والخلفة</h2><p>إنشاء سجل مستقل لكل صغير وربطه بالأم والأب</p></div></div>
+      <h3>2. تسجيل الولادة الفعلية</h3>
       <form id="birthForm" class="form-card">
         <label>سجل التزاوج / الأم<select id="birthMating" required></select></label>
         <label>تاريخ الولادة الفعلي<input id="birthDate" type="date" lang="ar-EG" required></label>
         <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
         <button id="birthSave" class="primary" type="submit">تسجيل الولادة وإنشاء سجلات الصغار</button>
       </form>
-      <h3>سجل الولادات الفعلية</h3><div id="litterList" class="rabbit-list"></div><h3>سجلات الصغار</h3><p class="muted">كل صغير له معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ الرقم السابق.</p><div id="kitList" class="rabbit-list"></div>
+      <h3>سجل الولادات الفعلية</h3><div id="litterList" class="rabbit-list"></div>
+      <details class="kits-details"><summary>عرض سجلات الصغار الفردية</summary><p class="muted">لكل صغير معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ المعرّف السابق.</p><div id="kitList" class="rabbit-list"></div></details>
     </section>
 
     <section id="alertsPanel" class="panel hidden">
