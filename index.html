@@ -71,7 +71,7 @@
       <h3>سجل الولادات</h3><div id="litterList" class="rabbit-list"></div>
       <div class="form-card" id="birthHistorySearchCard">
         <h3>البحث في سجل ولادات الأنثى</h3>
-        <label>رقم الأنثى<input id="birthHistoryFemale" placeholder="مثلاً F001" autocomplete="off"></label>
+        <label>اسم الأنثى أو رقمها<input id="birthHistoryFemale" placeholder="مثلاً F001 أو اسم الأنثى" autocomplete="off"></label>
         <div class="two-cols">
           <label>من تاريخ (اختياري)<input id="birthHistoryFrom" type="date" lang="ar-EG"></label>
           <label>إلى تاريخ (اختياري)<input id="birthHistoryTo" type="date" lang="ar-EG"></label>
@@ -123,8 +123,8 @@
         <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
         <div id="saleFields" class="form-card">
           <h3>الأرانب المباعة</h3>
-          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M001، F002، B12" autocomplete="off" required></label>
-          <small>أدخل رقم أرنب واحداً أو عدة أرقام، وافصل بينها بفاصلة أو مسافة.</small>
+          <label>أرقام الأرانب (يمكن إدخال عدة أرقام)<textarea id="saleRabbitIds" rows="3" placeholder="M001، F002، B12" autocomplete="off" required></textarea></label>
+          <small>اكتب كل رقم في سطر مستقل أو افصل بينها بفاصلة أو مسافة.</small>
         </div>
         <div id="purchaseFields" class="form-card hidden">
           <h3>بيانات الأرنب المشترى</h3>
