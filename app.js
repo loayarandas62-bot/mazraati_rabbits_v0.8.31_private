@@ -164,7 +164,7 @@ function render(){const active=activeRabbits();$('totalCount').textContent=activ
  $('matingMale').innerHTML='<option value="">اختر الذكر</option>'+(males.length?males.map(r=>`<option value="${r.id}">${esc(r.id)}</option>`).join(''):'<option value="__none" disabled>لا توجد ذكور مسجلة بعد</option>');$('matingMale').disabled=false;
  const currentMatings=db.matings.filter(m=>!m.done||m.outcome==='لم يحدث حمل');
  $('matingList').innerHTML=currentMatings.length?currentMatings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);const left=Math.ceil((new Date(m.due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">التزاوج: ${esc(formatDate(m.date))} · الذكر: ${esc(male?.id||'غير محدد')}</div><div class="muted">موعد الولادة المتوقع: ${esc(formatDate(m.due))} · ${m.outcome==='لم يحدث حمل'?'لم يحدث حمل':left>=0?`باقي ${left} يوم`:'تجاوز الموعد'}</div></div><button class="small-btn" data-edit-mating="${m.id}">تعديل التاريخ</button></article>`}).join(''):'<div class="empty">لا توجد حالات تزاوج قيد المتابعة.</div>';
- renderAlerts();renderArchive();renderBirths();renderFinance();renderCages();renderStats();if($('backupList'))renderBackups();}
+ renderAlerts();renderArchive();renderBirths();renderFinance();renderCages();renderWeights();renderStats();if($('backupList'))renderBackups();}
 
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
@@ -172,6 +172,24 @@ function renderCages(){
  $('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  $('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
 }
+function renderWeights(){
+ const rabbits=activeRabbits().slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+ const selected=$('weightRabbit').value;
+ $('weightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+rabbits.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
+ if(rabbits.some(r=>r.id===selected))$('weightRabbit').value=selected;
+ $('weightsSummary').innerHTML=rabbits.map(r=>{
+  const history=(r.weights||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const latest=history[history.length-1];
+  const rows=history.slice().reverse().map((w,i)=>{
+   const prev=history[history.length-2-i],change=prev?calculateWeightChange(prev,w):null;
+   const delta=change?(change.diff>0?'زيادة ':change.diff<0?'نقص ':'ثبات ')+Math.abs(change.diff)+' غ':'';
+   const daily=change&&change.days>0?' · '+(change.gramsPerDay>=0?'+':'')+change.gramsPerDay.toFixed(1)+' غ/يوم':'';
+   return '<div class="weight-row"><span>'+esc(formatDate(w.date))+' · '+Number(w.value).toLocaleString('ar')+' غ</span><b>'+esc(delta+daily)+'</b></div>';
+  }).join('');
+  return '<article class="rabbit-card"><div><h3>'+esc(r.id)+'</h3><div class="muted">'+(latest?'آخر وزن: '+Number(latest.value).toLocaleString('ar')+' غ · '+esc(formatDate(latest.date)):'لا توجد قياسات بعد')+'</div>'+(rows||'<div class="muted">لا يوجد سجل وزن.</div>')+'</div><button class="small-btn" type="button" data-weight-rabbit="'+esc(r.id)+'">فتح سجل الأرنب</button></article>';
+ }).join('')||'<div class="empty">لا توجد أرانب نشطة لتسجيل أوزانها.</div>';
+}
+
 function renderStats(){
  const a=activeRabbits(),pregnant=new Set(db.matings.filter(m=>!m.done).map(m=>m.female)).size;
  const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=Array.isArray(r.birthHistory)?r.birthHistory:[];return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
@@ -245,7 +263,7 @@ function activateSummary(card){const kind=card.dataset.summary;if(kind==='due'||
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});
 $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.searchDetail);if(rabbit)detail(rabbit)}};
-$('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';};$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
+$('weightSectionForm').onsubmit=e=>{e.preventDefault();const rabbit=db.rabbits.find(r=>r.id===$('weightRabbit').value&&!r.archived);const value=Number($('weightSectionValue').value),date=normalizeDateInput($('weightSectionDate').value);if(!rabbit){alert('اختر أرنباً نشطاً أولاً.');return}if(!Number.isFinite(value)||value<=0||!validDate(date)||date>today()){alert('أدخل وزناً موجباً بالغرام وتاريخاً صحيحاً ليس في المستقبل.');return}rabbit.weights ||= [];rabbit.weights.push({value,date});rabbit.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('weightSectionValue').value='';renderWeights();}};$('weightsSummary').onclick=e=>{const b=e.target.closest('[data-weight-rabbit]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.weightRabbit);if(rabbit)detail(rabbit)}};$('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';};$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
 $('rabbitForm').onsubmit=e=>{e.preventDefault();const rid=$('rabbitId').value;const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:$('rabbitCage').value.trim(),birth:normalizeDateInput($('rabbitBirth').value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix)){const nextId=nextSequentialId(desiredPrefix);r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':'F';const id=data.sex==='غير محدد'?nextKitId():nextSequentialId(prefix);if(db.rabbits.some(x=>x.id===id)){alert('تعذر إنشاء معرّف فريد. لم يُحفظ السجل.');return}data.name=id;const createdAt=new Date().toISOString();db.rabbits.push({id,...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}closeAppDialog($('rabbitDialog'));save()};
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
