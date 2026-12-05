@@ -75,5 +75,5 @@ test('birth-history search accepts the female name, current ID, and previous ID'
 
 test('sale rabbit IDs use a multiline field and accept comma or whitespace separators',()=>{
  assert.match(fs.readFileSync('index.html','utf8'),/<textarea id="saleRabbitIds"/);
- assert.match(app,/split\(/[,،;؛\\s]+/);
+ assert.ok(app.includes("split(/[,،;؛\\s]+/)"));
 });
