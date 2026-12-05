@@ -147,6 +147,14 @@ test('editing litter count never deletes existing kit records', () => {
   assert.doesNotMatch(handler, /delete r\.litterId/);
 });
 
+
+test('birth registration uses the requested concise Arabic labels',()=>{
+  assert.match(html,/<h3>2\\. تسجيل الولادة<\\/h3>/);
+  assert.match(html,/<label>تاريخ الولادة<input id="birthDate"/);
+  assert.match(html,/<h3>سجل الولادات<\\/h3>/);
+  assert.doesNotMatch(html,/تسجيل الولادة الفعلية|تاريخ الولادة الفعلي|سجل الولادات الفعلية/);
+});
+
 test('mating and birth share one combined breeding section in app navigation', () => {
   assert.match(html, /data-tab="breeding"/);
   assert.match(html, /id="breedingPanel"/);
