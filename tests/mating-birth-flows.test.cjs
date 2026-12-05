@@ -138,14 +138,11 @@ test('actual birth is recorded through the main birth form, not edited from the 
   assert.doesNotMatch(app, /data-litter-date-edit|data-litter-edit/);
 });
 
-test('editing litter count never deletes existing kit records', () => {
-  const start=app.indexOf("$('litterList').addEventListener('click'");
-  const end=app.indexOf("$('birthDate').value",start);
-  const handler=app.slice(start,end);
-  assert.match(handler, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
-  assert.match(handler, /count<kits\.length/);
-  assert.match(handler, /for\(let i=kits\.length;i<count;i\+\+\)/);
-  assert.doesNotMatch(handler, /delete r\.litterId/);
+test('completed birth history has no manual litter-count editing action', () => {
+  const render = app.split('\n').find(line => line.includes("$('litterList').innerHTML=")) || '';
+  assert.doesNotMatch(render, /data-litter-edit/);
+  assert.doesNotMatch(app, /عدد الخلفة الجديد:/);
+  assert.doesNotMatch(app, /data-litter-edit/);
 });
 
 
