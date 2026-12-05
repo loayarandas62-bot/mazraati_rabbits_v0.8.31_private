@@ -78,4 +78,7 @@ test('sale rabbit IDs use a multiline field and accept comma or whitespace separ
  assert.ok(app.includes("split(/[,،;؛\\s]+/)"));
 });
 
-test('dev47 uses a separate Android package ID to install alongside the older app',()=>{\n const config=JSON.parse(fs.readFileSync(path.join(root,'capacitor.config.json'),'utf8'));\n assert.equal(config.appId,'com.mazraati.rabbits.dev47');\n});\n
+test('dev47 uses a separate Android package ID to install alongside the older app',()=>{
+ const config=JSON.parse(fs.readFileSync(path.join(root,'capacitor.config.json'),'utf8'));
+ assert.equal(config.appId,'com.mazraati.rabbits.dev47');
+});
