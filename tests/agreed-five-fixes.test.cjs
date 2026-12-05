@@ -25,12 +25,11 @@ test('all Gregorian month labels are Arabic while stored dates remain ISO', () =
   assert.match(app, /const date=.*\.value/);
 });
 
-test('birth production records and finance records expose edit actions and save handlers', () => {
-  assert.match(app, /data-litter-edit/);
-  assert.match(app, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
-  assert.match(app, /const l=db\.litters\.find\(x=>x\.id===edit\.dataset\.litterEdit\)/);
+test('birth history has no redundant date/count edit controls while finance records remain editable', () => {
+  assert.doesNotMatch(app, /data-litter-date-edit|data-litter-edit/);
+  assert.doesNotMatch(app, /عدد الخلفة الجديد:/);
   assert.match(app, /data-finance-edit/);
-  assert.match(app, /Object\.assign\(item,\{item:item\.item,amount:n,date:d,notes\}\)/);
+  assert.match(app, /Object.assign\(item,\{item:item.item,amount:n,date:d,notes\}\)/);
 });
 
 test('native Arabic speech output is wired alongside native speech recognition', () => {
