@@ -130,3 +130,18 @@ test('purchased rabbits receive the next unused automatic ID for the selected se
  assert.equal(sandbox.nextSequentialId('F'),'F007');
  assert.equal(sandbox.nextKitId(),'B7');
 });
+
+
+test('rabbit purchase defaults to today and records amount, selected sex and automatic next ID',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/<option value="purchase">شراء أرنب<\/option>/);
+ assert.match(html,/<label>الجنس<select id="purchaseRabbitSex">[\s\S]*?<option value="ذكر">ذكر<\/option>[\s\S]*?<option value="أنثى">أنثى<\/option>/);
+ assert.match(html,/<option value="غير محدد">صغير \/ الجنس غير معروف<\/option>/);
+ assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
+ assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
+ assert.match(app,/const item=\{id:uid\(\),item:\$\('financeItem'\)\.value\.trim\(\),amount:Number\(\$\('financeAmount'\)\.value\),date:\$\('financeDate'\)\.value/);
+ assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
+ assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
+ assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
+ assert.match(app,/db.expenses.push\(item\)/);
+});
