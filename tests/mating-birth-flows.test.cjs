@@ -192,3 +192,24 @@ test('rabbit birth date accepts ISO and Arabic/localized calendar input on add a
   assert.ok(handler.includes("birth:normalizeDateInput($('rabbitBirth').value)"));
   assert.ok(handler.includes('if(data.birth&&(!validDate(data.birth)||data.birth>today()))'));
 });
+
+
+test('weight and cage are read from the rabbit record throughout mating and birth without duplicate storage', () => {
+  assert.match(app, /function latestRabbitWeight\(r\)/);
+  assert.match(app, /function rabbitWeightLabel\(r\)/);
+  const render = app.match(/function render\(\)\{[\\s\\S]*?\n\}/)?.[0] || '';
+  const births = app.match(/function renderBirths\(\)\{[\\s\\S]*?\n\}/)?.[0] || '';
+  assert.match(render, /rabbitWeightLabel\(f\)/);
+  assert.match(render, /rabbitWeightLabel\(male\)/);
+  assert.match(render, /f\?\.cage/);
+  assert.match(render, /male\?\.cage/);
+  assert.match(births, /rabbitWeightLabel\(f\)/);
+  assert.match(births, /rabbitWeightLabel\(father\)/);
+  assert.match(births, /r\.cage\|\|'—'/);
+  assert.match(births, /rabbitWeightLabel\(r\)/);
+  const matingSave = app.split('\\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  assert.doesNotMatch(matingSave, /weights\s*:/);
+  const birthSave = app.split('\\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(birthSave, /cage:mother\.cage\|\|''/);
+  assert.match(birthSave, /weights:\[\]/);
+});
