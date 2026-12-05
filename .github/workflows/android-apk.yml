@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev47 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev47-install-signature-side-by-side]
+    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev47-install-signature-side-by-side, fix/weight-date-field-width]
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app.js'
