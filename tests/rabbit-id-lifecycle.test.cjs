@@ -115,7 +115,7 @@ test('global serial number includes all rabbit prefixes and archived records', (
 
 test('a mother live-offspring count follows archive and restoration without deleting pedigree', () => {
   const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\\nfunction render()', start);
+  const end = app.indexOf('\nfunction render()', start);
   assert.ok(start >= 0 && end > start);
   const context = { db: { rabbits: [
     {id:'F004',sex:'أنثى'},
