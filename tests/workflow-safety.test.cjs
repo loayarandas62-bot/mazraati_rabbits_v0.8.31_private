@@ -156,3 +156,5 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
   assert.match(app, /delete rabbit\.purchaseFinanceId;delete rabbit\.purchaseDate/);
   assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
 });
+
+// dev41 stable APK workflow assertions are aligned with the current branch build.
