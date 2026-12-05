@@ -82,3 +82,9 @@ test('dev47 uses a separate Android package ID to install alongside the older ap
  const config=JSON.parse(fs.readFileSync(path.join(root,'capacitor.config.json'),'utf8'));
  assert.equal(config.appId,'com.mazraati.rabbits.dev47');
 });
+
+
+test('only the weight input is widened; the weight date field keeps its original width', () => {
+  assert.match(css, /#farmWeightValue\\{box-sizing:border-box;width:calc\\(100% \\+ 12px\\);margin-inline-start:-12px\\}/);
+  assert.doesNotMatch(css, /#farmWeightDate\\s*\\{/);
+});
