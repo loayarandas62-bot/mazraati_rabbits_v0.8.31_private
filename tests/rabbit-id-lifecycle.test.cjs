@@ -111,3 +111,31 @@ test('global serial number includes all rabbit prefixes and archived records', (
   assert.equal(context.api.nextSequentialId('M'),'M042');
   assert.equal(context.api.nextKitId(),'B42');
 });
+
+
+test('a mother live-offspring count follows archive and restoration without deleting pedigree', () => {
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('\\nfunction render()', start);
+  assert.ok(start >= 0 && end > start);
+  const context = { db: { rabbits: [
+    {id:'F004',sex:'أنثى'},
+    {id:'B1',litterId:'L1',parentIds:{mother:'F004',father:'M001'}},
+    {id:'M021',sex:'ذكر',litterId:'L1',previousIds:['B1'],parentIds:{mother:'F004',father:'M001'}},
+    {id:'F022',sex:'أنثى',litterId:'L1',parentIds:{mother:'F004',father:'M001'},archived:true}
+  ] } };
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.count=liveOffspringCount;', context);
+  assert.equal(context.count('F004', context.db.rabbits), 2);
+  context.db.rabbits[1].archived = true;
+  assert.equal(context.count('F004', context.db.rabbits), 1);
+  context.db.rabbits[1].archived = false;
+  assert.equal(context.count('F004', context.db.rabbits), 2);
+  assert.equal(context.db.rabbits[2].parentIds.mother, 'F004');
+  assert.equal(context.db.rabbits[2].previousIds[0], 'B1');
+});
+
+test('mother production and profile display the live offspring count and preserve archived offspring history', () => {
+  assert.match(app, /liveKits=liveOffspringCount\(x\.rabbit\.id,db\.rabbits\)/);
+  assert.match(app, /الخلفة الحية: \$\{liveKits\}/);
+  assert.match(app, /الخلفة الحية المرتبطة بهذه الأم:/);
+  assert.match(app, /x\.archived\?'في الأرشيف':'حي في القطيع'/);
+});
