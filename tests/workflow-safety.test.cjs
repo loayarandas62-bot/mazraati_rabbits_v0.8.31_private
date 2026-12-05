@@ -80,6 +80,22 @@ test('Android workflow builds the stable-signed dev44 source and verifies its ce
   assert.match(androidWorkflow, /upload-artifact@v4/);
 });
 
+test('backup details preview metadata and totals without performing restoration', () => {
+  assert.match(app, /function backupStats\(data\)/);
+  assert.match(app, /function showBackupDetails\(id\)/);
+  assert.match(app, /backupDetailTitle/);
+  assert.match(app, /إجمالي سجلات الأرانب/);
+  assert.match(app, /الأرانب النشطة/);
+  assert.match(app, /الأرانب في الأرشيف/);
+  assert.match(app, /إجمالي المبيعات/);
+  assert.match(app, /إجمالي المصاريف/);
+  assert.match(app, /الصافي/);
+  assert.match(app, /data-backup-details=/);
+  assert.match(app, /data-backup-restore=/);
+  assert.match(app, /\$\('closeBackupDetail'\)\.onclick/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /id="backupDetailDialog"/);
+});
+
 test('every section panel receives a fixed X return button to the home dashboard', () => {
   assert.match(app, /function installPanelCloseButtons\(\)/);
   assert.match(app, /panel\.querySelector\('\.section-head'\)/);
