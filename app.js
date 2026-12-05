@@ -1,3 +1,4 @@
+// Birth-history UI simplification: completed litter records are read-only; edits use the main forms.
 // Re-run build after birth-date test correction.
 // Rabbit birth date inputs are normalized before validation and persistence.
 const KEY='mazraati_rabbits_v1';
