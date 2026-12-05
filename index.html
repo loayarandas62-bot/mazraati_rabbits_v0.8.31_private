@@ -32,7 +32,7 @@
       <button class="tab" data-tab="alerts">التنبيهات</button>
       <button class="tab" data-tab="archive">الأرشيف</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
-      <button class="tab" data-tab="cages">الأقفاص</button>
+      <button class="tab" data-tab="weights">الأوزان</button>
       <button class="tab" data-tab="stats">الإحصائيات</button>
       <button class="tab" data-tab="backups">النسخ الاحتياطي</button>
       <button class="tab" data-tab="settings">الإعدادات</button>
@@ -121,6 +121,17 @@
         <button class="primary" type="submit">حفظ الحركة المالية</button>
       </form>
       <h3>سجل الحركات</h3><div id="financeList" class="rabbit-list"></div>
+    </section>
+
+    <section id="weightsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
+      <form id="farmWeightForm" class="form-card">
+        <label>الأرنب<select id="farmWeightRabbit" required></select></label>
+        <div class="two-cols"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <label>رقم القفص وقت الوزن<input id="farmWeightCage" maxlength="30" placeholder="رقم القفص"></label>
+        <button class="primary" type="submit">حفظ قياس الوزن</button>
+      </form>
+      <h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
     <section id="cagesPanel" class="panel hidden">
