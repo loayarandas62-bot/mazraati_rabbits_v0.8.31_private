@@ -84,7 +84,9 @@ test('dev47 uses a separate Android package ID to install alongside the older ap
 });
 
 
-test('only the weight input is widened; the weight date field keeps its original width', () => {
-  assert.ok(css.includes('#farmWeightValue{box-sizing:border-box;width:calc(100% + 12px);margin-inline-start:-12px}'));
-  assert.ok(!css.includes('#farmWeightDate{'));
+test('weight date field is widened to show the full date on narrow phones', () => {
+  assert.ok(css.includes('#weightsPanel .two-cols label:has(#farmWeightDate){grid-column:1 / -1}'));
+  assert.ok(css.includes('#weightsPanel #farmWeightDate{min-width:0;width:100%;text-align:right}'));
+  assert.ok(css.includes('#weightsPanel .ar-date-field{width:100%;min-width:0}'));
+  assert.ok(css.includes('#weightsPanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}'));
 });
