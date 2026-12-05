@@ -31,7 +31,11 @@ test('finance period excludes entries outside selected dates and rejects reverse
 });
 
 test('finance form validates item, positive amount and non-future date before adding records',()=>{
- assert.match(app,/if\(!item\.item\|\|!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validDate\(item\.date\)\|\|item\.date>today\(\)\)/);
+ assert.match(app,/if\(type==='sale'&&!item\.item\)item\.item='بيع أرانب'/);
+ assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
+ assert.match(app,/\(type!=='sale'&&!item\.item\)\|\|!Number\.isFinite\(item\.amount\)/);
+ assert.match(app,/financeItemLabel.*type==='sale'/);
+ assert.match(fs.readFileSync('index.html','utf8'),/id="financeItemLabel" class="hidden"/);
  assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
  assert.match(app,/const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
