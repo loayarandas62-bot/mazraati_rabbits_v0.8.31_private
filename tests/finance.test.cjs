@@ -8,7 +8,7 @@ function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
     allNetTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''},
-    financeItem:{value:'علف'}, financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
+    financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
   const sandbox = {db, $:id=>values[id], today:()=> '2026-11-29', validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),
@@ -30,12 +30,12 @@ test('finance period excludes entries outside selected dates and rejects reverse
  h.values.financeFrom.value='2026-11-02'; h.values.financeTo.value='2026-11-01'; h.sandbox.renderFinance(); assert.equal(h.values.netTotal.textContent,'تحقق من الفترة');
 });
 
-test('finance form validates item, positive amount and non-future date before adding records',()=>{
+test('finance form has no item field and validates positive amount and non-future date',()=>{
  assert.match(app,/if\(type==='sale'&&!item\.item\)item\.item='بيع أرانب'/);
  assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
  assert.match(app,/\(type!=='sale'&&!item\.item\)\|\|!Number\.isFinite\(item\.amount\)/);
- assert.match(app,/financeItemLabel.*type==='sale'/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="financeItemLabel" class="hidden"/);
+ assert.doesNotMatch(app,/financeItem|financeItemLabel|financeEditItem/);
+ assert.doesNotMatch(fs.readFileSync('index.html','utf8'),/financeItem|financeEditItem|>البند</);
  assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
  assert.match(app,/const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
@@ -143,7 +143,8 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
  assert.match(html,/<option value="غير محدد">صغير \/ الجنس غير معروف<\/option>/);
  assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
- assert.match(app,/const item=\{id:uid\(\),item:\$\('financeItem'\)\.value\.trim\(\),amount:Number\(\$\('financeAmount'\)\.value\),date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
+ assert.match(app,/const item=\{id:uid\(\),item:type==='expense'\?'مصروف':'',amount:Number\(\$\('financeAmount'\)\.value\),date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
+ assert.match(app,/تحقق من المبلغ والتاريخ، وأدخل تاريخاً صحيحاً ليس في المستقبل/);
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
  assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
