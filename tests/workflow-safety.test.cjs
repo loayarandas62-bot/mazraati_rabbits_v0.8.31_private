@@ -46,11 +46,11 @@ test('dev47 advances offline cache namespace and uses a separate Android package
 test('dev47 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
-  assert.match(androidWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
+  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
   assert.match(app, /function normalizeImported/);
-  assert.match(app, /JSON\\.parse\\(await readBackupFile\\(file\\)\\)/);
+  assert.ok(app.includes('JSON.parse(await readBackupFile(file))'));
   assert.match(fs.readFileSync('index.html', 'utf8'), /id="importBackupBtn"/);
 });
 
