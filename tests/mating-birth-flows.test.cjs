@@ -147,6 +147,16 @@ test('editing litter count never deletes existing kit records', () => {
   assert.doesNotMatch(handler, /delete r\.litterId/);
 });
 
+
+test('birth form uses the concise requested label without the word actual',()=>{
+  assert.ok(html.includes('id="birthDate"'));
+  assert.ok(html.includes('تاريخ الولادة'));
+  assert.ok(html.includes('تسجيل الولادة وإنشاء سجلات الصغار'));
+  assert.ok(!html.includes('تاريخ الولادة الفعلي'));
+  assert.ok(!html.includes('تسجيل الولادة الفعلية'));
+  assert.ok(!html.includes('سجل الولادات الفعلية'));
+});
+
 test('mating and birth share one combined breeding section in app navigation', () => {
   assert.match(html, /data-tab="breeding"/);
   assert.match(html, /id="breedingPanel"/);
