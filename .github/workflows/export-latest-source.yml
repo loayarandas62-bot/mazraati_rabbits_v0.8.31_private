@@ -1,0 +1,25 @@
+name: Export latest app source for review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/export-latest-source.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive
+        run: |
+          set -euo pipefail
+          mkdir -p exported
+          unzip -q mazraati-rabbits-0.8.32-dev.15-complete.zip -d exported
+          test -f exported/mazraati-rabbits-0.8.32-dev.15/app.js
+          test -f exported/mazraati-rabbits-0.8.32-dev.15/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev15-source-review
+          path: exported/mazraati-rabbits-0.8.32-dev.15/
+          if-no-files-found: error
