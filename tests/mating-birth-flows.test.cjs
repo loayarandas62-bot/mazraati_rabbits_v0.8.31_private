@@ -205,8 +205,11 @@ test('weight and cage are read from the rabbit record throughout mating and birt
   assert.match(render, /male\?\.cage/);
   assert.match(births, /rabbitWeightLabel\(f\)/);
   assert.match(births, /rabbitWeightLabel\(father\)/);
-  assert.match(births, /r\.cage\|\|'—'/);
-  assert.match(births, /rabbitWeightLabel\(r\)/);
+  assert.match(births, /f\?\.cage/);
+  assert.match(births, /father\?\.cage/);
+  const kits = app.split('\n').find(line => line.includes("$('kitList').innerHTML=")) || '';
+  assert.match(kits, /r\.cage\|\|'—'/);
+  assert.match(kits, /rabbitWeightLabel\(r\)/);
   const matingSave = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.doesNotMatch(matingSave, /weights\s*:/);
   const birthSave = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
