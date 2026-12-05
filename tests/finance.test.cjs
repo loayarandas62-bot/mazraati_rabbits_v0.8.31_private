@@ -30,10 +30,10 @@ test('finance period excludes entries outside selected dates and rejects reverse
  h.values.financeFrom.value='2026-11-02'; h.values.financeTo.value='2026-11-01'; h.sandbox.renderFinance(); assert.equal(h.values.netTotal.textContent,'تحقق من الفترة');
 });
 
-test('finance form validates item, positive amount and non-future date before adding records',()=>{
- assert.match(app,/if\(type==='sale'&&!item\.item\)item\.item='بيع أرانب'/);
+test('finance form has no item field and validates positive amount and non-future date',()=>{
+ assert.match(app,/if\(type==='sale'\)item\.item='بيع أرانب'/);
  assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
- assert.match(app,/commitArabicDateInput\(dateDisplay,\$\('financeDate'\)\)/);
+ assert.doesNotMatch(app,/commitArabicDateInput\(dateDisplay,\$\('financeDate'\)\)/);
  assert.match(app,/!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validFinanceDate\(item\.date\)/);
  assert.match(app,/if\(type==='sale'\)item\.item='بيع أرانب'/);
  assert.doesNotMatch(fs.readFileSync('index.html','utf8'),/id="financeItem"|financeItemLabel/);
