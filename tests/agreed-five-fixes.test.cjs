@@ -85,6 +85,6 @@ test('dev47 uses a separate Android package ID to install alongside the older ap
 
 
 test('only the weight input is widened; the weight date field keeps its original width', () => {
-  assert.match(css, /#farmWeightValue\\{box-sizing:border-box;width:calc\\(100% \\+ 12px\\);margin-inline-start:-12px\\}/);
-  assert.doesNotMatch(css, /#farmWeightDate\\s*\\{/);
+  assert.ok(css.includes('#farmWeightValue{box-sizing:border-box;width:calc(100% + 12px);margin-inline-start:-12px}'));
+  assert.ok(!css.includes('#farmWeightDate{'));
 });
