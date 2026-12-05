@@ -102,7 +102,7 @@ test('every section panel receives a fixed X return button to the home dashboard
   assert.match(app, /button\.className='panel-close'/);
   assert.match(app, /button\.setAttribute\('aria-label','العودة للرئيسية'\)/);
   assert.match(app, /button\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
-  assert.match(fs.readFileSync('styles.css', 'utf8'), /\\.panel-close\\{position:fixed/);
+  assert.match(fs.readFileSync('styles.css', 'utf8'), /\.panel-close\{position:fixed/);
   const html = fs.readFileSync('index.html', 'utf8');
   assert.equal((html.match(/class="panel(?: hidden)?"/g) || []).length >= 10, true);
 });
