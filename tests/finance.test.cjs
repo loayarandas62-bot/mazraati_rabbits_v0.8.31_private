@@ -76,6 +76,21 @@ test('all-time net remains independent of the selected period',()=>{
  assert.equal(h.values.expenseTotal.textContent,'250.00');
 });
 
+
+test('adding a sale increases all-time net while the selected period stays independent',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',item:'مبيعات سابقة',amount:1100,date:'2026-10-10'});
+ h.db.expenses.push({id:'e1',item:'مصروفات سابقة',amount:698,date:'2026-10-15'});
+ h.values.financeFrom.value='2026-10-01';h.values.financeTo.value='2026-10-31';
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'402.00');
+ assert.equal(h.values.netTotal.textContent,'402.00');
+ h.db.sales.push({id:'s2',item:'بيع جديد',amount:108,date:'2026-11-10'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'510.00');
+ assert.equal(h.values.netTotal.textContent,'402.00');
+});
+
 test('sale requires one or more active rabbit IDs and archives every linked rabbit',()=>{
  assert.match(app,/if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
