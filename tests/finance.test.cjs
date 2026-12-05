@@ -34,9 +34,9 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(app,/if\(type==='sale'&&!item\.item\)item\.item='بيع أرانب'/);
  assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
  assert.match(app,/commitArabicDateInput\(dateDisplay,\$\('financeDate'\)\)/);
- assert.match(app,/\(type!=='sale'&&!item\.item\)\|\|!Number\.isFinite\(item\.amount\)/);
- assert.match(app,/financeItemLabel.*type==='sale'/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="financeItemLabel" class="hidden"/);
+ assert.match(app,/!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validFinanceDate\(item\.date\)/);
+ assert.match(app,/if\(type==='sale'\)item\.item='بيع أرانب'/);
+ assert.doesNotMatch(fs.readFileSync('index.html','utf8'),/id="financeItem"|financeItemLabel/);
  assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
  assert.match(app,/const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
