@@ -95,3 +95,7 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 /* dev.45: keep the section return control pinned to the visible screen. */
 .panel-close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:9999;width:42px;height:42px;border:1px solid #7ca18b;border-radius:13px;background:#3b5d4b;color:#fff;font-size:28px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px #17324b30;touch-action:manipulation}
 .panel .section-head{padding-left:54px;min-height:42px}
+
+
+/* dev.48: widen only the weight field while keeping the date field unchanged */
+#farmWeightValue{box-sizing:border-box;width:calc(100% + 10px);margin-inline-start:-10px}
