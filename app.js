@@ -224,8 +224,8 @@ function renderFinance(){
  const currentDay=today();
  const allIncome=db.sales.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+amount(x),0);
  const allExpense=db.expenses.filter(x=>validDate(x.date)&&x.date<=currentDay).reduce((n,x)=>n+amount(x),0);
- const periodSales=db.sales.filter(x=>valid&&validDate(x.date)&&x.date>=from&&x.date<=to);
- const periodExpenses=db.expenses.filter(x=>valid&&validDate(x.date)&&x.date>=from&&x.date<=to);
+ const periodSales=db.sales.filter(x=>valid&&validDate(x.date)&&x.date>=from&&x.date<=to&&x.date<=currentDay);
+ const periodExpenses=db.expenses.filter(x=>valid&&validDate(x.date)&&x.date>=from&&x.date<=to&&x.date<=currentDay);
  const income=periodSales.reduce((n,x)=>n+amount(x),0),expense=periodExpenses.reduce((n,x)=>n+amount(x),0);
  const allNet=allIncome-allExpense,net=income-expense;
 
