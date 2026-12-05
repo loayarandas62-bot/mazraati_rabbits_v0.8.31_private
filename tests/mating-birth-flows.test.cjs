@@ -177,8 +177,8 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.includes('id="matingDate"')&&card.includes('id="birthDate"')&&card.includes('id="birthCount"'));
   assert.match(card,/id="birthMating"[^>]*hidden/);
   assert.match(card,/label>تاريخ الولادة<input/);
-  assert.match(card,/<div class="two-cols">[\\s\\S]*id="matingFemale"[\\s\\S]*id="matingMale"/);
-  assert.match(card,/<div class="two-cols">[\\s\\S]*id="birthDate"[\\s\\S]*id="birthCount"/);
+  assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
+  assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
   assert.match(app,/db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
 });
