@@ -98,4 +98,4 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 
 
 /* dev.48: widen only the weight field while keeping the date field unchanged */
-#farmWeightValue{box-sizing:border-box;width:calc(100% + 10px);margin-inline-start:-10px}
+#farmWeightValue{box-sizing:border-box;width:calc(100% + 12px);margin-inline-start:-12px}
