@@ -1,17 +1,17 @@
-name: Build and verify Mazraati Rabbits dev41 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev42 Android APK (stable signing)
 
 on:
   workflow_dispatch:
   push:
     branches: [fix/dev41-breeding-weight-cage]
     paths:
-      - '.github/workflows/enable-dev42-build'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev41-stable-apk-${{ github.ref }}
+  group: mazraati-dev42-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
       - name: Verify dev41 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.41'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.42'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -62,7 +62,7 @@ jobs:
           if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
-          if (!html.includes('0.8.32-dev.41')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.42')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -70,7 +70,7 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v87-dev41')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v88-dev42')) throw new Error('Offline cache version is stale');
           console.log('Verified dev41 date synchronization, global sequence display, and cache refresh.');
           NODE
 
@@ -103,8 +103,8 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 41", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.41"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 42", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.42"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           p.write_text(s)
@@ -126,7 +126,7 @@ jobs:
           mkdir -p /tmp/mazraati-dev41-check
           unzip -q "$APK" -d /tmp/mazraati-dev41-check
           BASE=/tmp/mazraati-dev41-check/assets/public
-          grep -q '0.8.32-dev.41' "$BASE/index.html"
+          grep -q '0.8.32-dev.42' "$BASE/index.html"
           grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
@@ -148,7 +148,7 @@ jobs:
       - name: Upload stable-signed dev41 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.41-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.42-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
