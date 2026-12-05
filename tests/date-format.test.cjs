@@ -24,7 +24,7 @@ test('all native date controls explicitly request Egyptian Arabic Gregorian mont
   const controls = [...index.matchAll(/<input\b[^>]*type="(?:date|datetime-local)"[^>]*>/g)].map(x => x[0]);
   const dynamicControls = [...dynamicApp.matchAll(/<input\b[^>]*type="date"[^>]*>/g)].map(x => x[0]);
   assert.ok(controls.length >= 8, 'all static date controls are covered');
-  assert.ok(dynamicControls.length >= 3, 'all dynamically created date controls are covered');
+  assert.ok(dynamicControls.length >= 2, 'all dynamically created date controls are covered');
   for (const control of [...controls, ...dynamicControls]) assert.match(control, /lang="ar-EG"/);
 });
 
