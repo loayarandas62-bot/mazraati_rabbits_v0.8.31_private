@@ -33,6 +33,7 @@ test('finance period excludes entries outside selected dates and rejects reverse
 test('finance form validates item, positive amount and non-future date before adding records',()=>{
  assert.match(app,/if\(type==='sale'&&!item\.item\)item\.item='بيع أرانب'/);
  assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
+ assert.match(app,/commitArabicDateInput\(dateDisplay,\$\('financeDate'\)\)/);
  assert.match(app,/\(type!=='sale'&&!item\.item\)\|\|!Number\.isFinite\(item\.amount\)/);
  assert.match(app,/financeItemLabel.*type==='sale'/);
  assert.match(fs.readFileSync('index.html','utf8'),/id="financeItemLabel" class="hidden"/);
@@ -50,8 +51,10 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(app,/selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
- assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
+ assert.match(app,/kind:'sale_refund',saleId:sale\.id/);
+ assert.match(app,/sale\.refundExpenseId=refundId/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
+ assert.match(app,/sale refund link mismatch/);
  assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitIds=ids;item\.rabbitId=id[\s\S]*?db\.expenses\.push\(item\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
  assert.match(app,/r\.archiveSaleId=item\.id/);
@@ -151,11 +154,14 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
 });
 
 
-test('restoring a sold rabbit reverses its linked sale, so all-time net changes by the sale amount',()=>{
+test('restoring a sold rabbit records one refund expense and keeps the original sale',()=>{
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find\(x=>x\.id===r\.archiveSaleId\):null/);
- assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter\(x=>x\.id!==sale\.id\)/);
- assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
+ assert.match(app,/kind:'sale_refund',saleId:sale\.id/);
+ assert.match(app,/sale\.refundExpenseId=refundId/);
+ assert.match(app,/if\(sale\?\.refundExpenseId\)/);
+ assert.match(app,/sale refund link mismatch/);
  assert.match(app,/const allNet=allIncome-allExpense/);
+ assert.doesNotMatch(app,/if\(sale\)db\.sales=db\.sales\.filter\(x=>x\.id!==sale\.id\)/);
 });
 
 
