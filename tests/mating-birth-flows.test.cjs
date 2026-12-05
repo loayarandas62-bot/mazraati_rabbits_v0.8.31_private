@@ -128,16 +128,14 @@ test('birth screen lists pending matings and displays litter and parent links', 
   assert.match(render, /data-kit-edit/);
 });
 
-test('actual birth date editor synchronizes the litter, mating record, mother history, and individual kits', () => {
-  assert.match(html, /id="dateEditDialog"/);
-  assert.match(app, /data-litter-date-edit/);
-  assert.match(app, /function openMatingDateEditor\(matingId\)/);
-  assert.match(app, /function applyLitterBirthDate\(l,date\)/);
-  assert.match(app, /hasBirthInMonth\(l\.mother,date,db\.litters,db\.rabbits,l\.id,l\.date\)/);
-  assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
-  assert.match(app, /mating\.actualBirth=date;mating\.done=true/);
-  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
-  assert.match(app, /تعديل تاريخ الولادة/);
+test('actual birth is recorded through the main birth form, not edited from the completed birth history', () => {
+  const birthHandler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const render = app.split('\n').find(line => line.includes("$('litterList').innerHTML=")) || '';
+  assert.match(birthHandler, /mating\.actualBirth=date;mating\.done=true/);
+  assert.match(birthHandler, /db\.litters\.push\(litter\)/);
+  assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
+  assert.doesNotMatch(render, /data-litter-date-edit|data-litter-edit/);
+  assert.doesNotMatch(app, /data-litter-date-edit|data-litter-edit/);
 });
 
 test('editing litter count never deletes existing kit records', () => {
