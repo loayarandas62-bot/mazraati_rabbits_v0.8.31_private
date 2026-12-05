@@ -79,7 +79,7 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v91-dev47')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v92-dev47')) throw new Error('Offline cache version is stale');
           console.log('Verified dev47 date synchronization, global sequence display, and cache refresh.');
           NODE
 
@@ -116,7 +116,9 @@ jobs:
           s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.47"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.v2"' , s):\n              raise SystemExit("Android applicationId is not the dev47 side-by-side package")\n          p.write_text(s)
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
+              raise SystemExit("Android applicationId is not the dev47 side-by-side package")
+          p.write_text(s)
           PY
 
       - name: Build Android APK
