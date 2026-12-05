@@ -13,7 +13,7 @@ test('mating records no longer expose unnecessary pregnancy-check status control
   assert.match(app, /findReplaceableMating\(female,db\.matings\)/);
   assert.match(app, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
   assert.match(app, /existing\.history\.push/);
-  assert.doesNotMatch(app, /data-mating-no-pregnancy|>لم يحدث حمل<\\/button>/);
+  assert.doesNotMatch(app, /data-mating-no-pregnancy|<button[^>]*>لم يحدث حمل/);
   assert.match(app, /data-edit-mating/);
   assert.match(app, /function openMatingDateEditor\(matingId\)/);
 });
