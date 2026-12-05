@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev41 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-home-ai-routing]
+    branches: [fix/dev41-breeding-weight-cage]
 
 permissions:
   contents: read
