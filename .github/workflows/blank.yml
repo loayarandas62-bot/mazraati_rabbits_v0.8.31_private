@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [dev18]
+    branches: [dev18, 'feature/dev41-weights-standalone']
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
@@ -25,9 +25,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 offspring lifecycle and birth-count verification revision 6'
+        run: echo 'dev41 independent weights register and unified mating/birth flow'
 
-      - name: Check out the dev18 source
+      - name: Check out the selected development branch
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.23"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.41"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           npm run check
@@ -117,12 +117,15 @@ jobs:
           grep -q 'الأرانب النشطة' "$BASE/app.js"
           grep -Fq 'Filesystem.writeFile' "$BASE/app.js"
           grep -Fq 'Share.share' "$BASE/app.js"
-          echo 'FINAL APK VERIFIED: backup details and native JSON export are packaged.'
+          grep -q 'id="weightsPanel"' "$BASE/index.html"
+          grep -q 'weightSectionForm' "$BASE/app.js"
+          grep -q 'renderWeights' "$BASE/app.js"
+          echo 'FINAL APK VERIFIED: standalone weights register, backup details, and native JSON export are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.23-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.41-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
