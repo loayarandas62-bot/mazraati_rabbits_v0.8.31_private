@@ -131,7 +131,7 @@ test('birth screen lists pending matings and displays litter and parent links', 
 test('actual birth is recorded through the main birth form, not edited from the completed birth history', () => {
   const birthHandler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   const render = app.split('\n').find(line => line.includes("$('litterList').innerHTML=")) || '';
-  assert.match(birthHandler, /mating\.actualBirth=date;mating\.done=true/);
+  assert.match(birthHandler, /mating\.done=true;mating\.outcome='تمت الولادة';mating\.actualBirth=date/);
   assert.match(birthHandler, /db\.litters\.push\(litter\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.doesNotMatch(render, /data-litter-date-edit|data-litter-edit/);
