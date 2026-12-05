@@ -260,3 +260,36 @@ test('one female cannot have two recorded births in the same calendar month', ()
   assert.equal(hasBirthInMonth('F001','2026-11-22',litters,rabbits,'L1','2026-11-22'), false);
   assert.equal(hasBirthInMonth('F001','2026-11-29',[{id:'L1',mother:'F001',date:'2026-11-22'}],rabbits,'L1','2026-11-22'), false);
 });
+
+test('female birth history search merges litter and legacy records without duplicates', () => {
+  const helper = app.match(/function femaleBirthRecords\\(femaleId,litters,rabbits\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
+  assert.ok(helper, 'femaleBirthRecords helper exists');
+  const valid = app.match(/^const validDate=.*;$/m)?.[0];
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(valid + '\\n' + helper + '\\nthis.records=femaleBirthRecords;', sandbox);
+  const rabbits = [{id:'F001',sex:'أنثى',birthHistory:[
+    {date:'2026-10-10',count:5,litterId:'L1'},
+    {date:'2026-11-20',count:4},
+    {date:'2026-12-01',count:6,litterId:'L3'}
+  ]}];
+  const litters = [
+    {id:'L1',mother:'F001',date:'2026-10-10',count:5},
+    {id:'L3',mother:'F001',date:'2026-12-01',count:6},
+    {id:'L4',mother:'F002',date:'2026-11-01',count:3}
+  ];
+  const records = sandbox.records('F001',litters,rabbits);
+  assert.equal(records.length,3);
+  assert.deepEqual(Array.from(records, x=>x.date),['2026-10-10','2026-11-20','2026-12-01']);
+  assert.equal(records.reduce((sum,x)=>sum+x.count,0),15);
+});
+
+test('female birth history search UI supports optional date range and Arabic labels', () => {
+  assert.match(html,/id="birthHistoryFemale"/);
+  assert.match(html,/id="birthHistoryFrom"/);
+  assert.match(html,/id="birthHistoryTo"/);
+  assert.match(html,/id="birthHistorySearch"/);
+  assert.match(html,/id="birthHistoryResult"/);
+  assert.match(app,/عدد مرات الولادة/);
+  assert.match(app,/كامل الفترة المسجلة/);
+});
