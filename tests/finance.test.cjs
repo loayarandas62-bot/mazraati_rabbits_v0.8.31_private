@@ -153,3 +153,16 @@ test('restoring a sold rabbit reverses its linked sale, so all-time net changes 
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
  assert.match(app,/const allNet=allIncome-allExpense/);
 });
+
+
+test('returning a purchased rabbit reverses the purchase expense and archives the rabbit without a sale record',()=>{
+ assert.match(app,/const linkedPurchase=r\.purchaseFinanceId\?db\.expenses\.find\(x=>x\.id===r\.purchaseFinanceId&&x\.kind==='purchase'\):null/);
+ assert.match(app,/id="returnPurchasedRabbit"/);
+ assert.match(app,/item\.archiveReason='تم إرجاعه للمورّد'/);
+ assert.match(app,/item\.returnedPurchaseAmount=Number\(linkedPurchase\.amount\)/);
+ assert.match(app,/delete item\.purchaseFinanceId;delete item\.purchaseDate/);
+ assert.match(app,/db\.expenses=db\.expenses\.filter\(x=>x\.id!==linkedPurchase\.id\)/);
+ assert.match(app,/r\.archiveReason==='تم إرجاعه للمورّد'\?'':/);
+ assert.match(app,/purchaseInfo=r\.archiveReason==='تم إرجاعه للمورّد'/);
+ assert.match(app,/targets\.some\(x=>!x\)/);
+});
