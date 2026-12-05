@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [fix/dev41-breeding-weight-cage]
+    paths:
+      - '.github/workflows/enable-dev42-build'
 
 permissions:
   contents: read
