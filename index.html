@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.40">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.41">
   <title>مزرعتي للأرانب</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.40</div><h1>مزرعتي للأرانب</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.41</div><h1>مزرعتي للأرانب</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -32,7 +32,7 @@
       <button class="tab" data-tab="alerts">التنبيهات</button>
       <button class="tab" data-tab="archive">الأرشيف</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
-      <button class="tab" data-tab="cages">الأقفاص</button>
+      <button class="tab" data-tab="weights">الأوزان</button>
       <button class="tab" data-tab="stats">الإحصائيات</button>
       <button class="tab" data-tab="backups">النسخ الاحتياطي</button>
       <button class="tab" data-tab="settings">الإعدادات</button>
@@ -123,6 +123,17 @@
       <h3>سجل الحركات</h3><div id="financeList" class="rabbit-list"></div>
     </section>
 
+    <section id="weightsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>سجل الأوزان المستقل</h2><p>قياسات بالغرام وتواريخها، منفصلة تماماً عن التزاوج والولادات.</p></div></div>
+      <form id="weightSectionForm" class="form-card">
+        <label>الأرنب<select id="weightRabbit" required></select></label>
+        <label>الوزن بالغرام<input id="weightSectionValue" type="number" min="1" step="1" required placeholder="مثلاً: 2500"></label>
+        <label>تاريخ القياس<input id="weightSectionDate" type="date" lang="ar-EG" required></label>
+        <button class="primary" type="submit">حفظ قياس الوزن</button>
+      </form>
+      <h3>سجلات الأوزان حسب الأرنب</h3><div id="weightsSummary" class="rabbit-list"></div>
+    </section>
+
     <section id="cagesPanel" class="panel hidden">
       <div class="section-head"><div><h2>إدارة الأقفاص</h2><p>عدد الأرانب في كل قفص ومراجعة أماكنها الحالية</p></div></div>
       <div id="cageSummary" class="rabbit-list"></div>
@@ -206,8 +217,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.40"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.41"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.40"></script>
+  <script src="app.js?v=0.8.32-dev.41"></script>
 </body>
 </html>
