@@ -34,19 +34,21 @@ test('finance form validates item, positive amount and non-future date before ad
  assert.match(app,/if\(!item\.item\|\|!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validDate\(item\.date\)\|\|item\.date>today\(\)\)/);
  assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
  assert.match(app,/const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
- assert.match(app,/const ids=parseIds\(\$\('purchaseRabbitIds'\)\.value\)/);
+ assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
  assert.doesNotMatch(app,/prompt\('أدخل أرقام الأرانب المباعة/);
  assert.match(app,/new Set\(ids\)\.size!==ids\.length/);
  assert.match(fs.readFileSync('index.html','utf8'),/id="saleRabbitIds"/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitIds"/);
- assert.match(app,/item\.rabbitIds=ids;item\.rabbitId=ids\[0\]/);
- assert.match(app,/ids\.forEach\(id=>\{const sex=id\.startsWith\('M'\)/);
+ assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitSex"/);
+ assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitIdPreview"[^>]*readonly/);
+ assert.match(app,/item\.rabbitIds=ids;item\.rabbitId=id/);
+ assert.match(app,/db\.rabbits\.push\(\{id,name:id,sex,status:'سليم'/);
+ assert.match(app,/idAssignedAt:new Date\(\)\.toISOString\(\)/);
  assert.match(app,/selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
  assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
- assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitIds=ids;item\.rabbitId=ids\[0\][\s\S]*?db\.expenses\.push\(item\)/);
+ assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitIds=ids;item\.rabbitId=id[\s\S]*?db\.expenses\.push\(item\)/);
  assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
  assert.match(app,/r\.archiveSaleId=item\.id/);
  assert.match(app,/لا يمكن حذف حركة مرتبطة بسجل أرنب/);
@@ -92,4 +94,16 @@ test('finance edits use one combined form instead of sequential prompts',()=>{
  assert.match(app,/\$\('financeEditDate'\)\.value/);
  assert.match(fs.readFileSync('index.html','utf8'),/id="financeEditDialog"/);
  assert.doesNotMatch(app,/prompt\('البند:'/);
+});
+
+
+test('purchased rabbits receive the next unused automatic ID for the selected sex',()=>{
+ const start=app.indexOf('const idWasUsed=');
+ const end=app.indexOf('const isKitRecord=',start);
+ assert.ok(start>=0&&end>start);
+ const sandbox={db:{rabbits:[{id:'M001'},{id:'F004'},{id:'B006'},{id:'M005',previousIds:['F003']}]}};
+ vm.runInNewContext(app.slice(start,end)+';this.nextSequentialId=nextSequentialId;this.nextKitId=nextKitId;',sandbox);
+ assert.equal(sandbox.nextSequentialId('M'),'M007');
+ assert.equal(sandbox.nextSequentialId('F'),'F007');
+ assert.equal(sandbox.nextKitId(),'B7');
 });
