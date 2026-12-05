@@ -40,15 +40,16 @@ test('rabbit details include parents, offspring, mating history and birth histor
   assert.match(app, /الصغار المرتبطون/);
 });
 
-test('weight and cage transfer forms submit normalized dates and preserve the same rabbit', () => {
-  const cage = app.split('\n').find(line => line.includes("$('cageForm').onsubmit=")) || '';
-  const weight = app.split('\n').find(line => line.includes("$('weightForm').onsubmit=")) || '';
-  assert.ok(cage.includes("normalizeDateInput($('cageDate').value)"));
-  assert.ok(weight.includes("normalizeDateInput($('weightDate').value)"));
-  assert.match(app, /id="cageDate" type="date"/);
-  assert.match(app, /id="weightDate" type="date"/);
-  assert.match(app, /<button class="primary" type="submit">حفظ النقل<\/button>/);
-  assert.match(app, /<button class="primary" type="submit">حفظ الوزن<\/button>/);
-  assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
-  assert.match(app, /r\.weights\.push\(\{value,date\}\)/);
+test('weight entry and rabbit-ID lookup are centralized in the dedicated weight section', () => {
+  const farmWeight = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  const detailStart = app.indexOf('function detail(r){');
+  const detailEnd = app.indexOf('function activateTab(', detailStart);
+  const detail = app.slice(detailStart, detailEnd);
+  assert.match(farmWeight, /r\.weights\.push\(\{value,date\}\)/);
+  assert.match(html, /id="farmWeightSearch"/);
+  assert.match(html, /id="farmWeightSearchResult"/);
+  assert.match(app, /normalizeRabbitLookup\(\$\('farmWeightSearch'\)\?\.value\|\|''\)/);
+  assert.match(app, /المكان الحالي: \\?\$\{esc\(place\)\}/);
+  assert.doesNotMatch(detail, /weightForm|weightHtml|سجل الأوزان/);
+  assert.match(detail, /cageForm/);
 });
