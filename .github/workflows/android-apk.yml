@@ -129,6 +129,8 @@ jobs:
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
           grep -q 'const latestAssignedRabbitId' "$BASE/app.js"
+          grep -q 'الولادة الفعلية:' "$BASE/app.js"
+          grep -q 'الموعد المتوقع:' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
