@@ -1,0 +1,79 @@
+name: Build isolated Mazraati partner APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/partner-version-prep]
+    paths: ['.github/workflows/partner-apk.yml','scripts/prepare-partner-build.cjs','app.js','index.html','package.json','capacitor.config.json','manifest.webmanifest','sw.js','tests/**']
+permissions:
+  contents: read
+concurrency:
+  group: mazraati-partner-apk-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  partner-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Test untouched owner source
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+      - name: Transform into isolated partner edition
+        run: |
+          set -euo pipefail
+          node scripts/prepare-partner-build.cjs
+          node --check app.js
+          npm run build:voice
+          npm run sync:web
+          test "$(node -p "require('./package.json').version")" = '0.8.32-partner.1'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.partner'
+          grep -q 'mazraati_rabbits_partner_v1' www/app.js
+          grep -q "_mazraatiEdition:'partner'" www/app.js
+          grep -q 'مزرعتي للأرانب - الشريك' www/index.html
+      - name: Add Android project and verify application ID
+        run: |
+          set -euo pipefail
+          npx cap add android
+          npx cap sync android
+          grep -q 'applicationId "com.mazraati.rabbits.partner"' android/app/build.gradle
+      - name: Build partner APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify packaged isolation
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/mazraati-partner-check
+          unzip -q "$APK" -d /tmp/mazraati-partner-check
+          BASE=/tmp/mazraati-partner-check/assets/public
+          grep -q 'mazraati_rabbits_partner_v1' "$BASE/app.js"
+          grep -q 'mazraati_rabbits_partner_backups_v1' "$BASE/app.js"
+          grep -q "_mazraatiEdition:'partner'" "$BASE/app.js"
+          grep -q "payload?._mazraatiEdition!=='partner'" "$BASE/app.js"
+          grep -q 'مزرعتي للأرانب - الشريك' "$BASE/index.html"
+          grep -q 'mazraati-rabbits-partner-' "$BASE/sw.js"
+          test -s /tmp/mazraati-partner-check/classes.dex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.32-partner.1-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
