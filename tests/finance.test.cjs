@@ -146,7 +146,7 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
  assert.match(html,/<option value="غير محدد">صغير \/ الجنس غير معروف<\/option>/);
  assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
- assert.match(app,/const item=\{id:uid\(\),item:\$\('financeItem'\)\.value\.trim\(\),amount:Number\(\$\('financeAmount'\)\.value\),date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
+ assert.match(app,/const item=\{id:uid\(\),item:type==='expense'\?'مصروف':'',amount:Number\(\$\('financeAmount'\)\.value\),date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
  assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
