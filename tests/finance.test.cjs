@@ -166,3 +166,18 @@ test('returning a purchased rabbit reverses the purchase expense and archives th
  assert.match(app,/purchaseInfo=r\.archiveReason==='تم إرجاعه للمورّد'/);
  assert.match(app,/targets\.some\(x=>!x\)/);
 });
+
+test('finance form bypasses hidden required sale fields and validates the selected movement explicitly',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/<form id="financeForm" class="form-card" novalidate>/);
+ assert.match(app,/\$\('financeForm'\)\.noValidate=true/);
+ assert.match(app,/if\(type==='sale'&&!\$\('saleRabbitIds'\)\.value\.trim\(\)\)/);
+ assert.match(app,/if\(type==='purchase'[\s\S]*?item\.rabbitIds=ids;item\.rabbitId=id[\s\S]*?db\.expenses\.push\(item\)/);
+});
+test('purchase handler links the new rabbit to the purchase expense and saves both together',()=>{
+ const handler=app.slice(app.indexOf("$('financeForm').onsubmit="),app.indexOf("$('reminderForm').onsubmit="));
+ assert.match(handler,/purchaseRabbitSex/);
+ assert.match(handler,/purchaseFinanceId:item\.id/);
+ assert.match(handler,/db\.rabbits\.push/);
+ assert.match(handler,/db\.expenses\.push\(item\)/);
+});
