@@ -90,3 +90,4 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 /* dev.41: dedicated weight log section */
 #weightsPanel .form-card{border-right:5px solid #d6a52f}
 #farmWeightList .rabbit-card{align-items:center}
+.breeding-separator{border-top:1px solid #527360;margin:2px 0}

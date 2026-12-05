@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.43">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.44">
   <title>مزرعتي للأرانب</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.43</div><h1>مزرعتي للأرانب</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.44</div><h1>مزرعتي للأرانب</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -50,16 +50,20 @@
       <div class="form-card breeding-combined-card">
         <h3>التزاوج والولادة</h3>
         <form id="matingForm" class="breeding-subform">
-          <label>الأم<select id="matingFemale" required></select></label>
-          <label>الذكر<select id="matingMale" required></select></label>
+          <div class="two-cols">
+            <label>الأم<select id="matingFemale" required></select></label>
+            <label>الذكر<select id="matingMale" required></select></label>
+          </div>
           <label>تاريخ التزاوج<input id="matingDate" type="date" lang="ar-EG" required></label>
           <button class="primary" type="submit">حفظ التزاوج وحساب الموعد</button>
         </form>
         <div class="breeding-separator" aria-hidden="true"></div>
         <form id="birthForm" class="breeding-subform">
           <select id="birthMating" required hidden></select>
-          <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
-          <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
+          <div class="two-cols">
+            <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
+            <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
+          </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
         </form>
       </div>
@@ -219,8 +223,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.43"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.44"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.43"></script>
+  <script src="app.js?v=0.8.32-dev.44"></script>
 </body>
 </html>

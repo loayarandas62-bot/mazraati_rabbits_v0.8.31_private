@@ -1,9 +1,9 @@
-name: Build and verify Mazraati Rabbits dev43 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev44 Android APK (stable signing)
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-breeding-weight-cage]
+    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression]
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app.js'
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev43-stable-apk-${{ github.ref }}
+  group: mazraati-dev44-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,10 +46,10 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev43 source and persistent signing key
+      - name: Verify dev44 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.43'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.44'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -70,7 +70,7 @@ jobs:
           if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
-          if (!html.includes('0.8.32-dev.43')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.44')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -78,8 +78,8 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v89-dev43')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev43 date synchronization, global sequence display, and cache refresh.');
+          if (!sw.includes('v90-dev44')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev44 date synchronization, global sequence display, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -112,7 +112,7 @@ jobs:
           s = s.replace(marker, config, 1)
           import re
           s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 43", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.43"', s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.44"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           p.write_text(s)
@@ -131,10 +131,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev43-check
-          unzip -q "$APK" -d /tmp/mazraati-dev43-check
-          BASE=/tmp/mazraati-dev43-check/assets/public
-          grep -q '0.8.32-dev.43' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev44-check
+          unzip -q "$APK" -d /tmp/mazraati-dev44-check
+          BASE=/tmp/mazraati-dev44-check/assets/public
+          grep -q '0.8.32-dev.44' "$BASE/index.html"
           grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
@@ -149,14 +149,14 @@ jobs:
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-dev43-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev43-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev43-cert.txt
+          test -s /tmp/mazraati-dev44-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev44-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev44-cert.txt
 
-      - name: Upload stable-signed dev43 APK
+      - name: Upload stable-signed dev44 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.43-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.44-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
