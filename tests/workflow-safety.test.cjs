@@ -40,7 +40,7 @@ test('patch release advances offline cache namespace', () => {
   assert.equal(pkg.version, '0.8.32-dev.47');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v91-dev47/);
+  assert.match(sw, /CACHE_NAME.*v92-dev47/);
 });
 
 
