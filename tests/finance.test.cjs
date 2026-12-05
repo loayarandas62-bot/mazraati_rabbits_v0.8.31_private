@@ -33,7 +33,7 @@ test('finance period excludes entries outside selected dates and rejects reverse
 test('finance form has no item field and validates positive amount and non-future date',()=>{
  assert.match(app,/if\(type==='sale'\)item\.item='بيع أرانب'/);
  assert.match(app,/date:normalizeDateInput\(\$\('financeDate'\)\.value\)/);
- assert.match(app,/\(type!=='sale'&&!item\.item\)\|\|!Number\.isFinite\(item\.amount\)/);
+ assert.match(app,/!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validFinanceDate\(item\.date\)/);
  assert.doesNotMatch(app,/financeItem|financeItemLabel|financeEditItem/);
  assert.doesNotMatch(fs.readFileSync('index.html','utf8'),/financeItem|financeEditItem|>البند</);
  assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
