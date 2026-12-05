@@ -9,9 +9,10 @@ const html = fs.readFileSync('index.html', 'utf8');
 const validDateLine = app.match(/^const validDate=.*;$/m)?.[0];
 const dateAddLine = app.match(/^const dateAdd=.*;$/m)?.[0];
 const matingValidationLine = app.match(/^const matingValidation=.*;$/m)?.[0];
+const hasBirthInMonthLine = app.match(/^const hasBirthInMonth=.*;$/m)?.[0];
 const findReplaceableMatingLine = app.match(/^const findReplaceableMating=.*;$/m)?.[0];
 const todayLine = app.match(/^const today=.*;$/m)?.[0];
-assert.ok(validDateLine && dateAddLine && matingValidationLine && findReplaceableMatingLine && todayLine,
+assert.ok(validDateLine && dateAddLine && matingValidationLine && hasBirthInMonthLine && findReplaceableMatingLine && todayLine,
   'date and mating validation helpers must exist');
 
 const context = {};
@@ -21,10 +22,11 @@ vm.runInContext([
   validDateLine,
   dateAddLine,
   matingValidationLine,
+  hasBirthInMonthLine,
   findReplaceableMatingLine,
-  'this.api={validDate,dateAdd,matingValidation,findReplaceableMating};'
+  'this.api={validDate,dateAdd,matingValidation,hasBirthInMonth,findReplaceableMating};'
 ].join('\n'), context);
-const { validDate, dateAdd, matingValidation, findReplaceableMating } = context.api;
+const { validDate, dateAdd, matingValidation, hasBirthInMonth, findReplaceableMating } = context.api;
 
 const herd = [
   { id: 'F001', sex: 'أنثى' },
@@ -131,6 +133,7 @@ test('actual birth date editor synchronizes the litter, mating record, mother hi
   assert.match(app, /data-litter-date-edit/);
   assert.match(app, /function openMatingDateEditor\(matingId\)/);
   assert.match(app, /function applyLitterBirthDate\(l,date\)/);
+  assert.match(app, /hasBirthInMonth\(l\.mother,date,db\.litters,db\.rabbits,l\.id,l\.date\)/);
   assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
   assert.match(app, /mating\.actualBirth=date;mating\.done=true/);
   assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
@@ -245,4 +248,15 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.cage=next/);
   assert.match(app, /القفص الحالي: \$\{esc\(x\.rabbit\.archived\?/);
+});
+
+
+test('one female cannot have two recorded births in the same calendar month', () => {
+  const litters = [{id:'L1',mother:'F001',date:'2026-11-22'}];
+  const rabbits = [{id:'F001',sex:'أنثى',birthHistory:[{date:'2026-11-22',count:6,litterId:'L1'}]}];
+  assert.equal(hasBirthInMonth('F001','2026-11-29',litters,rabbits), true);
+  assert.equal(hasBirthInMonth('F002','2026-11-29',litters,rabbits), false);
+  assert.equal(hasBirthInMonth('F001','2026-12-01',litters,rabbits), false);
+  assert.equal(hasBirthInMonth('F001','2026-11-22',litters,rabbits,'L1','2026-11-22'), false);
+  assert.equal(hasBirthInMonth('F001','2026-11-29',[{id:'L1',mother:'F001',date:'2026-11-22'}],rabbits,'L1','2026-11-22'), false);
 });
