@@ -41,6 +41,13 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
+      - name: Install, synchronize and test original source
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
       - name: Prepare isolated partner edition
         run: |
           set -euo pipefail
@@ -48,13 +55,8 @@ jobs:
           test "$(node -p "require('./package.json').version")" = "0.8.32-partner.1"
           test "$(node -p "require('./capacitor.config.json').appId")" = "com.mazraati.rabbits.partner"
           test "$(node -p "require('./capacitor.config.json').appName")" = "مزرعتي للأرانب - الشريك"
-      - name: Install, synchronize and test
-        run: |
-          set -euo pipefail
-          npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
-          npm run check
       - name: Build Android partner APK with partner icon and stable signing
         run: |
           set -euo pipefail
