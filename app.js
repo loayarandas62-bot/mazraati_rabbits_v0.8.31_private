@@ -213,7 +213,33 @@ function renderStats(){
  if(!$('statsFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('statsFrom'),`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`);}
  if(!$('statsTo').value)setDateFieldValue($('statsTo'),today());
 }
-function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${from} إلى ${to}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
+function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${formatDate(from)} إلى ${formatDate(to)}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
+function femaleBirthHistory(female,litters=[]){
+ const records=new Map();
+ for(const h of Array.isArray(female?.birthHistory)?female.birthHistory:[]){
+  if(!h||!validDate(h.date))continue;
+  const key=h.litterId?'litter:'+h.litterId:'legacy:'+h.date+':'+Number(h.count||0);
+  records.set(key,{date:h.date,count:Number(h.count||0),litterId:h.litterId||''});
+ }
+ for(const l of (Array.isArray(litters)?litters:[]).filter(x=>x?.mother===female?.id)){
+  if(!validDate(l.date))continue;
+  const key=l.id?'litter:'+l.id:'legacy:'+l.date+':'+Number(l.count||0);
+  if(!records.has(key))records.set(key,{date:l.date,count:Number(l.count||0),litterId:l.id||''});
+ }
+ return [...records.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function searchFemaleBirthHistory(){
+ const id=String($('femaleBirthSearchId').value||'').trim().toUpperCase();
+ const from=$('femaleBirthFrom').value,to=$('femaleBirthTo').value,output=$('femaleBirthSearchResult');
+ if(!id){output.textContent='أدخل رقم الأنثى للبحث.';return}
+ if(Boolean(from)!==Boolean(to)||(from&&(!validDate(from)||!validDate(to)||from>to))){output.textContent='أدخل تاريخ البداية والنهاية معاً، وتأكد من صحة الفترة.';return}
+ const female=db.rabbits.find(r=>r.sex==='أنثى'&&(String(r.id||'').toUpperCase()===id||(r.previousIds||[]).some(x=>String(x||'').toUpperCase()===id)));
+ if(!female){output.textContent='لم يتم العثور على أنثى بهذا الرقم.';return}
+ const all=femaleBirthHistory(female,db.litters),records=all.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+ const kits=records.reduce((n,x)=>n+Number(x.count||0),0),range=from?`من ${formatDate(from)} إلى ${formatDate(to)}`:'من بداية السجل إلى اليوم';
+ const rows=records.map((x,i)=>`<div class="detail-row">${i+1}. ${esc(formatDate(x.date))} · ${Number(x.count)||0} مولود</div>`).join('');
+ output.innerHTML=`<article class="search-result-summary"><h3>سجل الأنثى ${esc(female.id)}</h3><p>الفترة: ${range}</p><p><b>${records.length}</b> ولادة · <b>${kits}</b> مولوداً مسجلاً</p>${rows||'<p>لا توجد ولادات مسجلة في هذه الفترة.</p>'}</article>`;
+}
 
 function renderFinance(){
  if(!$('financeFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('financeFrom'),String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01');}
@@ -446,7 +472,7 @@ function editFinanceRecord(item,kind){
  };
 
 $('financeList').addEventListener('click',e=>{const edit=e.target.closest('[data-finance-edit]'),del=e.target.closest('[data-finance-delete]');if(del){const list=del.dataset.financeKind==='sale'?db.sales:db.expenses;const i=list.findIndex(x=>x.id===del.dataset.financeDelete);if(i>=0&&(list[i].rabbitIds?.length||list[i].rabbitId)){alert('لا يمكن حذف حركة مرتبطة بسجل أرنب حتى لا ينفصل المال عن الأرشيف أو القطيع. صحّح السجل المرتبط أولاً.');return}if(!confirm('هل تريد حذف هذه الحركة المالية؟'))return;if(i>=0){list.splice(i,1);save()}return}if(edit){const list=edit.dataset.financeKind==='sale'?db.sales:db.expenses;const item=list.find(x=>x.id===edit.dataset.financeEdit);if(!item)return;editFinanceRecord(item,edit.dataset.financeKind)}});
-$('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').value;const item={id:uid(),item:$('financeItem').value.trim(),amount:Number($('financeAmount').value),date:$('financeDate').value,notes:$('financeNotes').value.trim()};if(type==='purchase'&&!item.item)item.item='شراء أرانب';if(!item.item||!Number.isFinite(item.amount)||item.amount<=0||!validDate(item.date)||item.date>today()){alert('تحقق من البند والمبلغ، وأدخل تاريخاً صحيحاً ليس في المستقبل.');return}
+$('financeForm').noValidate=true;$('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').value;const item={id:uid(),item:$('financeItem').value.trim(),amount:Number($('financeAmount').value),date:$('financeDate').value,notes:$('financeNotes').value.trim()};if(type==='purchase'&&!item.item)item.item='شراء أرانب';if(!item.item||!Number.isFinite(item.amount)||item.amount<=0||!validDate(item.date)||item.date>today()){alert('تحقق من البند والمبلغ، وأدخل تاريخاً صحيحاً ليس في المستقبل.');return}if(type==='sale'&&!$('saleRabbitIds').value.trim()){alert('أدخل رقم أرنب واحداً على الأقل لإتمام البيع.');return}
  const parseIds=value=>String(value||'').split(/[,،;؛\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
  if(type==='purchase'){
   const sex=$('purchaseRabbitSex').value,id=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F'),ids=[id],birth=$('purchaseRabbitBirth').value,cage=$('purchaseRabbitCage').value.trim(),breed=$('purchaseRabbitBreed').value.trim();
@@ -471,7 +497,7 @@ $('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').val
 };
 $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle').value.trim(),at=$('reminderAt').value;if(!title||!validDateTime(at)){alert('أدخل عنواناً وموعداً صحيحاً للتذكير.');return}db.reminders.push({id:uid(),title,at,seen:false});if(save())e.target.reset()};
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
-$('statsApply').onclick=calculatePeriod;$('financeApply').onclick=renderFinance;$('backupBtn').onclick=()=>exportBackup();
+$('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=renderFinance;$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
 $('resetDataBtn').onclick=()=>{
  if(!confirm('تنبيه: سيتم مسح جميع سجلات التجربة من التطبيق. ستبقى النسخ الاحتياطية محفوظة ويمكن استعادة البيانات منها. هل تريد المتابعة؟'))return;
