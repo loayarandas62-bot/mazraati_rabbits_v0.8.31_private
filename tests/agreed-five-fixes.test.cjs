@@ -45,11 +45,11 @@ test('Arabic month labels use January-to-December order without changing ISO dat
   assert.match(app, /date\.split\('-'\)/);
 });
 
-test('editing a birth keeps the litter count synchronized with individual kit records', () => {
-  assert.match(app, /if\(count<kits\.length\)\{alert/);
-  assert.match(app, /for\(let i=kits\.length;i<count;i\+\+\)\{\s*const kitId=nextKitId\(\)/);
-  assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
-  assert.match(app, /parentIds:\{mother:l\.mother,father:l\.father\}/);
+test('birth history remains visible but its date and count are no longer edited from the history list', () => {
+  const render = app.split('\n').find(line => line.includes("$('litterList').innerHTML=")) || '';
+  assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
+  assert.doesNotMatch(render, /data-litter-date-edit|data-litter-edit/);
+  assert.doesNotMatch(app, /عدد الخلفة الجديد:/);
 });
 
 
