@@ -111,3 +111,11 @@ test('global serial number includes all rabbit prefixes and archived records', (
   assert.equal(context.api.nextSequentialId('M'),'M042');
   assert.equal(context.api.nextKitId(),'B42');
 });
+
+test('finance form has no item field and birth history cannot edit date or litter count', () => {
+ const html=fs.readFileSync('index.html','utf8');
+ assert.doesNotMatch(html,/id="financeItem"|id="financeItemLabel"/);
+ assert.doesNotMatch(app,/function openLitterDateEditor|function applyLitterBirthDate/);
+ assert.match(app,/if\(!target\|\|target\.type!=='mating'\)/);
+ assert.doesNotMatch(app,/openDateEditor\(l\?\{type:'birth'/);
+});
