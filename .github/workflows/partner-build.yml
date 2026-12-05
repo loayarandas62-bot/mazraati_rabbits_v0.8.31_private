@@ -7,8 +7,14 @@ on:
       - 'app.js'
       - 'index.html'
       - 'styles.css'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'capacitor.config.json'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/prepare-partner-build.cjs'
+      - 'partner-assets/**'
+      - 'signing/mazraati-debug.keystore'
       - 'tests/**'
   workflow_dispatch:
 
@@ -35,24 +41,34 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
+      - name: Prepare isolated partner edition
+        run: |
+          set -euo pipefail
+          node scripts/prepare-partner-build.cjs
+          test "$(node -p "require('./package.json').version")" = "0.8.32-partner.1"
+          test "$(node -p "require('./capacitor.config.json').appId")" = "com.mazraati.rabbits.partner"
+          test "$(node -p "require('./capacitor.config.json').appName")" = "مزرعتي للأرانب - الشريك"
       - name: Install, synchronize and test
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.47"
           npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
           npm run check
-      - name: Build Android debug APK
+      - name: Build Android partner APK with partner icon and stable signing
         run: |
           set -euo pipefail
           npx cap add android
+          mkdir -p "$HOME/.android"
+          cp signing/mazraati-debug.keystore "$HOME/.android/debug.keystore"
+          mkdir -p android/app/src/main/res
+          cp -R partner-assets/android/. android/app/src/main/res/
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Verify refund handling is packaged
+      - name: Verify partner identity, icon, signing and finance fixes
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
@@ -62,10 +78,13 @@ jobs:
           grep -q "kind:'sale_refund',saleId:sale.id" "$JS"
           grep -q 'sale.refundExpenseId=refundId' "$JS"
           grep -q 'commitArabicDateInput(dateDisplay' "$JS"
-          echo "Partner APK contains verified refund and date-submit fixes."
+          unzip -l "$APK" | grep -q 'res/mipmap-anydpi-v26/ic_launcher.xml'
+          unzip -l "$APK" | grep -q 'res/drawable/partner_launcher_foreground.xml'
+          grep -aRq 'com.mazraati.rabbits.partner' /tmp/partner-apk/classes*.dex
+          echo "Partner APK contains partner identity, partner launcher icon and finance fixes."
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.47-partner-apk
+          name: mazraati-rabbits-0.8.32-partner.1-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
