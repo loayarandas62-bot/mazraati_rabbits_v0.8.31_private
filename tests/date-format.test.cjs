@@ -40,14 +40,11 @@ test('Android date fields use the in-app Arabic Gregorian calendar while preserv
   assert.match(app, /inputs\.push\(\.\.\.root\.querySelectorAll\('input\[type="date"\]'\)\)/, 'nested date controls are enhanced too');
 });
 
-test('purchase rabbit IDs accept valid M/F numbers and reject malformed IDs', () => {
-  const validator = app.match(/ids\.some\(id=>! (\/\^\[MF\].+?\/)\.test\(id\)\)/);
-  assert.ok(validator, 'purchase ID validation pattern exists');
-  const pattern = vm.runInNewContext(validator[1]);
-  assert.equal(pattern.test('M021'), true);
-  assert.equal(pattern.test('F011'), true);
-  assert.equal(pattern.test('M1'), true);
-  assert.equal(pattern.test('M'), false);
-  assert.equal(pattern.test('X021'), false);
-  assert.equal(pattern.test('M021x'), false);
+test('purchased rabbit sex is selected and its ID is generated automatically', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="purchaseRabbitSex"/);
+  assert.match(html, /value="غير محدد">صغير \/ الجنس غير معروف/);
+  assert.match(html, /id="purchaseRabbitIdPreview"[^>]*readonly/);
+  assert.doesNotMatch(html, /id="purchaseRabbitIds"/);
+  assert.match(app, /sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
 });
