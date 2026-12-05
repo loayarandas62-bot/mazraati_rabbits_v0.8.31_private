@@ -65,3 +65,15 @@ test('legacy birth-history entries without litter IDs are matched by the origina
   assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(oldCount\)/);
   assert.match(app, /const oldDate=l\.date,oldCount=l\.count/);
 });
+
+
+test('birth-history search accepts the female name, current ID, and previous ID',()=>{
+ assert.match(app,/String\(r\.name\|\|''\)\.trim\(\)\.toLocaleUpperCase\(\)===normalizedQuery/);
+ assert.match(app,/r\.previousIds\|\|\[\]\)\.some/);
+ assert.match(fs.readFileSync('index.html','utf8'),/اسم الأنثى أو رقمها/);
+});
+
+test('sale rabbit IDs use a multiline field and accept comma or whitespace separators',()=>{
+ assert.match(fs.readFileSync('index.html','utf8'),/<textarea id="saleRabbitIds"/);
+ assert.match(app,/split\(/[,،;؛\\s]+/);
+});
