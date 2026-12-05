@@ -1,0 +1,30 @@
+name: Inspect latest Mazraati source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inspect-latest-source.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect latest archive structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="mazraati-rabbits-0.8.32-dev.15-complete.zip"
+          test -s "$ZIP"
+          unzip -t "$ZIP"
+          echo '--- ARCHIVE FILE LIST ---'
+          unzip -Z1 "$ZIP" | head -250
+          mkdir source
+          unzip -q "$ZIP" -d source
+          echo '--- PACKAGE METADATA ---'
+          find source -name package.json -type f -not -path '*/node_modules/*' -print
+          for f in $(find source -name package.json -type f -not -path '*/node_modules/*'); do
+            echo "### $f"
+            cat "$f"
+          done
