@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.47">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.48">
   <title>مزرعتي للأرانب</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.47</div><h1>مزرعتي للأرانب</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.48</div><h1>مزرعتي للأرانب</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -106,7 +106,7 @@
         <article class="summary"><span>المصاريف في الفترة</span><strong id="expenseTotal">0</strong></article>
         <article class="summary"><span>صافي الفترة المحددة</span><strong id="netTotal">0.00</strong></article>
       </div>
-      <form id="financeForm" class="form-card">
+      <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
         <label>البند<input id="financeItem" maxlength="80" placeholder="بيع أرنب، علف، علاج..."></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
@@ -154,6 +154,13 @@
         <label>إلى تاريخ<input id="statsTo" type="date" lang="ar-EG"></label>
         <button id="statsApply" class="primary" type="button">حساب الفترة</button>
         <div id="periodStats" class="notice">اختر الفترة لعرض عدد الولادات والصغار.</div>
+      </div>
+      <h3>بحث سجل ولادات أنثى</h3>
+      <div class="form-card">
+        <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F001"></label>
+        <div class="two-cols"><label>من تاريخ (اختياري)<input id="femaleBirthFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ (اختياري)<input id="femaleBirthTo" type="date" lang="ar-EG"></label></div>
+        <button id="femaleBirthSearchBtn" class="primary" type="button">بحث سجل الأنثى</button>
+        <div id="femaleBirthSearchResult" aria-live="polite"></div>
       </div>
       <h3>مقارنة إنتاج الإناث</h3>
       <p class="muted">ترتيب حسب عدد الولادات ثم إجمالي المواليد المسجلين. لا تُحتسب أعداد الأحياء والنافقة لعدم وجود إدخال منفصل لها بعد.</p>
@@ -223,8 +230,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.47"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.48"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.47"></script>
+  <script src="app.js?v=0.8.32-dev.48"></script>
 </body>
 </html>
