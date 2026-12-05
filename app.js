@@ -334,46 +334,18 @@ function openDateEditor(target){
 }
 function openMatingDateEditor(matingId){
  const m=db.matings.find(x=>x.id===matingId);if(!m)return;
- const l=db.litters.find(x=>x.matingId===m.id||x.id===m.litterId);
- openDateEditor(l?{type:'birth',matingId:m.id,litterId:l.id,date:m.actualBirth||l.date}:{type:'mating',matingId:m.id,date:m.date});
+ openDateEditor({type:'mating',matingId:m.id,date:m.date});
 }
-function openLitterDateEditor(litterId){
- const l=db.litters.find(x=>x.id===litterId);if(!l)return;
- const m=db.matings.find(x=>x.id===l.matingId||x.litterId===l.id);
- if(!m){alert('لم أجد سجل التزاوج المرتبط؛ لم يتم تعديل التاريخ.');return;}
- openDateEditor({type:'birth',matingId:m.id,litterId:l.id,date:m.actualBirth||l.date});
-}
-function applyLitterBirthDate(l,date){
- const mating=db.matings.find(m=>m.id===l.matingId||m.litterId===l.id);
- if(!mating){alert('سجل التزاوج المرتبط غير موجود؛ لم يتم تعديل التاريخ.');return false;}
- if(!validDate(date)||date>today()||date<mating.date){alert('تاريخ الولادة يجب أن يكون صحيحاً بين تاريخ التزاوج واليوم.');return false;}
- if(hasBirthInMonth(l.mother,date,db.litters,db.rabbits,l.id,l.date)){alert('يوجد سجل ولادة آخر لهذه الأنثى في الشهر نفسه؛ لم يتم تعديل التاريخ.');return false;}
- const oldDate=l.date,oldCount=l.count,mother=db.rabbits.find(r=>r.id===l.mother);
- l.date=date;
- db.rabbits.filter(r=>r.litterId===l.id).forEach(r=>r.birth=date);
- mating.actualBirth=date;mating.done=true;mating.litterId=l.id;mating.outcome='تمت الولادة';
- if(mother){
-  mother.birthHistory||=[];
-  const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(oldCount));
-  if(h){h.date=date;h.count=oldCount;h.litterId=l.id}else mother.birthHistory.push({date,count:oldCount,litterId:l.id});
-  mother.lastBirth=(mother.birthHistory||[]).map(x=>x.date).filter(validDate).sort().at(-1)||null;
- }
- return true;
-}
+/** Birth records are immutable after creation: their date and kit count have no edit path. */
 $('dateEditForm').onsubmit=e=>{
  e.preventDefault();
  const target=dateEditTarget,entered=$('dateEditInput').value,date=normalizeDateInput(entered);
- if(!target){alert('لم يتم تحديد السجل المطلوب تعديله.');return;}
+ if(!target||target.type!=='mating'){alert('لا يمكن تعديل سجل الولادة من هذه النافذة.');return;}
  if(!validDate(date)||date>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return;}
- if(target.type==='mating'){
-  const m=db.matings.find(x=>x.id===target.matingId);if(!m)return;
-  if(date===m.date){closeAppDialog($('dateEditDialog'));dateEditTarget=null;return;}
-  try{const due=dateAdd(date,30);m.history||=[];m.history.push({date:m.date,due:m.due,changedAt:today()});m.date=date;m.due=due;m.seen=false;}
-  catch{alert('تاريخ التزاوج غير صالح.');return;}
- }else{
-  const l=db.litters.find(x=>x.id===target.litterId);if(!l)return;
-  if(!applyLitterBirthDate(l,date))return;
- }
+ const m=db.matings.find(x=>x.id===target.matingId);if(!m)return;
+ if(date===m.date){closeAppDialog($('dateEditDialog'));dateEditTarget=null;return;}
+ try{const due=dateAdd(date,30);m.history||=[];m.history.push({date:m.date,due:m.due,changedAt:today()});m.date=date;m.due=due;m.seen=false;}
+ catch{alert('تاريخ التزاوج غير صالح.');return;}
  if(save()){closeAppDialog($('dateEditDialog'));dateEditTarget=null;}
 };
 $('closeDateEdit').onclick=()=>{closeAppDialog($('dateEditDialog'));dateEditTarget=null};
