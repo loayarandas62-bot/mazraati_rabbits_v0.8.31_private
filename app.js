@@ -15,6 +15,7 @@ window.addEventListener('unhandledrejection',event=>showRuntimeError(event.reaso
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const normalizeDateInput=value=>{let raw=String(value??'').trim().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).replace(/[.\s]/g,'/');if(/^\d{8}$/.test(raw))raw=raw.slice(0,2)+'/'+raw.slice(2,4)+'/'+raw.slice(4);let y,m,d;if(/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(raw)){[y,m,d]=raw.split(/[-/]/).map(Number)}else{const parts=raw.split('/');if(parts.length!==3||!parts.every(x=>/^\d{1,4}$/.test(x)))return raw;[d,m,y]=parts.map(Number);if(y<100)y+=y>=50?1900:2000}const date=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');return validDate(date)?date:raw};
 const validDate=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const [y,m,d]=date.split('-').map(Number),v=new Date(Date.UTC(y,m-1,d));return v.getUTCFullYear()===y&&v.getUTCMonth()===m-1&&v.getUTCDate()===d};
+const validFinanceDate=value=>{const date=normalizeDateInput(value);return validDate(date)&&date<=today()};
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
 const validDateTime=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return false;const [date,time]=value.split('T');if(!validDate(date))return false;const [h,m]=time.split(':').map(Number);return h>=0&&h<=23&&m>=0&&m<=59};
@@ -423,7 +424,7 @@ function editFinanceRecord(item,kind){
   if(!item){alert('لم أجد الحركة المالية المطلوبة؛ لم يتم الحفظ.');return}
   const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase',linked=isSale||isPurchase;
   const name=$('financeEditItem').value.trim(),n=Number($('financeEditAmount').value),d=normalizeDateInput($('financeEditDate').value),notes=$('financeEditNotes').value.trim();
-  if((!linked&&!name)||!Number.isFinite(n)||n<=0||!validDate(d)||d>today()){alert('تحقق من البند والمبلغ والتاريخ؛ لم يتم التعديل.');return}
+  if((!linked&&!name)||!Number.isFinite(n)||n<=0||!validFinanceDate(d)){alert('تحقق من البند والمبلغ والتاريخ؛ لم يتم التعديل.');return}
   const oldIds=linked?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[];
   let nextIds=oldIds.slice();
   if(linked){
@@ -456,7 +457,7 @@ function editFinanceRecord(item,kind){
  };
 
 $('financeList').addEventListener('click',e=>{const edit=e.target.closest('[data-finance-edit]'),del=e.target.closest('[data-finance-delete]');if(del){const list=del.dataset.financeKind==='sale'?db.sales:db.expenses;const i=list.findIndex(x=>x.id===del.dataset.financeDelete);if(i>=0&&(list[i].rabbitIds?.length||list[i].rabbitId)){alert('لا يمكن حذف حركة مرتبطة بسجل أرنب حتى لا ينفصل المال عن الأرشيف أو القطيع. صحّح السجل المرتبط أولاً.');return}if(!confirm('هل تريد حذف هذه الحركة المالية؟'))return;if(i>=0){list.splice(i,1);save()}return}if(edit){const list=edit.dataset.financeKind==='sale'?db.sales:db.expenses;const item=list.find(x=>x.id===edit.dataset.financeEdit);if(!item)return;editFinanceRecord(item,edit.dataset.financeKind)}});
-$('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').value;const item={id:uid(),item:$('financeItem').value.trim(),amount:Number($('financeAmount').value),date:normalizeDateInput($('financeDate').value),notes:$('financeNotes').value.trim()};if(type==='sale'&&!item.item)item.item='بيع أرانب';if(type==='purchase'&&!item.item)item.item='شراء أرانب';if((type!=='sale'&&!item.item)||!Number.isFinite(item.amount)||item.amount<=0||!validDate(item.date)||item.date>today()){alert('تحقق من البند والمبلغ، وأدخل تاريخاً صحيحاً ليس في المستقبل.');return}
+$('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').value;const item={id:uid(),item:$('financeItem').value.trim(),amount:Number($('financeAmount').value),date:normalizeDateInput($('financeDate').value),notes:$('financeNotes').value.trim()};if(type==='sale'&&!item.item)item.item='بيع أرانب';if(type==='purchase'&&!item.item)item.item='شراء أرانب';if((type!=='sale'&&!item.item)||!Number.isFinite(item.amount)||item.amount<=0||!validFinanceDate(item.date)){alert('تحقق من البند والمبلغ، وأدخل تاريخاً صحيحاً ليس في المستقبل.');return}
  const parseIds=value=>String(value||'').split(/[,،;؛\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
  if(type==='purchase'){
   const sex=$('purchaseRabbitSex').value,id=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F'),ids=[id],birth=$('purchaseRabbitBirth').value,cage=$('purchaseRabbitCage').value.trim(),breed=$('purchaseRabbitBreed').value.trim();
@@ -482,13 +483,18 @@ $('financeForm').onsubmit=e=>{e.preventDefault();const type=$('financeType').val
 $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle').value.trim(),at=$('reminderAt').value;if(!title||!validDateTime(at)){alert('أدخل عنواناً وموعداً صحيحاً للتذكير.');return}db.reminders.push({id:uid(),title,at,seen:false});if(save())e.target.reset()};
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
 $('birthHistorySearch').onclick=()=>{
- const rawId=$('birthHistoryFemale').value.trim().toUpperCase();
- const female=db.rabbits.find(r=>r.sex==='أنثى'&&(r.id===rawId||(r.previousIds||[]).includes(rawId)));
+ const rawQuery=$('birthHistoryFemale').value.trim();
+ const normalizedQuery=rawQuery.toLocaleUpperCase();
+ const female=db.rabbits.find(r=>r.sex==='أنثى'&&(
+  String(r.id||'').toLocaleUpperCase()===normalizedQuery||
+  String(r.name||'').trim().toLocaleUpperCase()===normalizedQuery||
+  (r.previousIds||[]).some(id=>String(id||'').toLocaleUpperCase()===normalizedQuery)
+ ));
  const fromRaw=$('birthHistoryFrom').value,toRaw=$('birthHistoryTo').value;
  const from=fromRaw?normalizeDateInput(fromRaw):'',to=toRaw?normalizeDateInput(toRaw):'';
  const output=$('birthHistoryResult');
- if(!rawId){output.textContent='أدخل رقم الأنثى أولاً.';return}
- if(!female){output.textContent='لم يتم العثور على أنثى بهذا الرقم.';return}
+ if(!rawQuery){output.textContent='أدخل اسم الأنثى أو رقمها أولاً.';return}
+ if(!female){output.textContent='لم يتم العثور على أنثى بهذا الاسم أو الرقم.';return}
  if((fromRaw&&!validDate(from))||(toRaw&&!validDate(to))||(from&&to&&from>to)){output.textContent='تحقق من تاريخ بداية الفترة ونهايتها.';return}
  const records=femaleBirthRecords(female.id,db.litters,db.rabbits).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
  const totalKits=records.reduce((sum,x)=>sum+x.count,0);
