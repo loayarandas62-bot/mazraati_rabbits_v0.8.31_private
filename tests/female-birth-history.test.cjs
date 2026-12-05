@@ -23,5 +23,5 @@ test('statistics has female-number search and optional date range',()=>{
  assert.match(app,/femaleBirthHistory\(female,db\.litters\)/);
  assert.match(app,/records\.length/);
  assert.match(app,/const kits=records\.reduce/);
- assert.match(app,/$('femaleBirthSearchBtn')\.onclick=searchFemaleBirthHistory/);
+ assert.ok(app.includes("$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory"));
 });
