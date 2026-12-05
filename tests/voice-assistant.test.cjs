@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v89-dev43`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v90-dev44`/);
 });
 
 test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
@@ -60,7 +60,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
 test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
-  assert.match(app, /لا توجد سجلات تزاوج متاحة بعد/);
+  assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.match(app, /seedDemoBtn/);
   assert.match(app, /تحميل 50 أرنباً تجريبياً/);
   assert.match(app, /herd-50-demo/);

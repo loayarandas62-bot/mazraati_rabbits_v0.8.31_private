@@ -40,7 +40,7 @@ test('patch release advances offline cache namespace', () => {
   assert.equal(pkg.version, '0.8.32-dev.43');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v89-dev43/);
+  assert.match(sw, /CACHE_NAME.*v90-dev44/);
 });
 
 
@@ -63,7 +63,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the stable-signed dev43 source and verifies its certificate', () => {
+test('Android workflow builds the stable-signed dev44 source and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
