@@ -20,7 +20,7 @@ test('voice-created rabbits receive assignment timestamps for the latest-used se
   assert.match(app.slice(start, start + 300), /createdAt,idAssignedAt:createdAt/);
 });
 
-test('offspring count and list include rabbits after their B IDs convert to M or F', () => {
+test('offspring history retains converted rabbits while the dashboard counts only unsexed kits', () => {
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [] } };
@@ -32,7 +32,7 @@ test('offspring count and list include rabbits after their B IDs convert to M or
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
-  assert.match(app,/active\.filter\(isOffspringRecord\)\.length/);
+  assert.match(app,/active\.filter\(isKitRecord\)\.length/);
   assert.match(app,/db\.rabbits\.filter\(r=>isOffspringRecord\(r\)&&!r\.archived\)/);
 });
 
