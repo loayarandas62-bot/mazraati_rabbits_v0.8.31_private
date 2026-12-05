@@ -6,6 +6,14 @@ on:
     branches: [fix/dev41-breeding-weight-cage]
     paths:
       - '.github/workflows/android-apk.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'package.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'scripts/**'
+      - 'styles.css'
 
 permissions:
   contents: read
