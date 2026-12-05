@@ -1,9 +1,9 @@
-name: Build and verify Mazraati Rabbits dev46 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev47 Android APK (stable signing)
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026]
+    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev47-install-signature-side-by-side]
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app.js'
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev46-stable-apk-${{ github.ref }}
+  group: mazraati-dev47-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,10 +46,11 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev46 source and persistent signing key
+      - name: Verify dev47 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.46'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.47'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
           test -s index.html
           test -s capacitor.config.json
@@ -70,7 +71,7 @@ jobs:
           if (!app.includes('function setDateFieldValue(input,value)')) throw new Error('Date display synchronization helper is missing');
           if (!app.includes("setDateFieldValue($('dateEditInput'),target.date||today())")) throw new Error('Date edit dialog does not synchronize its visible date');
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
-          if (!html.includes('0.8.32-dev.46')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.47')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -78,8 +79,8 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v91-dev46')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev46 date synchronization, global sequence display, and cache refresh.');
+          if (!sw.includes('v91-dev47')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev47 date synchronization, global sequence display, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -111,11 +112,11 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 44", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.46"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 45", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.47"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          p.write_text(s)
+          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.v2"' , s):\n              raise SystemExit("Android applicationId is not the dev47 side-by-side package")\n          p.write_text(s)
           PY
 
       - name: Build Android APK
@@ -131,10 +132,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev46-check
-          unzip -q "$APK" -d /tmp/mazraati-dev46-check
-          BASE=/tmp/mazraati-dev46-check/assets/public
-          grep -q '0.8.32-dev.46' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev47-check
+          unzip -q "$APK" -d /tmp/mazraati-dev47-check
+          BASE=/tmp/mazraati-dev47-check/assets/public
+          grep -q '0.8.32-dev.47' "$BASE/index.html"
           grep -q 'dev34: keep every top-bar control visible' "$BASE/styles.css"
           grep -q 'const normalizeDateInput=value=>' "$BASE/app.js"
           grep -q 'function setDateFieldValue' "$BASE/app.js"
@@ -149,14 +150,14 @@ jobs:
           grep -q "const target=isHome?\$('homePanel'):document.getElementById(String(name)+'Panel')" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          test -s /tmp/mazraati-dev46-check/classes.dex
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev46-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev46-cert.txt
+          test -s /tmp/mazraati-dev47-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev47-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev47-cert.txt
 
-      - name: Upload stable-signed dev46 APK
+      - name: Upload stable-signed dev47 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.46-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.47-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
