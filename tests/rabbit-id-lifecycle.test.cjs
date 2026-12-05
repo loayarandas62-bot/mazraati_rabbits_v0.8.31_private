@@ -139,3 +139,8 @@ test('mother production and profile display the live offspring count and preserv
   assert.match(app, /الخلفة الحية المرتبطة بهذه الأم:/);
   assert.match(app, /x\.archived\?'في الأرشيف':'حي في القطيع'/);
 });
+
+
+test('offspring cards show the temporary rabbit ID beside its mother ID', () => {
+  assert.match(app, /<h3>\$\{esc\(r\.id\)\} · \$\{esc\(mother\?\.id\|\|'F؟'\)\} · \$\{esc\(r\.sex\)\}<\/h3>/);
+});
