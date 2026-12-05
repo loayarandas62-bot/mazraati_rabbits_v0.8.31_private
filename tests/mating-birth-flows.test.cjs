@@ -262,12 +262,14 @@ test('one female cannot have two recorded births in the same calendar month', ()
 });
 
 test('female birth history search merges litter and legacy records without duplicates', () => {
-  const helper = app.match(/function femaleBirthRecords\\(femaleId,litters,rabbits\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
-  assert.ok(helper, 'femaleBirthRecords helper exists');
+  const helperStart = app.indexOf('function femaleBirthRecords(');
+  const helperEnd = app.indexOf('\nfunction renderBirths()', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'femaleBirthRecords helper exists');
+  const helper = app.slice(helperStart, helperEnd);
   const valid = app.match(/^const validDate=.*;$/m)?.[0];
   const sandbox = {};
   vm.createContext(sandbox);
-  vm.runInContext(valid + '\\n' + helper + '\\nthis.records=femaleBirthRecords;', sandbox);
+  vm.runInContext([valid, helper, 'this.records=femaleBirthRecords;'].join('\n'), sandbox);
   const rabbits = [{id:'F001',sex:'أنثى',birthHistory:[
     {date:'2026-10-10',count:5,litterId:'L1'},
     {date:'2026-11-20',count:4},
