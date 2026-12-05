@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/partner-version-prep]
-    paths: ['.github/workflows/partner-apk.yml','scripts/prepare-partner-build.cjs','app.js','index.html','package.json','capacitor.config.json','manifest.webmanifest','sw.js','tests/**']
+    paths: ['.github/workflows/partner-apk.yml','scripts/prepare-partner-build.cjs','app.js','index.html','package.json','capacitor.config.json','manifest.webmanifest','partner-icon.svg','partner-assets/**','sw.js','tests/**']
 permissions:
   contents: read
 concurrency:
@@ -49,7 +49,12 @@ jobs:
           set -euo pipefail
           npx cap add android
           npx cap sync android
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable android/app/src/main/res/values
+          cp partner-assets/android/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp partner-assets/android/drawable/partner_launcher_foreground.xml android/app/src/main/res/drawable/partner_launcher_foreground.xml
+          cp partner-assets/android/values/partner_launcher_colors.xml android/app/src/main/res/values/partner_launcher_colors.xml
           grep -q 'applicationId "com.mazraati.rabbits.partner"' android/app/build.gradle
+          grep -q 'partner_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - name: Build partner APK
         working-directory: android
         run: |
