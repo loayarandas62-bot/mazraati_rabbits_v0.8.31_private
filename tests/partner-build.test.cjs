@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {transform,VERSION,APP_ID,APP_NAME}=require('../scripts/prepare-partner-build.cjs');
+const root=path.resolve(__dirname,'..');
+const source=Object.fromEntries(['app.js','index.html','manifest.webmanifest','sw.js','capacitor.config.json','package.json'].map(n=>[n,fs.readFileSync(path.join(root,n),'utf8')]));
+test('distinct Android identity and app name',()=>{const o=transform(source);assert.equal(JSON.parse(o['capacitor.config.json']).appId,APP_ID);assert.equal(JSON.parse(o['capacitor.config.json']).appName,APP_NAME);assert.match(o['index.html'],/مزرعتي للأرانب - الشريك/);assert.equal(JSON.parse(o['package.json']).version,VERSION)});
+test('independent local, backup and recovery storage keys',()=>{const a=transform(source)['app.js'];assert.match(a,/mazraati_rabbits_partner_v1/);assert.match(a,/mazraati_rabbits_partner_backups_v1/);assert.match(a,/mazraati_rabbits_partner_corrupt_recovery_v1/);assert.doesNotMatch(a,/const KEY='mazraati_rabbits_v1'/)});
+test('partner backup marker and cross-edition import rejection',()=>{const a=transform(source)['app.js'];assert.match(a,/_mazraatiEdition:'partner'/);assert.match(a,/payload\?\._mazraatiEdition!=='partner'/)});
+test('separate offline cache and manifest identity',()=>{const o=transform(source);assert.match(o['sw.js'],/mazraati-rabbits-partner-/);assert.match(o['sw.js'],/CACHE_PREFIX}v1/);assert.equal(JSON.parse(o['manifest.webmanifest']).short_name,'مزرعتي شريك')});
+test('deterministic transform and fail-closed source drift check',()=>{assert.deepEqual(transform(source),transform(source));assert.throws(()=>transform({...source,'app.js':source['app.js'].replace("const KEY='mazraati_rabbits_v1';",'')}),/storage key/)});
