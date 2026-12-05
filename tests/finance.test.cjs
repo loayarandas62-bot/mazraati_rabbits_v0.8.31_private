@@ -170,3 +170,14 @@ test('returning a purchased rabbit reverses the purchase expense and archives th
  assert.match(app,/purchaseInfo=r\.archiveReason==='تم إرجاعه للمورّد'/);
  assert.match(app,/targets\.some\(x=>!x\)/);
 });
+
+
+test('finance date validation accepts today and yesterday and rejects a future date',()=>{
+ const helper=app.match(/const validFinanceDate=value=>\{[^}]+\};/)?.[0];
+ assert.ok(helper,'validFinanceDate exists');
+ const sandbox={normalizeDateInput:v=>v,validDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),today:()=> '2026-12-05'};
+ vm.runInNewContext(`${helper}; this.validFinanceDate=validFinanceDate;`,sandbox);
+ assert.equal(sandbox.validFinanceDate('2026-12-05'),true);
+ assert.equal(sandbox.validFinanceDate('2026-12-04'),true);
+ assert.equal(sandbox.validFinanceDate('2026-12-06'),false);
+});
