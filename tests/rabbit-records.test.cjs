@@ -49,7 +49,7 @@ test('weight entry and rabbit-ID lookup are centralized in the dedicated weight 
   assert.match(html, /id="farmWeightSearch"/);
   assert.match(html, /id="farmWeightSearchResult"/);
   assert.match(app, /normalizeRabbitLookup\(\$\('farmWeightSearch'\)\?\.value\|\|''\)/);
-  assert.match(app, /المكان الحالي: \\?\$\{esc\(place\)\}/);
+  assert.match(app, /المكان الحالي: \\$\{esc\(place\)\}/);
   assert.doesNotMatch(detail, /weightForm|weightHtml|سجل الأوزان/);
   assert.match(detail, /cageForm/);
 });
