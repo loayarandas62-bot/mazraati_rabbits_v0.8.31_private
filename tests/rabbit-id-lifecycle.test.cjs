@@ -138,7 +138,7 @@ test('offspring gender assignment keeps mother and father links while changing B
 
 
 test('migrate padded historical rabbit IDs and preserve every linked reference without collisions',()=>{
- const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\\nconst normalizeRabbitLookup',start);
+ const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\nconst normalizeRabbitLookup',start);
  const context={db:{
   rabbits:[
    {id:'F004',name:'F004',parentIds:{}},
