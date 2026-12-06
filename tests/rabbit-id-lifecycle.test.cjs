@@ -10,7 +10,7 @@ test('temporary B identifiers are sequential and normalize padded adult IDs for 
   const context = { db: { rabbits: [{id:'M011',previousIds:['B1']}, {id:'B2'}, {id:'M001'}], matings:[], litters:[], sales:[], expenses:[] } };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={nextSequentialId,nextKitId,normalizeRabbitLookup};', context);
   assert.equal(context.api.nextKitId(), 'B12');
-  assert.equal(context.api.nextSequentialId('M'), 'M012');
+  assert.equal(context.api.nextSequentialId('M'), 'M12');
   assert.equal(context.api.normalizeRabbitLookup('m001'), 'M1');
 });
 
@@ -108,7 +108,7 @@ test('global serial number includes all rabbit prefixes and archived records', (
   const context={db:{rabbits:Array.from({length:41},(_,i)=>({id:i===40?'B30':(i%2?'M':'F')+String(i+1).padStart(3,'0'),archived:i===0}))}};
   require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId,nextSequentialId,nextKitId};',context);
   assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B41');
-  assert.equal(context.api.nextSequentialId('M'),'M042');
+  assert.equal(context.api.nextSequentialId('M'),'M42');
   assert.equal(context.api.nextKitId(),'B42');
 });
 
