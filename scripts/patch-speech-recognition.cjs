@@ -23,7 +23,7 @@ const newLifecycle = [
 '                        previousPartialResults = new JSONArray();',
 '                        SpeechRecognitionListener listener = new SpeechRecognitionListener();'
 ].join('\n');
-if (source.includes('MAZRAATI_REUSE_RECOGNIZER')) { source = source.replace(newLifecycle, oldLifecycle); }
+// Idempotent: an already-patched source must remain patched on repeated installs.
 const oldStop = [
 '    public void stop(final PluginCall call) {',
 '        try {',
