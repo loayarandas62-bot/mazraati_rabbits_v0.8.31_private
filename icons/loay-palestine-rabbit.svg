@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#172a22"/>
+<circle cx="256" cy="256" r="208" fill="#f7f4e8"/>
+<clipPath id="flag"><rect x="104" y="158" width="304" height="196" rx="18"/></clipPath>
+<g clip-path="url(#flag)">
+<rect x="104" y="158" width="304" height="65" fill="#111820"/>
+<rect x="104" y="223" width="304" height="66" fill="#fff"/>
+<rect x="104" y="289" width="304" height="65" fill="#16834b"/>
+<path d="M104 158 L242 256 L104 354Z" fill="#d82935"/>
+</g>
+<g fill="#f4c95d" stroke="#17382a" stroke-width="12" stroke-linejoin="round">
+<path d="M218 236 C194 177 194 112 220 105 C248 98 257 180 263 236Z"/>
+<path d="M276 237 C280 168 310 111 337 125 C366 141 324 213 303 250Z"/>
+<path d="M163 291 C163 244 203 216 256 216 C311 216 350 249 350 299 C350 355 308 390 256 390 C204 390 163 354 163 305Z"/>
+</g>
+<g fill="#17382a"><ellipse cx="225" cy="292" rx="10" ry="14"/><ellipse cx="287" cy="292" rx="10" ry="14"/><path d="M244 319 Q256 329 268 319 Q256 344 244 319Z"/></g>
+</svg>
