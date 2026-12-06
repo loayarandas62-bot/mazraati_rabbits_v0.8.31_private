@@ -555,3 +555,54 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   assert.equal(rabbit.cageHistory.length,2);
   assert.equal(rabbit.cageHistory[1].to,'C010');
 });
+
+
+test('active rabbit count question is answered from live records without the AI fallback', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  const answers = [];
+  const herd = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'},{id:'B1',sex:'غير محدد'}];
+  const context = {
+    db:{rabbits:[],matings:[]}, activeRabbits:()=>herd,
+    handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
+    handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
+    askMazraatiAI:()=>{throw Error('must not call AI for a local count')}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('اجمع لي الأرانب النشطة');
+  assert.match(answers.at(-1),/3/);
+});
+
+test('a second microphone tap requests native stop while the first recognition call is pending', async () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('let activeVoiceRecognition=null;');
+  const end = app.indexOf("$('voiceBtn').addEventListener", start);
+  let resolveStart, stops=0;
+  const native = {
+    available:async()=>({available:true}),
+    checkPermissions:async()=>({speechRecognition:'granted'}),
+    getSupportedLanguages:async()=>({languages:['ar-PS']}),
+    start:()=>new Promise(resolve=>{resolveStart=resolve}),
+    stop:async()=>{stops++;resolveStart?.({matches:[]})}
+  };
+  const alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
+  const context={
+    window:{MazraatiSpeechRecognition:native},
+    Capacitor:{isNativePlatform:()=>true},
+    $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
+    console:{error(){},warn(){}}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  const first=context.handle();
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  await context.handle();
+  await first;
+  assert.equal(stops,1);
+  assert.equal(button.dataset.voiceListening,'false');
+});
