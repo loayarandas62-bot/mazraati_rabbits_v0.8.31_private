@@ -1,4 +1,5 @@
 name: Build and verify Mazraati Rabbits dev49 Android APK (stable signing)
+# Rebuild trigger: corrected weight-date-only regression test
 
 on:
   workflow_dispatch:
