@@ -41,7 +41,7 @@ jobs:
           [ -n "$GEMINI_API_KEY" ] || missing+=("GEMINI_API_KEY")
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "Missing required GitHub Actions secrets:"
-            printf ' - %s\\n' "${missing[@]}"
+            printf ' - %s\n' "${missing[@]}"
             exit 1
           fi
       - name: Deploy Worker code
