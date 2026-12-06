@@ -217,7 +217,7 @@ test('finance date normalization accepts ISO timestamps from legacy records',()=
  assert.ok(helper&&valid,'date helpers exist');
  const sandbox={};
  vm.createContext(sandbox);
- vm.runInContext(valid+'\\n'+helper+';this.normalize=normalizeDateInput;',sandbox);
+ vm.runInContext(valid+'\n'+helper+';this.normalize=normalizeDateInput;',sandbox);
  assert.equal(sandbox.normalize('2026-07-15T00:00:00.000Z'),'2026-07-15');
  assert.equal(sandbox.normalize('2026-07-15'),'2026-07-15');
 });
