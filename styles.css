@@ -111,3 +111,27 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 #financePanel .ar-date-field{width:100%;min-width:0}
 #financePanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}
 #financeEditDialog label:has(#financeEditDate){width:100%;min-width:0}
+
+
+/* dev62: consistent navigation glyphs and clearer touch controls. */
+.tabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:10px 13px;border-radius:14px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.tabs .tab::before{display:inline-grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:8px;background:#ffffff12;color:currentColor;font:700 18px/1 "Segoe UI Symbol",system-ui,sans-serif}
+.tabs .tab[data-tab="home"]::before{content:"⌂"}
+.tabs .tab[data-tab="rabbits"]::before{content:"♧"}
+.tabs .tab[data-tab="breeding"]::before{content:"♡"}
+.tabs .tab[data-tab="alerts"]::before{content:"◷"}
+.tabs .tab[data-tab="archive"]::before{content:"▣"}
+.tabs .tab[data-tab="finance"]::before{content:"₪"}
+.tabs .tab[data-tab="weights"]::before{content:"⚖"}
+.tabs .tab[data-tab="stats"]::before{content:"▥"}
+.tabs .tab[data-tab="backups"]::before{content:"⇩"}
+.tabs .tab[data-tab="settings"]::before{content:"⚙"}
+.tabs .tab.active::before{background:#ffffff28;color:#fff}
+.tabs .tab:focus-visible,.primary:focus-visible,.secondary:focus-visible,.small-btn:focus-visible,.danger-btn:focus-visible{outline:3px solid #f1c76b;outline-offset:2px}
+.topbar-actions .icon-btn{display:inline-grid;place-items:center;width:46px;height:46px;min-width:46px;padding:0;border:1px solid #ffffff55;border-radius:14px;background:#ffffff20;color:#fff;font-size:21px;line-height:1;box-shadow:0 3px 10px #071a1230;transition:background .18s ease,transform .18s ease}
+.topbar-actions .icon-btn:active,.topbar-actions .voice-btn:active{background:#ffffff38;transform:translateY(1px)}
+.topbar-actions .voice-btn{min-height:46px;border-radius:14px}
+.primary{background:linear-gradient(120deg,#176b55,#269879);box-shadow:0 5px 13px #071a1238}
+.secondary,.small-btn{border-radius:12px;transition:background .18s ease,transform .18s ease}
+.summary-card,.rabbit-card,.form-card,.panel{box-shadow:0 8px 22px #071a1238}
+@media(max-width:390px){.tabs .tab{padding:9px 11px;font-size:13px}.tabs .tab::before{flex-basis:22px;width:22px;height:22px;font-size:16px}.topbar-actions{gap:6px}.topbar-actions .icon-btn{width:42px;height:42px;min-width:42px}.topbar-actions .voice-btn{font-size:13px;padding:9px 8px}}
