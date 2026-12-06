@@ -36,14 +36,14 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
   assert.doesNotThrow(() => new vm.Script(`${migration}\n;\n${main}`, { filename: 'browser-classic-scripts.js' }));
 });
 
-test('dev51 advances offline cache namespace and uses a separate Android package identity', () => {
+test('dev52 advances offline cache namespace and uses a separate Android package identity', () => {
   assert.equal(pkg.version, '0.8.32-dev.52');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v97-dev52/);
 });
 
-test('dev51 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
+test('dev52 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
@@ -75,7 +75,7 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the stable-signed dev51 package and verifies its certificate', () => {
+test('Android workflow builds the stable-signed dev52 package and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
