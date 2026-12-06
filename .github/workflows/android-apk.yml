@@ -83,6 +83,11 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
+          if (!app.includes("const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice'")) throw new Error('Approved Gemini Worker URL is missing');
+          if (!app.includes('const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT')) throw new Error('Voice assistant does not use the approved Worker URL');
+          if (app.includes("localStorage.getItem('mazraatiAiEndpoint')")) throw new Error('Stale saved Worker URLs must not override the approved endpoint');
+          if (!app.includes('VOICE_RECOGNITION_TIMEOUT')) throw new Error('Native microphone timeout recovery is missing');
+          if (!app.includes('nativeTts.speak')) throw new Error('Native Arabic voice output is missing');
           if (!sw.includes('v99-dev54')) throw new Error('Offline cache version is stale');
           console.log('Verified dev54 finance audit, female birth search, and weight date field width, and cache refresh.');
           NODE
@@ -155,6 +160,9 @@ jobs:
           grep -q 'الموعد المتوقع:' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' "$BASE/app.js"
+          grep -q 'VOICE_RECOGNITION_TIMEOUT' "$BASE/app.js"
+          grep -q 'nativeTts.speak' "$BASE/app.js"
           grep -q 'id="settingsQuickBtn"' "$BASE/index.html"
           grep -q 'id="homeQuickBtn"' "$BASE/index.html"
           grep -q 'homeQuickBtn' "$BASE/app.js"
