@@ -87,7 +87,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
 
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
-  assert.match(app, /Promise\.race\(\[native\.start\(/);
+  assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
   assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
