@@ -582,12 +582,13 @@ test('a second microphone tap requests native stop while the first recognition c
   const vm = require('node:vm');
   const start = app.indexOf('let activeVoiceRecognition=null;');
   const end = app.indexOf("$('voiceBtn').addEventListener", start);
-  let resolveStart, stops=0;
+  let resolveStart, resolveStarted, stops=0;
+  const started=new Promise(resolve=>{resolveStarted=resolve});
   const native = {
     available:async()=>({available:true}),
     checkPermissions:async()=>({speechRecognition:'granted'}),
     getSupportedLanguages:async()=>({languages:['ar-PS']}),
-    start:()=>new Promise(resolve=>{resolveStart=resolve}),
+    start:()=>{resolveStarted();return new Promise(resolve=>{resolveStart=resolve})},
     stop:async()=>{stops++;resolveStart?.({matches:[]})}
   };
   const alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
@@ -599,7 +600,7 @@ test('a second microphone tap requests native stop while the first recognition c
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   const first=context.handle();
-  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  await started;
   await context.handle();
   await first;
   assert.equal(stops,1);
