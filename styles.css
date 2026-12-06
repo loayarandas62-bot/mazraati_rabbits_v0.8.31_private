@@ -97,5 +97,6 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 .panel .section-head{padding-left:54px;min-height:42px}
 
 
-/* dev.48: widen only the weight field while keeping the date field unchanged */
-#farmWeightValue{box-sizing:border-box;width:calc(100% + 12px);margin-inline-start:-12px}
+/* dev.50: widen the weight-record date field only; leave grams field unchanged */
+#weightsPanel .two-cols label:last-child{grid-column:1/-1}
+#weightsPanel #farmWeightDate{width:100%;box-sizing:border-box}
