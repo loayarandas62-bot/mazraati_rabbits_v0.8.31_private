@@ -606,3 +606,17 @@ test('a second microphone tap requests native stop while the first recognition c
   assert.equal(stops,1);
   assert.equal(button.dataset.voiceListening,'false');
 });
+
+
+test('manual native microphone cancellation clears the pending listening state and ignores cancelled results', () => {
+  assert.match(app, /if\(isNative\)button\.dataset\.voiceCancelled='true'/);
+  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)return/);
+  assert.match(app, /button\.dataset\.voiceListening='false';\s*button\.dataset\.voiceStarting='false';/);
+  assert.match(app, /button\.dataset\.voiceCancelled='false'/);
+});
+
+test('speaker replays only a real latest answer and never substitutes a canned test phrase', () => {
+  assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
+  assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
+  assert.doesNotMatch(app, /lastVoiceAnswer\|\|'اختبار السماعة/);
+});
