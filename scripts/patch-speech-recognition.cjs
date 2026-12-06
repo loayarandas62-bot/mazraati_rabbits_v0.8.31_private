@@ -32,7 +32,7 @@ const oldStop = [
 '            call.reject(ex.getLocalizedMessage());',
 '        }',
 '    }'
-].join('\\n');
+].join('\n');
 const newStop = [
 '    public void stop(final PluginCall call) {',
 '        try {',
@@ -43,7 +43,7 @@ const newStop = [
 '            call.reject(ex.getLocalizedMessage());',
 '        }',
 '    }'
-].join('\\n');
+].join('\n');
 if (!source.includes('MAZRAATI_STOP_CALL_RESOLVES')) {
   if (!source.includes(oldStop)) { console.error('Expected upstream stop() block was not found; refusing an unsafe stop patch.'); process.exit(1); }
   source = source.replace(oldStop, newStop);
