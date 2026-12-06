@@ -647,7 +647,9 @@ function handleVoiceFinance(transcript){
  const parsed=parseVoiceFinanceCommand(transcript);
  if(!parsed)return false;
  if(parsed.error){speakVoiceAnswer(parsed.error);return true;}
- const label=parsed.kind==='sale'?'إيراد/مبيعات':'مصروف';
+ if(parsed.kind==='sale'){speakVoiceAnswer('بيع الأرانب صوتياً غير مفعّل بعد؛ حتى لا أسجل البيع دون ربط الأرانب ونقلها للأرشيف، استخدم نموذج البيع حالياً.');return true;}
+ if(/شراء/.test(String(transcript||''))){speakVoiceAnswer('شراء الأرانب صوتياً غير مفعّل بعد؛ استخدم نموذج الشراء حتى يُربط الأرنب بحركة المصروفات بصورة صحيحة.');return true;}
+ const label='مصروف';
  const question=`سأسجل ${label}: ${parsed.item}، بمبلغ ${parsed.amount}. هل تؤكد الحفظ؟`;
  if(!confirm(question)){speakVoiceAnswer('لم أحفظ شيئاً. ألغيت العملية.');return true;}
  const record={id:uid(),item:parsed.item,amount:parsed.amount,date:today(),notes:'أُدخل بالصوت'};
