@@ -102,3 +102,12 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 #weightsPanel #farmWeightDate{min-width:0;width:100%;text-align:right}
 #weightsPanel .ar-date-field{width:100%;min-width:0}
 #weightsPanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}
+
+
+/* dev59: give finance date controls enough width to show the complete date on phones. */
+#financePanel .two-cols:has(#financeFrom){grid-template-columns:minmax(0,1fr)}
+#financePanel .two-cols:has(#financeFrom)>label{grid-column:1 / -1;width:100%;min-width:0}
+#financePanel label:has(#financeDate){width:100%;min-width:0}
+#financePanel .ar-date-field{width:100%;min-width:0}
+#financePanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}
+#financeEditDialog label:has(#financeEditDate){width:100%;min-width:0}
