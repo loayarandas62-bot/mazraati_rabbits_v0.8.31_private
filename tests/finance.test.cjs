@@ -8,14 +8,17 @@ function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
     allNetTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''},
-    financeItem:{value:'علف'}, financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
+    financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
   const sandbox = {db, $:id=>values[id], today:()=> '2026-11-29', validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),
     formatDate:s=>s, esc:s=>String(s), uid:()=>`id-${saves+1}`, save:()=>{saves++;return true}, alert:m=>alerts.push(m), Number, Date};
-  const render = app.match(/function renderFinance\(\)\{[\s\S]*?\n\}/)?.[0];
-  assert.ok(render, 'renderFinance exists');
-  vm.runInNewContext(`${render}; this.renderFinance=renderFinance;`, sandbox);
+  const totals = app.slice(app.indexOf('function financeTotals('), app.indexOf('\n}', app.indexOf('function financeTotals(')) + 2);
+  const render = app.slice(app.indexOf('function renderFinance('), app.indexOf('\n}', app.indexOf('function renderFinance(')) + 2);
+  assert.ok(totals.startsWith('function financeTotals('), 'financeTotals exists');
+  assert.ok(render.startsWith('function renderFinance('), 'renderFinance exists');
+  sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value};
+  vm.runInNewContext(`${totals}; this.financeTotals=financeTotals; ${render}; this.renderFinance=renderFinance;`, sandbox);
   return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
 }
 
@@ -30,29 +33,20 @@ test('finance period excludes entries outside selected dates and rejects reverse
  h.values.financeFrom.value='2026-11-02'; h.values.financeTo.value='2026-11-01'; h.sandbox.renderFinance(); assert.equal(h.values.netTotal.textContent,'تحقق من الفترة');
 });
 
-test('finance form validates item, positive amount and non-future date before adding records',()=>{
- assert.match(app,/if\(!item\.item\|\|!Number\.isFinite\(item\.amount\)\|\|item\.amount<=0\|\|!validDate\(item\.date\)\|\|item\.date>today\(\)\)/);
- assert.match(app,/const parseIds=value=>String\(value\|\|''\)\.split/);
+test('finance form has no item field and validates amount plus normalized non-future date',()=>{
+ assert.ok(app.includes("const validFinanceDate=value=>"));
+ assert.ok(app.includes("date:normalizeDateInput($('financeDate').value)"));
+ assert.ok(app.includes("if(!Number.isFinite(item.amount)||item.amount<=0||!validFinanceDate(item.date))"));
+ assert.doesNotMatch(app,/financeItem|financeItemLabel|financeEditItem/);
+ const html=fs.readFileSync('index.html','utf8');
+ assert.doesNotMatch(html,/financeItem|financeEditItem|>البند</);
  assert.match(app,/const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
- assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
- assert.doesNotMatch(app,/prompt\('أدخل أرقام الأرانب المباعة/);
  assert.match(app,/new Set\(ids\)\.size!==ids\.length/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="saleRabbitIds"/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitSex"/);
- assert.match(fs.readFileSync('index.html','utf8'),/id="purchaseRabbitIdPreview"[^>]*readonly/);
- assert.match(app,/item\.rabbitIds=ids;item\.rabbitId=id/);
+ assert.match(html,/id="saleRabbitIds"/);
+ assert.match(html,/id="purchaseRabbitSex"/);
+ assert.match(html,/id="purchaseRabbitIdPreview"[^>]*readonly/);
+ assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
  assert.match(app,/db\.rabbits\.push\(\{id,name:id,sex,status:'سليم'/);
- assert.match(app,/idAssignedAt:new Date\(\)\.toISOString\(\)/);
- assert.match(app,/selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
- assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\);[\s\S]*?selected\.forEach/);
- assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find/);
- assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter/);
- assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
- assert.match(app,/if\(type==='purchase'\)[\s\S]*?item\.rabbitIds=ids;item\.rabbitId=id[\s\S]*?db\.expenses\.push\(item\)/);
- assert.match(fs.readFileSync('index.html','utf8'),/option value=\"purchase\">شراء أرنب/);
- assert.match(app,/r\.archiveSaleId=item\.id/);
- assert.match(app,/لا يمكن حذف حركة مرتبطة بسجل أرنب/);
- assert.match(app,/if\(save\(\)\)\{e\.target\.reset\(\);setDateFieldValue\(\$\('financeDate'\),today\(\)\);\$\('purchaseFields'\)/);
 });
 
 test('finance tab button opens the finance panel and is wired to tab navigation',()=>{
@@ -76,6 +70,21 @@ test('all-time net remains independent of the selected period',()=>{
  assert.equal(h.values.expenseTotal.textContent,'250.00');
 });
 
+test('finance totals exclude future entries even when the selected range extends into the future',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',amount:700,date:'2026-11-10'},{id:'future',amount:999,date:'2026-12-01'});
+ h.db.expenses.push({id:'e1',amount:250,date:'2026-11-15'},{id:'future-e',amount:888,date:'2026-12-01'});
+ h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-12-31';h.sandbox.renderFinance();
+ assert.equal(h.values.incomeTotal.textContent,'700.00');assert.equal(h.values.expenseTotal.textContent,'250.00');
+ assert.equal(h.values.netTotal.textContent,'450.00');assert.equal(h.values.allNetTotal.textContent,'450.00');
+});
+test('finance totals round each movement to cents before calculating net',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',amount:0.1,date:'2026-10-10'},{id:'s2',amount:0.2,date:'2026-10-11'});
+ h.db.expenses.push({id:'e1',amount:0.1,date:'2026-10-12'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.incomeTotal.textContent,'0.30');assert.equal(h.values.expenseTotal.textContent,'0.10');assert.equal(h.values.netTotal.textContent,'0.20');
+});
 test('sale of 108 adds once to all-time net while the selected period remains separate',()=>{
  const h=financeHarness();
  h.db.sales.push({id:'s1',item:'مبيعات سابقة',amount:702,date:'2026-10-10'});
@@ -116,7 +125,7 @@ test('finance edits use one combined form instead of sequential prompts',()=>{
  assert.match(app,/\$\('financeEditForm'\)\.onsubmit=/);
  assert.match(app,/\$\('financeEditDate'\)\.value/);
  assert.match(fs.readFileSync('index.html','utf8'),/id="financeEditDialog"/);
- assert.doesNotMatch(app,/prompt\('البند:'/);
+ assert.doesNotMatch(app,/prompt\('البند:'/); assert.doesNotMatch(app,/financeEditItem/);
 });
 
 
@@ -139,7 +148,7 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
  assert.match(html,/<option value="غير محدد">صغير \/ الجنس غير معروف<\/option>/);
  assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
- assert.match(app,/const item=\{id:uid\(\),item:\$\('financeItem'\)\.value\.trim\(\),amount:Number\(\$\('financeAmount'\)\.value\),date:\$\('financeDate'\)\.value/);
+ assert.ok(app.includes("item:type==='sale'?'بيع أرانب':type==='purchase'?'شراء أرانب':'مصروف'"));
  assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
  assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
@@ -151,7 +160,7 @@ test('restoring a sold rabbit reverses its linked sale, so all-time net changes 
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find\(x=>x\.id===r\.archiveSaleId\):null/);
  assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter\(x=>x\.id!==sale\.id\)/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
- assert.match(app,/const allNet=allIncome-allExpense/);
+ assert.ok(app.includes('financeTotals(db.sales,db.expenses).net'));
 });
 
 

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263b34">
-  <meta name="description" content="تطبيق مزرعتي للأرانب لإدارة سجلات المزرعة دون إنترنت">
+  <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.48">
-  <title>مزرعتي للأرانب</title>
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.49">
+  <title>مزرعة لؤي</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.48</div><h1>مزرعتي للأرانب</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.49</div><h1>مزرعة لؤي</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -108,7 +108,6 @@
       </div>
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
-        <label>البند<input id="financeItem" maxlength="80" placeholder="بيع أرنب، علف، علاج..."></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
         <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
         <div id="saleFields" class="form-card">
@@ -220,7 +219,6 @@
     <form id="financeEditForm" class="dialog-form">
       <div class="dialog-head"><h2>تعديل الحركة المالية</h2><button id="closeFinanceEdit" class="close" type="button" aria-label="إغلاق">×</button></div>
       <input id="financeEditId" type="hidden"><input id="financeEditKind" type="hidden">
-      <label>البند<input id="financeEditItem" maxlength="80" required></label>
       <label>المبلغ<input id="financeEditAmount" type="number" min="0.01" step="0.01" required></label>
       <label>التاريخ<input id="financeEditDate" type="date" lang="ar-EG" required></label>
       <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M001، F002" autocomplete="off"></label>
@@ -230,8 +228,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.48"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.49"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.48"></script>
+  <script src="app.js?v=0.8.32-dev.49"></script>
 </body>
 </html>
