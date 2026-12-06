@@ -278,7 +278,9 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.match(bridge, /TextToSpeech/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
   assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
-  assert.match(app, /nativeTts\.openInstall\(\)/);
+  assert.doesNotMatch(app, /nativeTts\.openInstall\(\)/);
+  assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
+  assert.match(app, /nativeTts\.stop\?\.\(\)/);
   assert.match(app,/const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
@@ -420,6 +422,22 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.92, pitch: 1, volume: 1 });
+});
+
+test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
+  const vm = require('node:vm');
+  const calls = [];
+  const context = { window: { MazraatiTextToSpeech: {
+    getSupportedLanguages: async () => ({ languages: [] }),
+    speak: async options => { calls.push(options); }
+  } }, console, setTimeout, clearTimeout };
+  vm.createContext(context);
+  const start = app.indexOf("let lastVoiceAnswer='';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
+  await context.speak('أهلاً بك');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].lang, 'ar-SA');
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
