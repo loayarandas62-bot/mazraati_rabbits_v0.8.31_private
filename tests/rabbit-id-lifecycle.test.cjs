@@ -111,3 +111,24 @@ test('global serial number includes all rabbit prefixes and archived records', (
   assert.equal(context.api.nextSequentialId('M'),'M042');
   assert.equal(context.api.nextKitId(),'B42');
 });
+
+
+test('new male and female IDs and the last-used display omit leading zeroes',()=>{
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('\\nfunction render()',start);
+ const context={db:{rabbits:[{id:'M5'},{id:'F8'},{id:'B9'}]}};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.api={nextSequentialId,nextKitId,latestAssignedRabbitId};',context);
+ assert.equal(context.api.nextSequentialId('M'),'M10');
+ assert.equal(context.api.nextSequentialId('F'),'F10');
+ assert.equal(context.api.nextKitId(),'B10');
+ assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B9');
+});
+
+test('offspring gender assignment keeps mother and father links while changing B ID to M or F',()=>{
+ const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\\nconst normalizeRabbitLookup',start);
+ const context={db:{rabbits:[{id:'F5',sex:'أنثى'},{id:'M4',sex:'ذكر'},{id:'B1',sex:'غير محدد',parentIds:{mother:'F5',father:'M4'}}],matings:[],litters:[],sales:[],expenses:[]}};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
+ context.db.rabbits[2].previousIds=['B1'];context.replace('B1','M6');context.db.rabbits[2].id='M6';context.db.rabbits[2].sex='ذكر';
+ assert.equal(context.db.rabbits[2].parentIds.mother,'F5');
+ assert.equal(context.db.rabbits[2].parentIds.father,'M4');
+ assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
+});
