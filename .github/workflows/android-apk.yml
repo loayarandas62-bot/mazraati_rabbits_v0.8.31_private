@@ -54,7 +54,7 @@ jobs:
           test -s index.html
           test -s capacitor.config.json
           test -s signing/mazraati-debug.keystore
-          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev49'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev47'
 
       - name: Install, synchronize, and run project tests
         run: |
@@ -88,7 +88,7 @@ jobs:
           set -euo pipefail
           npx cap add android
           npx cap sync android
-          grep -q 'applicationId "com.mazraati.rabbits.dev49"' android/app/build.gradle
+          grep -q 'applicationId "com.mazraati.rabbits.dev47"' android/app/build.gradle
 
       - name: Configure persistent Android signing key
         run: |
