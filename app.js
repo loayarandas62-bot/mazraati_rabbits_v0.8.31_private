@@ -13,7 +13,7 @@ function showRuntimeError(message){let box=document.getElementById('runtimeError
 window.addEventListener('error',event=>showRuntimeError(event.message||event.error?.message));
 window.addEventListener('unhandledrejection',event=>showRuntimeError(event.reason?.message||event.reason));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const normalizeDateInput=value=>{let raw=String(value??'').trim().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660));if(/^\d{4}-\d{1,2}-\d{1,2}T/.test(raw))raw=raw.slice(0,10);raw=raw.replace(/[.\s]/g,'/');if(/^\d{8}$/.test(raw))raw=raw.slice(0,2)+'/'+raw.slice(2,4)+'/'+raw.slice(4);let y,m,d;if(/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(raw)){[y,m,d]=raw.split(/[-/]/).map(Number)}else{const parts=raw.split('/');if(parts.length!==3||!parts.every(x=>/^\d{1,4}$/.test(x)))return raw;[d,m,y]=parts.map(Number);if(y<100)y+=y>=50?1900:2000}const date=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');return validDate(date)?date:raw};
+const normalizeDateInput=value=>{let raw=String(value??'').trim().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660));let y,m,d;const iso=raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[Tt\s].*)?$/);if(iso){[,y,m,d]=iso.map((x,i)=>i===0?x:Number(x));}else{raw=raw.replace(/[.\s]/g,'/');if(/^\d{8}$/.test(raw))raw=raw.slice(0,2)+'/'+raw.slice(2,4)+'/'+raw.slice(4);const parts=raw.split('/');if(parts.length!==3||!parts.every(x=>/^\d{1,4}$/.test(x)))return raw;[d,m,y]=parts.map(Number);if(y<100)y+=y>=50?1900:2000}const date=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');return validDate(date)?date:raw};
 const validDate=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const [y,m,d]=date.split('-').map(Number),v=new Date(Date.UTC(y,m-1,d));return v.getUTCFullYear()===y&&v.getUTCMonth()===m-1&&v.getUTCDate()===d};
 const validFinanceDate=value=>{const date=normalizeDateInput(value);return validDate(date)&&date<=today()};
 function financeTotals(sales=[],expenses=[],from='',to=''){
@@ -24,6 +24,11 @@ function financeTotals(sales=[],expenses=[],from='',to=''){
  const cents=rows=>rows.reduce((sum,record)=>sum+Math.round((Number(record.amount)+Number.EPSILON)*100),0);
  const salesCents=cents(saleRows),expenseCents=cents(expenseRows);
  return {sales:salesCents/100,expenses:expenseCents/100,net:(salesCents-expenseCents)/100,salesCount:saleRows.length,expenseCount:expenseRows.length};
+}
+function financeAudit(sales=[],expenses=[],from='',to=''){
+ const currentDay=today(),excluded=[];
+ const inspect=(records,label)=>{const rows=Array.isArray(records)?records:[],stats={total:rows.length,included:0,invalidDate:0,invalidAmount:0,future:0,outside:0};for(const record of rows){const date=normalizeDateInput(record?.date),amount=Number(record?.amount);let reason='';if(!validDate(date)){stats.invalidDate++;reason='تاريخ غير مفهوم'}else if(!Number.isFinite(amount)||amount<=0){stats.invalidAmount++;reason='مبلغ غير صالح'}else if(date>currentDay){stats.future++;reason='تاريخ بعد اليوم'}else if((from&&date<from)||(to&&date>to)){stats.outside++;reason='خارج الفترة'}else stats.included++;if(reason&&excluded.length<8)excluded.push(`${label}: ${String(record?.item||record?.id||'حركة بلا اسم')} · التاريخ ${String(record?.date??'—')} · المبلغ ${String(record?.amount??'—')} · ${reason}`)}return stats};
+ return {sales:inspect(sales,'مبيعات'),expenses:inspect(expenses,'مصاريف'),excluded,legacySaleRows:(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind==='sale').length};
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
@@ -272,6 +277,9 @@ function renderFinance(){
  if(!$('financeTo').value)setDateFieldValue($('financeTo'),today());
  const from=normalizeDateInput($('financeFrom').value),to=normalizeDateInput($('financeTo').value),valid=validDate(from)&&validDate(to)&&from<=to;
  const all=financeTotals(db.sales,db.expenses),period=valid?financeTotals(db.sales,db.expenses,from,to):{sales:0,expenses:0,net:0};
+ const audit=financeAudit(db.sales,db.expenses,valid?from:'',valid?to:'');
+ const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · مستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
+ $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` تنبيه: ${audit.legacySaleRows} حركة بيع موجودة داخل قائمة المصاريف ولم تُحتسب كمبيعات.`:''}${audit.excluded.length?'\nأمثلة على الحركات المستبعدة:\n'+audit.excluded.join('\n'):''}`;
  $('allNetTotal').textContent=all.net.toFixed(2);
  $('incomeTotal').textContent=period.sales.toFixed(2);$('expenseTotal').textContent=period.expenses.toFixed(2);$('netTotal').textContent=valid?period.net.toFixed(2):'تحقق من الفترة';
  const money=value=>{const n=Number(value);return Number.isFinite(n)?Math.round((n+Number.EPSILON)*100)/100:0};
