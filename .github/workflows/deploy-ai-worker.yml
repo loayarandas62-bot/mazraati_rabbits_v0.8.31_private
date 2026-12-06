@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/dev40-home-ai-routing
+      - feature/vet-advisor-dec06
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
