@@ -279,7 +279,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
   assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.match(app, /nativeTts\.openInstall\(\)/);
-  assert.match(app, /if\(!endpoint\)endpoint='https:\\/\\/mazraati-gemini-ai\\.loayarandas\\.workers\\.dev\\/api\\/voice'/);
+  assert.ok(app.includes("if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas.workers.dev/api/voice'"));
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
 
