@@ -1,0 +1,141 @@
+name: Verify Mazraati Rabbits dev62 UI and stable APK
+
+on:
+  pull_request:
+    branches: [fix/loay-dev61-palestinian-icon]
+    paths:
+      - '.github/workflows/dev62-ui-verify.yml'
+      - 'index.html'
+      - 'styles.css'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.js'
+      - 'voice-bridge.mjs'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'android-resources/**'
+      - 'capacitor.config.json'
+      - 'signing/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install, build voice bridge, sync web, and run tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.62'
+          npm run build:voice
+          npm run sync:web
+          npm run check
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const css = fs.readFileSync('www/styles.css', 'utf8');
+          const tabs = ['home','rabbits','breeding','alerts','archive','finance','weights','stats','backups','settings'];
+          if (!html.includes('0.8.32-dev.62')) throw new Error('dev62 HTML version missing');
+          for (const tab of tabs) {
+            if (!css.includes('data-tab="' + tab + '"')) throw new Error('Missing tab icon rule: ' + tab);
+            if (!html.includes('data-tab="' + tab + '"')) throw new Error('Missing navigation tab: ' + tab);
+          }
+          for (const id of ['voiceBtn','speakerBtn','backupBtn','homeQuickBtn','settingsQuickBtn']) {
+            if (!html.includes('id="' + id + '"')) throw new Error('Missing top-bar control: ' + id);
+          }
+          console.log('Verified dev62 version, all ten tab icon rules, and top-bar controls.');
+          NODE
+
+      - name: Add and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+
+      - name: Configure persistent signing and dev62 version
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          marker = 'android {'
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit('Android Gradle android block not found')
+          s = s.replace(marker, config, 1)
+          s, a = re.subn(r'versionCode\\s+\\d+', 'versionCode 58', s, count=1)
+          s, b = re.subn(r'versionName\\s+"[^"]+"', 'versionName "0.8.32-dev.62"', s, count=1)
+          if a != 1 or b != 1:
+              raise SystemExit('Could not set Android versionCode/versionName')
+          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.v2"', s):
+              raise SystemExit('Unexpected Android applicationId')
+          p.write_text(s)
+          PY
+
+      - name: Build and verify APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          mkdir -p /tmp/dev62-apk
+          unzip -q "$APK" -d /tmp/dev62-apk
+          BASE=/tmp/dev62-apk/assets/public
+          grep -q '0.8.32-dev.62' "$BASE/index.html"
+          grep -q 'data-tab="home"' "$BASE/styles.css"
+          grep -q 'data-tab="settings"' "$BASE/styles.css"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          test -s "$BASE/icons/loay-palestine-rabbit.svg"
+          keytool -printcert -jarfile "$APK" > /tmp/dev62-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/dev62-cert.txt
+
+      - name: Upload stable-signed dev62 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.32-dev.62-stable-signed-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
