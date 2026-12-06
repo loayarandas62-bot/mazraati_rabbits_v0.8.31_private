@@ -795,7 +795,13 @@ async function handleVoiceButton(event){event?.preventDefault?.();const button=$
   const available=await native.available();if(!available?.available){alert('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');return}
   let permission=await native.checkPermissions();if(permission?.speechRecognition!=='granted')permission=await native.requestPermissions();if(permission?.speechRecognition!=='granted'){alert('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');return}
   const speechLanguage=await preferredArabicSpeechLanguage(native);
-  label.textContent='أسمعك الآن…';const result=await native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false});
+  label.textContent='أسمعك الآن…';let timer;let result;
+  try{
+   result=await Promise.race([native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})]);
+  }catch(error){
+   if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{await native.stop()}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
+   throw error;
+  }finally{if(timer)clearTimeout(timer)}
   const matches=Array.isArray(result?.matches)?result.matches:[];const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
   acceptVoiceTranscript(transcript);return;
  }
