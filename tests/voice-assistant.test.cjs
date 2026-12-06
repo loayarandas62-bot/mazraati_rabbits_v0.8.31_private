@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v94-dev49`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v95-dev50`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -75,9 +75,17 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.49'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.50'));
 });
 
+
+test('native microphone start has a bounded wait and stops a stuck session for retry', () => {
+  assert.match(app, /Promise\.race\(\[native\.start\(/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
+  assert.match(app, /await native\.stop\(\)/);
+  assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
+});
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
