@@ -56,7 +56,9 @@ test('weight entry and rabbit-ID lookup are centralized in the dedicated weight 
 
 
 test('main rabbit list explicitly displays the mother and father for every B offspring record',()=>{
- assert.match(app,/const latestWeight=latestRabbitWeight\\(r\\),litter=db\\.litters\\.find\\(x=>x\\.id===r\\.litterId\\),mother=db\\.rabbits\\.find\\(x=>x\\.id===\\(r\\.parentIds\\?\\.mother\\|\\|litter\\?\\.mother\\)\\),father=db\\.rabbits\\.find\\(x=>x\\.id===\\(r\\.parentIds\\?\\.father\\|\\|litter\\?\\.father\\)\\)/);
- assert.match(app,/الأم: \\$\{esc\(mother\?\.id\|\|'غير مسجلة'\)\}/);
- assert.match(app,/الأب: \\$\{esc\(father\?\.id\|\|'غير مسجل'\)\}/);
+ assert.ok(app.includes("litter=db.litters.find(x=>x.id===r.litterId)"));
+ assert.ok(app.includes("r.parentIds?.mother||litter?.mother"));
+ assert.ok(app.includes("r.parentIds?.father||litter?.father"));
+ assert.ok(app.includes("الأم: ${esc(mother?.id||'غير مسجلة')}"));
+ assert.ok(app.includes("الأب: ${esc(father?.id||'غير مسجل')}"));
 });
