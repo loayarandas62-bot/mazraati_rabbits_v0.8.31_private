@@ -78,7 +78,7 @@ test('sequential identifiers never reuse current or historical IDs, including ar
   ]};
   const api=new Function('db',helpers+';return {nextSequentialId,nextKitId,idWasUsed};')(db);
   assert.equal(api.nextSequentialId('M'),'M4');
-  assert.equal(api.nextSequentialId('F'),'F004');
+  assert.equal(api.nextSequentialId('F'),'F4');
   assert.equal(api.nextKitId(),'B4');
   assert.equal(api.idWasUsed('f001'),true);
 });
