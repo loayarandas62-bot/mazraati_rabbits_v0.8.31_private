@@ -1,4 +1,4 @@
-name: Verify Mazraati Rabbits dev62 build
+name: Verify Mazraati Rabbits dev63 build
 
 on:
   pull_request:
@@ -29,7 +29,7 @@ jobs:
           npm run build:voice
           npm run sync:web
           npm run check
-          node -e "const p=require('./package.json'); if(p.version!=='0.8.32-dev.62') process.exit(1)"
+          node -e "const p=require('./package.json'); if(p.version!=='0.8.32-dev.63') process.exit(1)"
       - name: Build Android debug APK for validation only
         run: |
           npx cap add android
@@ -45,7 +45,7 @@ jobs:
           test -s app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: dev62-debug-apk-validation-only
+          name: dev63-debug-apk-validation-only
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
