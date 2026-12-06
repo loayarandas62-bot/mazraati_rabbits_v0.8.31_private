@@ -559,9 +559,12 @@ function installPanelCloseButtons(){document.querySelectorAll('main .panel').for
 installPanelCloseButtons();
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
 $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
+const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
 const aiEndpointInput=$('aiEndpointInput');
-try{aiEndpointInput.value=localStorage.getItem('mazraatiAiEndpoint')||'';if(aiEndpointInput.value)$('aiEndpointStatus').textContent='يوجد رابط محفوظ على هذا الجهاز.'}catch{}
-$('saveAiEndpointBtn').onclick=()=>{const raw=String(aiEndpointInput.value||'').trim();if(!raw){try{localStorage.removeItem('mazraatiAiEndpoint')}catch{}$('aiEndpointStatus').textContent='تم مسح الرابط المحفوظ.';return}try{const url=new URL(raw);if(url.protocol!=='https:')throw Error('https');if(!/\/api\/voice\/?$/.test(url.pathname))url.pathname=url.pathname.replace(/\/+$/,'')+'/api/voice';url.hash='';localStorage.setItem('mazraatiAiEndpoint',url.toString().replace(/\/$/,''));aiEndpointInput.value=url.toString().replace(/\/$/,'');$('aiEndpointStatus').textContent='تم حفظ رابط خدمة المساعد على هذا الجهاز.'}catch{$('aiEndpointStatus').textContent='الرابط غير صحيح؛ استخدم رابط HTTPS صالحاً.'}};
+aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
+try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
+$('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
+$('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
 let lastVoiceAnswer='';
 async function speakVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;
@@ -704,20 +707,16 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  try {
-  let endpoint=String(window.MAZRAATI_AI_ENDPOINT||'').trim();
-  if(!endpoint){try{endpoint=String(localStorage.getItem('mazraatiAiEndpoint')||'').trim()}catch{}}
-  const nativeApp=Boolean(window.Capacitor?.isNativePlatform?.());
-  if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
-  if(nativeApp&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
+  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
-  speakVoiceAnswer(answer);
+  await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
-  speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وإعداد خدمة الذكاء الاصطناعي.');
+  await speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وخدمة المساعد.');
  }
 }
 function handleVoiceCageCommand(transcript){
