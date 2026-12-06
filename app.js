@@ -567,9 +567,9 @@ async function speakVoiceAnswer(message){lastVoiceAnswer=String(message||'');if(
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
- const trigger=/(?:^|\s)(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني|عندي)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?/;
+ const trigger=/(?:^|\s)(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?/;
  if(!trigger.test(t))return null;
- let body=t.replace(/^.*?(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني|عندي)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?\s*/,'');
+ let body=t.replace(/^.*?(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?\s*/,'');
  const sexMatch=body.match(/(?:^|\s)(ذكر|انثي)(?=\s|$)/);
  const sex=sexMatch?(sexMatch[1]==='ذكر'?'ذكر':'أنثى'):'';
  const cageMatch=body.match(/(?:(?:في|ب)\s*)?القفص\s+(?:رقم\s+)?([a-z0-9٠-٩۰-۹_-]+)/i);
@@ -693,7 +693,10 @@ async function askMazraatiAI(raw,context){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
- // Voice assistant is read-only: never create or change farm/finance records.
+ // Explicit voice commands use guarded handlers; every write requires confirmation.
+ if(handleVoiceBirthCommand(raw))return;
+ if(handleVoiceRabbitCommand(raw))return;
+ if(handleVoiceFinance(raw))return;
  if(answerVoiceFinancePeriod(t))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
