@@ -209,3 +209,15 @@ test('finance date fields use the full available width, including the selected f
  assert.match(css,/#financePanel \.ar-date-field\{width:100%;min-width:0\}/);
  assert.match(css,/#financeEditDialog label:has\(#financeEditDate\)\{width:100%;min-width:0\}/);
 });
+
+
+test('finance date normalization accepts ISO timestamps from legacy records',()=>{
+ const helper=app.match(/^const normalizeDateInput=.*;$/m)?.[0];
+ const valid=app.match(/^const validDate=.*;$/m)?.[0];
+ assert.ok(helper&&valid,'date helpers exist');
+ const sandbox={};
+ vm.createContext(sandbox);
+ vm.runInContext(valid+'\\n'+helper+';this.normalize=normalizeDateInput;',sandbox);
+ assert.equal(sandbox.normalize('2026-07-15T00:00:00.000Z'),'2026-07-15');
+ assert.equal(sandbox.normalize('2026-07-15'),'2026-07-15');
+});
