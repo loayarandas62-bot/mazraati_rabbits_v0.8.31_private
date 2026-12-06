@@ -840,10 +840,16 @@ async function handleVoiceButton(event){
  // Keep the button clickable while listening so a second tap can stop a stuck session.
  if(button.dataset.voiceListening==='true'){
   label.textContent='جاري إيقاف الاستماع…';
+  if(isNative)button.dataset.voiceCancelled='true';
   try{
    if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);
    else if(activeVoiceRecognition)activeVoiceRecognition.stop();
   }catch(error){console.warn('voice-manual-stop',error)}
+  if(isNative){
+   button.dataset.voiceListening='false';
+   button.dataset.voiceStarting='false';
+   label.textContent=original;
+  }
   return;
  }
  if(button.dataset.voiceStarting==='true')return;
@@ -866,6 +872,7 @@ async function handleVoiceButton(event){
      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
     ]);
    }catch(error){if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}throw error;}finally{if(timer)clearTimeout(timer)}
+   if(button.dataset.voiceCancelled==='true')return;
    const matches=Array.isArray(result?.matches)?result.matches:[];
    const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
    acceptVoiceTranscript(transcript);
@@ -887,11 +894,13 @@ async function handleVoiceButton(event){
   alert(message);
  }finally{
   button.dataset.voiceStarting='false';
-  if(isNative||!activeVoiceRecognition){button.dataset.voiceListening='false';label.textContent=original}
+  button.dataset.voiceListening='false';
+  button.dataset.voiceCancelled='false';
+  if(isNative||!activeVoiceRecognition)label.textContent=original;
  }
 }
 $('voiceBtn').addEventListener('click',handleVoiceButton);
-$('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAnswer||'اختبار السماعة. هل تسمع هذا الصوت الآن؟')});
+$('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void speakVoiceAnswer(lastVoiceAnswer)});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
