@@ -48,7 +48,7 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev48 source and persistent signing key
+      - name: Verify dev49 source and persistent signing key
         run: |
           set -euo pipefail
           test "$(node -p "require('./package.json').version")" = '0.8.32-dev.49'
@@ -165,7 +165,7 @@ jobs:
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev48-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev48-cert.txt
 
-      - name: Upload stable-signed dev48 APK
+      - name: Upload stable-signed dev49 APK
         uses: actions/upload-artifact@v4
         with:
           name: mazraati-rabbits-0.8.32-dev.49-stable-signed-apk

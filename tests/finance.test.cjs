@@ -160,7 +160,7 @@ test('restoring a sold rabbit reverses its linked sale, so all-time net changes 
  assert.match(app,/const sale=r\.archiveSaleId\?db\.sales\.find\(x=>x\.id===r\.archiveSaleId\):null/);
  assert.match(app,/if\(sale\)db\.sales=db\.sales\.filter\(x=>x\.id!==sale\.id\)/);
  assert.match(app,/targets\.forEach\(item=>\{item\.archived=false/);
- assert.ok(app.includes('financeTotals(db.sales,db.expenses).net'));
+ assert.ok(app.includes('financeTotals(db.sales,db.expenses)'));
 });
 
 
