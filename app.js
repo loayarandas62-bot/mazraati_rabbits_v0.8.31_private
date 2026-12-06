@@ -694,7 +694,7 @@ async function askMazraatiAI(raw,context){
  }
 }
 function handleVoiceCageCommand(transcript){
- const t=normalizeVoiceText(transcript),match=t.match(/(?:انقل|حول)\s+(?:الارنب\s+)?([a-z0-9_-]+)\s+(?:الى|لـ|ل)\s+(?:القفص\s+)?([a-z0-9_-]+)/i);
+ const t=normalizeVoiceText(transcript),match=t.match(/(?:انقل|حول)\s+(?:الارنب\s+)?([a-z0-9_-]+)\s+(?:الى|الي|لـ|ل)\s+(?:القفص\s+)?([a-z0-9_-]+)/i);
  if(!match||/(?:الارشيف|ارشيف)/.test(t))return false;
  const rabbit=findRabbitByInputId(match[1]),next=match[2].toUpperCase();
  if(!rabbit||rabbit.archived){speakVoiceAnswer('لم أجد أرنباً نشطاً مطابقاً للرقم؛ لم أنقل أي سجل.');return true;}
