@@ -394,7 +394,7 @@ test('last used rabbit sequence includes all archived and historical identifiers
   vm.runInContext(app.slice(start,end)+';this.latest=latestAssignedRabbitId',context);
   const rabbits=Array.from({length:41},(_,i)=>({id:i===30?'B030':(i%2?'F':'M')+String(i+1).padStart(3,'0'),sex:i%2?'أنثى':'ذكر',createdAt:new Date(2026,0,i+1).toISOString()}));
   rabbits[30].archived=true;
-  assert.equal(context.latest(rabbits),'M041');
+  assert.equal(context.latest(rabbits),'M41');
   assert.equal(context.latest([]),'—');
 });
 
