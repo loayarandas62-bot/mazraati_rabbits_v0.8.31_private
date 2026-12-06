@@ -3,10 +3,12 @@ name: Build and verify Mazraati Rabbits dev48 Android APK (stable signing)
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev48-install-signature-side-by-side, fix/weight-date-field-width, fix/dev48-purchases-female-birth-history-weight-date]
+    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev48-install-signature-side-by-side, fix/weight-date-field-width, fix/dev48-purchases-female-birth-history-weight-date, feature/vet-advisor-dec06]
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app.js'
+      - 'api/voice.js'
+      - 'cloudflare-worker.mjs'
       - 'index.html'
       - 'package.json'
       - 'sw.js'
