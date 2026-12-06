@@ -99,3 +99,9 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 
 /* dev.48: widen only the weight field while keeping the date field unchanged */
 #farmWeightValue{box-sizing:border-box;width:calc(100% + 12px);margin-inline-start:-12px}
+
+/* dev49: widen only the weight-date field on narrow phones. */
+#weightsPanel .two-cols label:has(#farmWeightDate){grid-column:1 / -1}
+#weightsPanel #farmWeightDate{min-width:0;width:100%;text-align:right}
+#weightsPanel .ar-date-field{width:100%;min-width:0}
+#weightsPanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}
