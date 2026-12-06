@@ -463,7 +463,7 @@ test('persistent home button is visible in the top bar and returns from any sect
 test('unknown voice questions are routed to the configured Gemini assistant', () => {
   assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
   assert.match(app, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
-  assert.match(app, /GEMINI_API_ENDPOINT|MAZRAATI_AI_ENDPOINT/);
+  assert.match(app, /MAZRAATI_APPROVED_AI_ENDPOINT/);
 });
 
 
