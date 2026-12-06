@@ -563,7 +563,35 @@ const aiEndpointInput=$('aiEndpointInput');
 try{aiEndpointInput.value=localStorage.getItem('mazraatiAiEndpoint')||'';if(aiEndpointInput.value)$('aiEndpointStatus').textContent='يوجد رابط محفوظ على هذا الجهاز.'}catch{}
 $('saveAiEndpointBtn').onclick=()=>{const raw=String(aiEndpointInput.value||'').trim();if(!raw){try{localStorage.removeItem('mazraatiAiEndpoint')}catch{}$('aiEndpointStatus').textContent='تم مسح الرابط المحفوظ.';return}try{const url=new URL(raw);if(url.protocol!=='https:')throw Error('https');if(!/\/api\/voice\/?$/.test(url.pathname))url.pathname=url.pathname.replace(/\/+$/,'')+'/api/voice';url.hash='';localStorage.setItem('mazraatiAiEndpoint',url.toString().replace(/\/$/,''));aiEndpointInput.value=url.toString().replace(/\/$/,'');$('aiEndpointStatus').textContent='تم حفظ رابط خدمة المساعد على هذا الجهاز.'}catch{$('aiEndpointStatus').textContent='الرابط غير صحيح؛ استخدم رابط HTTPS صالحاً.'}};
 let lastVoiceAnswer='';
-async function speakVoiceAnswer(message){lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;const nativeTts=window.MazraatiTextToSpeech;if(nativeTts?.speak){try{await nativeTts.speak({text:lastVoiceAnswer,lang:'ar-SA',rate:0.92,pitch:1,volume:1});return}catch(error){console.warn('native-voice-output-failed',error)}}if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;utterance.onerror=()=>alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.');speechSynthesis.speak(utterance)}catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}}
+async function speakVoiceAnswer(message){
+ lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;
+ const nativeTts=window.MazraatiTextToSpeech;
+ if(nativeTts?.speak){
+  try{
+   let language='ar-SA';
+   if(typeof nativeTts.getSupportedLanguages==='function'){
+    const result=await nativeTts.getSupportedLanguages();
+    const languages=Array.isArray(result?.languages)?result.languages:[];
+    language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'';
+    if(!language){
+     if(typeof nativeTts.openInstall==='function')await nativeTts.openInstall();
+     alert('صوت اللغة العربية غير مثبت على الهاتف. إذا ظهرت شاشة تثبيت بيانات النطق، نزّل العربية ثم ارجع إلى المزرعة واضغط السماعة.');
+     return;
+    }
+   }
+   await nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1});
+   return;
+  }catch(error){console.warn('native-voice-output-failed',error)}
+ }
+ if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}
+ try{
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;
+  const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;
+  utterance.onerror=()=>alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.');
+  speechSynthesis.speak(utterance);
+ }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
+}
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
@@ -679,7 +707,7 @@ async function askMazraatiAI(raw,context){
   let endpoint=String(window.MAZRAATI_AI_ENDPOINT||'').trim();
   if(!endpoint){try{endpoint=String(localStorage.getItem('mazraatiAiEndpoint')||'').trim()}catch{}}
   const nativeApp=Boolean(window.Capacitor?.isNativePlatform?.());
-  if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
+  if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas.workers.dev/api/voice';
   if(nativeApp&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
@@ -816,7 +844,7 @@ async function handleVoiceButton(event){event?.preventDefault?.();const button=$
  finally{button.disabled=false;if(!activeVoiceRecognition)label.textContent=original}
 }
 $('voiceBtn').addEventListener('click',handleVoiceButton);
-$('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAnswer||'المساعد الصوتي جاهز. اضغط احكي معي للتحدث.')});
+$('speakerBtn')?.addEventListener('click',()=>{void speakVoiceAnswer(lastVoiceAnswer||'اختبار السماعة. هل تسمع هذا الصوت الآن؟')});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
