@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v97-dev52`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v97-dev53`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -75,7 +75,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.52'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.53'));
 });
 
 
@@ -340,7 +340,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /window\.MAZRAATI_AI_ENDPOINT/);
   assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
-  assert.match(app, /if\(!endpoint\)endpoint='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /if\(!endpoint\)endpoint='https:\/\/mazraati-gemini-ai\.loayarandas\.workers\.dev\/api\/voice'/);
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /process\.env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
