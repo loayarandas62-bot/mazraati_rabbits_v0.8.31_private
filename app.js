@@ -799,7 +799,7 @@ async function handleVoiceButton(event){event?.preventDefault?.();const button=$
   try{
    result=await Promise.race([native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})]);
   }catch(error){
-   if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{await native.stop()}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
+   if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
    throw error;
   }finally{if(timer)clearTimeout(timer)}
   const matches=Array.isArray(result?.matches)?result.matches:[];const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
@@ -813,7 +813,7 @@ async function handleVoiceButton(event){event?.preventDefault?.();const button=$
  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح. جرّب الاتصال أو استخدم نسخة أندرويد الأصلية.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون مجدداً وتحدث بعد سماع عبارة «أسمعك الآن».');else if(e.error!=='aborted')alert(`تعذر تشغيل التعرف الصوتي (${e.error||'خطأ غير معروف'}).`) };
  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة وتحدث بوضوح.');label.textContent=original};
  try{rec.start()}catch(error){activeVoiceRecognition=null;throw error}
- }catch(error){console.error('voice-input',error);alert('تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.');}
+ }catch(error){console.error('voice-input',error);if(error?.message==='VOICE_RECOGNITION_TIMEOUT')alert('انتهت مهلة الاستماع بعد 25 ثانية. أعد الضغط على الميكروفون وحاول مجدداً.');else alert('تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.');}
  finally{button.disabled=false;if(!activeVoiceRecognition)label.textContent=original}
 }
 $('voiceBtn').addEventListener('click',handleVoiceButton);
