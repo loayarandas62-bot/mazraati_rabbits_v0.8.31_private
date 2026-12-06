@@ -680,7 +680,7 @@ async function askMazraatiAI(raw,context){
   if(!endpoint){try{endpoint=String(localStorage.getItem('mazraatiAiEndpoint')||'').trim()}catch{}}
   const nativeApp=Boolean(window.Capacitor?.isNativePlatform?.());
   if(!endpoint&&nativeApp){activateTab('settings');speakVoiceAnswer('افتح الإعدادات وأدخل رابط خدمة المساعد بعد نشرها. لا تضع مفتاح Gemini في التطبيق.');return}
-  if(!endpoint)endpoint='/api/voice';
+  if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
   if(nativeApp&&!/^https:\/\//i.test(endpoint))throw new Error('رابط خدمة المساعد الذكي يجب أن يبدأ بـ https://');
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
   const payload=await response.json().catch(()=>({}));
