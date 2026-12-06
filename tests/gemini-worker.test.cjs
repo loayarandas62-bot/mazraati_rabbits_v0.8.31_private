@@ -62,6 +62,10 @@ test('voice endpoint sends the prompt to Gemini and returns only its text answer
   assert.equal(upstreamBody.model, 'gemini-3.8-flash');
   assert.match(upstreamBody.input, /كم عدد الإناث/);
   assert.equal(upstreamBody.store, false);
+  assert.match(upstreamBody.system_instruction, /طبيبي البيطري/);
+  assert.match(upstreamBody.system_instruction, /لا تصف دواءً أو جرعة/);
+  assert.match(upstreamBody.system_instruction, /توقف الأرنب عن الأكل/);
+  assert.match(upstreamBody.system_instruction, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
 });
 
 test('voice endpoint rejects oversized payloads and disallowed methods', async () => {
