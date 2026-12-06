@@ -510,4 +510,8 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   assert.equal(rabbit.cage,'C009');
   assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C001',to:'C009',date:'2026-12-06'}]);
   assert.match(answers.at(-1),/تم نقل/);
+  context.handle('حط الأرنب F006 على القفص C010');
+  assert.equal(rabbit.cage,'C010');
+  assert.equal(rabbit.cageHistory.length,2);
+  assert.equal(rabbit.cageHistory[1].to,'C010');
 });
