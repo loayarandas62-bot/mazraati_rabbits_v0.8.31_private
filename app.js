@@ -693,6 +693,17 @@ async function askMazraatiAI(raw,context){
   speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وإعداد خدمة الذكاء الاصطناعي.');
  }
 }
+function handleVoiceCageCommand(transcript){
+ const t=normalizeVoiceText(transcript),match=t.match(/(?:انقل|حول)\s+(?:الارنب\s+)?([a-z0-9_-]+)\s+(?:الى|لـ|ل)\s+(?:القفص\s+)?([a-z0-9_-]+)/i);
+ if(!match||/(?:الارشيف|ارشيف)/.test(t))return false;
+ const rabbit=findRabbitByInputId(match[1]),next=match[2].toUpperCase();
+ if(!rabbit||rabbit.archived){speakVoiceAnswer('لم أجد أرنباً نشطاً مطابقاً للرقم؛ لم أنقل أي سجل.');return true;}
+ if(String(rabbit.cage||'').toUpperCase()===next){speakVoiceAnswer('الأرنب موجود بالفعل في القفص '+next+'.');return true;}
+ if(!confirm('تأكيد نقل '+rabbit.id+' من القفص '+(rabbit.cage||'غير محدد')+' إلى القفص '+next+'؟')){speakVoiceAnswer('ألغيت النقل ولم أغيّر شيئاً.');return true;}
+ rabbit.cageHistory ||= [];rabbit.cageHistory.push({from:rabbit.cage||'',to:next,date:today()});rabbit.cage=next;
+ if(save())speakVoiceAnswer('تم نقل '+rabbit.id+' إلى القفص '+next+' وحفظ سجل النقل.');
+ return true;
+}
 function handleVoiceArchiveCommand(transcript){
  const t=normalizeVoiceText(transcript),archiveMatch=t.match(/(?:ارشف|انقل(?:ه)?\s+للارشيف|حول(?:ه)?\s+للارشيف)\s+(?:الارنب\s+)?([a-z0-9_-]+)/i),restoreMatch=t.match(/(?:استعد|استرجع|رجع(?:ه)?\s+لل(?:قطيع|مزرعه)|اعِد(?:ه)?\s+لل(?:قطيع|مزرعه))\s+(?:الارنب\s+)?([a-z0-9_-]+)/i);
  if(!archiveMatch&&!restoreMatch)return false;
@@ -725,6 +736,7 @@ function answerVoiceQuestion(transcript){
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(handleVoiceBirthCommand(raw))return;
  if(handleVoiceArchiveCommand(raw))return;
+ if(handleVoiceCageCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
  if(handleVoiceFinance(raw))return;
  if(answerVoiceFinancePeriod(t))return;
