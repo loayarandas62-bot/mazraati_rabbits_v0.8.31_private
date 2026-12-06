@@ -135,3 +135,36 @@ test('offspring gender assignment keeps mother and father links while changing B
  assert.match(handler,/replaceRabbitId\(r\.id,nextId\)/);
  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\]/);
 });
+
+
+test('migrate padded historical rabbit IDs and preserve every linked reference without collisions',()=>{
+ const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\\nconst normalizeRabbitLookup',start);
+ const context={db:{
+  rabbits:[
+   {id:'F004',name:'F004',parentIds:{}},
+   {id:'M002',name:'M002',parentIds:{}},
+   {id:'B003',name:'B003',parentIds:{mother:'F004',father:'M002'}},
+   {id:'F4',name:'F4',parentIds:{}}
+  ],
+  matings:[{female:'F004',male:'M002'}],
+  litters:[{mother:'F004',father:'M002'}],
+  sales:[{rabbitId:'B003',rabbitIds:['B003']}],
+  expenses:[{rabbitId:'M002',rabbitIds:['M002']}]
+ }};
+ context.idWasUsed=id=>context.db.rabbits.some(r=>[r.id,...(r.previousIds||[])].includes(id));
+ let saves=0;context.save=()=>{saves++;return true};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.migrate=migratePaddedRabbitIds;',context);
+ assert.equal(context.migrate(),true);
+ assert.deepEqual(context.db.rabbits.map(r=>r.id),['F004','M2','B3','F4']);
+ assert.deepEqual(Array.from(context.db.rabbits[1].previousIds),['M002']);
+ assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B003']);
+ assert.equal(context.db.rabbits[2].parentIds.mother,'F004');
+ assert.equal(context.db.rabbits[2].parentIds.father,'M2');
+ assert.equal(context.db.matings[0].female,'F004');
+ assert.equal(context.db.matings[0].male,'M2');
+ assert.equal(context.db.litters[0].father,'M2');
+ assert.equal(context.db.sales[0].rabbitId,'B3');
+ assert.deepEqual(Array.from(context.db.sales[0].rabbitIds),['B3']);
+ assert.equal(context.db.expenses[0].rabbitId,'M2');
+ assert.equal(saves,1);
+});
