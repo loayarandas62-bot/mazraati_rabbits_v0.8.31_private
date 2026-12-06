@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev55-stable-apk-${{ github.ref }}
+  group: mazraati-dev59-financefix-dec06-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
