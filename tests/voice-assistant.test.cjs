@@ -449,7 +449,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
     window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } }, speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance },
     speechSynthesis: synthesis,
     SpeechSynthesisUtterance: Utterance,
-    console,
+    console, setTimeout, clearTimeout,
     alert: message => { throw new Error(message); }
   };
   vm.createContext(context);
