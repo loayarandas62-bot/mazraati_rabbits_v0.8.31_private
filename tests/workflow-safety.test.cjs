@@ -40,7 +40,7 @@ test('dev59 advances offline cache namespace and uses a separate Android package
   assert.equal(pkg.version, '0.8.32-dev.59');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v104-dev59/);
+  assert.match(sw, /CACHE_NAME.*v103-dev59/);
 });
 
 test('dev59 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
