@@ -72,16 +72,6 @@ jobs:
       - name: Verify Worker health
         if: steps.deploy.outputs.worker_url != ''
         run: curl --fail --silent --show-error "${{ steps.deploy.outputs.worker_url }}/health"
-      - name: Diagnose Gemini provider directly (without exposing credentials)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
-        run: |
-          set -euo pipefail
-          printf '%s' '{"contents":[{"parts":[{"text":"Reply with one short Arabic greeting."}]}],"generationConfig":{"maxOutputTokens":32}}' > request.json
-          STATUS="$(curl --max-time 25 --silent --show-error -o provider.json -w '%{http_code}' -X POST "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" -H "x-goog-api-key: ${GEMINI_API_KEY}" -H 'Content-Type: application/json' --data-binary @request.json || true)"
-          echo "Gemini direct provider HTTP status: ${STATUS:-network-timeout}"
-          node -e "const fs=require('fs');let r={};try{r=JSON.parse(fs.readFileSync('provider.json','utf8'))}catch{};if(r.error)console.log('Provider error code:',r.error.code||'unknown','status:',r.error.status||'unknown','message:',String(r.error.message||'').slice(0,240));else if(r.candidates?.length)console.log('Direct provider returned generated content.');else console.log('Provider returned no candidate content.')"
       - name: Smoke-test Gemini voice response
         if: steps.deploy.outputs.worker_url != ''
         timeout-minutes: 3
