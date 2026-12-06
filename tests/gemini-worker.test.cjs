@@ -80,14 +80,14 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'capacitor://localhost' },
     body: JSON.stringify({ message: 'كم عدد الإناث؟', context: { totals: { female: 3 } } })
-  }), { GEMINI_API_KEY: 'test-key', GEMINI_MODEL: 'gemini-3.8-flash' });
+  }), { GEMINI_API_KEY: 'test-key', GEMINI_MODEL: 'gemini-3.5-flash-lite' });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
   assert.deepEqual(await response.json(), { answer: 'عدد الإناث ثلاث.' });
-  assert.equal(upstreamUrl, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
+  assert.equal(upstreamUrl, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
   assert.match(upstreamBody.contents[0].parts[0].text, /كم عدد الإناث/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
-  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 512);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 256);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /طبيبي البيطري/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /توقف الأرنب عن الأكل/);
