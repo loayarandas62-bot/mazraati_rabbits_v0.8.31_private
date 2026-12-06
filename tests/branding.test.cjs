@@ -1,0 +1,30 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+const sw = fs.readFileSync('sw.js', 'utf8');
+const pkg = require('../package.json');
+
+test('dev61 uses the Palestinian rabbit identity consistently', () => {
+  assert.equal(pkg.version, '0.8.32-dev.61');
+  assert.match(html, /0\.8\.32-dev\.61/);
+  assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
+  assert.equal(manifest.theme_color, '#176b55');
+  assert.equal(manifest.background_color, '#172a22');
+  assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
+  assert.match(sw, /v105-dev61/);
+  assert.match(sw, /loay-palestine-rabbit\.svg/);
+});
+
+test('Android adaptive launcher icon resources are present and reference the app artwork', () => {
+  const foreground = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
+  const adaptive = fs.readFileSync('android-resources/mipmap-anydpi-v26/ic_launcher.xml', 'utf8');
+  const colors = fs.readFileSync('android-resources/values/mazraati_launcher_colors.xml', 'utf8');
+  assert.match(foreground, /#D82935/i);
+  assert.match(foreground, /#16834B/i);
+  assert.match(foreground, /#F4C95D/i);
+  assert.match(adaptive, /mazraati_launcher_foreground/);
+  assert.match(colors, /#172A22/i);
+});
