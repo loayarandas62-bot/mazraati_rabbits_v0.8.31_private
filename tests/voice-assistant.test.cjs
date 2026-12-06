@@ -343,7 +343,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /window\.MAZRAATI_AI_ENDPOINT/);
   assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
-  assert.match(app, /if\(!endpoint\)endpoint='https:\/\/mazraati-gemini-ai\.loayarandas\.workers\.dev\/api\/voice'/);
+  assert.match(app, /if\(!endpoint\)endpoint='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /process\.env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
