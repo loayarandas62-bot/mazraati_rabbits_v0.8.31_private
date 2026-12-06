@@ -27,10 +27,10 @@ test('voice update advances offline cache version', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v93-dev48`/);
 });
 
-test('voice finance parser and confirmation handler remain available without automatic command execution', () => {
+test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
-  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(t\)/);
+  assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
   assert.match(app, /if\(!confirm\(question\)\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
@@ -89,13 +89,13 @@ test('voice recognition uses an Arabic locale and confirms transcript before exe
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
 
-test('voice rabbit parser and confirmation handler remain available without automatic command execution', () => {
+test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /function handleVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
   assert.match(app, /هذا الاسم مسجل بالفعل/);
   assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),name,sex,status:'سليم'/);
-  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(t\)/);
+  assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(raw\)/);
   assert.match(app, /جبت|اشتريت/);
 });
 
@@ -110,6 +110,7 @@ test('spoken rabbit creation parser handles masculine and feminine Arabic phrase
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('أضف أرنب اسمه بندق ذكر في القفص C005'))), { name: 'بندق', sex: 'ذكر', cage: 'C005' });
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اضف أرنبة اسمها لوزة أنثى في القفص C010'))), { name: 'لوزة', sex: 'أنثى', cage: 'C010' });
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('أضف أرنب اسمه بندق'))), {name:'بندق',sex:'',cage:''});
+  assert.equal(context.parse('عندي أرنب مريض'), null);
 });
 
 test('spoken birth parser extracts Arabic number words, mother identifier, and kits cage', () => {
