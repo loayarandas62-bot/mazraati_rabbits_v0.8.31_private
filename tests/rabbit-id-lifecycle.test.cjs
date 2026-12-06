@@ -107,7 +107,7 @@ test('global serial number includes all rabbit prefixes and archived records', (
   const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
   const context={db:{rabbits:Array.from({length:41},(_,i)=>({id:i===40?'B30':(i%2?'M':'F')+String(i+1).padStart(3,'0'),archived:i===0}))}};
   require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId,nextSequentialId,nextKitId};',context);
-  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B041');
+  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B41');
   assert.equal(context.api.nextSequentialId('M'),'M042');
   assert.equal(context.api.nextKitId(),'B42');
 });
@@ -131,7 +131,7 @@ test('offspring gender assignment keeps mother and father links while changing B
  assert.equal(context.db.rabbits[2].parentIds.mother,'F5');
  assert.equal(context.db.rabbits[2].parentIds.father,'M4');
  assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
- const handler=app.split('\\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
+ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
  assert.match(handler,/replaceRabbitId\(r\.id,nextId\)/);
  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\]/);
 });
