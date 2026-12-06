@@ -190,3 +190,9 @@ test('purchase handler links the new rabbit to the purchase expense and saves bo
  assert.match(handler,/db\.rabbits\.push/);
  assert.match(handler,/db\.expenses\.push\(item\)/);
 });
+
+
+test('editing a purchase accepts valid sequential rabbit IDs beyond 999',()=>{
+ assert.match(app,/nextIds\.some\(id=>! \/\^\[MFB\]\\d\+\$\/\.test\(id\)/);
+ assert.doesNotMatch(app,/nextIds\.some\(id=>! \/\^\[MFB\]\\d\{1,4\}\$\/\.test\(id\)/);
+});
