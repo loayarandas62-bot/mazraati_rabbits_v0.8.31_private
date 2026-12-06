@@ -1,6 +1,8 @@
 name: Verify Mazraati Rabbits dev64 build
 
 on:
+  push:
+    branches: [ui/loay-dev63-forest-dashboard]
   pull_request:
     branches: [fix/loay-dev61-palestinian-icon]
   workflow_dispatch:
