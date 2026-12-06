@@ -8,6 +8,7 @@ on:
       - feature/vet-advisor-dec06
       - fix/loay-finance-audit-dec06
       - fix/voice-stop-timeout-dev52
+      - fix/voice-speaker-response-timeout-dev56
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
