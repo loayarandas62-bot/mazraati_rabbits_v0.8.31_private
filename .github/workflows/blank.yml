@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [dev18]
+    branches: [fix/voice-speaker-response-timeout-dev56]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
@@ -25,9 +25,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'dev18 offspring lifecycle and birth-count verification revision 6'
+        run: echo 'fix/voice-speaker-response-timeout-dev56 offspring lifecycle and birth-count verification revision 6'
 
-      - name: Check out the dev18 source
+      - name: Check out the fix/voice-speaker-response-timeout-dev56 source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.23"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.56"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           npm run check
@@ -122,12 +122,12 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.23-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.56-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
 
-# dev18 test alignment trigger
+# fix/voice-speaker-response-timeout-dev56 test alignment trigger
 
 # rerun after workflow test syntax fix
 
