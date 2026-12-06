@@ -1015,3 +1015,5 @@ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(
 
 render();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
+
+// dev56: rebuild after aligning Android workflow with this branch.
