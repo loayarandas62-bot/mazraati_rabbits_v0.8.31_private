@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.53">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.54">
   <title>مزرعة لؤي</title>
 </head>
 <body>
@@ -179,8 +179,8 @@
       <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
       <div class="form-card">
         <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
-        <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://اسم-الخدمة.workers.dev/api/voice" autocomplete="url"></label>
-        <button id="saveAiEndpointBtn" class="primary" type="button">حفظ رابط المساعد</button>
+        <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice" autocomplete="url" readonly></label>
+        <button id="saveAiEndpointBtn" class="primary" type="button">تثبيت الرابط المعتمد</button>
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
       </div>
     </section>
