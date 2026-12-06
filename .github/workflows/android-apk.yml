@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev59 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev60 finance and parent fixes (stable signing)
 
 on:
   workflow_dispatch:
