@@ -457,7 +457,7 @@ test('voice sales and rabbit purchases are blocked until linked workflows are im
   const source = app.slice(start, end);
   assert.match(source, /parsed\.kind==='sale'.*بيع الأرانب صوتياً غير مفعّل بعد/s);
   assert.match(source, /شراء الأرانب صوتياً غير مفعّل بعد/);
-  assert.doesNotMatch(source, /\(parsed\.kind==='sale'\?db\.sales:db\.expenses\)\.push/);
+  assert.match(source, /if\(parsed\.kind==='sale'\).*return true/s);
 });
 
 
