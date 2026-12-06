@@ -168,7 +168,7 @@ function replaceRabbitId(oldId,newId){if(oldId===newId)return;for(const r of db.
 function migratePaddedRabbitIds(){
  let changed=false;
  for(const r of db.rabbits.slice()){
-  const match=/^([MFB])0+([1-9]\\d*)$/i.exec(String(r.id||''));
+  const match=/^([MFB])0+([1-9][0-9]*)$/i.exec(String(r.id||''));
   if(!match)continue;
   const oldId=r.id,nextId=match[1].toUpperCase()+String(Number(match[2]));
   if(idWasUsed(nextId))continue;
