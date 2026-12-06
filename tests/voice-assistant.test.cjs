@@ -459,3 +459,38 @@ test('voice sales and rabbit purchases are blocked until linked workflows are im
   assert.match(source, /شراء الأرانب صوتياً غير مفعّل بعد/);
   assert.doesNotMatch(source, /\(parsed\.kind==='sale'\?db\.sales:db\.expenses\)\.push/);
 });
+
+
+test('voice archive requires explicit mortality reason and confirmation', () => {
+  const vm=require('node:vm'),answers=[],confirmations=[];
+  const rabbit={id:'F004',name:'F004',sex:'أنثى',status:'مريض',cage:'C002'};
+  const context={db:{rabbits:[rabbit],sales:[]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F004'?rabbit:null,today:()=> '2026-12-06',confirm:q=>(confirmations.push(q),true),save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  vm.createContext(context);
+  const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  assert.ok(start>=0&&end>start);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  assert.equal(context.handle('أرشف الأرنب F004'),true);
+  assert.equal(rabbit.archived,undefined);
+  assert.match(answers.at(-1),/حدد سبب الأرشفة/);
+  context.handle('أرشف الأرنب F004 لأنه نافق');
+  assert.equal(rabbit.archived,true);
+  assert.equal(rabbit.archiveReason,'نافق');
+  assert.equal(confirmations.length,1);
+});
+
+test('voice restore reverses an archived sale only after confirmation', () => {
+  const vm=require('node:vm'),answers=[];
+  const rabbit={id:'F005',archived:true,archiveSaleId:'S1',archiveReason:'تم بيعه',status:'تم بيعه',statusBeforeArchive:'سليم',cageBeforeArchive:'C1'};
+  const sale={id:'S1',amount:200,rabbitIds:['F005']};
+  const context={db:{rabbits:[rabbit],sales:[sale]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  vm.createContext(context);
+  const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  assert.equal(context.handle('استعد الأرنب F005'),true);
+  assert.equal(rabbit.archived,false);
+  assert.equal(rabbit.cage,'C1');
+  assert.equal(context.db.sales.length,0);
+  assert.match(answers.at(-1),/استعادة/);
+});
