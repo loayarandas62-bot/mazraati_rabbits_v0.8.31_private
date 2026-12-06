@@ -16,6 +16,13 @@ test('voice assistant answers across farm sections and can search by spoken name
   assert.match(app, /document\.querySelector\('\[data-tab="rabbits"\]'\)/);
 });
 
+test('AI voice request cannot hang forever and reports a bounded timeout', () => {
+  assert.match(app, /new AbortController\(\)/);
+  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),35000\)/);
+  assert.match(app, /تأخر رد المساعد أكثر من 35 ثانية/);
+  assert.match(app, /clearTimeout\(timeout\)/);
+});
+
 test('voice input gives microphone status and handles unavailable or failed recognition', () => {
   assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
   assert.match(app, /rec\.onerror=/);
