@@ -7,6 +7,8 @@ on:
       - fix/dev40-home-ai-routing
       - feature/vet-advisor-dec06
       - fix/loay-finance-audit-dec06
+      - fix/voice-stop-timeout-dev51
+      - ops/enable-gemini-deploy-dev51
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
