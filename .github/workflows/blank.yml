@@ -136,3 +136,5 @@ jobs:
 # rerun after correcting voice bridge test target
 
 # Build current dev23 after voice-added serial timestamp regression fix.
+
+# retry dev58 Android build after aligning version assertions in the current branch.
