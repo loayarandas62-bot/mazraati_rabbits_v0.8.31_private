@@ -817,11 +817,20 @@ function answerVoiceQuestion(transcript){
 }
 let activeVoiceRecognition=null;
 function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث ببطء ثم أعد المحاولة.');return}if(!confirm(`هذا ما سمعته:\n«${clean}»\n\nهل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك.`))return;answerVoiceQuestion(clean)}
+async function voiceCallWithTimeout(operation,milliseconds,code){
+ let timer;
+ try{
+  return await Promise.race([
+   Promise.resolve().then(operation),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(code)),milliseconds)})
+  ]);
+ }finally{if(timer)clearTimeout(timer)}
+}
 async function preferredArabicSpeechLanguage(native){
  const preferred=['ar-SA','ar-EG','ar-JO','ar-PS'];
  if(native?.getSupportedLanguages){
   try{
-   const result=await native.getSupportedLanguages();
+   const result=await voiceCallWithTimeout(()=>native.getSupportedLanguages(),5000,'VOICE_LANGUAGE_TIMEOUT');
    const languages=Array.isArray(result?.languages)?result.languages:[];
    const exact=preferred.find(code=>languages.includes(code));
    if(exact)return exact;
@@ -858,10 +867,10 @@ async function handleVoiceButton(event){
  label.textContent='جاري تشغيل الميكروفون…';
  try{
   if(isNative){
-   const available=await Promise.race([native.available(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('VOICE_AVAILABILITY_TIMEOUT')),5000))]);
+   const available=await voiceCallWithTimeout(()=>native.available(),5000,'VOICE_AVAILABILITY_TIMEOUT');
    if(!available?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');
-   let permission=await native.checkPermissions();
-   if(permission?.speechRecognition!=='granted')permission=await native.requestPermissions();
+   let permission=await voiceCallWithTimeout(()=>native.checkPermissions(),7000,'VOICE_PERMISSION_TIMEOUT');
+   if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage(native);
    label.textContent='أسمعك الآن… اضغط المايك مرة ثانية للإيقاف.';
@@ -890,7 +899,7 @@ async function handleVoiceButton(event){
   rec.start();
   return;
  }catch(error){console.error('voice-input',error);
-  const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 18 ثانية. أُعيد تشغيل الميكروفون؛ اضغط وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
+  const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 25 ثانية. أُعيد تشغيل الميكروفون؛ اضغط وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
   button.dataset.voiceStarting='false';
