@@ -71,7 +71,7 @@ export default {
           }],
           generationConfig: { maxOutputTokens: 256 }
         }),
-        signal: AbortSignal.timeout(90000)
+        signal: AbortSignal.timeout(30000)
       });
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
