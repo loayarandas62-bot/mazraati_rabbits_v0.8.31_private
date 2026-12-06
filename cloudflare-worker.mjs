@@ -55,7 +55,7 @@ export default {
     ].join(" ");
 
     try {
-      const model = String(env.GEMINI_MODEL || "gemini-3.8-flash").replace(/[^a-zA-Z0-9._-]/g, "");
+      const model = String(env.GEMINI_MODEL || "gemini-3.5-flash-lite").replace(/[^a-zA-Z0-9._-]/g, "");
       const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: {
@@ -68,7 +68,7 @@ export default {
             role: "user",
             parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم باللهجة الفلسطينية:\n${message}` }]
           }],
-          generationConfig: { maxOutputTokens: 512 }
+          generationConfig: { maxOutputTokens: 256 }
         }),
         signal: AbortSignal.timeout(90000)
       });
