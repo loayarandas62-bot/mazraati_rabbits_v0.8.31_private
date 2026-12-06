@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev61-identity-dec07-${{ github.ref }}
+  group: mazraati-dev61-identity-dec07-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
