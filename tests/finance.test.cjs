@@ -135,8 +135,8 @@ test('purchased rabbits receive the next unused automatic ID for the selected se
  assert.ok(start>=0&&end>start);
  const sandbox={db:{rabbits:[{id:'M001'},{id:'F004'},{id:'B006'},{id:'M005',previousIds:['F003']}]}};
  vm.runInNewContext(app.slice(start,end)+';this.nextSequentialId=nextSequentialId;this.nextKitId=nextKitId;',sandbox);
- assert.equal(sandbox.nextSequentialId('M'),'M007');
- assert.equal(sandbox.nextSequentialId('F'),'F007');
+ assert.equal(sandbox.nextSequentialId('M'),'M7');
+ assert.equal(sandbox.nextSequentialId('F'),'F7');
  assert.equal(sandbox.nextKitId(),'B7');
 });
 
