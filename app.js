@@ -710,10 +710,11 @@ function answerVoiceFinancePeriod(transcript){
  return true;
 }
 async function askMazraatiAI(raw,context){
+ const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),35000);
  try {
-  const response=await fetch(MAZRAATI_APPROVED_AI_ENDPOINT,{
+  const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({message:raw,context}),
