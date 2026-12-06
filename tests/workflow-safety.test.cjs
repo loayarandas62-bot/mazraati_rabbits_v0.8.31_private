@@ -37,7 +37,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev61 advances offline cache namespace and uses a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.61');
+  assert.equal(pkg.version, '0.8.32-dev.62');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v105-dev61/);
