@@ -83,7 +83,7 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v98-dev54')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v99-dev54')) throw new Error('Offline cache version is stale');
           console.log('Verified dev54 finance audit, female birth search, and weight date field width, and cache refresh.');
           NODE
 
