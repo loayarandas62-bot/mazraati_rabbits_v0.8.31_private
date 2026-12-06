@@ -84,7 +84,7 @@ jobs:
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
           if (!app.includes("const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice'")) throw new Error('Approved Gemini Worker URL is missing');
-          if (!app.includes('fetch(MAZRAATI_APPROVED_AI_ENDPOINT')) throw new Error('Voice assistant does not use the approved Worker URL');
+          if (!app.includes('const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT')) throw new Error('Voice assistant does not use the approved Worker URL');
           if (app.includes("localStorage.getItem('mazraatiAiEndpoint')")) throw new Error('Stale saved Worker URLs must not override the approved endpoint');
           if (!app.includes('VOICE_RECOGNITION_TIMEOUT')) throw new Error('Native microphone timeout recovery is missing');
           if (!app.includes('nativeTts.speak')) throw new Error('Native Arabic voice output is missing');
