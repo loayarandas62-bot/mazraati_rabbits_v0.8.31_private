@@ -485,7 +485,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
   const vm=require('node:vm'),answers=[];
   const rabbit={id:'F005',archived:true,archiveSaleId:'S1',archiveReason:'تم بيعه',status:'تم بيعه',statusBeforeArchive:'سليم',cageBeforeArchive:'C1'};
   const sale={id:'S1',amount:200,rabbitIds:['F005']};
-  const context={db:{rabbits:[rabbit],sales:[sale]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  const db={rabbits:[rabbit],sales:[sale]};const context={db,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
