@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev40-home-ai-routing
+      - fix/dev48-purchases-female-birth-history-weight-date
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
