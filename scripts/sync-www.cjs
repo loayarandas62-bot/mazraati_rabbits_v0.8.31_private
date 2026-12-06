@@ -9,8 +9,8 @@ for (const file of files) {
   if (!fs.existsSync(source)) throw new Error(`Required web asset is missing: ${file}`);
   fs.copyFileSync(source, path.join(target, file));
 }
-const demoSource = path.join(root, 'test-data', 'herd-50-demo.json');
+const iconSource = path.join(root, 'icons', 'loay-palestine-rabbit.svg');\nconst iconTarget = path.join(target, 'icons');\nfs.mkdirSync(iconTarget, { recursive: true });\nif (!fs.existsSync(iconSource)) throw new Error('Required app icon is missing: icons/loay-palestine-rabbit.svg');\nfs.copyFileSync(iconSource, path.join(iconTarget, 'loay-palestine-rabbit.svg'));\n\nconst demoSource = path.join(root, 'test-data', 'herd-50-demo.json');
 const demoTarget = path.join(target, 'test-data');
 fs.mkdirSync(demoTarget, { recursive: true });
 fs.copyFileSync(demoSource, path.join(demoTarget, 'herd-50-demo.json'));
-console.log(`Synced ${files.length} web assets and the 50-rabbit demo fixture into www/`);
+console.log(`Synced ${files.length} web assets, app icon, and the 50-rabbit demo fixture into www/`);
