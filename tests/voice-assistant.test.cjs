@@ -448,3 +448,14 @@ test('unknown voice questions are routed to the configured Gemini assistant', ()
   assert.match(app, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
   assert.match(app, /GEMINI_API_ENDPOINT|MAZRAATI_AI_ENDPOINT/);
 });
+
+
+test('voice sales and rabbit purchases are blocked until linked workflows are implemented', () => {
+  const start = app.indexOf('function handleVoiceFinance(transcript)');
+  const end = app.indexOf('function answerVoiceFinancePeriod(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const source = app.slice(start, end);
+  assert.match(source, /parsed\.kind==='sale'.*بيع الأرانب صوتياً غير مفعّل بعد/s);
+  assert.match(source, /شراء الأرانب صوتياً غير مفعّل بعد/);
+  assert.doesNotMatch(source, /\(parsed\.kind==='sale'\?db\.sales:db\.expenses\)\.push/);
+});
