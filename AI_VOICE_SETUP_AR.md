@@ -9,21 +9,22 @@
 
 ## أسرار GitHub المطلوبة
 من إعدادات المستودع: **Settings → Secrets and variables → Actions**، أضف:
-1. `CLOUDFLARE_API_TOKEN` — رمز نشر Workers.
-2. `CLOUDFLARE_ACCOUNT_ID` — معرّف حساب Cloudflare.
-3. `GEMINI_API_KEY` — مفتاح Gemini من Google AI Studio.
+1. `CLOUDFLARE_API_TOKEN` — رمز نشر Workers بصلاحية إدارة Workers.
+2. `GEMINI_API_KEY` — مفتاح Gemini من Google AI Studio.
+
+يستخرج سير النشر معرّف حساب Cloudflare تلقائياً من الرمز؛ لا يلزم إنشاء سر مستقل باسم `CLOUDFLARE_ACCOUNT_ID`.
 
 لا ترسل هذه المفاتيح في المحادثة ولا تضعها في ملفات التطبيق أو المستودع كنص عادي.
 
 ## تنبيه لتجنب تكرار مشكلة نسخ الكود
-- لا تفتح محرر GitHub ولا تنسخ أي كود يدوياً؛ ملفات Worker وسير النشر موجودة بالفعل في هذا الفرع.
+- لا تفتح محرر GitHub ولا تنسخ أي كود يدوياً؛ ملفات Worker وسير النشر موجودة بالفعل في المستودع.
 - المطلوب فقط إضافة أسماء الأسرار الثلاثة أعلاه في إعدادات Actions، ثم تشغيل سير النشر الموجود.
 - لا تضع القيم السرية في المحادثة أو داخل أي ملف بالمستودع.
 
 ## النشر
 1. افتح **Actions** في المستودع.
 2. اختر **Deploy Mazraati Gemini Voice Worker**.
-3. اختر **Run workflow** على الفرع `feature/vet-advisor-dec06`.
+3. اختر **Run workflow** على الفرع `ops/enable-gemini-deploy-dev51`.
 4. بعد نجاح النشر، افتح سجل التشغيل وخذ عنوان Worker الذي ينتهي بـ `.workers.dev`.
 
 ## ربط التطبيق واختباره
