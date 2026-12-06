@@ -24,6 +24,30 @@ const newLifecycle = [
 '                        SpeechRecognitionListener listener = new SpeechRecognitionListener();'
 ].join('\n');
 if (source.includes('MAZRAATI_REUSE_RECOGNIZER')) { source = source.replace(newLifecycle, oldLifecycle); }
+const oldStop = [
+'    public void stop(final PluginCall call) {',
+'        try {',
+'            stopListening();',
+'        } catch (Exception ex) {',
+'            call.reject(ex.getLocalizedMessage());',
+'        }',
+'    }'
+].join('\\n');
+const newStop = [
+'    public void stop(final PluginCall call) {',
+'        try {',
+'            stopListening();',
+'            // MAZRAATI_STOP_CALL_RESOLVES: the upstream Android plugin omitted call.resolve().',
+'            call.resolve();',
+'        } catch (Exception ex) {',
+'            call.reject(ex.getLocalizedMessage());',
+'        }',
+'    }'
+].join('\\n');
+if (!source.includes('MAZRAATI_STOP_CALL_RESOLVES')) {
+  if (!source.includes(oldStop)) { console.error('Expected upstream stop() block was not found; refusing an unsafe stop patch.'); process.exit(1); }
+  source = source.replace(oldStop, newStop);
+}
 const oldError = [
 '        @Override',
 '        public void onError(int error) {',
