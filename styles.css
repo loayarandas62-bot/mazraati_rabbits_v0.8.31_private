@@ -139,7 +139,7 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 
 /* dev63: polished forest dashboard, warm gold accents, and clearer mobile hierarchy. */
 :root{
-  color-scheme:dark;
+  color-scheme:light;
   --forest-950:#10251d;--forest-900:#172f24;--forest-850:#1d392b;
   --forest-800:#254635;--forest-700:#315943;--forest-500:#5d8b68;
   --mint:#a8d7b5;--gold:#f1c76b;--cream:#f5f0df;
