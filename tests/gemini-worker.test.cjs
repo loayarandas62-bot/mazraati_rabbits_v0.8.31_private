@@ -19,7 +19,11 @@ test('Gemini worker has an explicit Wrangler script name and entrypoint', () => 
   assert.match(deployment, /wrangler whoami/);
 });
 
-test('Gemini upstream call has a bounded 30-second timeout', () => {\n  assert.match(source, /AbortSignal\\.timeout\\(30000\\)/);\n});\n\ntest('health endpoint answers without requiring an API key', async () => {
+test('Gemini upstream call has a bounded 30-second timeout', () => {
+  assert.match(source, /AbortSignal\.timeout\(30000\)/);
+});
+
+test('health endpoint answers without requiring an API key', async () => {
   const response = await worker.fetch(new Request('https://worker.example/health'), {});
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, service: 'mazraati-gemini-ai' });
