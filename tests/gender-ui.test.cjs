@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary:nth-child\(2\) span\{color:#a94736\}/);
   assert.match(css, /\.summary:nth-child\(3\) span\{color:#805b0e\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v94-dev47`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v95-dev49`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -59,7 +59,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.32-dev.47'));
+  assert.ok(html.includes('styles.css?v=0.8.32-dev.49'));
 });
 
 
@@ -67,4 +67,10 @@ test('converting an unsexed kit to a female increases females and decreases the 
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+});
+
+test('weight date field spans the row without widening the date label or other inputs',()=>{
+ const css=fs.readFileSync('styles.css','utf8');
+ assert.match(css,/#weightsPanel \.two-cols label:has\(#farmWeightDate\)\{grid-column:1 \/ -1\}/);
+ assert.match(css,/#weightsPanel #farmWeightDate\{min-width:0;width:100%;text-align:right\}/);
 });
