@@ -36,6 +36,21 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
   assert.equal(invalid.status, 400);
 });
 
+test('voice endpoint reports sanitized upstream failure status', async () => {
+  const mockFetch = async () => new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 });
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'قل مرحباً' })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), {
+    error: 'Gemini provider request failed', provider_status: 503, provider_code: 'UNAVAILABLE'
+  });
+});
+
 test('voice endpoint sends the prompt to Gemini and returns only its text answer', async () => {
   let upstreamUrl = '';
   let upstreamBody = null;

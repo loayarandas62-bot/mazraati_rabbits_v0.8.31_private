@@ -71,7 +71,7 @@ export default {
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
         console.error("Gemini request failed:", upstream.status, result.error?.status || "upstream_error");
-        return reply(502, { error: "Gemini provider request failed" });
+        return reply(502, { error: "Gemini provider request failed", provider_status: upstream.status, provider_code: result.error?.status || "unknown" });
       }
       const answer = (result.steps || [])
         .filter(step => step.type === "model_output")
