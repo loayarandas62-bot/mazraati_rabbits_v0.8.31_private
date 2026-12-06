@@ -411,7 +411,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   const calls = [];
   const context = {
     window: { MazraatiTextToSpeech: { speak: async options => { calls.push(options); } } },
-    console
+    console, setTimeout, clearTimeout
   };
   vm.createContext(context);
   const start = app.indexOf("let lastVoiceAnswer='';");
