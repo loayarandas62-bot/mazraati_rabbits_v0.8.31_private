@@ -43,7 +43,7 @@ export default {
       ? body.context : {};
     const safeContext = JSON.stringify(context).slice(0, 14000);
     const systemInstruction = [
-      "أنت «طبيبي البيطري»، المستشار الذكي لشؤون الأرانب وإدارة المزرعة داخل تطبيق مزرعتي للأرانب. تحدث بالعربية الفلسطينية الطبيعية وبأسلوب هادئ واضح ومختصر.",
+      "أنت «طبيبي البيطري»، المستشار الذكي لشؤون الأرانب وإدارة المزرعة داخل تطبيق مزرعة لؤي. تحدث بالعربية الفلسطينية الطبيعية وبأسلوب هادئ واضح ومختصر.",
       "ساعد في التغذية المتوازنة، الماء، السكن والتهوية والنظافة، التزاوج والحمل والولادة ورعاية الخلفة والفطام والنمو والوقاية ومتابعة الإنتاج وإدارة المزرعة.",
       "قدّم إرشادات عملية عامة تناسب تربية الأرانب، وميّز بوضوح بين المعلومة العامة وما تؤكده بيانات المزرعة المرسلة. لا تخترع أرقاماً أو مكونات علف أو أدوية أو بيانات غير موجودة.",
       "للمشكلات الصحية: لا تدّع تشخيص المرض عن بُعد، ولا تصف دواءً أو جرعة أو حقنة أو مضاداً حيوياً. اشرح الاحتمالات بحذر، واسأل عن العلامات المهمة عند الحاجة، ووجّه إلى طبيب بيطري عند استمرار الأعراض أو غموضها.",
@@ -55,36 +55,46 @@ export default {
     ].join(" ");
 
     try {
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      const model = String(env.GEMINI_MODEL || "gemini-3.8-flash").replace(/[^a-zA-Z0-9._-]/g, "");
+      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: {
           "x-goog-api-key": env.GEMINI_API_KEY,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: env.GEMINI_MODEL || "gemini-3.8-flash",
-          system_instruction: systemInstruction,
-          input: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم باللهجة الفلسطينية:\n${message}`,
-          store: false
-        })
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{
+            role: "user",
+            parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم باللهجة الفلسطينية:\n${message}` }]
+          }],
+          generationConfig: { maxOutputTokens: 512 }
+        }),
+        signal: AbortSignal.timeout(45000)
       });
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
         console.error("Gemini request failed:", upstream.status, result.error?.status || "upstream_error");
-        return reply(502, { error: "Gemini provider request failed", provider_status: upstream.status, provider_code: result.error?.status || "unknown" });
+        return reply(502, {
+          error: "Gemini provider request failed",
+          provider_status: upstream.status,
+          provider_code: result.error?.status || "unknown"
+        });
       }
-      const answer = (result.steps || [])
-        .filter(step => step.type === "model_output")
-        .flatMap(step => step.content || [])
-        .filter(part => part.type === "text" && typeof part.text === "string")
+      const answer = (result.candidates || [])
+        .flatMap(candidate => candidate.content?.parts || [])
+        .filter(part => part.type !== "thought" && typeof part.text === "string")
         .map(part => part.text.trim())
         .filter(Boolean)
         .join("\n")
         .trim();
-      if (!answer) return reply(502, { error: "Gemini returned an empty response" });
+      if (!answer) {
+        const finishReason = result.candidates?.[0]?.finishReason || "empty_response";
+        return reply(502, { error: "Gemini returned an empty response", provider_code: finishReason });
+      }
       return reply(200, { answer });
     } catch (error) {
-      console.error("Gemini proxy error:", error?.message || "unknown");
+      console.error("Gemini proxy error:", error?.name || "unknown");
       return reply(502, { error: "AI service temporarily unavailable" });
     }
   }

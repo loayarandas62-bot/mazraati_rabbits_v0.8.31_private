@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
 const deployment = fs.readFileSync('.github/workflows/deploy-ai-worker.yml', 'utf8');
-const context = { module: { exports: {} }, fetch: async () => new Response('{}'), console, URL, Response, TextEncoder };
+const context = { module: { exports: {} }, fetch: async () => new Response('{}'), console, URL, Response, TextEncoder, AbortSignal };
 vm.createContext(context);
 vm.runInContext(source.replace('export default', 'module.exports ='), context);
 const worker = context.module.exports;
@@ -16,6 +16,7 @@ test('Gemini worker has an explicit Wrangler script name and entrypoint', () => 
   assert.match(deployment, /CLOUDFLARE_API_TOKEN/);
   assert.match(deployment, /CLOUDFLARE_ACCOUNT_ID/);
   assert.match(deployment, /GEMINI_API_KEY/);
+  assert.match(deployment, /wrangler whoami/);
 });
 
 test('health endpoint answers without requiring an API key', async () => {
@@ -38,12 +39,11 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
 
 test('voice endpoint reports sanitized upstream failure status', async () => {
   const mockFetch = async () => new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 });
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'قل مرحباً' })
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'قل مرحباً' })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), {
@@ -51,36 +51,35 @@ test('voice endpoint reports sanitized upstream failure status', async () => {
   });
 });
 
-test('voice endpoint sends the prompt to Gemini and returns only its text answer', async () => {
+test('voice endpoint sends the prompt to Gemini GenerateContent and returns only its text answer', async () => {
   let upstreamUrl = '';
   let upstreamBody = null;
   const mockFetch = async (url, options) => {
     upstreamUrl = url;
     upstreamBody = JSON.parse(options.body);
-    return new Response(JSON.stringify({ steps: [
-      { type: 'thought', content: [] },
-      { type: 'model_output', content: [{ type: 'text', text: 'عدد الإناث ثلاث.' }] }
+    return new Response(JSON.stringify({ candidates: [
+      { content: { parts: [{ text: 'عدد الإناث ثلاث.' }] }, finishReason: 'STOP' }
     ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'capacitor://localhost' },
     body: JSON.stringify({ message: 'كم عدد الإناث؟', context: { totals: { female: 3 } } })
-  }), { GEMINI_API_KEY: 'test-key' });
+  }), { GEMINI_API_KEY: 'test-key', GEMINI_MODEL: 'gemini-3.8-flash' });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
   assert.deepEqual(await response.json(), { answer: 'عدد الإناث ثلاث.' });
-  assert.equal(upstreamUrl, 'https://generativelanguage.googleapis.com/v1beta/interactions');
-  assert.equal(upstreamBody.model, 'gemini-3.8-flash');
-  assert.match(upstreamBody.input, /كم عدد الإناث/);
-  assert.equal(upstreamBody.store, false);
-  assert.match(upstreamBody.system_instruction, /طبيبي البيطري/);
-  assert.match(upstreamBody.system_instruction, /لا تصف دواءً أو جرعة/);
-  assert.match(upstreamBody.system_instruction, /توقف الأرنب عن الأكل/);
-  assert.match(upstreamBody.system_instruction, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
+  assert.equal(upstreamUrl, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent');
+  assert.match(upstreamBody.contents[0].parts[0].text, /كم عدد الإناث/);
+  assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 512);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /طبيبي البيطري/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /توقف الأرنب عن الأكل/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
 });
 
 test('voice endpoint rejects oversized payloads and disallowed methods', async () => {
