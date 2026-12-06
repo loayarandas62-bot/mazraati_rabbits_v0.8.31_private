@@ -276,7 +276,10 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
   assert.match(bridge, /TextToSpeech/);
-  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
+  assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.match(app, /nativeTts\.openInstall\(\)/);
+  assert.match(app, /if\(!endpoint\)endpoint='https:\\/\\/mazraati-gemini-ai\\.loayarandas\\.workers\\.dev\\/api\\/voice'/);
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
 
