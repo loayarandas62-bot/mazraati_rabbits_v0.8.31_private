@@ -1,9 +1,9 @@
-name: Build and verify Mazraati Rabbits dev60 finance and parent fixes (stable signing)
+name: Build and verify Mazraati Rabbits dev61 Palestinian identity (stable signing)
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev48-install-signature-side-by-side, fix/weight-date-field-width, fix/dev48-purchases-female-birth-history-weight-date, feature/vet-advisor-dec06, fix/loay-finance-audit-dec06, fix/voice-mic-recovery-dev50, fix/voice-stop-timeout-dev52, fix/voice-speaker-response-timeout-dev56, fix/finance-id-audit-dec06, fix/dev60-finance-date-parent-link]
+    branches: [fix/dev41-breeding-weight-cage, fix/dev44-breeding-card-finance-regression, fix/priority-five-dec-2026, fix/dev48-install-signature-side-by-side, fix/weight-date-field-width, fix/dev48-purchases-female-birth-history-weight-date, feature/vet-advisor-dec06, fix/loay-finance-audit-dec06, fix/voice-mic-recovery-dev50, fix/voice-stop-timeout-dev52, fix/voice-speaker-response-timeout-dev56, fix/finance-id-audit-dec06, fix/dev60-finance-date-parent-link, fix/loay-dev61-palestinian-icon]
     paths:
       - '.github/workflows/android-apk.yml'
       - 'app.js'
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev60-financefix-dec06-${{ github.ref }}
+  group: mazraati-dev61-identity-dec07-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
       - name: Verify dev60 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.60'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.61'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
           test -s index.html
@@ -76,7 +76,7 @@ jobs:
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
           if (!app.includes('function financeTotals(')) throw new Error('Shared finance totals calculator is missing');
           if (app.includes('financeItem') || html.includes('financeItem')) throw new Error('Obsolete finance item field is still present');
-          if (!html.includes('0.8.32-dev.60')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.61')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -89,7 +89,7 @@ jobs:
           if (app.includes("localStorage.getItem('mazraatiAiEndpoint')")) throw new Error('Stale saved Worker URLs must not override the approved endpoint');
           if (!app.includes('VOICE_RECOGNITION_TIMEOUT')) throw new Error('Native microphone timeout recovery is missing');
           if (!app.includes('nativeTts.speak')) throw new Error('Native Arabic voice output is missing');
-          if (!sw.includes('v104-dev60')) throw new Error('Offline cache version is stale');
+          if (!sw.includes('v105-dev61')) throw new Error('Offline cache version is stale');
           console.log('Verified dev60 voice response timeout, female birth search, and weight date field width, and cache refresh.');
           NODE
 
@@ -122,8 +122,8 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 56", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.60"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 57", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.61"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
@@ -144,10 +144,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev48-check
+          mkdir -p /tmp/mazraati-dev61-check
           unzip -q "$APK" -d /tmp/mazraati-dev48-check
           BASE=/tmp/mazraati-dev48-check/assets/public
-          grep -q '0.8.32-dev.60' "$BASE/index.html"
+          grep -q '0.8.32-dev.61' "$BASE/index.html"
           grep -q 'id="femaleBirthSearchId"' "$BASE/index.html"
           grep -q 'function searchFemaleBirthHistory' "$BASE/app.js"
           grep -q 'dev48: widen the weight date field' "$BASE/styles.css"
@@ -159,7 +159,7 @@ jobs:
           if grep -q 'financeItem' "$BASE/app.js" "$BASE/index.html"; then echo 'Obsolete finance item field remains'; exit 1; fi
           grep -q 'تسجيل الولادة<input id="birthDate"' "$BASE/index.html"
           grep -q 'الموعد المتوقع:' "$BASE/app.js"
-          grep -q 'id="voiceBtn"' "$BASE/index.html"
+          test -s "$BASE/icons/loay-palestine-rabbit.svg"\n          grep -q 'icons/loay-palestine-rabbit.svg' "$BASE/index.html"\n          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml\n          grep -q 'mazraati_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml\n          grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' "$BASE/app.js"
           grep -q 'VOICE_RECOGNITION_TIMEOUT' "$BASE/app.js"
@@ -174,10 +174,10 @@ jobs:
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev48-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev48-cert.txt
 
-      - name: Upload stable-signed dev60 APK
+      - name: Upload stable-signed dev61 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.60-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.61-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
