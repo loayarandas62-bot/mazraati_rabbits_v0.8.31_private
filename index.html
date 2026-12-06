@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#263b34">
   <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.59">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.60">
   <title>مزرعة لؤي</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.59</div><h1>مزرعة لؤي</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.60</div><h1>مزرعة لؤي</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -106,6 +106,7 @@
         <article class="summary"><span>المصاريف في الفترة</span><strong id="expenseTotal">0</strong></article>
         <article class="summary"><span>صافي الفترة المحددة</span><strong id="netTotal">0.00</strong></article>
       </div>
+      <div id="financeAudit" class="notice" aria-live="polite">مراجعة السجلات المالية تظهر هنا بعد فتح القسم.</div>
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
@@ -229,8 +230,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.59"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.60"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.59"></script>
+  <script src="app.js?v=0.8.32-dev.60"></script>
 </body>
 </html>
