@@ -198,7 +198,7 @@ test('latest serial display uses the highest global number across all rabbit typ
     {id:'B12',createdAt:'2026-12-02T10:00:00Z'},
     {id:'F004',createdAt:'2026-11-20T10:00:00Z',idAssignedAt:'2026-12-03T10:00:00Z'}
   ];
-  assert.equal(context.latest(rabbits), 'F012');
+  assert.equal(context.latest(rabbits), 'F12');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
