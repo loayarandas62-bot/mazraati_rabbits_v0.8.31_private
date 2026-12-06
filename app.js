@@ -569,22 +569,26 @@ let lastVoiceAnswer='';
 async function speakVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;
  const nativeTts=window.MazraatiTextToSpeech;
+ const withTimeout=(promise,ms,label)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error(label)),ms);
+  Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+ });
  if(nativeTts?.speak){
   try{
    let language='ar-SA';
    if(typeof nativeTts.getSupportedLanguages==='function'){
-    const result=await nativeTts.getSupportedLanguages();
-    const languages=Array.isArray(result?.languages)?result.languages:[];
-    language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'';
-    if(!language){
-     if(typeof nativeTts.openInstall==='function')await nativeTts.openInstall();
-     alert('صوت اللغة العربية غير مثبت على الهاتف. إذا ظهرت شاشة تثبيت بيانات النطق، نزّل العربية ثم ارجع إلى المزرعة واضغط السماعة.');
-     return;
-    }
+    try{
+     const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
+     const languages=Array.isArray(result?.languages)?result.languages:[];
+     language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-SA';
+    }catch(error){console.warn('native-voice-language-list-unavailable',error)}
    }
-   await nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1});
+   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),12000,'TTS_PLAYBACK_TIMEOUT');
    return;
-  }catch(error){console.warn('native-voice-output-failed',error)}
+  }catch(error){
+   console.warn('native-voice-output-failed',error);
+   try{await nativeTts.stop?.()}catch(_){}
+  }
  }
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}
  try{
