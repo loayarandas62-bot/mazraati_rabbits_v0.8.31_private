@@ -834,6 +834,7 @@ async function preferredArabicSpeechLanguage(native){
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
+ button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
  // Keep the button clickable while listening so a second tap can stop a stuck session.
