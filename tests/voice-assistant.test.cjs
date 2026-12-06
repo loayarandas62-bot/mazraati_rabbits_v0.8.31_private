@@ -24,7 +24,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v98-dev53`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v99-dev54`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -75,7 +75,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.53'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.54'));
 });
 
 
@@ -279,7 +279,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
   assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.match(app, /nativeTts\.openInstall\(\)/);
-  assert.ok(app.includes("if(!endpoint)endpoint='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice'"));
+  assert.match(app,/const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
 
@@ -340,10 +340,10 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(app, /fetch\(endpoint/);
   assert.match(app, /async function askMazraatiAI\(raw,context\)/);
-  assert.match(app, /window\.MAZRAATI_AI_ENDPOINT/);
-  assert.match(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
-  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
-  assert.match(app, /if\(!endpoint\)endpoint='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
+  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT\)/);
+  assert.match(app, /const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /process\.env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
