@@ -95,7 +95,7 @@ export default {
       return reply(200, { answer });
     } catch (error) {
       console.error("Gemini proxy error:", error?.name || "unknown");
-      return reply(502, { error: "AI service temporarily unavailable" });
+      return reply(502, { error: "AI service temporarily unavailable", failure_type: error?.name || "unknown" });
     }
   }
 };

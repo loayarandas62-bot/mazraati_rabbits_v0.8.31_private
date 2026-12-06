@@ -51,6 +51,18 @@ test('voice endpoint reports sanitized upstream failure status', async () => {
   });
 });
 
+test('voice endpoint returns a safe timeout type when upstream fetch fails', async () => {
+  const mockFetch = async () => { const error = new Error('timeout'); error.name = 'TimeoutError'; throw error; };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'مرحبا' })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: 'AI service temporarily unavailable', failure_type: 'TimeoutError' });
+});
+
 test('voice endpoint sends the prompt to Gemini GenerateContent and returns only its text answer', async () => {
   let upstreamUrl = '';
   let upstreamBody = null;
