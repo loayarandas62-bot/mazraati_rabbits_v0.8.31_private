@@ -226,4 +226,13 @@ test('finance date normalization accepts ISO timestamps from legacy records',()=
 });
 
 
-test('finance audit reports why legacy movements are excluded from a selected period',()=>{\n const start=app.indexOf('function financeAudit('),end=app.indexOf('\\n}',start)+2;\n assert.ok(start>=0&&end>start,'financeAudit exists');\n const sandbox={today:()=> '2026-12-06',normalizeDateInput:v=>String(v??''),validDate:v=>/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/.test(v),Number};\n vm.createContext(sandbox);vm.runInContext(app.slice(start,end)+';this.audit=financeAudit;',sandbox);\n const result=sandbox.audit([{date:'2026-07-15',amount:400},{date:'bad',amount:10},{date:'2026-12-07',amount:20}],[{date:'2026-08-01',amount:200},{date:'2026-09-01',amount:0}],'2026-07-15','2026-12-06');\n assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);\n assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);\n});\n
+test('finance audit reports why legacy movements are excluded from a selected period',()=>{
+ const start=app.indexOf('function financeAudit('),end=app.indexOf('\n}',start)+2;
+ assert.ok(start>=0&&end>start,'financeAudit exists');
+ const sandbox={today:()=> '2026-12-06',normalizeDateInput:v=>String(v??''),validDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),Number};
+ vm.createContext(sandbox);
+ vm.runInContext(app.slice(start,end)+';this.audit=financeAudit;',sandbox);
+ const result=sandbox.audit([{date:'2026-07-15',amount:400},{date:'bad',amount:10},{date:'2026-12-07',amount:20}],[{date:'2026-08-01',amount:200},{date:'2026-09-01',amount:0}],'2026-07-15','2026-12-06');
+ assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);
+ assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);
+});
