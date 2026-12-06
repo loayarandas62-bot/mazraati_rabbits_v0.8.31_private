@@ -196,3 +196,16 @@ test('editing a purchase accepts valid sequential rabbit IDs beyond 999',()=>{
  assert.match(app,/nextIds\.some\(id=>! \/\^\[MFB\]\\d\+\$\/\.test\(id\)/);
  assert.doesNotMatch(app,/nextIds\.some\(id=>! \/\^\[MFB\]\\d\{1,4\}\$\/\.test\(id\)/);
 });
+
+
+test('finance date fields use the full available width, including the selected from/to period',()=>{
+ const css=fs.readFileSync('styles.css','utf8');
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/id="financeFrom" type="date"/);
+ assert.match(html,/id="financeTo" type="date"/);
+ assert.match(html,/id="financeDate" type="date"/);
+ assert.match(css,/#financePanel \.two-cols:has\(#financeFrom\)\{grid-template-columns:minmax\(0,1fr\)\}/);
+ assert.match(css,/#financePanel \.two-cols:has\(#financeFrom\)>label\{grid-column:1 \/ -1/);
+ assert.match(css,/#financePanel \.ar-date-field\{width:100%;min-width:0\}/);
+ assert.match(css,/#financeEditDialog label:has\(#financeEditDate\)\{width:100%;min-width:0\}/);
+});
