@@ -1,3 +1,4 @@
+// Deployment trigger: Flash Lite model and extended upstream timeout are ready for smoke testing.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
