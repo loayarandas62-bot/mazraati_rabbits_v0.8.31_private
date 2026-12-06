@@ -693,10 +693,38 @@ async function askMazraatiAI(raw,context){
   speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وإعداد خدمة الذكاء الاصطناعي.');
  }
 }
+function handleVoiceArchiveCommand(transcript){
+ const t=normalizeVoiceText(transcript),archiveMatch=t.match(/(?:ارشف|انقل(?:ه)?\s+للارشيف|حول(?:ه)?\s+للارشيف)\s+(?:الارنب\s+)?([a-z0-9_-]+)/i),restoreMatch=t.match(/(?:استعد|استرجع|رجع(?:ه)?\s+لل(?:قطيع|مزرعه)|اعِد(?:ه)?\s+لل(?:قطيع|مزرعه))\s+(?:الارنب\s+)?([a-z0-9_-]+)/i);
+ if(!archiveMatch&&!restoreMatch)return false;
+ const key=(archiveMatch||restoreMatch)[1],rabbit=findRabbitByInputId(key);
+ if(!rabbit){speakVoiceAnswer('لم أجد أرنباً واحداً مطابقاً لهذا الرقم؛ لم أغيّر أي سجل.');return true;}
+ if(archiveMatch){
+  if(rabbit.archived){speakVoiceAnswer('هذا الأرنب موجود في الأرشيف بالفعل.');return true;}
+  if(/(?:مباع|بيع)/.test(t)){speakVoiceAnswer('لا أنقل المباع للأرشيف بهذا الأمر؛ استخدم تسجيل البيع حتى يرتبط الحساب بالأرنب.');return true;}
+  const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'';
+  if(!reason){speakVoiceAnswer('حدد سبب الأرشفة: نافق. أما البيع فيجب تسجيله من قسم المال والإنتاج.');return true;}
+  if(!confirm('تأكيد أرشفة الأرنب '+rabbit.id+' بسبب النفوق؟ سيُزال من عدد الأرانب النشطة.')){speakVoiceAnswer('ألغيت الأرشفة ولم أغيّر السجل.');return true;}
+  rabbit.archived=true;rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
+  if(save())speakVoiceAnswer('تمت أرشفة '+rabbit.id+' بسبب النفوق.');
+  return true;
+ }
+ if(!rabbit.archived){speakVoiceAnswer('هذا الأرنب موجود ضمن القطيع النشط بالفعل.');return true;}
+ const sale=rabbit.archiveSaleId?db.sales.find(x=>x.id===rabbit.archiveSaleId):null;
+ const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[rabbit.id];
+ const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);
+ if(!targets.length){speakVoiceAnswer('تعذر العثور على سجلات الأرشيف المرتبطة؛ لم أغيّر شيئاً.');return true;}
+ const message=sale?'هذا الأرنب جزء من عملية بيع جماعية. استعادة '+targets.length+' أرانب وإلغاء حركة البيع بقيمة '+sale.amount+'؟':'تأكيد استعادة '+rabbit.id+' من الأرشيف إلى القطيع؟';
+ if(!confirm(message)){speakVoiceAnswer('ألغيت الاستعادة ولم أغيّر شيئاً.');return true;}
+ if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);
+ targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});
+ if(save())speakVoiceAnswer('تمت استعادة '+targets.length+' أرنباً إلى القطيع.');
+ return true;
+}
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(handleVoiceBirthCommand(raw))return;
+ if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
  if(handleVoiceFinance(raw))return;
  if(answerVoiceFinancePeriod(t))return;
