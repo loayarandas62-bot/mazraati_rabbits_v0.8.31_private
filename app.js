@@ -881,8 +881,7 @@ async function handleVoiceButton(event){
   rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')};
   rec.start();
   return;
- }catch(error){
-  console.error('voice-input',error);
+ }catch(error){console.error('voice-input',error);
   const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 18 ثانية. أُعيد تشغيل الميكروفون؛ اضغط وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
