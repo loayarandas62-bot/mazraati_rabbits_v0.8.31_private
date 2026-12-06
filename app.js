@@ -710,17 +710,28 @@ function answerVoiceFinancePeriod(transcript){
  return true;
 }
 async function askMazraatiAI(raw,context){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),35000);
  try {
-  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,context})});
+  const response=await fetch(MAZRAATI_APPROVED_AI_ENDPOINT,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:raw,context}),
+   signal:controller.signal
+  });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||'تعذر الاتصال بالمساعد الذكي');
+  if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
-  await speakVoiceAnswer('تعذر الوصول إلى المساعد الذكي حالياً. تحقق من اتصال الإنترنت وخدمة المساعد.');
+  const message=error?.name==='AbortError'
+   ?'تأخر رد المساعد أكثر من 35 ثانية. لم يتوقف التطبيق؛ أعد السؤال بعد قليل.'
+   :'تعذر الاتصال بالمساعد الذكي. تحقق من الإنترنت وخدمة المساعد ثم أعد السؤال.';
+  await speakVoiceAnswer(message);
+ } finally {
+  clearTimeout(timeout);
  }
 }
 function handleVoiceCageCommand(transcript){
