@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev53 Android APK (stable signing)
+name: Build and verify Mazraati Rabbits dev54 Android APK (stable signing)
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev53-stable-apk-${{ github.ref }}
+  group: mazraati-dev54-stable-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,10 +48,10 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Verify dev53 source and persistent signing key
+      - name: Verify dev54 source and persistent signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.53'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.54'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
           test -s index.html
@@ -75,7 +75,7 @@ jobs:
           if (!app.includes('const latestAssignedRabbitId=rabbits=>')) throw new Error('Global rabbit sequence display is missing');
           if (!app.includes('function financeTotals(')) throw new Error('Shared finance totals calculator is missing');
           if (app.includes('financeItem') || html.includes('financeItem')) throw new Error('Obsolete finance item field is still present');
-          if (!html.includes('0.8.32-dev.53')) throw new Error('HTML asset version is stale');
+          if (!html.includes('0.8.32-dev.54')) throw new Error('HTML asset version is stale');
           if (!html.includes('id="homeQuickBtn"')) throw new Error('Persistent home button is missing');
           if (!app.includes("$('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'))")) throw new Error('Persistent home button is not wired');
           if (!html.includes('id="settingsQuickBtn"')) throw new Error('Quick settings button is missing');
@@ -83,8 +83,8 @@ jobs:
           if (!app.includes("const isHome=String(name)==='home'")) throw new Error('Home dashboard navigation is missing');
           if (!app.includes("$('homePanel')")) throw new Error('Home dashboard target is missing');
           if (!app.includes("document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target))")) throw new Error('Panel and home visibility switching is missing');
-          if (!sw.includes('v98-dev53')) throw new Error('Offline cache version is stale');
-          console.log('Verified dev53 finance audit, female birth search, and weight date field width, and cache refresh.');
+          if (!sw.includes('v98-dev54')) throw new Error('Offline cache version is stale');
+          console.log('Verified dev54 finance audit, female birth search, and weight date field width, and cache refresh.');
           NODE
 
       - name: Add and synchronize Android project
@@ -116,8 +116,8 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           import re
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 50", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.53"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 51", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.54"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
@@ -141,7 +141,7 @@ jobs:
           mkdir -p /tmp/mazraati-dev48-check
           unzip -q "$APK" -d /tmp/mazraati-dev48-check
           BASE=/tmp/mazraati-dev48-check/assets/public
-          grep -q '0.8.32-dev.53' "$BASE/index.html"
+          grep -q '0.8.32-dev.54' "$BASE/index.html"
           grep -q 'id="femaleBirthSearchId"' "$BASE/index.html"
           grep -q 'function searchFemaleBirthHistory' "$BASE/app.js"
           grep -q 'dev48: widen the weight date field' "$BASE/styles.css"
@@ -165,10 +165,10 @@ jobs:
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev48-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev48-cert.txt
 
-      - name: Upload stable-signed dev53 APK
+      - name: Upload stable-signed dev54 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.53-stable-signed-apk
+          name: mazraati-rabbits-0.8.32-dev.54-stable-signed-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
