@@ -10,7 +10,7 @@ function transform(files){
  a=replaceExactly(a,"const json=JSON.stringify(data,null,2);","const json=JSON.stringify({...data,_mazraatiEdition:'partner'},null,2);",'backup edition marker');
  a=replaceExactly(a,"const payload=JSON.parse(await readBackupFile(file));","const payload=JSON.parse(await readBackupFile(file));\n  if(payload?._mazraatiEdition!=='partner')throw Error('هذا الملف ليس نسخة احتياطية صادرة عن تطبيق الشريك؛ لم تتغير البيانات.');",'import edition guard');
  o['app.js']=a;
- o['index.html']=o['index.html'].replaceAll('مزرعتي للأرانب',APP_NAME).replaceAll('0.8.32-dev.60',VERSION);
+ o['index.html']=o['index.html'].replaceAll('مزرعتي للأرانب',APP_NAME).replaceAll('مزرعة لؤي',APP_NAME).replaceAll('0.8.32-dev.60',VERSION);
  const m=JSON.parse(o['manifest.webmanifest']);m.name=APP_NAME;m.short_name='مزرعتي شريك';m.description='نسخة الشريك المستقلة لإدارة مزرعة الأرانب دون إنترنت';m.icons=[{src:'partner-icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}];o['manifest.webmanifest']=JSON.stringify(m,null,2)+'\n';
  let sw=o['sw.js'];sw=replaceExactly(sw,"const CACHE_PREFIX = 'mazraati-rabbits-';","const CACHE_PREFIX = 'mazraati-rabbits-partner-';",'cache prefix');
  sw=replaceExactly(sw,'const CACHE_NAME = `${CACHE_PREFIX}v104-dev60`;','const CACHE_NAME = `${CACHE_PREFIX}v1`;','cache version');o['sw.js']=sw;
