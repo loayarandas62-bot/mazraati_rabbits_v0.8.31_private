@@ -4,6 +4,7 @@ on:
   push:
     branches: [ui/loay-dev63-forest-dashboard]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [fix/loay-dev61-palestinian-icon]
   workflow_dispatch:
 
