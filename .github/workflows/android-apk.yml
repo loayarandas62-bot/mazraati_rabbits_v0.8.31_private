@@ -97,6 +97,11 @@ jobs:
         run: |
           set -euo pipefail
           npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npx cap sync android
 
       - name: Configure persistent Android signing key
@@ -159,7 +164,11 @@ jobs:
           if grep -q 'financeItem' "$BASE/app.js" "$BASE/index.html"; then echo 'Obsolete finance item field remains'; exit 1; fi
           grep -q 'تسجيل الولادة<input id="birthDate"' "$BASE/index.html"
           grep -q 'الموعد المتوقع:' "$BASE/app.js"
-          test -s "$BASE/icons/loay-palestine-rabbit.svg"\n          grep -q 'icons/loay-palestine-rabbit.svg' "$BASE/index.html"\n          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml\n          grep -q 'mazraati_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml\n          grep -q 'id="voiceBtn"' "$BASE/index.html"
+          test -s "$BASE/icons/loay-palestine-rabbit.svg"
+          grep -q 'icons/loay-palestine-rabbit.svg' "$BASE/index.html"
+          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          grep -q 'mazraati_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' "$BASE/app.js"
           grep -q 'VOICE_RECOGNITION_TIMEOUT' "$BASE/app.js"
