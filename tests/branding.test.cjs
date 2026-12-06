@@ -22,8 +22,8 @@ test('dev63 uses the Palestinian rabbit identity consistently', () => {
 test('dev63 applies the forest-green visual system and mobile dashboard polish', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /polished forest dashboard/);
-  assert.match(css, /\.topbar\\{[\\s\\S]*?linear-gradient\\(125deg,#10271d/);
-  assert.match(css, /\.tabs \.tab\\.active/);
+  assert.match(css, /\.topbar\{[\s\S]*?linear-gradient\(125deg,#10271d/);
+  assert.match(css, /\.tabs \.tab\.active/);
   assert.match(css, /prefers-reduced-motion/);
 });
 
