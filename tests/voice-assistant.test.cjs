@@ -615,6 +615,20 @@ test('manual native microphone cancellation clears the pending listening state a
   assert.match(app, /button\.dataset\.voiceCancelled='false'/);
 });
 
+
+test('native microphone permission checks and language discovery are bounded by timeouts', () => {
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.getSupportedLanguages\(\),5000,'VOICE_LANGUAGE_TIMEOUT'\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.available\(\),5000,'VOICE_AVAILABILITY_TIMEOUT'\)/);
+});
+
+test('Android speech recognizer postinstall patch is idempotent and never reverses reuse mode', () => {
+  const patch = fs.readFileSync(path.join(root, 'scripts/patch-speech-recognition.cjs'), 'utf8');
+  assert.match(patch, /Idempotent: an already-patched source must remain patched/);
+  assert.doesNotMatch(patch, /source\.replace\(newLifecycle, oldLifecycle\)/);
+});
+
 test('speaker replays only a real latest answer and never substitutes a canned test phrase', () => {
   assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
   assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
