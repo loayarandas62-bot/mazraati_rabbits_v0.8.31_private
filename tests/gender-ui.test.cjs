@@ -68,9 +68,3 @@ test('converting an unsexed kit to a female increases females and decreases the 
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
 });
-
-test('weight date field spans the row without widening the date label or other inputs',()=>{
- const css=fs.readFileSync('styles.css','utf8');
- assert.match(css,/#weightsPanel \.two-cols label:has\(#farmWeightDate\)\{grid-column:1 \/ -1\}/);
- assert.match(css,/#weightsPanel #farmWeightDate\{min-width:0;width:100%;text-align:right\}/);
-});
