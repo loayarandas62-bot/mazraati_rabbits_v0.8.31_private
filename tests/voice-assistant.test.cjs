@@ -123,6 +123,8 @@ test('spoken birth parser extracts Arabic number words, mother identifier, and k
   vm.runInContext(app.slice(start, end) + ';this.parse=parseVoiceBirthCommand', context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اليوم ولدت أرنبة جابت خمسة والأم M015 في القفص رقم 3'))), {count:5,cage:'3',mother:'M015'});
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('ولدت أرنبة جابت ٦ في القفص C003'))), {count:6,cage:'C003',mother:''});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('الأرنبة F004 خلفت تلاتة'))), {count:3,cage:'',mother:'F004'});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('الأرنبة F004 خلفت تمانية'))), {count:8,cage:'',mother:'F004'});
   assert.match(context.parse('ولدت أرنبة في القفص 3').error, /عدد الصغار/);
 });
 
