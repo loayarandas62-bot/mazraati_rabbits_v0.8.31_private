@@ -23,7 +23,7 @@ const newLifecycle = [
 '                        previousPartialResults = new JSONArray();',
 '                        SpeechRecognitionListener listener = new SpeechRecognitionListener();'
 ].join('\n');
-if (!source.includes('MAZRAATI_REUSE_RECOGNIZER')) { if (!source.includes(oldLifecycle)) { console.error('Expected upstream v7.0.1 recognizer lifecycle block was not found; refusing an unsafe patch.'); process.exit(1); } source = source.replace(oldLifecycle, newLifecycle); }
+if (source.includes('MAZRAATI_REUSE_RECOGNIZER')) { source = source.replace(newLifecycle, oldLifecycle); }
 const oldError = [
 '        @Override',
 '        public void onError(int error) {',
@@ -60,4 +60,4 @@ const newError = [
 ].join('\n');
 if (!source.includes('MAZRAATI_RECOVER_RECOGNIZER_ON_ERROR')) { if (!source.includes(oldError)) { console.error('Expected upstream v7.0.1 onError block was not found; refusing an unsafe recovery patch.'); process.exit(1); } source = source.replace(oldError, newError); }
 fs.writeFileSync(target, source);
-console.log('Applied Mazraati speech-recognizer reuse and error-recovery patches.');
+console.log('Applied Mazraati speech-recognizer lifecycle and error-recovery patches.');
