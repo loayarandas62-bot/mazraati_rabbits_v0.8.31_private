@@ -1,6 +1,6 @@
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    const url = new URL(request.url); // Gemini deployment retry after transient upstream timeout
     const origin = request.headers.get("Origin") || "";
     const allowedOrigins = new Set([
       "capacitor://localhost",
