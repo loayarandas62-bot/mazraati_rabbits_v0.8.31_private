@@ -187,6 +187,8 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
     activeRabbits: () => [{id:'f1',name:'لوزة',sex:'أنثى'}],
     handleVoiceRabbitCommand: () => false,
     handleVoiceBirthCommand: () => false,
+    handleVoiceArchiveCommand: () => false,
+    handleVoiceCageCommand: () => false,
     handleVoiceFinance: () => false,
     answerVoiceFinancePeriod: () => false,
     formatDate: () => '10/12/2026',
@@ -205,7 +207,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const start = app.indexOf('function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
-  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
+  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
@@ -464,7 +466,7 @@ test('voice sales and rabbit purchases are blocked until linked workflows are im
 test('voice archive requires explicit mortality reason and confirmation', () => {
   const vm=require('node:vm'),answers=[],confirmations=[];
   const rabbit={id:'F004',name:'F004',sex:'أنثى',status:'مريض',cage:'C002'};
-  const context={db:{rabbits:[rabbit],sales:[]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F004'?rabbit:null,today:()=> '2026-12-06',confirm:q=>(confirmations.push(q),true),save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  const context={db:{rabbits:[rabbit],sales:[]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F004'?rabbit:null,today:()=> '2026-12-06',confirm:q=>(confirmations.push(q),true),save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
@@ -483,7 +485,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
   const vm=require('node:vm'),answers=[];
   const rabbit={id:'F005',archived:true,archiveSaleId:'S1',archiveReason:'تم بيعه',status:'تم بيعه',statusBeforeArchive:'سليم',cageBeforeArchive:'C1'};
   const sale={id:'S1',amount:200,rabbitIds:['F005']};
-  const context={db:{rabbits:[rabbit],sales:[sale]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  const context={db:{rabbits:[rabbit],sales:[sale]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
@@ -498,7 +500,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
 
 test('voice cage transfer confirms and preserves the dated cage history', () => {
   const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C001',cageHistory:[],archived:false};
-  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceCageCommand(transcript)');
   const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
