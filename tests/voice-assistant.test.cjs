@@ -592,8 +592,7 @@ test('a second microphone tap requests native stop while the first recognition c
   };
   const alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
   const context={
-    window:{MazraatiSpeechRecognition:native},
-    Capacitor:{isNativePlatform:()=>true},
+    window:{MazraatiSpeechRecognition:native,Capacitor:{isNativePlatform:()=>true}},
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
     console:{error(){},warn(){}}
   };
