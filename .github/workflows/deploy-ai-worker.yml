@@ -6,6 +6,7 @@ on:
     branches:
       - fix/dev40-home-ai-routing
       - feature/vet-advisor-dec06
+      - fix/loay-finance-audit-dec06
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -29,29 +30,44 @@ jobs:
         run: npm install --global wrangler@4
       - name: Validate worker syntax
         run: node --check cloudflare-worker.mjs
-      - name: Validate deployment secrets
+      - name: Resolve Cloudflare account from API token
+        id: cloudflare-account
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN secret'; exit 1; }
+          WHOAMI="$(npx wrangler whoami 2>&1)"
+          printf '%s\\n' "$WHOAMI"
+          ACCOUNT_ID="$(printf '%s\\n' "$WHOAMI" | grep -Eo '[0-9a-fA-F]{32}' | head -n 1 || true)"
+          test -n "$ACCOUNT_ID" || { echo 'Could not resolve Cloudflare account ID. Check the token account permissions.'; exit 1; }
+          echo "account_id=$ACCOUNT_ID" >> "$GITHUB_OUTPUT"
+      - name: Validate Gemini secret
+        env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          missing=()
-          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing+=("CLOUDFLARE_API_TOKEN")
-          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing+=("CLOUDFLARE_ACCOUNT_ID")
-          [ -n "$GEMINI_API_KEY" ] || missing+=("GEMINI_API_KEY")
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "Missing required GitHub Actions secrets:"
-            printf ' - %s\n' "${missing[@]}"
-            exit 1
-          fi
+          set -euo pipefail
+          test -n "$GEMINI_API_KEY" || { echo 'Missing GEMINI_API_KEY secret'; exit 1; }
       - name: Deploy Worker code
+        id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai --compatibility-date 2026-12-03
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-account.outputs.account_id }}
+        run: |
+          set -euo pipefail
+          DEPLOY_LOG="$(npx wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai --compatibility-date 2026-12-03 2>&1)"
+          printf '%s\\n' "$DEPLOY_LOG"
+          WORKER_URL="$(printf '%s\\n' "$DEPLOY_LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' | tail -n 1 || true)"
+          if [ -n "$WORKER_URL" ]; then
+            echo "worker_url=$WORKER_URL" >> "$GITHUB_OUTPUT"
+            echo "Worker URL: $WORKER_URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Set Gemini API secret
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare-account.outputs.account_id }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY --name mazraati-gemini-ai
+      - name: Verify Worker health
+        if: steps.deploy.outputs.worker_url != ''
+        run: curl --fail --silent --show-error "${{ steps.deploy.outputs.worker_url }}/health"
