@@ -146,7 +146,7 @@ jobs:
           mkdir -p /tmp/mazraati-dev48-check
           unzip -q "$APK" -d /tmp/mazraati-dev48-check
           BASE=/tmp/mazraati-dev48-check/assets/public
-          grep -q '0.8.32-dev.55' "$BASE/index.html"
+          grep -q '0.8.32-dev.56' "$BASE/index.html"
           grep -q 'id="femaleBirthSearchId"' "$BASE/index.html"
           grep -q 'function searchFemaleBirthHistory' "$BASE/app.js"
           grep -q 'dev48: widen the weight date field' "$BASE/styles.css"
