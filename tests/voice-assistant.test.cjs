@@ -494,3 +494,18 @@ test('voice restore reverses an archived sale only after confirmation', () => {
   assert.equal(context.db.sales.length,0);
   assert.match(answers.at(-1),/استعادة/);
 });
+
+
+test('voice cage transfer confirms and preserves the dated cage history', () => {
+  const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C001',cageHistory:[],archived:false};
+  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>id==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  vm.createContext(context);
+  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
+  assert.ok(start>=0&&end>start);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
+  assert.equal(context.handle('انقل الأرنب F006 إلى القفص C009'),true);
+  assert.equal(rabbit.cage,'C009');
+  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C001',to:'C009',date:'2026-12-06'}]);
+  assert.match(answers.at(-1),/تم نقل/);
+});
