@@ -71,3 +71,11 @@ jobs:
       - name: Verify Worker health
         if: steps.deploy.outputs.worker_url != ''
         run: curl --fail --silent --show-error "${{ steps.deploy.outputs.worker_url }}/health"
+      - name: Smoke-test Gemini voice response
+        if: steps.deploy.outputs.worker_url != ''
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          RESPONSE="$(curl --fail --silent --show-error -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"قل مرحباً بالعربية بجملة قصيرة","context":{}}')"
+          printf '%s' "$RESPONSE" | node -e "let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{const r=JSON.parse(s);if(typeof r.answer!=='string'||!r.answer.trim())throw new Error('Gemini returned no answer');console.log('Gemini voice endpoint returned a non-empty Arabic answer.')})"
