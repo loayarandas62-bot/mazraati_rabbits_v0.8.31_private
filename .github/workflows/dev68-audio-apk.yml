@@ -120,3 +120,5 @@ jobs:
           name: mazraati-rabbits-dev69-arabic-audio-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+# validation trigger: dev69 branding regex corrected
