@@ -1,12 +1,12 @@
-name: Build Mazraati Rabbits dev66 voice APK
-# Re-run the full dev66 validation after synchronizing regression tests.
+name: Build Mazraati Rabbits dev67 voice APK
+# Re-run the full dev67 validation after synchronizing regression tests.
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/loay-dev65-voice]
-  push:
     branches: [fix/loay-dev66-native-speech-retry]
+  push:
+    branches: [fix/loay-dev67-native-speech-retry]
     paths:
       - 'app.js'
       - 'api/voice.js'
@@ -17,13 +17,13 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev66-native-speech-apk.yml'
+      - '.github/workflows/dev67-native-speech-apk.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev66-voice-${{ github.ref }}
+  group: mazraati-dev67-voice-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,14 +42,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev66 source
+      - name: Verify dev67 source
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.66'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.67'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.66' index.html
-          grep -q 'v110-dev66' sw.js
+          grep -q '0.8.32-dev.67' index.html
+          grep -q 'v110-dev67' sw.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
       - name: Install, build voice bridge, synchronize, and test
@@ -91,8 +91,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 66",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.66"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 67",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.67"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -108,10 +108,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/dev66-apk
-          unzip -q "$APK" -d /tmp/dev66-apk
-          BASE=/tmp/dev66-apk/assets/public
-          grep -q '0.8.32-dev.66' "$BASE/index.html"
+          mkdir -p /tmp/dev67-apk
+          unzip -q "$APK" -d /tmp/dev67-apk
+          BASE=/tmp/dev67-apk/assets/public
+          grep -q '0.8.32-dev.67' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
@@ -119,6 +119,6 @@ jobs:
           test -s "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev66-voice-apk
+          name: mazraati-rabbits-dev67-voice-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
