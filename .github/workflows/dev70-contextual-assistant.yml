@@ -1,4 +1,4 @@
-name: Verify contextual rabbit voice assistant dev70
+name: Verify concise contextual voice assistant dev70
 
 on:
   workflow_dispatch:
