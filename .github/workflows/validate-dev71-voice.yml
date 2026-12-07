@@ -38,11 +38,11 @@ jobs:
       - name: Verify Palestinian speech recognition and cache source
         run: |
           grep -q 'ar-PS' app.js
-          grep -q 'v117-dev71' sw.js
+          grep -q 'v118-dev71' sw.js
       - name: Run syntax checks and full test suite
         run: npm run check
       - name: Verify built voice assets contain the latest dialect and answer rules
         run: |
           grep -q 'ar-PS' www/app.js
           grep -q 'لهجة فلسطينية محكية طبيعية' cloudflare-worker.mjs
-          grep -q 'v117-dev71' www/sw.js
+          grep -q 'v118-dev71' www/sw.js
