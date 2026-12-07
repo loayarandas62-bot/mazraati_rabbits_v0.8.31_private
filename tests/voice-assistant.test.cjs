@@ -13,7 +13,7 @@ test('voice assistant answers across farm sections and can search by spoken name
     assert.ok(app.includes(phrase), `voice intent exists: ${phrase}`);
   }
   assert.match(app, /\$\('searchInput'\)\.value=term/);
-  assert.match(app, /document\.querySelector\('\[data-tab="rabbits"\]'\)/);
+  assert.match(app, /activateTab\('rabbits'\)/);
 });
 
 test('AI voice request cannot hang forever and reports a bounded timeout', () => {
