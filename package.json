@@ -5,7 +5,7 @@
   "description": "تطبيق عربي لإدارة مزرعة الأرانب",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "check": "node --check app.js && node --check api/voice.js && npm test",
+    "check": "node --check app.js && node --check api/voice.js && node --check sw.js && node --check cloudflare-worker.mjs && npm test",
     "sync:web": "node scripts/sync-www.cjs",
     "android:add": "cap add android",
     "android:sync": "npm run build:voice && npm run sync:web && cap sync android",
