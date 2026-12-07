@@ -122,4 +122,5 @@ jobs:
           if-no-files-found: error
 
 
-# validation trigger: literal branding version assertion
+
+# validation trigger: verified literal html version assertion
