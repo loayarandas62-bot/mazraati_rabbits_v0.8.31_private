@@ -911,7 +911,7 @@ async function handleVoiceButton(event){
      const recoverable=attempt===0&&button.dataset.voiceCancelled!=='true'&&/understand|no.?speech|speech/i.test(String(error?.message||''));
      if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
      if(!recoverable)throw error;
-     try{await native.stop()}catch(stopError){console.warn('speech-retry-stop',stopError)}
+     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-retry-stop',stopError))}catch(stopError){console.warn('speech-retry-stop',stopError)}
      await new Promise(resolve=>setTimeout(resolve,350));
      continue;
     }finally{if(timer)clearTimeout(timer)}
@@ -919,7 +919,7 @@ async function handleVoiceButton(event){
     matches=Array.isArray(result?.matches)?result.matches:[];
     if(matches.some(value=>typeof value==='string'&&value.trim()))break;
     if(attempt===0&&button.dataset.voiceCancelled!=='true'){
-     try{await native.stop()}catch(stopError){console.warn('speech-empty-result-stop',stopError)}
+     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-empty-result-stop',stopError))}catch(stopError){console.warn('speech-empty-result-stop',stopError)}
      await new Promise(resolve=>setTimeout(resolve,350));
     }
    }
