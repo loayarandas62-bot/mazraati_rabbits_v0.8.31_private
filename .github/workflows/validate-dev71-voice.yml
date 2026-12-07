@@ -3,9 +3,9 @@ name: Validate Mazraati dev72 voice fixes
 on:
   push:
     branches:
-      - fix/loay-dev72-female-offspring-voice
+      - fix/loay-dev72-ai-vet-voice
     paths:
-      - '.github/workflows/validate-dev72-voice.yml'
+      - '.github/workflows/validate-dev71-voice.yml'
       - 'app.js'
       - 'cloudflare-worker.mjs'
       - 'index.html'
