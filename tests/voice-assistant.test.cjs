@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v117-dev71`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v118-dev71`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -930,3 +930,16 @@ test('microphone timeout notice matches the actual 18-second recognition limit',
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
 });
+
+
+test('AI assistant distinguishes genuine network failures from server errors and unclear questions', () => {
+  const start=app.indexOf('async function askMazraatiAI(raw,context)');
+  const end=app.indexOf('function handleVoiceCageCommand(transcript)',start);
+  const block=app.slice(start,end);
+  assert.match(block,/failure\.status=response\.status/);
+  assert.match(block,/status>=500/);
+  assert.match(block,/لا يعني بالضرورة انقطاع الإنترنت/);
+  assert.match(block,/ما قدرت أعالج السؤال بصيغته الحالية/);
+  assert.match(block,/error\?\.name==='TypeError'/);
+});
+
