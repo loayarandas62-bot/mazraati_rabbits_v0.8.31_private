@@ -854,10 +854,23 @@ function resolveVoiceRabbitContext(raw,t){
  return {rabbit,latestMating,litters,born,liveKits,matings,pregnancy,directAnswer};
 }
 
+function answerFemaleOffspringBreakdown(active){
+ const females=active.filter(r=>r.sex==='أنثى');
+ if(!females.length){speakVoiceAnswer('لا توجد إناث نشطات مسجلة حالياً.');return true;}
+ const offspring=active.filter(isOffspringRecord);
+ const rows=females.map(female=>{
+  const linked=offspring.filter(kit=>kit.parentIds?.mother===female.id||kit.mother===female.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===female.id));
+  const born=femaleBirthHistory(female,db.litters).reduce((sum,item)=>sum+Number(item.count||0),0);
+  return `${female.id}: ${linked.length} خلف نشط مرتبط بها${born?`، وإجمالي ولاداتها المسجلة ${born}`:''}`;
+ });
+ speakVoiceAnswer(`ربط الخلف بالإناث: ${rows.join('؛ ')}. إجمالي الخلف النشط المرتبط بالإناث ${females.reduce((sum,female)=>sum+offspring.filter(kit=>kit.parentIds?.mother===female.id||kit.mother===female.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===female.id)).length,0)}.`);
+ return true;
+}
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
+ if(/(?:كل الاناث|كل انثى|لكل انثى|لكل انثي|الخلف لكل انثى|خلف كل انثى|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
@@ -912,20 +925,9 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-async function preferredArabicSpeechLanguage(native){
- const preferred=['ar-SA','ar-EG','ar-JO','ar-PS'];
- if(native?.getSupportedLanguages){
-  try{
-   const result=await voiceCallWithTimeout(()=>native.getSupportedLanguages(),5000,'VOICE_LANGUAGE_TIMEOUT');
-   const languages=Array.isArray(result?.languages)?result.languages:[];
-   const exact=preferred.find(code=>languages.includes(code));
-   if(exact)return exact;
-   const arabic=languages.find(code=>/^ar(?:-|$)/i.test(code));
-   if(arabic)return arabic;
-  }catch(error){console.warn('speech-language-list-unavailable',error)}
- }
- return 'ar-SA';
-}
+// Android's installed recognizer is configured for Palestinian Arabic.
+// Avoid a synchronous language-list round trip on every microphone tap.
+async function preferredArabicSpeechLanguage(){return 'ar-PS';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  try{if(typeof nativeTts?.stop==='function')await Promise.race([nativeTts.stop(),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-stop-before-listening',error)}
