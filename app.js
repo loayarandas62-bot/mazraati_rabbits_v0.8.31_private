@@ -735,20 +735,46 @@ function handleVoiceFinance(transcript){
  return true;
 }
 function answerVoiceFinancePeriod(transcript){
- const t=normalizeVoiceText(transcript);
+ const raw=String(transcript||''),t=normalizeVoiceText(raw);
+ const monthPatterns=[
+  /يناير|كانون الثاني|كانون ثاني|شهر واحد/,
+  /فبراير|شباط|شهر اثنين/,
+  /مارس|اذار|آذار|شهر ثلاثة/,
+  /ابريل|نيسان|شهر اربعة/,
+  /مايو|ايار|أيار|شهر خمسة/,
+  /يونيو|حزيران|شهر ستة/,
+  /يوليو|تموز|شهر سبعة/,
+  /اغسطس|اب|آب|شهر ثمانية/,
+  /سبتمبر|ايلول|أيلول|شهر تسعة/,
+  /اكتوبر|تشرين الاول|شهر عشرة/,
+  /نوفمبر|تشرين الثاني|شهر احدعش|شهر احد عشر/,
+  /ديسمبر|كانون الاول|كانون اول|شهر اثنعش|شهر اثنا عشر/
+ ];
+ const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ const explicitMonth=monthPatterns.findIndex(pattern=>pattern.test(t));
  const previous=/(?:الشهر الماضي|الشهر السابق|الشهر الفائت|الشهر اللي فات|الشهر الي فات|الشهر اللي راح|الشهر المنصرم)/.test(t);
  const current=/(?:هذا الشهر|هالشهر|الشهر الحالي|الشهر الجاري)/.test(t);
- if(!previous&&!current||!/(?:احسب|حساب|كم|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|طلعنا)/.test(t))return false;
- const now=today().split('-').map(Number);let year=now[0],month=now[1];
- if(previous){month--;if(month===0){month=12;year--;}}
- const from=`${year}-${String(month).padStart(2,'0')}-01`;
+ const financeIntent=/(?:احسب|حساب|كم|المبيعات|مبيعات|المصاريف|مصروف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|طلعنا)/.test(t);
+ if(!financeIntent|| (explicitMonth<0&&!previous&&!current))return false;
+ const now=today().split('-').map(Number);
+ let year=Number((raw.match(/(?:19|20)\d{2}/)||[])[0]||now[0]),month=explicitMonth>=0?explicitMonth+1:now[1];
+ if(explicitMonth<0&&previous){month--;if(month===0){month=12;year--;}}
+ if(explicitMonth>=0&&!raw.match(/(?:19|20)\d{2}/)&&month>now[1])year--;
+ const from=year+'-'+String(month).padStart(2,'0')+'-01';
  const lastDay=new Date(Date.UTC(year,month,0)).getUTCDate();
- const to=`${year}-${String(month).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
- setDateFieldValue($('financeFrom'),from);setDateFieldValue($('financeTo'),to);renderFinance();document.querySelector('[data-tab="finance"]')?.click();
- const sales=db.sales.filter(x=>x.date>=from&&x.date<=to),expenses=db.expenses.filter(x=>x.date>=from&&x.date<=to);
- const income=sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=expenses.reduce((n,x)=>n+Number(x.amount||0),0),net=income-expense;
- const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- speakVoiceAnswer(`حساب ${monthNames[month-1]} ${year}: المبيعات ${income.toFixed(2)}، المصاريف ${expense.toFixed(2)}، وصافي ${net>=0?'ربح':'خسارة'} ${Math.abs(net).toFixed(2)}. عدد عمليات البيع ${sales.length} وعدد المصاريف ${expenses.length}.`);
+ const to=year+'-'+String(month).padStart(2,'0')+'-'+String(lastDay).padStart(2,'0');
+ setDateFieldValue($('financeFrom'),from);setDateFieldValue($('financeTo'),to);
+ renderFinance();document.querySelector('[data-tab="finance"]')?.click();
+ const totals=financeTotals(db.sales,db.expenses,from,to);
+ const audit=financeAudit(db.sales,db.expenses,from,to);
+ const salesCount=totals.salesCount??db.sales.filter(x=>normalizeDateInput(x.date)>=from&&normalizeDateInput(x.date)<=to).length;
+ const expenseCount=totals.expenseCount??db.expenses.filter(x=>normalizeDateInput(x.date)>=from&&normalizeDateInput(x.date)<=to&&x.kind!=='sale').length;
+ const net=totals.net;
+ let answer='حساب '+monthNames[month-1]+' '+year+': المبيعات '+totals.sales.toFixed(2)+' من '+salesCount+' حركة، المصاريف '+totals.expenses.toFixed(2)+' من '+expenseCount+' حركة، والصافي '+(net>=0?'ربح ':'خسارة ')+Math.abs(net).toFixed(2)+'.';
+ const invalid=(audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future)+(audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future);
+ if(invalid)answer+=' انتبه: في '+invalid+' حركة بتاريخ أو مبلغ غير صالح لم تدخل بالحساب؛ راجع مراجعة السجلات المالية.';
+ if(audit.legacySaleRows)answer+=' يوجد '+audit.legacySaleRows+' سجل بيع قديم داخل قائمة المصاريف ويحتاج تصحيحاً قبل احتسابه كمبيعات.';
+ speakVoiceAnswer(answer);
  return true;
 }
 async function askMazraatiAI(raw,context){
@@ -756,7 +782,7 @@ async function askMazraatiAI(raw,context){
  const veterinaryMode=context?.consultationMode==='veterinary';
  const message=veterinaryMode?'استشارة بيطرية للأرانب. قدّم إرشادات آمنة وعملية، لا تجزم بتشخيص عن بُعد، ولا تقترح أدوية أو جرعات. وضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المربي: '+raw:raw;
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),35000);
+ const timeout=setTimeout(()=>controller.abort(),26000);
  try {
   const response=await fetch(endpoint,{
    method:'POST',
@@ -773,8 +799,9 @@ async function askMazraatiAI(raw,context){
   console.error('mazraati-ai',error);
   const status=Number(/^HTTP\s+(\d+)/.exec(String(error?.message||''))?.[1]||0);
   const message=error?.name==='AbortError'
-   ?'تأخر رد المساعد أكثر من 35 ثانية. جرّب مرة ثانية لما يتحسن الاتصال.'
+   ?'تأخر رد المساعد أكثر من 26 ثانية. جرّب مرة ثانية لما يتحسن الاتصال.'
    :status===503?'خدمة المساعد مش مفعّلة على الخادم حالياً. لازم فحص إعداد مفتاح Gemini.'
+   :status===504?'Gemini تأخر بالرد وانتهت مهلة الانتظار. جرّب مرة ثانية.'
    :status===502?'وصل السؤال للخادم، لكن خدمة Gemini ما رجّعت جواباً سليماً. المشكلة من خدمة الذكاء الاصطناعي، مش من صياغة سؤالك.'
    :status===404?'رابط خدمة المساعد غير صحيح أو المسار غير موجود.'
    :error instanceof TypeError?'ما قدر التطبيق يوصل لخدمة المساعد. افحص اتصال الإنترنت أو اتصال الخادم.'
