@@ -280,16 +280,16 @@ test('finance period button is wired to the validated calculation handler',()=>{
 
 test('voice finance understands October sales questions and answers locally without AI fallback',()=>{
  const start=app.indexOf('function resolveVoiceFinanceMonth(');
- const end=app.indexOf('\\n}',start)+2;
+ const end=app.indexOf('\n}',start)+2;
  const resolve=app.slice(start,end);
  const answerStart=app.indexOf('function answerVoiceFinancePeriod(');
- const answerEnd=app.indexOf('\\n}',answerStart)+2;
+ const answerEnd=app.indexOf('\n}',answerStart)+2;
  const answer=app.slice(answerStart,answerEnd);
  assert.ok(resolve.startsWith('function resolveVoiceFinanceMonth('));
  assert.ok(answer.startsWith('function answerVoiceFinancePeriod('));
  const spoken=[],fields={financeFrom:{value:''},financeTo:{value:''}};
  const sandbox={
-  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),
   today:()=> '2026-12-08',
   $:id=>fields[id],
   setDateFieldValue:(el,value)=>{el.value=value},
