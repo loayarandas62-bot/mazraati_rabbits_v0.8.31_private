@@ -14,7 +14,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev66-voice-apk.yml'
+      - '.github/workflows/dev66-native-speech-apk.yml'
 
 permissions:
   contents: read
