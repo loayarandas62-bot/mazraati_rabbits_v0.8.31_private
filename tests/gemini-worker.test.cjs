@@ -45,7 +45,7 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
 test('voice endpoint retries one temporary Gemini failure then reports its status', async () => {
   let attempts = 0;
   const mockFetch = async () => { attempts++; return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 }); };
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
