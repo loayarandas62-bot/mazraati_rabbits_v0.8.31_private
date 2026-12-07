@@ -835,7 +835,7 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
     findRabbitByInputId:value=>{const key=String(value||'').toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2');const found=rabbits.filter(r=>r.id.toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2')===key);return found.length===1?found[0]:null;},
     formatDate:value=>value,
     femaleBirthHistory:(female,litters)=>{const records=new Map();for(const h of female.birthHistory||[])records.set(h.litterId||('legacy:'+h.date+':'+h.count),h);for(const l of litters.filter(x=>x.mother===female.id))if(!records.has(l.id))records.set(l.id,l);return [...records.values()]},
-    isOffspringRecord:r=>Boolean(r&&(r.litterId||/^B\\d+$/.test(String(r.id||''))))
+    isOffspringRecord:r=>Boolean(r&&(r.litterId||/^B\d+$/.test(String(r.id||''))))
   };
   vm.createContext(context);
   const start=app.indexOf("let lastVoiceRabbitId='';");
