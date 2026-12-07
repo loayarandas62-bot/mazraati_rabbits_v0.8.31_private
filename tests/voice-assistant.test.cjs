@@ -13,7 +13,7 @@ test('voice assistant answers across farm sections and can search by spoken name
     assert.ok(app.includes(phrase), `voice intent exists: ${phrase}`);
   }
   assert.match(app, /\$\('searchInput'\)\.value=term/);
-  assert.match(app, /document\.querySelector\('\[data-tab="rabbits"\]'\)/);
+  assert.match(app, /activateTab\('rabbits'\)/);
 });
 
 test('AI voice request cannot hang forever and reports a bounded timeout', () => {
@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v105-dev61`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v106-dev62`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -82,7 +82,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.61'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.62'));
 });
 
 
@@ -99,8 +99,8 @@ test('voice recognition uses an Arabic locale and confirms transcript before exe
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
-  assert.match(app, /return 'ar-SA'/);
+  assert.match(app, /const preferred=\['ar-PS','ar-JO','ar-EG','ar-SA'\]/);
+  assert.match(app, /return 'ar-PS'/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
