@@ -788,7 +788,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
   vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('السلام عليكم');
   assert.match(answers.at(-1),/وعليكم السلام/);
-  assert.match(answers.at(-1),/مستشارك البيطري/);
+  assert.equal(answers.at(-1),'وعليكم السلام.');
 });
 
 
