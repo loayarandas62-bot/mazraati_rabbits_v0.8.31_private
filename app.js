@@ -921,7 +921,7 @@ function answerVoiceQuestion(transcript){
 
 }
 let activeVoiceRecognition=null;
-function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث ببطء ثم أعد المحاولة.');return}if(!confirm(`هذا ما سمعته:\n«${clean}»\n\nهل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك.`))return;answerVoiceQuestion(clean)}
+function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}answerVoiceQuestion(clean)}
 async function voiceCallWithTimeout(operation,milliseconds,code){
  let timer;
  try{
