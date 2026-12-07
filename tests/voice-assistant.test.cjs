@@ -23,9 +23,13 @@ test('AI voice request cannot hang forever and reports a bounded timeout', () =>
   assert.match(app, /clearTimeout\(timeout\)/);
 });
 
-test('voice greetings are short and do not introduce the assistant as a veterinarian', () => {\n  assert.match(app, /وعليكم السلام\\./);
-  assert.match(app, /أهلاً، تفضل\\./);
-  assert.doesNotMatch(app, /أنا مستشارك البيطري لمزرعتك/);\n});\n\ntest('voice input gives microphone status and handles unavailable or failed recognition', () => {
+test('voice greetings are short and do not introduce the assistant as a veterinarian', () => {
+  assert.match(app, /وعليكم السلام\./);
+  assert.match(app, /أهلاً، تفضل\./);
+  assert.doesNotMatch(app, /أنا مستشارك البيطري لمزرعتك/);
+});
+
+test('voice input gives microphone status and handles unavailable or failed recognition', () => {
   assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
   assert.match(app, /rec\.onerror=/);
   assert.match(app, /rec\.onend=/);
