@@ -73,10 +73,19 @@ test('changing a kit gender updates the same rabbit references and preserves its
   assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
 });
 
-test('ordinary search matches one exact current or previous ID, not partial multi-results', () => {
-  assert.match(app,/normalizeRabbitLookup\(r\.id\)===lookup\|\|\(r\.previousIds\|\|\[\]\)\.some/);
-  assert.match(app,/const rabbitMatches=q\?active\.filter\(r=>normalizeRabbitLookup\(r\.id\)===lookup\|\|\(r\.previousIds\|\|\[\]\)\.some/);
-  assert.doesNotMatch(app,/String\(r\.name\|\|''\)\.toLocaleLowerCase\(\)\.includes\(q\)/);
+test('rabbit search accepts numeric-only IDs, current IDs, and previous IDs without partial matches', () => {
+  const start=app.indexOf('const normalizeRabbitLookup='),end=app.indexOf('\nfunction render()',start);
+  assert.ok(start>=0&&end>start);
+  const context={};
+  require('node:vm').runInNewContext(app.slice(start,end)+';this.normalize=normalizeRabbitLookup;this.matches=rabbitIdMatchesQuery;',context);
+  assert.equal(context.matches('M015','15'),true);
+  assert.equal(context.matches('F015','15'),true);
+  assert.equal(context.matches('B015','15'),true);
+  assert.equal(context.matches('M015','M015'),true);
+  assert.equal(context.matches('M015','M01'),false);
+  assert.equal(context.matches('M015','5'),false);
+  assert.match(app,/const rabbitMatches=q\?active\.filter\(r=>rabbitIdMatchesQuery\(r\.id,q\)/);
+  assert.match(app,/\(r\.previousIds\|\|\[\]\)\.some\(id=>rabbitIdMatchesQuery\(id,q\)\)/);
 });
 
 test('serial display reports the global serial count including archived records', () => {
