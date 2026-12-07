@@ -7,6 +7,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
+const verifiedApkWorkflow = fs.readFileSync('.github/workflows/blank.yml', 'utf8');
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
@@ -82,6 +83,11 @@ test('Android workflow builds the stable-signed dev62 package and verifies its c
   assert.ok(androidWorkflow.includes('C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
   assert.ok(androidWorkflow.includes('0.8.32-dev.62'));
+  assert.ok(verifiedApkWorkflow.includes('cp signing/mazraati-debug.keystore android/mazraati-debug.keystore'));
+  assert.ok(verifiedApkWorkflow.includes('versionCode 58'));
+  assert.ok(verifiedApkWorkflow.includes('versionName "0.8.32-dev.62"'));
+  assert.ok(verifiedApkWorkflow.includes('keytool -printcert -jarfile'));
+  assert.ok(verifiedApkWorkflow.includes('stable-signed-apk'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
   const voiceBridge = fs.readFileSync('voice-bridge.js', 'utf8');
