@@ -1,4 +1,4 @@
-name: Validate Mazraati dev71 voice fixes
+name: Validate Mazraati dev71 voice fixes # refreshed after v118 AI error and veterinary updates
 
 on:
   push:
