@@ -236,7 +236,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
-  context.answer('كم عدد الإناث؟');
+  context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
   assert.doesNotMatch(answers.at(-1), /سمعتك/);
 });
@@ -604,6 +604,7 @@ test('first microphone tap automatically retries Android Did not understand erro
     window:{MazraatiSpeechRecognition:native,Capacitor:{isNativePlatform:()=>true}},
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
     answerVoiceQuestion:value=>answers.push(value),
+    acceptVoiceTranscript:value=>answers.push(value),
     console:{error(){},warn(){}},setTimeout,clearTimeout
   };
   vm.createContext(context);
