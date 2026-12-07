@@ -806,6 +806,7 @@ function handleVoiceArchiveCommand(transcript){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
+ if(/^(?:السلام عليكم|سلام عليكم|مرحبا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('وعليكم السلام ورحمة الله وبركاته يا لؤي. أنا مستشارك البيطري لمزرعتك. كيف أساعدك؟');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(handleVoiceBirthCommand(raw))return;
  if(handleVoiceArchiveCommand(raw))return;
