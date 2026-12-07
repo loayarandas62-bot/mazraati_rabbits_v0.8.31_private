@@ -56,7 +56,13 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries Arabic recognition languages after a no-match result', () => {\n  assert.match(app, /const languageOrder=\\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\\]/);\n  assert.match(app, /includes\\('no match'\\)/);\n  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);\n});\n\ntest('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
+test('Android voice retries Arabic recognition languages after a no-match result', () => {
+  assert.match(app, /const languageOrder=\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\]/);
+  assert.match(app, /includes\('no match'\)/);
+  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);
+});
+
+test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
