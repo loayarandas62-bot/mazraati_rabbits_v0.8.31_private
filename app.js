@@ -613,7 +613,8 @@ async function speakVoiceAnswer(message){
      language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-SA';
     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
    }
-   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),12000,'TTS_PLAYBACK_TIMEOUT');
+   const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
+   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
    return;
   }catch(error){
    console.warn('native-voice-output-failed',error);
