@@ -4,7 +4,7 @@ name: Build and verify Mazraati Rabbits dev77 voice finance veterinary
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev77-focused-fixes]
+    branches: [fix/loay-dev76-focused-fixes]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -48,7 +48,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.77' index.html
-          grep -q 'v122-dev77' sw.js
+          grep -q 'v123-dev77' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -127,7 +127,7 @@ jobs:
           unzip -q "$APK" -d /tmp/dev77-apk
           BASE=/tmp/dev77-apk/assets/public
           grep -q '0.8.32-dev.77' "$BASE/index.html"
-          grep -q 'v122-dev77' "$BASE/sw.js"
+          grep -q 'v123-dev77' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
