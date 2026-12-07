@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const api = fs.readFileSync('api/voice.js', 'utf8');
+const worker = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
 const demo = JSON.parse(fs.readFileSync('test-data/herd-50-demo.json', 'utf8'));
 
 test('last sequential number is answered deterministically from stored rabbit IDs', () => {
@@ -56,4 +57,25 @@ test('AI voice instructions require concise Palestinian answers and forbid code 
   assert.match(api, /اللهجة الفلسطينية الطبيعية القريبة من لهجة نابلس/);
   assert.match(api, /بحد أقصى 20 كلمة/);
   assert.match(api, /ممنوع إظهار أي كود أو صيغة برمجية أو JSON/);
+});
+
+test('the actual Cloudflare voice worker uses concise Palestinian replies and never exposes code', () => {
+  assert.match(worker, /العربية الفلسطينية الطبيعية وبلهجة نابلس/);
+  assert.match(worker, /بحد أقصى 20 كلمة/);
+  assert.match(worker, /ممنوع إظهار الأكواد أو JSON/);
+  assert.match(worker, /maxOutputTokens: 160/);
+});
+
+test('client-side AI reply sanitizer strips code and limits replies to two short sentences', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function compactVoiceReply(value)');
+  const end = app.indexOf('async function askMazraatiAI', start);
+  assert.ok(start >= 0 && end > start);
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(app.slice(start, end) + ';this.compact=compactVoiceReply', sandbox);
+  assert.match(sandbox.compact('const x = {a: 1}; return x;'), /بصيغة غير واضحة/);
+  const short = sandbox.compact(Array.from({length: 35}, (_, i) => 'كلمة' + i).join(' '));
+  assert.equal(short.split(/\\s+/).length, 25);
+  assert.ok(short.endsWith('…'));
 });
