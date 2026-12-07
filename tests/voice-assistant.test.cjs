@@ -56,10 +56,13 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries Arabic recognition languages after a no-match result', () => {
-  assert.match(app, /const languageOrder=\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\]/);
-  assert.match(app, /includes\('no match'\)/);
-  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);
+test('Android voice retries the verified Arabic locale after first-tap no-match errors', () => {
+  assert.match(app, /const candidates=\[speechLanguage\]/);
+  assert.match(app, /for\(let attempt=0;attempt<2;attempt\+\+\)/);
+  assert.match(app, /didn't understand/);
+  assert.match(app, /server disconnected/);
+  assert.match(app, /Number\(error\?\.code\)===11/);
+  assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
@@ -584,6 +587,33 @@ test('active rabbit count question is answered from live records without the AI 
   assert.match(answers.at(-1),/3/);
 });
 
+test('first microphone tap automatically retries Android Did not understand error and answers', async () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('let activeVoiceRecognition=null;');
+  const end = app.indexOf("$('voiceBtn').addEventListener", start);
+  let starts=0;
+  const native = {
+    available:async()=>({available:true}),
+    checkPermissions:async()=>({speechRecognition:'granted'}),
+    getSupportedLanguages:async()=>({languages:['ar-PS']}),
+    start:async()=>{starts++;if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}return {matches:['كم عدد الإناث؟']};},
+    stop:async()=>({status:'stopped'})
+  };
+  const answers=[],alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
+  const context={
+    window:{MazraatiSpeechRecognition:native,Capacitor:{isNativePlatform:()=>true}},
+    $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
+    answerVoiceQuestion:value=>answers.push(value),
+    console:{error(){},warn(){}},setTimeout,clearTimeout
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  await context.handle();
+  assert.equal(starts,2,'the first tap should retry without requiring another user tap');
+  assert.deepEqual(answers,['كم عدد الإناث؟']);
+  assert.equal(alerts.length,0);
+});
+
 test('a second microphone tap requests native stop while the first recognition call is pending', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('let activeVoiceRecognition=null;');
@@ -627,6 +657,14 @@ test('native microphone permission checks and language discovery are bounded by 
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.getSupportedLanguages\(\),5000,'VOICE_LANGUAGE_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.available\(\),5000,'VOICE_AVAILABILITY_TIMEOUT'\)/);
+});
+
+test('Android recognizer cleanup is synchronous and preserves healthy recognizer after no-match', () => {
+  const patch = fs.readFileSync(path.join(root, 'scripts/patch-speech-recognition.cjs'), 'utf8');
+  assert.match(patch, /ERROR_SERVER_DISCONNECTED && speechRecognizer != null/);
+  assert.match(patch, /previousPartialResults = new JSONArray\(\)/);
+  assert.match(patch, /finish cleanup before rejecting start/);
+  assert.doesNotMatch(patch, /bridge\.getWebView\(\)\.post\(\(\) ->/);
 });
 
 test('Android speech recognizer postinstall patch is idempotent and never reverses reuse mode', () => {
