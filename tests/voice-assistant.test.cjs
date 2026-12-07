@@ -57,7 +57,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
   const sandbox = {};
   vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل مصروف علف بمبلغ 50 شيكل'))), {kind:'expense', item:'علف', amount:50});
-  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل بيع أرنب M015 بمبلغ ٢٠'))), {kind:'sale', item:'أرنب M015', amount:20});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل بيع أرنب M015 بمبلغ ٢٠'))), {kind:'sale', item:'M015', amount:20});
   assert.match(sandbox.parseVoiceFinanceCommand('سجل مصروف علف').error, /المبلغ/);
 });
 
@@ -536,16 +536,35 @@ test('unknown voice questions are routed to the configured Gemini assistant', ()
 });
 
 
-test('voice sales and rabbit purchases are blocked until linked workflows are implemented', () => {
-  const start = app.indexOf('function handleVoiceFinance(transcript)');
-  const end = app.indexOf('function answerVoiceFinancePeriod(transcript)', start);
-  assert.ok(start >= 0 && end > start);
-  const source = app.slice(start, end);
-  assert.match(source, /parsed\.kind==='sale'.*بيع الأرانب صوتياً غير مفعّل بعد/s);
-  assert.match(source, /شراء الأرانب صوتياً غير مفعّل بعد/);
-  assert.match(source, /if\(parsed\.kind==='sale'\).*return true/s);
+test('voice sale and purchase commands create linked records only after confirmation', () => {
+  const vm=require('node:vm'),answers=[],confirmations=[];
+  const male={id:'M015',name:'M015',sex:'ذكر',status:'سليم',cage:'C1'};
+  const female={id:'F004',name:'F004',sex:'أنثى',status:'سليم',cage:'C2'};
+  const db={rabbits:[male,female],sales:[],expenses:[]};
+  const context={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  vm.createContext(context);
+  const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
+  const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
+  assert.ok(start>=0&&end>start);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'',amount:100});
+  assert.equal(context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
+  assert.equal(db.sales.length,1);assert.deepEqual(db.sales[0].rabbitIds,['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
+  assert.equal(context.handle('اشتريت أرنب ذكر بمبلغ 100'),true);
+  assert.equal(db.rabbits.at(-1).id,'M016');assert.equal(db.rabbits.at(-1).purchaseFinanceId,'FIN1');assert.equal(db.expenses.length,1);
+  assert.equal(confirmations.length,2);
 });
 
+test('voice sale command refuses missing, archived, or duplicate rabbit IDs without changing data', () => {
+  const vm=require('node:vm'),answers=[];
+  const db={rabbits:[{id:'M015',archived:true}],sales:[],expenses:[]};
+  const context={db,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'S2',today:()=> '2026-12-07',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  vm.createContext(context);
+  const start=app.indexOf('function parseVoiceFinanceCommand(transcript)'),end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;',context);
+  context.handle('سجل بيع الأرنب M015 بمبلغ 400');
+  assert.equal(db.sales.length,0);assert.equal(db.rabbits[0].archived,true);assert.match(answers.at(-1),/لم أسجل البيع/);
+});
 
 test('voice archive requires explicit mortality reason and confirmation', () => {
   const vm=require('node:vm'),answers=[],confirmations=[];
