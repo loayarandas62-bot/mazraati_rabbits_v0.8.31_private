@@ -851,6 +851,9 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
+async function stopNativeSpeech(native,reason){
+ try{await voiceCallWithTimeout(()=>native.stop(),1500,'VOICE_STOP_TIMEOUT')}catch(error){console.warn(reason||'speech-stop',error)}
+}
 async function preferredArabicSpeechLanguage(native){
  const preferred=['ar-PS','ar-JO','ar-EG','ar-SA'];
  if(native?.getSupportedLanguages){
