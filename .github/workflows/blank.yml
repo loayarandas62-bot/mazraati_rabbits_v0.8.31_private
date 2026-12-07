@@ -127,8 +127,8 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\\s+\\d+", "versionCode 58", s, count=1)
-          s, name_count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "0.8.32-dev.62"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 58", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.62"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           p.write_text(s)
