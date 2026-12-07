@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits Android APK
+name: Build and verify Mazraati Rabbits dev71 Android APK
 
 on:
   workflow_dispatch:
@@ -56,6 +56,8 @@ jobs:
           test "$(node -p "require('./package.json').version")" = "0.8.32-dev.71"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
+          grep -q 'v117-dev71' sw.js
+          grep -q "ar-PS','ar-JO','ar','ar-EG','ar-SA" app.js
           npm run check
 
       - name: Verify Android JSON export writes a native file and opens the share sheet
