@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v110-dev66`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v111-dev67`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -88,7 +88,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.66'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.67'));
 });
 
 
@@ -691,4 +691,55 @@ test('speaker restores the last spoken answer after the app is recreated', async
   assert.equal(stored.get('mazraatiLastVoiceAnswer'), 'عدد الإناث النشطات ثلاثة');
   const relaunched = createAppContext();
   assert.equal(relaunched.last(), 'عدد الإناث النشطات ثلاثة');
+});
+
+
+test('native TTS does not cut a spoken answer off at the former 12-second timeout', async () => {
+  const vm = require('node:vm');
+  const timers = [], alerts = [];
+  const localStorage = { getItem:()=>null, setItem:()=>{}, removeItem:()=>{} };
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  const context = {
+    window: { MazraatiTextToSpeech: {
+      getSupportedLanguages: async () => ({languages:['ar-SA']}),
+      speak: () => new Promise(() => {}),
+      stop: async () => {}
+    }},
+    localStorage, console: {warn(){}}, alert: value => alerts.push(value),
+    setTimeout: (fn, ms) => { const timer={fn,ms}; timers.push(timer); return timer; },
+    clearTimeout: () => {}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
+  const pending = context.speak('عليكم السلام يا لؤي. أنا مستشارك البيطري لمرة واحدة.');
+  for (let i=0;i<8;i++) await Promise.resolve();
+  const playbackTimer = timers.find(timer => timer.ms >= 45000);
+  assert.ok(playbackTimer, 'playback receives a duration-aware timeout, not 12 seconds');
+  assert.ok(playbackTimer.ms > 12000);
+  playbackTimer.fn();
+  await pending;
+  assert.equal(alerts.length, 1, 'a stalled engine reports failure rather than silently claiming completion');
+});
+
+
+test('common Arabic greetings are answered immediately without a Gemini round trip', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  const answers = [];
+  const context = {
+    db:{rabbits:[],matings:[]}, activeRabbits:()=>[],
+    handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
+    handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
+    askMazraatiAI:()=>{throw Error('a greeting must not call Gemini')}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('السلام عليكم');
+  assert.match(answers.at(-1),/وعليكم السلام/);
+  assert.match(answers.at(-1),/مستشارك البيطري/);
 });

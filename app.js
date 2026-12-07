@@ -613,7 +613,8 @@ async function speakVoiceAnswer(message){
      language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-SA';
     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
    }
-   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),12000,'TTS_PLAYBACK_TIMEOUT');
+   const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
+   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
    return;
   }catch(error){
    console.warn('native-voice-output-failed',error);
@@ -805,6 +806,7 @@ function handleVoiceArchiveCommand(transcript){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
+ if(/^(?:السلام عليكم|سلام عليكم|مرحبا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('وعليكم السلام ورحمة الله وبركاته يا لؤي. أنا مستشارك البيطري لمزرعتك. كيف أساعدك؟');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(handleVoiceBirthCommand(raw))return;
  if(handleVoiceArchiveCommand(raw))return;
