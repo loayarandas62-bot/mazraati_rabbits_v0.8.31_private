@@ -304,12 +304,12 @@ test('one microphone session processes only its first transcript and explains no
   assert.match(alerts[0],/لم ألتقط كلاماً/);
 });
 
-test('voice control stays in the top bar and never covers the app screen', () => {
-  assert.match(html, /class=\"topbar-actions\"[\s\S]*id=\"voiceBtn\"/);
-  assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
+test('voice and veterinary controls are clearly separated and never covers the app screen', () => {
+  assert.match(html, /class=\"assistant-controls\"[\s\S]*id=\"voiceBtn\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\" type=\"button\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-  assert.match(css, /\.voice-btn\{/);
+  assert.match(css, /\.assistant-action voice-control-btn\{/);
   assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
 });
 
