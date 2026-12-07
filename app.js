@@ -733,6 +733,15 @@ function answerVoiceFinancePeriod(transcript){
  speakVoiceAnswer(`حساب ${monthNames[month-1]} ${year}: المبيعات ${income.toFixed(2)}، المصاريف ${expense.toFixed(2)}، وصافي ${net>=0?'ربح':'خسارة'} ${Math.abs(net).toFixed(2)}. عدد عمليات البيع ${sales.length} وعدد المصاريف ${expenses.length}.`);
  return true;
 }
+function compactVoiceReply(value){
+ let answer=String(value||'').replace(/```[\\s\\S]*?```/g,' ').replace(/[{}\\[\\]<>]/g,' ').replace(/\\s+/g,' ').trim();
+ if(/\\b(?:const|let|var|function|return|import|export)\\b|=>|;/.test(answer))return 'الرد وصل بصيغة غير واضحة. اسألني مرة ثانية بكلمات أبسط.';
+ const sentences=answer.match(/[^.!؟]+[.!؟]?/g)||[];
+ answer=sentences.slice(0,2).join(' ').trim();
+ const words=answer.split(/\\s+/);
+ if(words.length>24)answer=words.slice(0,24).join(' ')+'…';
+ return answer;
+}
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const controller=new AbortController();
@@ -746,7 +755,7 @@ async function askMazraatiAI(raw,context){
   });
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
-  const answer=String(payload.answer||'').trim();
+  const answer=compactVoiceReply(payload.answer);
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
