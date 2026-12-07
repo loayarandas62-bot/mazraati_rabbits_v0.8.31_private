@@ -269,7 +269,8 @@ test('voice finance period understands named Arabic months and accurately totals
 
 test('finance period apply button recalculates on tap and date changes refresh the totals',()=>{
  assert.match(app,/\$\('financeApply'\)\.addEventListener\('click',event=>\{event\.preventDefault\(\);renderFinance\(\);\$\('financeAudit'\)\.scrollIntoView/);
- assert.match(app,/\['financeFrom','financeTo'\]\.forEach\(id=>\{\s*\$\(id\)\.addEventListener\('change',renderFinance\);\s*\$\(id\)\.addEventListener\('input',renderFinance\);\s*\}\)/);\n assert.match(app,/if\(String\(name\)==='finance'\)renderFinance\(\)/);
+ assert.match(app,/\['financeFrom','financeTo'\]\.forEach\(id=>\{\s*\$\(id\)\.addEventListener\('change',renderFinance\);\s*\$\(id\)\.addEventListener\('input',renderFinance\);\s*\}\)/);
+ assert.match(app,/if\(String\(name\)==='finance'\)renderFinance\(\)/);
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/<button id="financeApply" class="primary" type="button">احسب الفترة<\/button>/);
 });
