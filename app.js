@@ -987,7 +987,7 @@ async function handleVoiceButton(event){
    let permission=await voiceCallWithTimeout(()=>native.checkPermissions(),7000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
-   const speechLanguage=await preferredArabicSpeechLanguage(native);
+   const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… تحدث بوضوح.';
    let result=null,transcript='';
    // Retry the already-verified Arabic locale after transient Android recognition errors.
