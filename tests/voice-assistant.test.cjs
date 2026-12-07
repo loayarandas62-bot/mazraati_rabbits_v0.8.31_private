@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v114-dev70`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v115-dev71`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -74,7 +74,7 @@ test('Android voice retries the verified Arabic locale after first-tap no-match 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
-  assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
+  assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /native\.start\(\{language:candidates\[0\],maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
@@ -97,7 +97,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.70'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.71'));
 });
 
 
@@ -113,9 +113,8 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:candidates\[0\]/);
-  assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
-  assert.match(app, /return 'ar-SA'/);
+  assert.match(app, /preferredArabicSpeechLanguage\(\)/);
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
