@@ -314,6 +314,20 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 });
 
 
+test('native Arabic speech locale is cached to avoid repeated output startup delays', () => {
+  assert.match(app, /let nativeTtsLanguageResolved=false/);
+  assert.match(app, /if\\(!nativeTtsLanguageResolved\\)/);
+  assert.match(app, /const language=nativeTtsLanguage/);
+  assert.match(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
+});
+
+test('all-time spoken finance summary uses audited totals and excludes invalid future records', () => {
+  const answer=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition'));
+  assert.match(answer,/financeTotals\\(db\\.sales,db\\.expenses\\)/);
+  assert.match(answer,/financeAudit\\(db\\.sales,db\\.expenses\\)/);
+  assert.match(answer,/غير صالحة أو غير مصنفة/);
+});
+
 test('Android speech output uses the native text-to-speech plugin and Arabic locale', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
