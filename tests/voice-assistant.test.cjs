@@ -57,8 +57,8 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('native Arabic recognition retries generic Arabic only after no-match and accepts the first successful transcript', async () => {
- const start=app.indexOf('async function startNativeArabicRecognition(native)');
- const end=app.indexOf('async function handleVoiceButton',start);
+ const start=app.indexOf('async function startNativeArabicRecognition(native,isCancelled=()=>false)');
+ const end=app.indexOf('async function handleVoiceButton(event)',start);
  assert.ok(start>=0&&end>start);
  const context={};
  const vm=require('node:vm');
