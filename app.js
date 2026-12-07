@@ -276,6 +276,32 @@ function searchFemaleBirthHistory(){
  output.innerHTML=`<article class="search-result-summary"><h3>سجل الأنثى ${esc(female.id)}</h3><p>الفترة: ${range}</p><p><b>${records.length}</b> ولادة · <b>${kits}</b> مولوداً مسجلاً</p>${rows||'<p>لا توجد ولادات مسجلة في هذه الفترة.</p>'}</article>`;
 }
 
+function calculateFinancePeriod(){
+ const fromInput=$('financeFrom'),toInput=$('financeTo');
+ for(const input of [fromInput,toInput]){
+  const display=input.parentElement?.querySelector('.ar-date-display');
+  if(display&&!commitArabicDateInput(display,input)){
+   $('financeAudit').textContent='لم يتم الحصر: تحقق من كتابة التاريخين بصيغة يوم/شهر/سنة.';
+   $('netTotal').textContent='تحقق من التاريخ';
+   return false;
+  }
+ }
+ const from=normalizeDateInput(fromInput.value),to=normalizeDateInput(toInput.value);
+ if(!validDate(from)||!validDate(to)){
+  $('financeAudit').textContent='لم يتم الحصر: أدخل تاريخ البداية وتاريخ النهاية بشكل صحيح.';
+  $('netTotal').textContent='تحقق من التاريخ';
+  return false;
+ }
+ if(from>to){
+  $('financeAudit').textContent='لم يتم الحصر: تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له.';
+  $('netTotal').textContent='تحقق من ترتيب التاريخين';
+  return false;
+ }
+ renderFinance();
+ $('financeAudit').textContent='تم حصر الحسابات من '+formatDate(from)+' إلى '+formatDate(to)+'.\n'+$('financeAudit').textContent;
+ return true;
+}
+
 function renderFinance(){
  if(!$('financeFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('financeFrom'),String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01');}
  if(!$('financeTo').value)setDateFieldValue($('financeTo'),today());
@@ -525,7 +551,7 @@ $('financeForm').noValidate=true;$('financeForm').onsubmit=e=>{e.preventDefault(
 };
 $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle').value.trim(),at=$('reminderAt').value;if(!title||!validDateTime(at)){alert('أدخل عنواناً وموعداً صحيحاً للتذكير.');return}db.reminders.push({id:uid(),title,at,seen:false});if(save())e.target.reset()};
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
-$('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=renderFinance;$('backupBtn').onclick=()=>exportBackup();
+$('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=calculateFinancePeriod;$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
 $('resetDataBtn').onclick=()=>{
  if(!confirm('تنبيه: سيتم مسح جميع سجلات التجربة من التطبيق. ستبقى النسخ الاحتياطية محفوظة ويمكن استعادة البيانات منها. هل تريد المتابعة؟'))return;
