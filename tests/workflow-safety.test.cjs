@@ -36,11 +36,11 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
   assert.doesNotThrow(() => new vm.Script(`${migration}\n;\n${main}`, { filename: 'browser-classic-scripts.js' }));
 });
 
-test('dev72 uses cache namespace v118 and a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.72');
+test('dev74 uses cache namespace v118 and a separate Android package identity', () => {
+  assert.equal(pkg.version, '0.8.32-dev.74');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v118-dev72/);
+  assert.match(sw, /CACHE_NAME.*v120-dev74/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -119,9 +119,10 @@ test('every section panel receives a fixed X return button to the home dashboard
   assert.equal((html.match(/class="panel(?: hidden)?"/g) || []).length >= 10, true);
 });
 
-test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
+test('microphone stays in the dedicated assistant row and cannot regress to a floating overlay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /class=\"voice-btn\"/);
+  assert.match(html, /class=\"assistant-controls\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
 });
 
