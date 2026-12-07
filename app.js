@@ -752,13 +752,15 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
+ const veterinaryMode=context?.consultationMode==='veterinary';
+ const message=veterinaryMode?'استشارة بيطرية للأرانب. قدّم إرشادات آمنة وعملية، لا تجزم بتشخيص عن بُعد، ولا تقترح أدوية أو جرعات. وضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المربي: '+raw:raw;
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),35000);
  try {
   const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message:raw,context}),
+   body:JSON.stringify({message,context}),
    signal:controller.signal
   });
   const payload=await response.json().catch(()=>({}));
@@ -925,7 +927,9 @@ function answerVoiceQuestion(transcript){
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
  };
- if(window.MAZRAATI_AI_ENABLED===true)void askMazraatiAI(raw,aiContext);else speakVoiceAnswer('لم أفهم السؤال بشكل محدد. جرّب سؤالاً مثل: كم عدد الإناث؟ أو كم ولادة متوقعة؟ أو ما صافي الحسابات؟');
+ const veterinaryMode=veterinaryConsultationPending||/(?:طبيبي البيطري|الطبيب البيطري|استشارة بيطرية|استشارة طبيب|ارنب.*(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس)|(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس).*ارنب)/.test(t);
+ veterinaryConsultationPending=false;
+ void askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'});
 
 }
 let activeVoiceRecognition=null;
@@ -1036,7 +1040,7 @@ async function handleVoiceButton(event){
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية عند الانتهاء.';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
-  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
+  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('تعذّر الاتصال بخدمة التعرّف على الكلام. تأكد من اتصال الإنترنت، ثم أعد السؤال.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
   rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')};
   rec.start();
   return;
@@ -1050,7 +1054,9 @@ async function handleVoiceButton(event){
   if(isNative||!activeVoiceRecognition)label.textContent=original;
  }
 }
+let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
+$('vetConsultBtn')?.addEventListener('click',()=>{veterinaryConsultationPending=true;void handleVoiceButton()});
 $('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer))});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
