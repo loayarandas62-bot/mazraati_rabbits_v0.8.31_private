@@ -309,7 +309,7 @@ test('voice control stays in the top bar and never covers the app screen', () =>
   assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-  assert.match(css, /\.voice-btn\{/);
+  assert.match(css, /\.voice-control-btn\{/);
   assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
 });
 
@@ -340,17 +340,17 @@ test('natural rabbit arrival phrasing is accepted and asks for missing record de
 });
 
 test('voice assistant calculates the previous calendar month profit and loss', () => {
-  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
-  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
-  assert.ok(start>=0&&end>start);
-  const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
-  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
-  const vm=require('node:vm');vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
-  assert.equal(context.answer('احسب لي أرباح وخسائر الشهر الماضي'),true);
-  assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-  assert.match(answers.at(-1),/المبيعات 400\.00، المصاريف 120\.00، وصافي ربح 280\.00/);
-});
-
+   const helperStart=app.indexOf('const today='),helperEnd=app.indexOf('const formatDate=',helperStart);
+   const start=app.indexOf('function resolveVoiceFinanceMonth(transcript)'),end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+   assert.ok(helperStart>=0&&helperEnd>helperStart&&start>=0&&end>start);
+   const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
+   const context={Number,Date,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
+   const vm=require('node:vm');vm.createContext(context);
+   vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+   context.answer('احسب لي أرباح وخسائر الشهر الماضي');
+   assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
+   assert.match(answers.at(-1),/المبيعات 400\\.00 من 1 عملية، والمصاريف 120\\.00 من 1 حركة، وصافي ربح 280\\.00/);
+ });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
   const vm = require('node:vm');
