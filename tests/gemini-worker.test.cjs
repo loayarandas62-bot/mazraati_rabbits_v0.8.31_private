@@ -41,8 +41,9 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
   assert.equal(invalid.status, 400);
 });
 
-test('voice endpoint reports sanitized upstream failure status', async () => {
-  const mockFetch = async () => new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 });
+test('voice endpoint retries one temporary Gemini failure then reports its status', async () => {
+  let attempts = 0;
+  const mockFetch = async () => { attempts++; return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 }); };
   const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
@@ -50,6 +51,7 @@ test('voice endpoint reports sanitized upstream failure status', async () => {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'قل مرحباً' })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 502);
+  assert.equal(attempts, 2);
   assert.deepEqual(await response.json(), {
     error: 'Gemini provider request failed', provider_status: 503, provider_code: 'UNAVAILABLE'
   });
@@ -64,7 +66,7 @@ test('voice endpoint returns a safe timeout type when upstream fetch fails', asy
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'مرحبا' })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 502);
-  assert.deepEqual(await response.json(), { error: 'AI service temporarily unavailable', failure_type: 'TimeoutError' });
+  assert.deepEqual(await response.json(), { error: 'Gemini connection failed', provider_code: 'TimeoutError' });
 });
 
 test('voice endpoint sends the prompt to Gemini GenerateContent and returns only its text answer', async () => {
@@ -93,8 +95,11 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.contents[0].parts[0].text, /\"id\":\"F005\"/);
   assert.match(upstreamBody.contents[0].parts[0].text, /\"born\":6/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
-  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 256);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 320);
+  assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب المفردات المصرية والخليجية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
@@ -102,6 +107,24 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /selectedRabbit/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /الحمل غير مؤكد/);
+});
+
+test('voice endpoint retries a transient Gemini failure and succeeds when the next response is healthy', async () => {
+  let attempts = 0;
+  const mockFetch = async () => {
+    attempts++;
+    if (attempts === 1) return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'هسّا وصل الجواب.' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'سؤال تجريبي' })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(attempts, 2);
+  assert.deepEqual(await response.json(), { answer: 'هسّا وصل الجواب.' });
 });
 
 test('voice endpoint rejects oversized payloads and disallowed methods', async () => {
