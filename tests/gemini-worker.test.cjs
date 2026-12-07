@@ -112,3 +112,11 @@ test('voice endpoint rejects oversized payloads and disallowed methods', async (
   const method = await worker.fetch(new Request('https://worker.example/api/voice', { method: 'GET' }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(method.status, 405);
 });
+
+
+test('Gemini worker includes a dedicated rabbit veterinary consultation role', () => {
+  assert.match(source,/مساعد إرشاد بيطري عملي لتربية الأرانب/);
+  assert.match(source,/اسأل سؤال توضيح واحداً قصيراً باللهجة الفلسطينية/);
+  assert.match(source,/لا تصف دواءً أو جرعة/);
+  assert.match(source,/لا تعتبر نفسك بديلاً عن الطبيب البيطري المرخّص/);
+});
