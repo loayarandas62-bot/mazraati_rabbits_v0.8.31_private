@@ -3,7 +3,7 @@ name: Deploy and smoke-test Mazraati Gemini Worker
 on:
   push:
     branches:
-      - fix/loay-dev72-ai-vet-voice
+      - fix/loay-dev74-gemini-response-palestinian-voice
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
