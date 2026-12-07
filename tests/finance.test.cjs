@@ -298,6 +298,7 @@ test('voice finance understands October sales questions and answers locally with
   financeTotals:()=>({sales:400,expenses:100,net:300,salesCount:2,expenseCount:1}),
   financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},legacySaleRows:0}),
   speakVoiceAnswer:value=>spoken.push(value),
+  db:{sales:[],expenses:[]},
   Date,Number
  };
  vm.runInNewContext(resolve+'; '+answer+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
