@@ -1,4 +1,4 @@
-name: Verify concise contextual voice assistant dev70
+name: Verify concise contextual voice assistant dev70 final regression
 
 on:
   workflow_dispatch:
