@@ -167,3 +167,5 @@ jobs:
 # retry dev72 Android build after aligning version assertions in the current branch.
 
 # dev72: rerun complete verification after AI and veterinary regression test updates.
+
+# dev72: rebuild APK after speech-service retry and veterinary smoke-test workflow updates.
