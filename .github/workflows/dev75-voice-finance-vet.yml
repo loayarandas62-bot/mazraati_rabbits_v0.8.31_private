@@ -101,10 +101,11 @@ jobs:
           PY
       - name: Build APK
         working-directory: android
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          ./gradlew --no-daemon --console=plain --max-workers=2 --stacktrace --info --warning-mode all assembleDebug
           test -s app/build/outputs/apk/debug/app-debug.apk
       - name: Verify APK content and signature
         run: |
