@@ -3,7 +3,7 @@ name: Build Mazraati Rabbits dev66 voice APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev66-voice]
+    branches: [fix/loay-dev66-native-speech-retry]
     paths:
       - 'app.js'
       - 'api/voice.js'
