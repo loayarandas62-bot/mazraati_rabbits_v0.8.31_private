@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
 const deployment = fs.readFileSync('.github/workflows/deploy-ai-worker.yml', 'utf8');
-const context = { module: { exports: {} }, fetch: async () => new Response('{}'), console, URL, Response, TextEncoder, AbortSignal };
+const context = { module: { exports: {} }, fetch: async () => new Response('{}'), console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
 vm.createContext(context);
 vm.runInContext(source.replace('export default', 'module.exports ='), context);
 const worker = context.module.exports;
@@ -45,7 +45,7 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
 test('voice endpoint retries one temporary Gemini failure then reports its status', async () => {
   let attempts = 0;
   const mockFetch = async () => { attempts++; return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 }); };
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
@@ -60,7 +60,7 @@ test('voice endpoint retries one temporary Gemini failure then reports its statu
 
 test('voice endpoint returns a safe timeout type when upstream fetch fails', async () => {
   const mockFetch = async () => { const error = new Error('timeout'); error.name = 'TimeoutError'; throw error; };
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
@@ -80,7 +80,7 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
       { content: { parts: [{ text: 'عدد الإناث ثلاث.' }] }, finishReason: 'STOP' }
     ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
-  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
