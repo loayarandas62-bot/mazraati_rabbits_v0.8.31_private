@@ -734,11 +734,11 @@ function answerVoiceFinancePeriod(transcript){
  return true;
 }
 function compactVoiceReply(value){
- let answer=String(value||'').replace(/```[\\s\\S]*?```/g,' ').replace(/[{}\\[\\]<>]/g,' ').replace(/\\s+/g,' ').trim();
- if(/\\b(?:const|let|var|function|return|import|export)\\b|=>|;/.test(answer))return 'الرد وصل بصيغة غير واضحة. اسألني مرة ثانية بكلمات أبسط.';
+ let answer=String(value||'').replace(/\x60{3}[\s\S]*?\x60{3}/g,' ').replace(/[{}<>]/g,' ').replace(/\s+/g,' ').trim();
+ if(/\b(?:const|let|var|function|return|import|export)\b|=>|;/.test(answer))return 'الرد وصل بصيغة غير واضحة. اسألني مرة ثانية بكلمات أبسط.';
  const sentences=answer.match(/[^.!؟]+[.!؟]?/g)||[];
  answer=sentences.slice(0,2).join(' ').trim();
- const words=answer.split(/\\s+/);
+ const words=answer.split(/\s+/);
  if(words.length>24)answer=words.slice(0,24).join(' ')+'…';
  return answer;
 }
