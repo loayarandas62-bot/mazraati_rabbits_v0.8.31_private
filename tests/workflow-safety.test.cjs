@@ -1,4 +1,4 @@
-// Keep dev61 workflow assertions aligned with the packaged native voice bridge.
+// Keep dev62 workflow assertions aligned with the packaged native voice bridge.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,14 +36,14 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
   assert.doesNotThrow(() => new vm.Script(`${migration}\n;\n${main}`, { filename: 'browser-classic-scripts.js' }));
 });
 
-test('dev61 advances offline cache namespace and uses a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.61');
+test('dev62 advances offline cache namespace and uses a separate Android package identity', () => {
+  assert.equal(pkg.version, '0.8.32-dev.62');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v105-dev61/);
+  assert.match(sw, /CACHE_NAME.*v106-dev62/);
 });
 
-test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
+test('dev62 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
@@ -75,13 +75,13 @@ test('corrupt local storage is preserved and blocks all writes instead of silent
 });
 
 
-test('Android workflow builds the stable-signed dev61 package and verifies its certificate', () => {
+test('Android workflow builds the stable-signed dev62 package and verifies its certificate', () => {
   assert.ok(androidWorkflow.includes('push:'));
   assert.ok(androidWorkflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
   assert.ok(androidWorkflow.includes('C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
-  assert.ok(androidWorkflow.includes('0.8.32-dev.61'));
+  assert.ok(androidWorkflow.includes('0.8.32-dev.62'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
   const voiceBridge = fs.readFileSync('voice-bridge.js', 'utf8');
