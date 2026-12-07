@@ -594,6 +594,8 @@ const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
 let voiceOutputActive=false;
+let nativeTtsLanguageResolved=false;
+let nativeTtsLanguage='ar-PS';
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
@@ -609,14 +611,17 @@ async function speakVoiceAnswer(message){
   try{
    // Prefer Palestinian Arabic when the Android TTS engine actually offers it.
    // Do not deliberately select Saudi Arabic ahead of Levantine/generic Arabic.
-   let language='ar-PS';
-   if(typeof nativeTts.getSupportedLanguages==='function'){
-    try{
-     const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
-     const languages=Array.isArray(result?.languages)?result.languages:[];
-     language=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-PS';
-    }catch(error){console.warn('native-voice-language-list-unavailable',error)}
+   if(!nativeTtsLanguageResolved){
+    nativeTtsLanguageResolved=true;
+    if(typeof nativeTts.getSupportedLanguages==='function'){
+     try{
+      const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
+      const languages=Array.isArray(result?.languages)?result.languages:[];
+      nativeTtsLanguage=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-PS';
+     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
+    }
    }
+   const language=nativeTtsLanguage;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    voiceOutputActive=true;
    try{await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');}
