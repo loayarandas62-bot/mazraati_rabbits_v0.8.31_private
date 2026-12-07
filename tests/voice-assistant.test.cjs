@@ -67,7 +67,9 @@ test('Android voice retries speech-service network and no-match errors across Ar
   assert.match(app, /for\(let attempt=0;attempt<Math\.min\(3,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
-  assert.match(app, /message\.includes\('network'\)/);\n  assert.match(app, /Number\(error\?\.code\)===2/);\n  assert.match(app, /Number\(error\?\.code\)===11/);
+  assert.match(app, /message\.includes\('network'\)/);
+  assert.match(app, /Number\(error\?\.code\)===2/);
+  assert.match(app, /Number\(error\?\.code\)===11/);
   assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
 });
 
