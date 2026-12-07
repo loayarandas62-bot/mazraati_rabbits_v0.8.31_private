@@ -985,7 +985,7 @@ async function handleVoiceButton(event){
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
  // Keep the button clickable while listening so a second tap can stop a stuck session.
  if(button.dataset.voiceListening==='true'){
-  label.textContent='جاري إيقاف الاستماع…';
+  label.textContent='بوقف التسجيل وبجهّز جوابك…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
    if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);
@@ -1001,7 +1001,7 @@ async function handleVoiceButton(event){
  if(button.dataset.voiceStarting==='true')return;
  button.dataset.voiceStarting='true';
  button.dataset.voiceListening='true';
- label.textContent='جاري تشغيل الميكروفون…';
+ label.textContent='بجهّز الميكروفون…';button.dataset.active='true';
  try{
   await stopVoiceOutputBeforeListening();
   if(isNative){
@@ -1011,7 +1011,7 @@ async function handleVoiceButton(event){
    if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage();
-   label.textContent='أسمعك الآن… تحدث بوضوح.';
+   label.textContent='أسمعك الآن… احكي، وبعد ما تخلص رح أجهّز جوابك.';button.dataset.active='true';
    let result=null,transcript='';
    // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
    // A failed recognition connection is not evidence that the user asked an unclear question.
@@ -1048,11 +1048,11 @@ async function handleVoiceButton(event){
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
   rec.lang='ar-PS';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
-  label.textContent='أسمعك الآن… اضغط المايك مرة ثانية عند الانتهاء.';
+  label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
   rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('خدمة تحويل الصوت إلى نص لم تستجب. هذا لا يعني أن سؤالك غير مفهوم؛ افحص الإنترنت وأعد المحاولة.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
-  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
+  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;button.dataset.active='false';if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
   rec.start();
   return;
  }catch(error){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;console.error('voice-input',error);
@@ -1062,7 +1062,7 @@ async function handleVoiceButton(event){
   button.dataset.voiceStarting='false';
   button.dataset.voiceListening='false';
   button.dataset.voiceCancelled='false';
-  if(isNative||!activeVoiceRecognition)label.textContent=original;
+  if(isNative||!activeVoiceRecognition){label.textContent=original;button.dataset.active='false';}
  }
 }
 let veterinaryConsultationPending=false;
