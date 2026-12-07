@@ -917,6 +917,7 @@ async function handleVoiceButton(event){
       native.start({language:candidates[0],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),18000)})
      ]);
+     if(button.dataset.voiceCancelled==='true')return;
      const matches=Array.isArray(result?.matches)?result.matches:[];
      transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
      if(transcript)break;
