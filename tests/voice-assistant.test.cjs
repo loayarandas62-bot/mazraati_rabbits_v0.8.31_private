@@ -713,7 +713,7 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   vm.createContext(context);
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   const pending = context.speak('عليكم السلام يا لؤي. أنا مستشارك البيطري لمرة واحدة.');
-  for (let i=0;i<8;i++) await Promise.resolve();
+  for (let i=0;i<24;i++) await Promise.resolve();
   const playbackTimer = timers.find(timer => timer.ms >= 45000);
   assert.ok(playbackTimer, 'playback receives a duration-aware timeout, not 12 seconds');
   assert.ok(playbackTimer.ms > 12000);
@@ -766,6 +766,6 @@ test('native Arabic voice output stops overlapping speech and falls back to brow
 });
 
 test('spoken Palestinian Arabic question for rabbit count is answered locally', () => {
-  assert.ok(app.includes('ايش')&&app.includes('كم\\\\s')&&app.includes('إجمالي الأرانب النشطة المسجلة فعلياً'));
+  assert.ok(app.includes('ايش')&&app.includes('(?:عندي|يوجد)')&&app.includes('إجمالي الأرانب النشطة المسجلة فعلياً'));
   assert.match(app, /إجمالي الأرانب النشطة المسجلة فعلياً/);
 });
