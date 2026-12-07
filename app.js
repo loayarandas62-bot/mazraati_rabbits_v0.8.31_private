@@ -606,12 +606,14 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   let language='ar-SA';
+   // Prefer Palestinian Arabic when the Android TTS engine actually offers it.
+   // Do not deliberately select Saudi Arabic ahead of Levantine/generic Arabic.
+   let language='ar-PS';
    if(typeof nativeTts.getSupportedLanguages==='function'){
     try{
      const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
      const languages=Array.isArray(result?.languages)?result.languages:[];
-     language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-SA';
+     language=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-PS';
     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
    }
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
@@ -628,8 +630,10 @@ async function speakVoiceAnswer(message){
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}
  try{
   speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;
-  const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;
+  const voices=speechSynthesis.getVoices?.()||[];
+  const arabicVoice=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean)||voices.find(v=>/^ar(?:-|$)/i.test(v.lang));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=0.92;
+  if(arabicVoice)utterance.voice=arabicVoice;
   utterance.onstart=()=>{voiceOutputActive=true};
   utterance.onend=()=>{voiceOutputActive=false};
   utterance.onerror=()=>{voiceOutputActive=false;alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.')};
