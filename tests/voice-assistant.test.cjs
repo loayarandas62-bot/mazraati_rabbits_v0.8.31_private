@@ -970,7 +970,7 @@ test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
 });
 
-test('microphone timeout notice matches the actual 18-second recognition limit', () => {
+test('speaker cancellation suppresses the browser recognizer final transcript', () => {\n  assert.match(app, /activeVoiceRecognition\\.__mazraatiSuppressTranscript=true;activeVoiceRecognition\\.stop\\(\\)/);\n  assert.match(app, /if\\(rec\\.__mazraatiSuppressTranscript\\)\\{transcripts\\.length=0;\\}else if\\(transcripts\\.length\\)acceptVoiceTranscript/);\n});\n\ntest('microphone timeout notice matches the actual 18-second recognition limit', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
 });
