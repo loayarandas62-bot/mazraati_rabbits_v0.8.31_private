@@ -54,7 +54,7 @@ test('the demo fixture contains 50 records, 41 active rabbits, 9 archived and 30
 });
 
 test('AI voice instructions require concise Palestinian answers and forbid code output', () => {
-  assert.match(api, /اللهجة الفلسطينية الطبيعية القريبة من لهجة نابلس/);
+  assert.match(api, /العربية الفلسطينية الطبيعية، وبلهجة نابلس/);
   assert.match(api, /بحد أقصى 20 كلمة/);
   assert.match(api, /ممنوع إظهار أي كود أو صيغة برمجية أو JSON/);
 });
