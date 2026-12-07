@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev73 Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev73-ai-vet-voice]
+    branches: [fix/loay-dev73-clear-voice-controls]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
