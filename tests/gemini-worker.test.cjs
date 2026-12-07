@@ -110,6 +110,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /selectedRabbit/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /الحمل غير مؤكد/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /في الحسابات المالية لا تخمّن/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /مجموع المبيعات ناقص مجموع المصاريف/);
 });
 
 test('voice endpoint retries a transient Gemini failure and succeeds when the next response is healthy', async () => {
