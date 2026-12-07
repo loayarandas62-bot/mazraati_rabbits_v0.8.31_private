@@ -10,7 +10,8 @@ const APP_SHELL = [
   './app.js',
   './voice-bridge.js',
   './floot-migration.js',
-  './manifest.webmanifest',\n  './icons/loay-palestine-rabbit.svg',
+  './manifest.webmanifest',
+  './icons/loay-palestine-rabbit.svg',
   './test-data/herd-50-demo.json'
 ];
 
