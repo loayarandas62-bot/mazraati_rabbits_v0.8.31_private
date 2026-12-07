@@ -390,7 +390,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /العربية الفلسطينية الطبيعية/);
+  assert.match(api, /لهجة فلسطينية محكية طبيعية/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -462,7 +462,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.92, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 0.92, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -478,7 +478,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].lang, 'ar-SA');
+  assert.equal(calls[0].lang, 'ar-PS');
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
