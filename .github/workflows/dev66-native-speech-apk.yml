@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [fix/loay-dev66-native-speech-retry]
   push:
-    branches: [fix/loay-dev67-native-speech-retry]
+    branches: [fix/loay-dev67-tts-playback-completion]
     paths:
       - 'app.js'
       - 'api/voice.js'
