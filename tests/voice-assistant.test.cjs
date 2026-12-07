@@ -110,6 +110,14 @@ test('native microphone timeout releases UI without waiting on the unresolved An
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
 });
 
+test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
+  const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  const intent = answer.indexOf('latestUsedSerial()');
+  const rabbitContext = answer.indexOf('resolveVoiceRabbitContext(raw,t)');
+  assert.ok(intent >= 0 && intent < rabbitContext, 'serial intent is handled before broader rabbit context');
+  assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
+});
+
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:candidates\[0\]/);
