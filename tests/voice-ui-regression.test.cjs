@@ -76,6 +76,6 @@ test('client-side AI reply sanitizer strips code and limits replies to two short
   vm.runInContext(app.slice(start, end) + ';this.compact=compactVoiceReply', sandbox);
   assert.match(sandbox.compact('const x = {a: 1}; return x;'), /بصيغة غير واضحة/);
   const short = sandbox.compact(Array.from({length: 35}, (_, i) => 'كلمة' + i).join(' '));
-  assert.equal(short.split(/\\s+/).length, 25);
+  assert.equal(short.split(/\s+/).length, 25);
   assert.ok(short.endsWith('…'));
 });
