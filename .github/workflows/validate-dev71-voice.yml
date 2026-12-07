@@ -1,11 +1,11 @@
-name: Validate Mazraati dev71 voice fixes
+name: Validate Mazraati dev72 voice fixes
 
 on:
   push:
     branches:
-      - fix/loay-dev71-female-offspring-voice
+      - fix/loay-dev72-female-offspring-voice
     paths:
-      - '.github/workflows/validate-dev71-voice.yml'
+      - '.github/workflows/validate-dev72-voice.yml'
       - 'app.js'
       - 'cloudflare-worker.mjs'
       - 'index.html'
@@ -38,11 +38,11 @@ jobs:
       - name: Verify Palestinian speech recognition and cache source
         run: |
           grep -q 'ar-PS' app.js
-          grep -q 'v117-dev71' sw.js
+          grep -q 'v118-dev72' sw.js
       - name: Run syntax checks and full test suite
         run: npm run check
       - name: Verify built voice assets contain the latest dialect and answer rules
         run: |
           grep -q 'ar-PS' www/app.js
           grep -q 'لهجة فلسطينية محكية طبيعية' cloudflare-worker.mjs
-          grep -q 'v117-dev71' www/sw.js
+          grep -q 'v118-dev72' www/sw.js
