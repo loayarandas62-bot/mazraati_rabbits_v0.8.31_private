@@ -363,11 +363,11 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT\)/);
   assert.match(app, /const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
-  assert.match(api, /process\.env\.GEMINI_API_KEY/);
-  assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
-  assert.match(api, /العربية الفلسطينية/);
-  assert.match(api, /store: false/);
-  assert.match(api, /gemini-3\.8-flash/);
+  assert.match(api, /env\.GEMINI_API_KEY/);
+  assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
+  assert.match(api, /العربية الفلسطينية الطبيعية/);
+  assert.match(api, /Cache-Control.*no-store/);
+  assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
 
@@ -690,7 +690,7 @@ test('dev65 keeps the dedicated speaker control wired to the latest spoken answe
 
 
 test('dev65 preserves the veterinary advisor and routes non-local questions to it', () => {
-  const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(api, /أنت «طبيبي البيطري»/);
   for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','للمشكلات الصحية']) {
     assert.ok(api.includes(topic), 'veterinary advisor topic retained: ' + topic);
