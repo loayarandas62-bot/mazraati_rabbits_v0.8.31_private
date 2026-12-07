@@ -708,7 +708,7 @@ function handleVoiceBirthCommand(transcript){
 }
 function parseVoiceFinanceCommand(transcript){
  const t=String(transcript||'').trim();
- if(!/(سجل|أضف|ضيف|احسب|اشتريت|بعت)/.test(t)||!/(مصروف|مصاريف|شراء|علف|إيراد|ايراد|مبيعات|بيع)/.test(t))return null;
+ if(!/(سجل|أضف|ضيف|اشتريت|بعت)/.test(t)||!/(مصروف|مصاريف|شراء|علف|إيراد|ايراد|مبيعات|بيع)/.test(t))return null;
  const normalized=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\s*(\d+(?:[.,]\d{1,2})?)|(?<![A-Za-z])((?:\d+(?:[.,]\d{1,2})?))\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*$/);
  if(!amountMatch)return {error:'لم ألتقط المبلغ بوضوح. أعد الجملة واذكر المبلغ بالأرقام.'};
@@ -940,8 +940,8 @@ function answerVoiceQuestion(transcript){
  if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceCageCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
- if(handleVoiceFinance(raw))return;
  if(answerVoiceFinancePeriod(t))return;
+ if(handleVoiceFinance(raw))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
   if(!term||term===t){speakVoiceAnswer('احكي اسم الأرنب أو رقم القفص بعد كلمة ابحث عن.');return}
