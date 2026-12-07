@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev75 voice finance veterinary
-# Re-run after dev75 voice-finance and command regression corrections.
+# Re-run after dev75 voice, finance, and speech-output regression checks.
 
 on:
   workflow_dispatch:
