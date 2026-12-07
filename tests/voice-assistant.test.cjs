@@ -816,7 +816,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
 
 test('voice assistant resolves rabbit-specific compound and follow-up questions by context', () => {
   const voiceHandler=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition=null;'));
-  assert.match(voiceHandler,/const rabbitContext=resolveVoiceRabbitContext\(raw,t\)/);
+  assert.match(voiceHandler,/const rabbitContext=typeof resolveVoiceRabbitContext==='function'\?resolveVoiceRabbitContext\(raw,t\):null/);
   assert.match(voiceHandler,/if\(rabbitContext\?\.directAnswer\)\{speakVoiceAnswer\(rabbitContext\.directAnswer\);return;\}/);
   assert.match(voiceHandler,/selectedRabbit:rabbitContext/);
   const vm=require('node:vm');
