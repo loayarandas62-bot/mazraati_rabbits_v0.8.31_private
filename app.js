@@ -589,9 +589,15 @@ aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
 try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
-let lastVoiceAnswer='';
+const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
+function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
+let lastVoiceAnswer=readLastVoiceAnswer();
+function storeLastVoiceAnswer(message){
+ lastVoiceAnswer=String(message||'');
+ try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
+}
 async function speakVoiceAnswer(message){
- lastVoiceAnswer=String(message||'');if(!lastVoiceAnswer)return;
+ storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
  const nativeTts=window.MazraatiTextToSpeech;
  const withTimeout=(promise,ms,label)=>new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error(label)),ms);
