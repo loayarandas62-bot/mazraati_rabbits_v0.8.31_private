@@ -806,8 +806,8 @@ function answerVoiceFinancePeriod(transcript){
  const totals=financeTotals(db.sales,db.expenses,from,to);
  const audit=financeAudit(db.sales,db.expenses,from,to);
  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySaleRows;
- const warning=excluded?' تنبيه: استبعدت '+excluded+' حركة لوجود تاريخ أو مبلغ غير صالح أو لأنها غير مصنفة؛ راجع سجل المال.':'';
+ const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
+ const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة لوجود تاريخ أو مبلغ غير صالح؛ راجع سجل المال.':'')+(audit.legacySaleRows?' تم احتساب '+audit.legacySaleRows+' حركة بيع قديمة ضمن المبيعات.':'');
  speakVoiceAnswer('حساب '+monthNames[month-1]+' '+year+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، وصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning);
  return true;
 }
@@ -999,8 +999,8 @@ function answerVoiceQuestion(transcript){
  }
  if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
-  const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySaleRows;
-  const warning=excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة أو غير مصنفة؛ راجع سجل المال.':'';
+  const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
+  const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة؛ راجع سجل المال.':'')+(audit.legacySaleRows?' تم احتساب '+audit.legacySaleRows+' حركة بيع قديمة ضمن المبيعات.':'');
   speakVoiceAnswer('إجمالي المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصروفات '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+totals.net.toFixed(2)+'.'+warning);return;
  }
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
