@@ -7,7 +7,7 @@ const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 
-test('dev65 uses the Palestinian rabbit identity consistently', () => {
+test('dev65 release keeps the Palestinian rabbit identity consistent', () => {
   assert.equal(pkg.version, '0.8.32-dev.65');
   assert.match(html, /0\.8\.32-dev\.64/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
