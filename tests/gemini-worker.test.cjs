@@ -116,7 +116,8 @@ test('voice endpoint rejects oversized payloads and disallowed methods', async (
 
 test('Gemini worker includes a dedicated rabbit veterinary consultation role', () => {
   assert.match(source,/مساعد إرشاد بيطري عملي لتربية الأرانب/);
-  assert.match(source,/اسأل سؤال توضيح واحداً قصيراً باللهجة الفلسطينية/);
+  assert.match(source,/عند السؤال الصحي تصرّف كاستشارة بيطرية أولية/);
+  assert.match(source,/اسأل سؤال توضيح واحداً قصيراً بدلاً من التخمين/);
   assert.match(source,/لا تصف دواءً أو جرعة/);
   assert.match(source,/لا تعتبر نفسك بديلاً عن الطبيب البيطري المرخّص/);
 });
