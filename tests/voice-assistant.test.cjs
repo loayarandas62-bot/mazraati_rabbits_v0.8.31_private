@@ -59,6 +59,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل مصروف علف بمبلغ 50 شيكل'))), {kind:'expense', item:'علف', amount:50});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل بيع أرنب M015 بمبلغ ٢٠'))), {kind:'sale', item:'M015', amount:20});
   assert.match(sandbox.parseVoiceFinanceCommand('سجل مصروف علف').error, /المبلغ/);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('اشتريت علف بمبلغ 50'))), {kind:'expense',item:'علف',amount:50});
 });
 
 
@@ -563,7 +564,7 @@ test('voice sale and purchase commands create linked records only after confirma
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'شراء أرنب',amount:100});
   assert.equal(context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
-  assert.equal(db.sales.length,1);assert.deepEqual(db.sales[0].rabbitIds,['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
+  assert.equal(db.sales.length,1);assert.deepEqual(JSON.parse(JSON.stringify(db.sales[0].rabbitIds)),['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
   assert.equal(context.handle('اشتريت أرنب ذكر بمبلغ 100'),true);
   assert.equal(db.rabbits.at(-1).id,'M016');assert.equal(db.rabbits.at(-1).purchaseFinanceId,'FIN1');assert.equal(db.expenses.length,1);
   assert.equal(confirmations.length,2);
