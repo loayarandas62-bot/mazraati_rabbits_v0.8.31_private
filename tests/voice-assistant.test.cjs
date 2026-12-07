@@ -755,9 +755,9 @@ test('dev65 preserves safe rabbit guidance and routes indirect questions to the 
   assert.match(api, /لا تدّع تشخيص المرض عن بُعد/);
   assert.match(api, /لا تصف دواءً أو جرعة/);
   assert.match(api, /توقف الأرنب عن الأكل/);
-  assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
+  assert.match(html, /id="vetConsultBtn"/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.match(dispatch, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
+  assert.match(dispatch, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
 
