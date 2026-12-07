@@ -265,3 +265,11 @@ test('voice finance period understands named Arabic months and accurately totals
  assert.match(spoken.at(-1),/المصاريف 75/);
  assert.match(spoken.at(-1),/ربح 425/);
 });
+
+
+test('finance period apply button recalculates on tap and date changes refresh the totals',()=>{
+ assert.match(app,/\$\('financeApply'\)\.addEventListener\('click',event=>\{event\.preventDefault\(\);renderFinance\(\);\$\('financeAudit'\)\.scrollIntoView/);
+ assert.match(app,/\['financeFrom','financeTo'\]\.forEach\(id=>\$\(id\)\.addEventListener\('change',renderFinance\)\)/);
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/<button id="financeApply" class="primary" type="button">احسب الفترة<\/button>/);
+});
