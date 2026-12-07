@@ -874,6 +874,10 @@ function answerFemaleOffspringBreakdown(active){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
+ // A general serial question asks for one herd-wide numeric value, never sex-specific IDs.
+ if(/(?:اخر|الاخير|الاخيره).{0,24}(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم)|(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم).{0,24}(?:اخر|الاخير|الاخيره)/.test(t)){
+  speakVoiceAnswer(String(latestUsedSerial()));return;
+ }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
  if(/(?:كل الاناث|كل انثى|كل انثي|لكل انثى|لكل انثي|الخلف لكل انثى|الخلف لكل انثي|خلف كل انثى|خلف كل انثي|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
