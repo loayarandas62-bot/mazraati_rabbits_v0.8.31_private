@@ -716,7 +716,7 @@ function parseVoiceFinanceCommand(transcript){
  const amount=Number(amountText.replace(',','.'));
  if(!Number.isFinite(amount)||amount<=0)return {error:'المبلغ غير صحيح. أعد المحاولة بمبلغ أكبر من صفر.'};
  const kind=/(إيراد|ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':/(شراء|اشتريت)/.test(t)?'purchase':'expense';
- let item=normalized.replace(amountMatch[0],' ').replace(/^(?:يا)?\s*(?:سجل|أضف|ضيف|اشتريت|بعت)(?: لي)?\s*/,'').replace(/(?:مصروف|مصاريف|إيراد|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|شيكل|شواكل|دولار|دولارات|ارنب|ذكر|انثي)/g,' ').replace(/\s+/g,' ').trim();
+ let item=normalized.replace(amountMatch[0],' ').replace(/^(?:يا)?\s*(?:سجل|أضف|ضيف|اشتريت|بعت)(?: لي)?\s*/,'').replace(/(?:مصروف|مصاريف|إيراد|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|شيكل|شواكل|دولار|دولارات|ارنب|أرنب|أرنبة|ذكر|انثي)/g,' ').replace(/\s+/g,' ').trim();
  if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
