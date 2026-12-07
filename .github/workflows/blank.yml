@@ -165,3 +165,5 @@ jobs:
 # Build current dev23 after voice-added serial timestamp regression fix.
 
 # retry dev72 Android build after aligning version assertions in the current branch.
+
+# dev72: rerun complete verification after AI and veterinary regression test updates.
