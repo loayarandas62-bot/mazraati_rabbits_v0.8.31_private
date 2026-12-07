@@ -118,6 +118,15 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
+test('Palestinian voice output prefers Levantine locale and AI prompt enforces short direct answers', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.match(app, /\['ar-PS','ar-JO','ar','ar-EG','ar-SA'\]/);
+  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
+  assert.match(worker, /لهجة فلسطينية محكية طبيعية/);
+  assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
+  assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
+});
+
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:candidates\[0\]/);
