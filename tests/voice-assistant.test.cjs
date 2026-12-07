@@ -679,7 +679,7 @@ test('speaker restores the last spoken answer after the app is recreated', async
   assert.ok(start >= 0 && end > start, 'persistent voice output implementation is present');
   const createAppContext = () => {
     const context = {
-      window: { MazraatiTextToSpeech: { speak: async () => {} } },
+      window: { Capacitor:{isNativePlatform:()=>true}, MazraatiTextToSpeech: { speak: async () => {} } },
       localStorage, console, setTimeout, clearTimeout
     };
     vm.createContext(context);
