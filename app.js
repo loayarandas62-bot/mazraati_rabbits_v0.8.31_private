@@ -819,6 +819,7 @@ function resolveVoiceFinanceMonth(transcript){
  }
  return {year,month};
 }
+// Month-scoped voice finance answers use the same validated date-filtered totals as the finance screen.
 function answerVoiceFinancePeriod(transcript){
  const t=normalizeVoiceText(transcript);
  const period=resolveVoiceFinanceMonth(transcript);
