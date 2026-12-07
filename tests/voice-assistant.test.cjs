@@ -88,7 +88,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.65'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.66'));
 });
 
 
@@ -103,7 +103,7 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:speechLanguage/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
   assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
   assert.match(app, /return 'ar-SA'/);
