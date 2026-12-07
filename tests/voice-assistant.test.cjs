@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v108-dev65`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v109-dev66`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -56,11 +56,11 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
+test('Android voice retries Arabic recognition languages after a no-match result', () => {\n  assert.match(app, /const languageOrder=\\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\\]/);\n  assert.match(app, /includes\\('no match'\\)/);\n  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);\n});\n\ntest('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
@@ -89,7 +89,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),18000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
