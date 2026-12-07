@@ -963,3 +963,15 @@ test('spoken monthly finance answer uses validated cent-rounded totals and repor
   assert.match(app.slice(start,end), /financeAudit\(db\.sales,db\.expenses,from,to\)/);
   assert.match(app.slice(start,end), /استبعدت/);
 });
+
+
+test('named-month finance questions are handled before spoken finance-entry commands', () => {
+  const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  assert.ok(answer.indexOf('answerVoiceFinancePeriod(t)') < answer.indexOf('handleVoiceFinance(raw)'));
+  const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
+  const end = app.indexOf('function handleVoiceFinance(transcript)', start);
+  const vm = require('node:vm');
+  const sandbox = {};
+  vm.runInNewContext(app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
+  assert.equal(sandbox.parse('احسب مصاريف تشرين الثاني 2025'), null);
+});
