@@ -1,5 +1,5 @@
 name: Build Mazraati Rabbits dev69 Arabic voice APK
-# Re-run the full dev68 validation after synchronizing regression tests.
+# Re-run the full dev69 validation after correcting regression tests.
 
 on:
   workflow_dispatch:
