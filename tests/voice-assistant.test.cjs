@@ -90,7 +90,9 @@ test('native microphone timeout releases UI without waiting on the unresolved An
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
   assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
-  assert.match(app, /const stopping=native\.stop\(\)/);
+  assert.match(app, /async function stopNativeSpeech\(native,reason\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.stop\(\),1500,'VOICE_STOP_TIMEOUT'\)/);
+  assert.match(app, /await stopNativeSpeech\(native,'voice-manual-stop'\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
 });
