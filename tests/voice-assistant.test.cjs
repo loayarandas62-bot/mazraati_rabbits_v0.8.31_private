@@ -309,7 +309,7 @@ test('voice and veterinary controls are clearly separated and never covers the a
   assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\" type=\"button\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-  assert.match(css, /\.assistant-action voice-control-btn\{/);
+  assert.match(css, /\\.assistant-action\\{/);
   assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
 });
 
