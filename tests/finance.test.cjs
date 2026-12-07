@@ -241,7 +241,6 @@ test('finance audit reports why legacy movements are excluded from a selected pe
 
 test('voice finance period understands named Arabic months and accurately totals October', () => {
  const vm=require('node:vm');
- const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\n}',start)+2;assert.ok(start>=0&&end>start,name+' exists');return app.slice(start,end)};
  const values={financeFrom:{value:''},financeTo:{value:''}};
  const spoken=[];
