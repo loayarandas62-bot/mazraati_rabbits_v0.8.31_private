@@ -824,8 +824,8 @@ function resolveVoiceRabbitContext(raw,t){
  if(!rabbit)return null;
  lastVoiceRabbitId=rabbit.id;
  const litters=db.litters.filter(l=>l.mother===rabbit.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- const born=litters.length?litters.reduce((n,l)=>n+Number(l.count||0),0):(rabbit.birthHistory||[]).reduce((n,h)=>n+Number(h.count||0),0);
- const liveKits=db.rabbits.filter(r=>!r.archived&&r.parentIds?.mother===rabbit.id).length;
+ const born=femaleBirthHistory(rabbit,db.litters).reduce((n,h)=>n+Number(h.count||0),0);
+ const liveKits=db.rabbits.filter(kit=>!kit.archived&&isOffspringRecord(kit)&&(kit.parentIds?.mother===rabbit.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===rabbit.id))).length;
  const matings=db.matings.filter(m=>m.female===rabbit.id).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const latestMating=matings[0]||null;
  let pregnancy='لا يوجد سجل تزاوج لهذه الأنثى.';
