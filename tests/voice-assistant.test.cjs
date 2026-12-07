@@ -56,6 +56,20 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
+test('native Arabic recognition retries generic Arabic only after no-match and accepts the first successful transcript', async () => {
+ const start=app.indexOf('async function startNativeArabicRecognition(native)');
+ const end=app.indexOf('async function handleVoiceButton',start);
+ assert.ok(start>=0&&end>start);
+ const context={};
+ vm=require('node:vm');
+ vm.createContext(context);
+ vm.runInContext(app.slice(start,end)+';this.run=startNativeArabicRecognition',context);
+ const calls=[];
+ const result=await context.run({start:async options=>{calls.push(options.language);if(calls.length===1)throw new Error('No match');return {matches:['مرحبا']}}});
+ assert.deepEqual(calls,['ar-SA','ar']);
+ assert.deepEqual(Array.from(result.matches),['مرحبا']);
+});
+
 test('Android voice uses one bounded Arabic recognition attempt and translates no-match errors', () => {
   assert.match(app, /native\.start\(\{language:'ar-SA'/);
   assert.match(app, /no match\|no speech input/i);
