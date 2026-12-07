@@ -664,3 +664,31 @@ test('dev65 preserves the veterinary advisor and routes non-local questions to i
   assert.match(dispatch, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
+
+
+test('speaker restores the last spoken answer after the app is recreated', async () => {
+  const vm = require('node:vm');
+  const stored = new Map();
+  const localStorage = {
+    getItem: key => stored.has(key) ? stored.get(key) : null,
+    setItem: (key, value) => stored.set(key, String(value)),
+    removeItem: key => stored.delete(key)
+  };
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  assert.ok(start >= 0 && end > start, 'persistent voice output implementation is present');
+  const createAppContext = () => {
+    const context = {
+      window: { MazraatiTextToSpeech: { speak: async () => {} } },
+      localStorage, console, setTimeout, clearTimeout
+    };
+    vm.createContext(context);
+    vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
+    return context;
+  };
+  const firstLaunch = createAppContext();
+  await firstLaunch.speak('عدد الإناث النشطات ثلاثة');
+  assert.equal(stored.get('mazraatiLastVoiceAnswer'), 'عدد الإناث النشطات ثلاثة');
+  const relaunched = createAppContext();
+  assert.equal(relaunched.last(), 'عدد الإناث النشطات ثلاثة');
+});
