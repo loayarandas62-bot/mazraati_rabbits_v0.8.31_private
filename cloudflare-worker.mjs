@@ -1,4 +1,4 @@
-// Deployment trigger: Flash Lite model and extended upstream timeout are ready for smoke testing.
+// dev74: enforce Palestinian spoken dialect and retry transient Gemini failures; deploy and smoke-test this revision.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
