@@ -708,30 +708,57 @@ function handleVoiceBirthCommand(transcript){
 }
 function parseVoiceFinanceCommand(transcript){
  const t=String(transcript||'').trim();
- if(!/(سجل|أضف|ضيف|اشتريت|بعت)/.test(t)||!/(مصروف|مصاريف|شراء|علف|إيراد|ايراد|مبيعات|بيع)/.test(t))return null;
+ if(!/(سجل|أضف|ضيف|اشتريت|بعت)/.test(t)||!/(مصروف|مصاريف|شراء|علف|إيراد|ايراد|مبيعات|بيع|أرنب|ارنب)/.test(t))return null;
  const normalized=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\s*(\d+(?:[.,]\d{1,2})?)|(?<![A-Za-z])((?:\d+(?:[.,]\d{1,2})?))\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*$/);
  if(!amountMatch)return {error:'لم ألتقط المبلغ بوضوح. أعد الجملة واذكر المبلغ بالأرقام.'};
  const amountText=amountMatch[1]||amountMatch[2];
  const amount=Number(amountText.replace(',','.'));
  if(!Number.isFinite(amount)||amount<=0)return {error:'المبلغ غير صحيح. أعد المحاولة بمبلغ أكبر من صفر.'};
- const kind=/(إيراد|ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':'expense';
- let item=normalized.replace(amountMatch[0],' ').replace(/^(?:يا)?\s*(?:سجل|أضف|ضيف|احسب|اشتريت|بعت)(?: لي)?\s*/,'').replace(/(?:مصروف|مصاريف|إيراد|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|شيكل|شواكل|دولار|دولارات)/g,' ').replace(/\s+/g,' ').trim();
- if(!item)item=kind==='sale'?'مبيعات':'مصروف';
+ const kind=/(إيراد|ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':/(شراء|اشتريت)/.test(t)?'purchase':'expense';
+ let item=normalized.replace(amountMatch[0],' ').replace(/^(?:يا)?\s*(?:سجل|أضف|ضيف|اشتريت|بعت)(?: لي)?\s*/,'').replace(/(?:مصروف|مصاريف|إيراد|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|شيكل|شواكل|دولار|دولارات|ارنب|ذكر|انثي)/g,' ').replace(/\s+/g,' ').trim();
+ if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
 function handleVoiceFinance(transcript){
  const parsed=parseVoiceFinanceCommand(transcript);
  if(!parsed)return false;
  if(parsed.error){speakVoiceAnswer(parsed.error);return true;}
- if(parsed.kind==='sale'){speakVoiceAnswer('بيع الأرانب صوتياً غير مفعّل بعد؛ حتى لا أسجل البيع دون ربط الأرانب ونقلها للأرشيف، استخدم نموذج البيع حالياً.');return true;}
- if(/شراء/.test(String(transcript||''))){speakVoiceAnswer('شراء الأرانب صوتياً غير مفعّل بعد؛ استخدم نموذج الشراء حتى يُربط الأرنب بحركة المصروفات بصورة صحيحة.');return true;}
- const label='مصروف';
- const question=`سأسجل ${label}: ${parsed.item}، بمبلغ ${parsed.amount}. هل تؤكد الحفظ؟`;
+ if(parsed.kind==='sale'){
+  const ids=[...String(transcript||'').matchAll(/(?:^|[\s،,;])([MFB]\s*0*\d+)(?=$|[\s،,;])/gi)].map(match=>match[1].replace(/\s+/g,'').toUpperCase());
+  if(!ids.length){speakVoiceAnswer('اذكر رقم الأرنب أو الأرانب مع أمر البيع؛ لم أسجل أي حركة.');return true;}
+  const selected=ids.map(findRabbitByInputId);
+  if(selected.some((rabbit,index)=>!rabbit||rabbit.archived||selected.indexOf(rabbit)!==index)){
+   speakVoiceAnswer('يوجد رقم غير صحيح أو أرنب مؤرشف أو رقم مكرر؛ لم أسجل البيع.');return true;
+  }
+  const canonicalIds=selected.map(rabbit=>rabbit.id);
+  const record={id:uid(),item:'بيع أرانب: '+canonicalIds.join('، '),amount:parsed.amount,date:today(),notes:'أُدخل بالصوت',rabbitIds:canonicalIds};
+  const question=canonicalIds.length===1?'تأكيد بيع الأرنب '+canonicalIds[0]+' بمبلغ '+parsed.amount+'؟ سينتقل سجله إلى الأرشيف.':'تأكيد بيع '+canonicalIds.length+' أرانب ('+canonicalIds.join('، ')+') بإجمالي '+parsed.amount+'؟ ستنتقل سجلاتها إلى الأرشيف.';
+  if(!confirm(question)){speakVoiceAnswer('ألغيت البيع ولم أغيّر أي سجل.');return true;}
+  db.sales.push(record);
+  selected.forEach(rabbit=>{rabbit.archived=true;rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.archivedAt=record.date;rabbit.archiveDate=record.date;rabbit.archiveSaleId=record.id;rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';});
+  if(save())speakVoiceAnswer('تم تسجيل البيع وأرشفة '+canonicalIds.length+' أرنباً.');
+  return true;
+ }
+ if(parsed.kind==='purchase'){
+  let sex=/انثي/.test(normalizeVoiceText(transcript))?'أنثى':/(?:^|\s)ذكر(?:\s|$)/.test(normalizeVoiceText(transcript))?'ذكر':'';
+  if(!sex){const answer=prompt('ما جنس الأرنب المشترى؟ اكتب ذكر أو أنثى أو غير محدد.');if(answer===null){speakVoiceAnswer('ألغيت الشراء.');return true;}sex=/^(?:ذكر|دكر)$/i.test(String(answer).trim())?'ذكر':/^(?:أنثى|انثى)$/i.test(String(answer).trim())?'أنثى':/^غير محدد$/.test(String(answer).trim())?'غير محدد':'';}
+  if(!sex){speakVoiceAnswer('الجنس غير واضح؛ لم أسجل الشراء.');return true;}
+  let cage=prompt('ما رقم قفص الأرنب المشترى؟ اتركه فارغاً إذا لم تحدده.');
+  if(cage===null){speakVoiceAnswer('ألغيت الشراء.');return true;}
+  cage=String(cage).trim();
+  const id=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F');
+  const record={id:uid(),item:'شراء أرنب: '+id,amount:parsed.amount,date:today(),notes:'أُدخل بالصوت',kind:'purchase',rabbitIds:[id],rabbitId:id};
+  if(!confirm('تأكيد شراء الأرنب '+id+' ('+sex+') بمبلغ '+parsed.amount+'؟')){speakVoiceAnswer('ألغيت الشراء ولم أغيّر شيئاً.');return true;}
+  db.rabbits.push({id,name:id,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف عبر شراء صوتي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),idAssignedAt:new Date().toISOString(),purchaseDate:record.date,purchaseFinanceId:record.id});
+  db.expenses.push(record);
+  if(save())speakVoiceAnswer('تم تسجيل شراء الأرنب '+id+' وربط المبلغ بسجل مصروفاته.');
+  return true;
+ }
+ const question='سأسجل مصروف '+parsed.item+' بمبلغ '+parsed.amount+'. هل تؤكد الحفظ؟';
  if(!confirm(question)){speakVoiceAnswer('لم أحفظ شيئاً. ألغيت العملية.');return true;}
- const record={id:uid(),item:parsed.item,amount:parsed.amount,date:today(),notes:'أُدخل بالصوت'};
- (parsed.kind==='sale'?db.sales:db.expenses).push(record);
- if(save())speakVoiceAnswer('تم الحفظ بنجاح.');
+ db.expenses.push({id:uid(),item:parsed.item||'مصروف',amount:parsed.amount,date:today(),notes:'أُدخل بالصوت'});
+ if(save())speakVoiceAnswer('تم حفظ المصروف.');
  return true;
 }
 function resolveVoiceFinanceMonth(transcript){
