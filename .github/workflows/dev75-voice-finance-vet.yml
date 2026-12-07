@@ -1,0 +1,129 @@
+name: Build and verify Mazraati Rabbits dev75 voice finance veterinary
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/loay-dev75-voice-finance-vet]
+    paths:
+      - 'app.js'
+      - 'cloudflare-worker.mjs'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'scripts/**'
+      - 'styles.css'
+      - '.github/workflows/dev75-voice-finance-vet.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev75-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Verify dev75 source and signing key
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.75'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
+          test -s signing/mazraati-debug.keystore
+          grep -q '0.8.32-dev.75' index.html
+          grep -q 'v121-dev75' sw.js
+          grep -q 'function resolveVoiceRabbitContext' app.js
+          grep -q 'function resolveVoiceFinanceMonth' app.js
+          grep -q 'id="voiceBtn"' index.html
+          grep -q 'id="speakerBtn"' index.html
+      - name: Install, synchronize, and run all tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+          node --check cloudflare-worker.mjs
+      - name: Add and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+      - name: Configure stable signing and dev75 version
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          marker="android {"
+          config="""android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s: raise SystemExit("Android Gradle android block not found")
+          s=s.replace(marker,config,1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 75",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.75"',s,count=1)
+          if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
+          p.write_text(s)
+          PY
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK content and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/dev75-apk
+          unzip -q "$APK" -d /tmp/dev75-apk
+          BASE=/tmp/dev75-apk/assets/public
+          grep -q '0.8.32-dev.75' "$BASE/index.html"
+          grep -q 'v121-dev75' "$BASE/sw.js"
+          grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
+          grep -q 'id="voiceBtn"' "$BASE/index.html"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
+          grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
+          keytool -printcert -jarfile "$APK" > /tmp/dev75-apk-certificate.txt
+          test -s /tmp/dev75-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev75-apk-certificate.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-dev75-voice-finance-veterinary-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
