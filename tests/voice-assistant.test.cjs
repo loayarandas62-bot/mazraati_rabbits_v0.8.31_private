@@ -692,3 +692,32 @@ test('speaker restores the last spoken answer after the app is recreated', async
   const relaunched = createAppContext();
   assert.equal(relaunched.last(), 'عدد الإناث النشطات ثلاثة');
 });
+
+
+test('native TTS does not cut a spoken answer off at the former 12-second timeout', async () => {
+  const vm = require('node:vm');
+  const timers = [], alerts = [];
+  const localStorage = { getItem:()=>null, setItem:()=>{}, removeItem:()=>{} };
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  const context = {
+    window: { MazraatiTextToSpeech: {
+      getSupportedLanguages: async () => ({languages:['ar-SA']}),
+      speak: () => new Promise(() => {}),
+      stop: async () => {}
+    }},
+    localStorage, console: {warn(){}}, alert: value => alerts.push(value),
+    setTimeout: (fn, ms) => { const timer={fn,ms}; timers.push(timer); return timer; },
+    clearTimeout: () => {}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
+  const pending = context.speak('عليكم السلام يا لؤي. أنا مستشارك البيطري لمرة واحدة.');
+  for (let i=0;i<8;i++) await Promise.resolve();
+  const playbackTimer = timers.find(timer => timer.ms >= 45000);
+  assert.ok(playbackTimer, 'playback receives a duration-aware timeout, not 12 seconds');
+  assert.ok(playbackTimer.ms > 12000);
+  playbackTimer.fn();
+  await pending;
+  assert.equal(alerts.length, 1, 'a stalled engine reports failure rather than silently claiming completion');
+});
