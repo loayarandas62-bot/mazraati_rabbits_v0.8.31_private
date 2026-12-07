@@ -242,7 +242,7 @@ test('finance audit reports why legacy movements are excluded from a selected pe
 test('voice finance period understands named Arabic months and accurately totals October', () => {
  const vm=require('node:vm');
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
- const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\\n}',start)+2;assert.ok(start>=0&&end>start,name+' exists');return app.slice(start,end)};
+ const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\n}',start)+2;assert.ok(start>=0&&end>start,name+' exists');return app.slice(start,end)};
  const values={financeFrom:{value:''},financeTo:{value:''}};
  const spoken=[];
  const context={
@@ -251,9 +251,9 @@ test('voice finance period understands named Arabic months and accurately totals
    expenses:[{amount:50,date:'2026-10-11'},{amount:25,date:'2026-10-28'},{amount:300,date:'2026-11-01'}]
   },
   today:()=> '2026-12-07',
-  validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value),
+  validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),
   normalizeDateInput:value=>String(value??''),
-  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),
+  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
   $:id=>values[id],setDateFieldValue:(el,value)=>{el.value=value},renderFinance:()=>{},
   document:{querySelector:()=>null},speakVoiceAnswer:value=>spoken.push(value)
  };
