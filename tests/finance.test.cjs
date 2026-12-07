@@ -237,3 +237,32 @@ test('finance audit reports why legacy movements are excluded from a selected pe
  assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);
  assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);
 });
+
+
+test('voice finance period understands named Arabic months and accurately totals October', () => {
+ const vm=require('node:vm');
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\\n}',start)+2;assert.ok(start>=0&&end>start,name+' exists');return app.slice(start,end)};
+ const values={financeFrom:{value:''},financeTo:{value:''}};
+ const spoken=[];
+ const context={
+  db:{
+   sales:[{amount:400,date:'2026-10-10'},{amount:100,date:'2026-10-22'},{amount:900,date:'2026-09-15'}],
+   expenses:[{amount:50,date:'2026-10-11'},{amount:25,date:'2026-10-28'},{amount:300,date:'2026-11-01'}]
+  },
+  today:()=> '2026-12-07',
+  validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value),
+  normalizeDateInput:value=>String(value??''),
+  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),
+  $:id=>values[id],setDateFieldValue:(el,value)=>{el.value=value},renderFinance:()=>{},
+  document:{querySelector:()=>null},speakVoiceAnswer:value=>spoken.push(value)
+ };
+ vm.createContext(context);
+ vm.runInContext(extract('financeTotals')+';'+extract('financeAudit')+';'+extract('answerVoiceFinancePeriod')+';this.answer=answerVoiceFinancePeriod',context);
+ assert.equal(context.answer('كم المبيعات والمصاريف في أكتوبر 2026؟'),true);
+ assert.equal(values.financeFrom.value,'2026-10-01');
+ assert.equal(values.financeTo.value,'2026-10-31');
+ assert.match(spoken.at(-1),/المبيعات 500/);
+ assert.match(spoken.at(-1),/المصاريف 75/);
+ assert.match(spoken.at(-1),/ربح 425/);
+});
