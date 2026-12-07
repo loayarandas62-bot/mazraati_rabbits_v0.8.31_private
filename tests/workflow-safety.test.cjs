@@ -121,7 +121,7 @@ test('every section panel receives a fixed X return button to the home dashboard
 
 test('microphone is in the top bar and cannot regress to a floating screen overlay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /class=\"voice-btn\"/);
+  assert.match(html, /class=\"assistant-action voice-control-btn\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
 });
 
