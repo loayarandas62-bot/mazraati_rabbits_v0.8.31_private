@@ -47,7 +47,7 @@ test('the demo fixture contains 50 records, 41 active rabbits, 9 archived and 30
   assert.equal(demo.rabbits.length, 50);
   assert.equal(active.length, 41);
   assert.equal(demo.rabbits.filter(r => r.archived).length, 9);
-  assert.equal(active.filter(r => r.litterId || /^B\\d+$/.test(r.id)).length, 30);
+  assert.equal(active.filter(r => r.litterId || /^B\d+$/.test(r.id)).length, 30);
 });
 
 test('AI voice instructions require concise Palestinian answers and forbid code output', () => {
