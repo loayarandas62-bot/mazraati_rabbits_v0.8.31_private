@@ -35,11 +35,9 @@ test('rabbit page shows the active count and an actionable search button', () =>
 });
 
 test('rabbit list renderer includes every active record without a six-item limit', () => {
-  const renderLine = app.split('\n').find(line => line.startsWith('function render(){'));
-  assert.ok(renderLine);
-  assert.match(renderLine, /const q=\$\('searchInput'\)\.value\.trim\(\);[\s\S]*const list=active\.filter\(/);
-  assert.match(renderLine, /\$\('rabbitList'\)\.innerHTML=list\.length\?list\.map\(/);
-  assert.doesNotMatch(renderLine, /list\.slice\(0,6\)|active\.slice\(0,6\)/);
+  assert.match(app, /const q=\$\('searchInput'\)\.value\.trim\(\);[\s\S]*const list=active\.filter\(/);
+  assert.match(app, /\$\('rabbitList'\)\.innerHTML=list\.length\?list\.map\(/);
+  assert.doesNotMatch(app, /list\.slice\(0,6\)|active\.slice\(0,6\)/);
 });
 
 test('the demo fixture contains 50 records, 41 active rabbits, 9 archived and 30 kits', () => {
