@@ -733,6 +733,42 @@ function handleVoiceFinance(transcript){
  if(save())speakVoiceAnswer('تم الحفظ بنجاح.');
  return true;
 }
+function answerVoiceFinanceBreakdown(transcript){
+ const t=normalizeVoiceText(transcript);
+ const monthAliases=[
+  ['يناير','كانون الثاني'],['فبراير','شباط'],['مارس','اذار'],['ابريل','نيسان'],['مايو','ايار'],['يونيو','حزيران'],
+  ['يوليو','تموز'],['اغسطس','اب'],['سبتمبر','ايلول'],['اكتوبر','تشرين الاول'],['نوفمبر','تشرين الثاني'],['ديسمبر','كانون الاول']
+ ];
+ let month=0;
+ for(let i=0;i<monthAliases.length;i++)if(monthAliases[i].some(name=>t.includes(name))){month=i+1;break;}
+ if(!month||!/(?:مصروف|مصاريف|مصروفات|المبيعات|مبيعات|بيع|حسابات|الحسابات)/.test(t))return false;
+ const explicitYear=t.match(/\\b(20\\d{2})\\b/);
+ const allRecords=[...(Array.isArray(db.sales)?db.sales:[]),...(Array.isArray(db.expenses)?db.expenses:[])];
+ let year=explicitYear?Number(explicitYear[1]):0;
+ if(!year){
+  const matchingYears=allRecords.map(x=>normalizeDateInput(x?.date)).filter(date=>validDate(date)&&Number(date.slice(5,7))===month&&date<=today()).map(date=>Number(date.slice(0,4)));
+  year=matchingYears.length?Math.max(...matchingYears):Number(today().slice(0,4));
+ }
+ const from=year+'-'+String(month).padStart(2,'0')+'-01';
+ const lastDay=new Date(Date.UTC(year,month,0)).getUTCDate();
+ const to=year+'-'+String(month).padStart(2,'0')+'-'+String(lastDay).padStart(2,'0');
+ const inPeriod=record=>{const date=normalizeDateInput(record?.date),amount=Number(record?.amount);return validDate(date)&&date>=from&&date<=to&&date<=today()&&Number.isFinite(amount)&&amount>0;};
+ const sales=(Array.isArray(db.sales)?db.sales:[]).filter(inPeriod).sort((a,b)=>normalizeDateInput(a.date).localeCompare(normalizeDateInput(b.date)));
+ const expenses=(Array.isArray(db.expenses)?db.expenses:[]).filter(inPeriod).sort((a,b)=>normalizeDateInput(a.date).localeCompare(normalizeDateInput(b.date)));
+ const total=rows=>rows.reduce((sum,row)=>sum+Math.round((Number(row.amount)+Number.EPSILON)*100),0)/100;
+ const money=value=>Number(value).toFixed(2);
+ const monthName=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][month-1];
+ const describe=(row,index,kind)=>{
+  const date=formatDate(normalizeDateInput(row.date));
+  const detail=kind==='مبيعات'?(row.item||row.description||((Array.isArray(row.rabbitIds)&&row.rabbitIds.length)?'بيع الأرانب '+row.rabbitIds.join(' و'):'بيع أرانب')):(row.item||row.description||'مصروف');
+  return (index+1)+': '+date+'، '+detail+'، '+money(row.amount)+' شيكل';
+ };
+ const section=(label,rows)=>label+': '+(rows.length?rows.map((row,index)=>describe(row,index,label)).join('؛ '):'لا توجد حركات مسجلة')+'. الإجمالي '+money(total(rows))+' شيكل، وعدد الحركات '+rows.length+'.';
+ setDateFieldValue($('financeFrom'),from);setDateFieldValue($('financeTo'),to);renderFinance();
+ document.querySelector('[data-tab="finance"]')?.click();
+ speakVoiceAnswer('تفاصيل '+monthName+' '+year+'. '+section('المصاريف',expenses)+' ثم '+section('المبيعات',sales));
+ return true;
+}
 function answerVoiceFinancePeriod(transcript){
  const t=normalizeVoiceText(transcript);
  const previous=/(?:الشهر الماضي|الشهر السابق|الشهر الفائت|الشهر اللي فات|الشهر الي فات|الشهر اللي راح|الشهر المنصرم)/.test(t);
@@ -893,7 +929,7 @@ function answerVoiceQuestion(transcript){
  if(handleVoiceCageCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
  if(handleVoiceFinance(raw))return;
- if(answerVoiceFinancePeriod(t))return;
+ if(answerVoiceFinanceBreakdown(raw))return;\n if(answerVoiceFinancePeriod(t))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
   if(!term||term===t){speakVoiceAnswer('احكي اسم الأرنب أو رقم القفص بعد كلمة ابحث عن.');return}
