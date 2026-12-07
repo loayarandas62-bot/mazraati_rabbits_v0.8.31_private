@@ -860,9 +860,10 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
  }finally{if(timer)clearTimeout(timer)}
 }
 async function preferredArabicSpeechLanguage(){return 'ar-SA'}
-async function startNativeArabicRecognition(native){
+async function startNativeArabicRecognition(native,isCancelled=()=>false){
  let lastError=null;
  for(const language of ['ar-SA','ar']){
+  if(isCancelled())throw new Error('VOICE_CANCELLED');
   try{
    const result=await native.start({language,maxResults:3,popup:false,partialResults:false,prompt:'تحدث الآن بالعربية'});
    const matches=Array.isArray(result?.matches)?result.matches:[];
@@ -870,7 +871,7 @@ async function startNativeArabicRecognition(native){
    lastError=new Error('NO_MATCH');
   }catch(error){
    lastError=error;
-   if(!/no match|no speech input/i.test(String(error?.message||error||'')))throw error;
+   if(isCancelled()||!/no match|no speech input/i.test(String(error?.message||error||'')))throw error;
   }
  }
  throw lastError||new Error('NO_MATCH');
@@ -893,6 +894,7 @@ async function handleVoiceButton(event){
  }
  if(button.dataset.voiceStarting==='true')return;
  button.dataset.voiceStarting='true';
+ button.dataset.voiceCancelled='false';
  button.dataset.voiceListening='true';
  label.textContent='جاري تشغيل الميكروفون…';
  let rec=null,watchdog=null;
@@ -910,7 +912,7 @@ async function handleVoiceButton(event){
    let result;
    try{
     result=await Promise.race([
-     startNativeArabicRecognition(native),
+     startNativeArabicRecognition(native,()=>button.dataset.voiceCancelled==='true'),
      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),15000)})
     ]);
    }catch(error){
