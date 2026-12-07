@@ -26,10 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Confirm workflow revision
+      - name: Confirm dev71 workflow revision
         run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 71'
 
-      - name: Check out the fix/voice-speaker-response-timeout-dev56 source
+      - name: Check out the dev71 voice assistant source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -124,7 +124,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.59-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.71-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
