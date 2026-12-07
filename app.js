@@ -1065,7 +1065,7 @@ async function handleVoiceButton(event){
   if(isNative||!activeVoiceRecognition)label.textContent=original;
  }
 }
-let if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
 $('vetConsultBtn')?.addEventListener('click',()=>{veterinaryConsultationPending=true;void handleVoiceButton()});
 $('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer))});
