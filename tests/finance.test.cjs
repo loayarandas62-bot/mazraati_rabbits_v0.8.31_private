@@ -278,35 +278,31 @@ test('finance period button is wired to the validated calculation handler',()=>{
  assert.match(app,/\$\('financeApply'\)\.onclick=calculateFinancePeriod/);
 });
 
-test('voice finance understands October sales questions and answers locally without AI fallback',()=>{
- const start=app.indexOf('function resolveVoiceFinanceMonth(');
- const end=app.indexOf('\n}',start)+2;
- const resolve=app.slice(start,end);
- const answerStart=app.indexOf('function answerVoiceFinancePeriod(');
- const answerEnd=app.indexOf('\n}',answerStart)+2;
- const answer=app.slice(answerStart,answerEnd);
- assert.ok(resolve.startsWith('function resolveVoiceFinanceMonth('));
- assert.ok(answer.startsWith('function answerVoiceFinancePeriod('));
+test('voice finance understands October sales questions and calculates only October records',()=>{
+ const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\n}',start)+2;return app.slice(start,end)};
  const spoken=[],fields={financeFrom:{value:''},financeTo:{value:''}};
+ const db={sales:[{id:'oct-sale',amount:400,date:'2026-10-10'},{id:'nov-sale',amount:700,date:'2026-11-10'}],expenses:[{id:'oct-feed',amount:100,date:'2026-10-15'},{id:'nov-feed',amount:250,date:'2026-11-15'}]};
+ const normalize=value=>String(value??'').trim();
  const sandbox={
   normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),
   today:()=> '2026-12-08',
+  normalizeDateInput:normalize,
+  validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),
   $:id=>fields[id],
   setDateFieldValue:(el,value)=>{el.value=value},
   renderFinance:()=>{},
   document:{querySelector:()=>({click(){}})},
-  financeTotals:()=>({sales:400,expenses:100,net:300,salesCount:2,expenseCount:1}),
-  financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},legacySaleRows:0}),
   speakVoiceAnswer:value=>spoken.push(value),
-  db:{sales:[],expenses:[]},
-  Date,Number
+  db,Date,Number
  };
- vm.runInNewContext(resolve+'; '+answer+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('كم كانت المبيعات في أكتوبر؟'))),{year:2026,month:10});
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('مبيعات تشرين الأول 2025'))),{year:2025,month:10});
  assert.equal(sandbox.answerVoiceFinancePeriod('كم كانت المبيعات في أكتوبر؟'),true);
  assert.equal(fields.financeFrom.value,'2026-10-01');
  assert.equal(fields.financeTo.value,'2026-10-31');
  assert.match(spoken[0],/أكتوبر 2026/);
- assert.match(spoken[0],/المبيعات 400.00/);
+ assert.match(spoken[0],/المبيعات 400.00 من 1 عملية/);
+ assert.match(spoken[0],/المصاريف 100.00 من 1 حركة/);
+ assert.match(spoken[0],/صافي ربح 300.00/);
 });
