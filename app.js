@@ -597,38 +597,39 @@ function storeLastVoiceAnswer(message){
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
 async function speakVoiceAnswer(message){
- storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
+ storeLastVoiceAnswer(message);
+ if(!lastVoiceAnswer)return false;
  const nativeTts=window.MazraatiTextToSpeech;
  const withTimeout=(promise,ms,label)=>new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error(label)),ms);
   Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
  });
- if(nativeTts?.speak){
+ if(nativeTts?.speak&&window.Capacitor?.isNativePlatform?.()){
   try{
-   let language='ar-SA';
-   if(typeof nativeTts.getSupportedLanguages==='function'){
-    try{
-     const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
-     const languages=Array.isArray(result?.languages)?result.languages:[];
-     language=['ar-SA','ar-EG','ar-JO','ar-PS','ar'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-SA';
-    }catch(error){console.warn('native-voice-language-list-unavailable',error)}
+   // Stop any previous utterance before starting a new reply; never queue two voices.
+   if(typeof nativeTts.stop==='function'){
+    try{await withTimeout(nativeTts.stop(),2000,'TTS_STOP_TIMEOUT')}catch(error){console.warn('native-voice-stop',error)}
    }
-   const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
-   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
-   return;
-  }catch(error){
-   console.warn('native-voice-output-failed',error);
-   try{await nativeTts.stop?.()}catch(_){}
-  }
+   const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*450+30000));
+   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:'ar-SA',rate:0.9,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
+   return true;
+  }catch(error){console.warn('native-voice-output-failed',error)}
  }
- if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}
+ if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
+  alert('تعذر تشغيل الصوت على هذا الجهاز. الرد محفوظ ويمكن تشغيله من زر السماعة: '+lastVoiceAnswer);
+  return false;
+ }
  try{
   speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;
-  const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;
-  utterance.onerror=()=>alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.');
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);
+  utterance.lang='ar-SA';utterance.rate=0.9;utterance.volume=1;
+  const voices=speechSynthesis.getVoices?.()||[];
+  const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));
+  if(arabicVoice)utterance.voice=arabicVoice;
+  utterance.onerror=event=>{console.error('browser-voice-output',event);alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.')};
   speechSynthesis.speak(utterance);
- }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
+  return true;
+ }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد محفوظ: '+lastVoiceAnswer);return false}
 }
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
@@ -837,7 +838,7 @@ function answerVoiceQuestion(transcript){
   const income=db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),net=income-expense;
   speakVoiceAnswer(`إجمالي المبيعات ${income.toFixed(2)}، والمصروفات ${expense.toFixed(2)}، والصافي ${net.toFixed(2)}.`);return;
  }
- if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
+ if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب|كم\\s+(?:عدد\\s+)?(?:عندي|لدي|من\\s+الارانب)|(?:عندي|لدي)\\s+كم\\s+ارنب|(?:شو|ايش|ماذا)\\s+(?:عندي|يوجد)\\s+.*ارنب|بدي\\s+(?:اعرف|اشوف|ايش)\\s+.*ارنب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
  const aiContext={
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
@@ -858,109 +859,103 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-async function preferredArabicSpeechLanguage(native){
- const preferred=['ar-SA','ar-EG','ar-JO','ar-PS'];
- if(native?.getSupportedLanguages){
-  try{
-   const result=await voiceCallWithTimeout(()=>native.getSupportedLanguages(),5000,'VOICE_LANGUAGE_TIMEOUT');
-   const languages=Array.isArray(result?.languages)?result.languages:[];
-   const exact=preferred.find(code=>languages.includes(code));
-   if(exact)return exact;
-   const arabic=languages.find(code=>/^ar(?:-|$)/i.test(code));
-   if(arabic)return arabic;
-  }catch(error){console.warn('speech-language-list-unavailable',error)}
- }
- return 'ar-SA';
-}
+async function preferredArabicSpeechLanguage(){return 'ar-SA'}
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
- // Keep the button clickable while listening so a second tap can stop a stuck session.
  if(button.dataset.voiceListening==='true'){
   label.textContent='جاري إيقاف الاستماع…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
-   if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);
+   if(isNative)await voiceCallWithTimeout(()=>native.stop(),2500,'VOICE_STOP_TIMEOUT');
    else if(activeVoiceRecognition)activeVoiceRecognition.stop();
   }catch(error){console.warn('voice-manual-stop',error)}
-  if(isNative){
-   button.dataset.voiceListening='false';
-   button.dataset.voiceStarting='false';
-   label.textContent=original;
-  }
+  if(isNative){button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original}
   return;
  }
  if(button.dataset.voiceStarting==='true')return;
  button.dataset.voiceStarting='true';
  button.dataset.voiceListening='true';
  label.textContent='جاري تشغيل الميكروفون…';
+ let rec=null,watchdog=null;
  try{
   if(isNative){
-   const available=await voiceCallWithTimeout(()=>native.available(),5000,'VOICE_AVAILABILITY_TIMEOUT');
+   const available=await voiceCallWithTimeout(()=>native.available(),3500,'VOICE_AVAILABILITY_TIMEOUT');
    if(!available?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');
-   let permission=await voiceCallWithTimeout(()=>native.checkPermissions(),7000,'VOICE_PERMISSION_TIMEOUT');
-   if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
+   let permission=await voiceCallWithTimeout(()=>native.checkPermissions(),4000,'VOICE_PERMISSION_TIMEOUT');
+   if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),7000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
-   const speechLanguage=await preferredArabicSpeechLanguage(native);
-   label.textContent='أسمعك الآن… تحدث بوضوح.';
-   let result=null,transcript='';
-   const languageOrder=[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'];
-   let supported=[];
+   label.textContent='أسمعك الآن… تحدث بالعربية.';
+   // Android 13+ لا يوفّر getSupportedLanguages؛ تجنّب طلبه مرتين وانتظار مهلاته.
+   // محاولة واحدة محددة تمنع بقاء الزر عالقاً عبر دورات لغات طويلة.
+   let timer;
+   let result;
    try{
-    const languageResult=await voiceCallWithTimeout(()=>native.getSupportedLanguages(),5000,'VOICE_LANGUAGE_TIMEOUT');
-    supported=Array.isArray(languageResult?.languages)?languageResult.languages:[];
-   }catch(error){console.warn('speech-fallback-language-list',error)}
-   const candidates=[...new Set(languageOrder)].filter((code,index)=>index===0||!supported.length||supported.includes(code)).slice(0,3);
-   for(let attempt=0;attempt<candidates.length;attempt++){
-    let timer;
-    try{
-     result=await Promise.race([
-      native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),18000)})
-     ]);
-     const matches=Array.isArray(result?.matches)?result.matches:[];
-     transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
-     if(transcript)break;
-    }catch(error){
-     const noMatch=String(error?.message||error).toLowerCase().includes('no match')||Number(error?.code)===7;
-     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
-      try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
-      throw error;
-     }
-     if(!noMatch||attempt===candidates.length-1)throw error;
-     console.warn('speech-no-match-retrying',candidates[attempt]);
-    }finally{if(timer)clearTimeout(timer)}
-    if(!transcript&&attempt<candidates.length-1){
-     try{await voiceCallWithTimeout(()=>native.stop(),2500,'VOICE_STOP_TIMEOUT')}catch(stopError){console.warn('speech-retry-stop',stopError)}
+    result=await Promise.race([
+     native.start({language:'ar-SA',maxResults:3,popup:false,partialResults:false,prompt:'تحدث الآن بالعربية'}),
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),15000)})
+    ]);
+   }catch(error){
+    if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
+     try{Promise.resolve(native.stop()).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
     }
-   }
+    throw error;
+   }finally{if(timer)clearTimeout(timer)}
    if(button.dataset.voiceCancelled==='true')return;
-   if(!transcript)throw new Error('لم يتعرّف محرك أندرويد على الكلام. تأكد من تنزيل حزمة التعرف على العربية، ثم أعد المحاولة.');
+   const matches=Array.isArray(result?.matches)?result.matches:[];
+   const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
+   if(!transcript)throw new Error('لم ألتقط كلاماً واضحاً. قرّب الهاتف وتحدث بوضوح ثم أعد المحاولة.');
    acceptVoiceTranscript(transcript);
    return;
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
-  const rec=new SR();activeVoiceRecognition=rec;
-  rec.lang='ar-PS';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
-  label.textContent='أسمعك الآن… اضغط المايك مرة ثانية عند الانتهاء.';
-  let receivedResult=false,reportedError=false,transcripts=[];
-  rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
-  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
-  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')};
+  if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا. استخدم نسخة أندرويد أو الكتابة مؤقتاً.');
+  rec=new SR();activeVoiceRecognition=rec;
+  rec.lang='ar-PS';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=3;
+  label.textContent='أسمعك الآن… تحدث بالعربية.';
+  let reportedError=false,transcripts=[];
+  rec.onresult=e=>{
+   if(activeVoiceRecognition!==rec)return;
+   for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){
+    const result=e.results[i];
+    if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase)}
+   }
+  };
+  rec.onerror=e=>{
+   reportedError=true;
+   console.warn('browser-speech-recognition',e.error);
+   if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');
+   else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح.');
+   else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');
+   else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'));
+  };
+  rec.onend=()=>{
+   if(watchdog)clearTimeout(watchdog);
+   if(activeVoiceRecognition===rec)activeVoiceRecognition=null;
+   button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;
+   if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));
+   else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.');
+  };
+  watchdog=setTimeout(()=>{if(activeVoiceRecognition===rec){try{rec.stop()}catch{};button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original}},20000);
   rec.start();
   return;
- }catch(error){console.error('voice-input',error);
-  const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 25 ثانية. أُعيد تشغيل الميكروفون؛ اضغط وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
+ }catch(error){
+  console.error('voice-input',error);
+  if(rec&&activeVoiceRecognition===rec)activeVoiceRecognition=null;
+  const raw=String(error?.message||error||'');
+  const message=raw==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 15 ثانية. تحرّر الميكروفون؛ اضغط وحاول مرة أخرى.':
+   raw==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':
+   raw==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. راجع إذن الميكروفون ثم أعد المحاولة.':
+   /no match|no speech input/i.test(raw)?'لم أتمكن من تمييز الكلام. تأكد من تفعيل خدمة التعرف على الكلام العربية ثم أعد المحاولة.':
+   raw||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
   button.dataset.voiceStarting='false';
-  button.dataset.voiceListening='false';
+  if(isNative||!activeVoiceRecognition){button.dataset.voiceListening='false';label.textContent=original}
   button.dataset.voiceCancelled='false';
-  if(isNative||!activeVoiceRecognition)label.textContent=original;
  }
 }
 $('voiceBtn').addEventListener('click',handleVoiceButton);
