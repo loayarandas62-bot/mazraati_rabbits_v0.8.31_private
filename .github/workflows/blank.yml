@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/voice-speaker-response-timeout-dev56]
+    branches: [fix/loay-dev71-female-offspring-voice]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 58'
+        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 71'
 
       - name: Check out the fix/voice-speaker-response-timeout-dev56 source
         uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.59"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.71"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           npm run check
@@ -139,4 +139,4 @@ jobs:
 
 # Build current dev23 after voice-added serial timestamp regression fix.
 
-# retry dev59 Android build after aligning version assertions in the current branch.
+# retry dev71 Android build after aligning version assertions in the current branch.
