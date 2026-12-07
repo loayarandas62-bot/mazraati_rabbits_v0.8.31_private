@@ -71,7 +71,7 @@ test('native Arabic recognition retries generic Arabic only after no-match and a
 });
 
 test('Android voice uses one bounded Arabic recognition attempt and translates no-match errors', () => {
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
+  assert.match(app, /for\(const language of \['ar-SA','ar'\]\)/);
   assert.match(app, /no match\|no speech input/i);
   assert.match(app, /لم أتمكن من تمييز الكلام/);
 });
@@ -79,8 +79,8 @@ test('Android voice uses one bounded Arabic recognition attempt and translates n
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
+  assert.match(app, /for\(const language of \['ar-SA','ar'\]\)/);
+  assert.match(app, /native\.start\(\{language,maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{\s*console\.error\('voice-input',error\)/);
 });
 
@@ -117,9 +117,9 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /native\.start\(\{language:'ar-SA'/);
+  assert.match(app, /for\(const language of \['ar-SA','ar'\]\)/);
+  assert.match(app, /for\(const language of \['ar-SA','ar'\]\)/);
+  assert.match(app, /for\(const language of \['ar-SA','ar'\]\)/);
   assert.match(app, /return 'ar-SA'/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
