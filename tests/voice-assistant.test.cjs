@@ -861,3 +861,23 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
   assert.match(followup.directAnswer,/2026-12-01/);
   assert.match(followup.directAnswer,/2026-12-31/);
 });
+
+
+test('microphone startup stops native and browser speech output before listening', () => {
+  assert.match(app, /async function stopVoiceOutputBeforeListening\(\)/);
+  assert.match(app, /await stopVoiceOutputBeforeListening\(\);/);
+  assert.match(app, /nativeTts\.stop\(\)/);
+  assert.match(app, /speechSynthesis\.cancel\(\)/);
+});
+
+test('speaker playback cancels an active microphone session first', () => {
+  assert.match(app, /async function stopVoiceInputBeforePlayback\(\)/);
+  assert.match(app, /button\.dataset\.voiceCancelled='true'/);
+  assert.match(app, /native\.stop\(\)/);
+  assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
+});
+
+test('microphone timeout notice matches the actual 18-second recognition limit', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
+});
