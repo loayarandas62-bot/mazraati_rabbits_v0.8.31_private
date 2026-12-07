@@ -101,6 +101,11 @@ jobs:
         run: |
           set -euo pipefail
           npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npx cap sync android
 
       - name: Configure persistent Android signing key
@@ -157,6 +162,8 @@ jobs:
           grep -q 'id="searchRabbitBtn"' "$BASE/index.html"
           grep -Fq 'speakVoiceAnswer(String(latestUsedSerial()))' "$BASE/app.js"
           grep -Fq 'for(let attempt=0;attempt<2;attempt++)' "$BASE/app.js"
+          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          grep -q 'mazraati_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk > /tmp/mazraati-dev62-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev62-cert.txt
           echo 'FINAL APK VERIFIED: dev62 features and persistent signing certificate are packaged.'
