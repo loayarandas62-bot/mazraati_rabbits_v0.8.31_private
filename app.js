@@ -188,7 +188,7 @@ function migratePaddedRabbitIds(){
 }
 const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).trim().replace(/[\u064B-\u065F\u0670]/g,'').toLocaleUpperCase().replace(/\s+/g,'').replace(/^([MFB])0+(\d+)$/,'$1$2');
 const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
-function render(){const active=activeRabbits();$('totalCount').textContent=active.length;$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length;$('maleCount').textContent=active.filter(r=>r.sex==='ذكر').length;$('kitCount').textContent=active.filter(isKitRecord).length;$('dueCount').textContent=db.matings.filter(m=>!m.done&&m.outcome!=='لم يحدث حمل'&&m.due>=today()).length;$('archivedCount').textContent=db.rabbits.filter(r=>r.archived).length;$('lastUsedId').textContent=latestAssignedRabbitId(db.rabbits);
+function render(){const active=activeRabbits();$('totalCount').textContent=active.length;$('rabbitPanelCount').textContent=active.length;$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length;$('maleCount').textContent=active.filter(r=>r.sex==='ذكر').length;$('kitCount').textContent=active.filter(isKitRecord).length;$('dueCount').textContent=db.matings.filter(m=>!m.done&&m.outcome!=='لم يحدث حمل'&&m.due>=today()).length;$('archivedCount').textContent=db.rabbits.filter(r=>r.archived).length;$('lastUsedId').textContent=latestAssignedRabbitId(db.rabbits);
  const q=$('searchInput').value.trim();const lookup=normalizeRabbitLookup(q);const list=active.filter(r=>(summaryFilter==='all'||(summaryFilter==='female'&&r.sex==='أنثى')||(summaryFilter==='male'&&r.sex==='ذكر'))&&(!q||normalizeRabbitLookup(r.id)===lookup||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===lookup)||String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()||String(r.name||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()));
  $('rabbitList').innerHTML=list.length?list.map(r=>{const latestWeight=latestRabbitWeight(r),litter=db.litters.find(x=>x.id===r.litterId),mother=db.rabbits.find(x=>x.id===(r.parentIds?.mother||litter?.mother)),father=db.rabbits.find(x=>x.id===(r.parentIds?.father||litter?.father));return `<article class="rabbit-card"><div><h3>${esc(r.id)}</h3><div class="muted">${esc(r.sex)} · ${esc(r.status)} · العمر ${age(r.birth)}</div><div class="rabbit-meta"><span class="rabbit-meta-weight">⚖️ الوزن: ${latestWeight?`${Number(latestWeight.value).toLocaleString('ar')} غ`:'غير مسجل'}</span></div>${isOffspringRecord(r)?`<div class="muted">الأم: ${esc(mother?.id||'غير مسجلة')} · الأب: ${esc(father?.id||'غير مسجل')}</div>`:''}</div><div class="rabbit-actions"><button class="small-btn" data-detail="${r.id}">السجل</button><button class="small-btn" data-edit="${r.id}">تعديل</button></div></article>`}).join(''):'<div class="empty">لا توجد نتائج.</div>';
  const searchSummary=$('searchSummary');if(searchSummary){const exactCage=q?active.filter(r=>String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()):[];const rabbitMatches=q?active.filter(r=>normalizeRabbitLookup(r.id)===lookup||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===lookup)):[];if(exactCage.length){searchSummary.innerHTML=`<article class="search-result-summary"><h3>القفص ${esc(exactCage[0].cage)}</h3><p>عدد الأرانب الموجودة حالياً: <b>${exactCage.length}</b></p><p>${exactCage.map(r=>esc(r.id)).join('، ')}</p></article>`}else if(rabbitMatches.length){searchSummary.innerHTML=rabbitMatches.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father),health=(r.healthHistory||[]).slice().reverse().find(x=>!x.recovered),mating=db.matings.filter(x=>x.female===r.id||x.male===r.id).slice().sort((a,b)=>b.date.localeCompare(a.date))[0],births=(r.birthHistory||[]).reduce((n,x)=>n+Number(x.count||0),0);return `<article class="search-result-summary"><h3>${esc(r.id)}</h3><p>${esc(r.sex)} · ${esc(r.status)} · العمر ${age(r.birth)} · القفص ${esc(r.cage||'—')}</p><p>النسب: الأم ${esc(mother?.id||'غير مسجلة')} · الأب ${esc(father?.id||'غير مسجل')}</p><p>الصحة: ${health?`مريض منذ ${esc(formatDate(health.date))} — ${esc(health.symptoms)}`:'لا توجد حالة مرضية مفتوحة'}</p><p>آخر تزاوج: ${mating?`${esc(formatDate(mating.date))} — ${esc(mating.outcome||'بانتظار الفحص')}`:'لا يوجد'} · المواليد المسجلون للأم: ${births}</p><button class="small-btn" type="button" data-search-detail="${esc(r.id)}">فتح السجل الكامل</button></article>`}).join('')}else searchSummary.innerHTML=''}
@@ -335,7 +335,7 @@ function activateSummary(card){const kind=card.dataset.summary;if(kind==='due'||
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});
 $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.searchDetail);if(rabbit)detail(rabbit)}};
-function updatePurchaseRabbitId(){const sex=$('purchaseRabbitSex').value;$('purchaseRabbitIdPreview').value=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F')} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase')updatePurchaseRabbitId()};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
+function updatePurchaseRabbitId(){const sex=$('purchaseRabbitSex').value;$('purchaseRabbitIdPreview').value=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F')} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase')updatePurchaseRabbitId()};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('searchRabbitBtn').onclick=()=>{render();$('rabbitList').scrollIntoView({behavior:'smooth',block:'start'})};$('archiveSearch').oninput=renderArchive;
 $('rabbitForm').onsubmit=e=>{e.preventDefault();const rid=$('rabbitId').value;const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:$('rabbitCage').value.trim(),birth:normalizeDateInput($('rabbitBirth').value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix)){const nextId=nextSequentialId(desiredPrefix);r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':'F';const id=data.sex==='غير محدد'?nextKitId():nextSequentialId(prefix);if(db.rabbits.some(x=>x.id===id)){alert('تعذر إنشاء معرّف فريد. لم يُحفظ السجل.');return}data.name=id;const createdAt=new Date().toISOString();db.rabbits.push({id,...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}closeAppDialog($('rabbitDialog'));save()};
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
@@ -578,7 +578,7 @@ $('restoreInput').onchange=async e=>{
 $('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
  $('closeFinanceEdit').onclick=()=>closeAppDialog($('financeEditDialog'));
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='rabbits'){summaryFilter='all';$('searchInput').value='';render()}activateTab(b.dataset.tab)});
 function installPanelCloseButtons(){document.querySelectorAll('main .panel').forEach(panel=>{const head=panel.querySelector('.section-head');if(!head||head.querySelector('.panel-close'))return;const button=document.createElement('button');button.type='button';button.className='panel-close';button.textContent='×';button.setAttribute('aria-label','العودة للرئيسية');button.addEventListener('click',()=>activateTab('home'));head.appendChild(button)})}
 installPanelCloseButtons();
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
@@ -806,10 +806,11 @@ function answerVoiceQuestion(transcript){
  if(handleVoiceRabbitCommand(raw))return;
  if(handleVoiceFinance(raw))return;
  if(answerVoiceFinancePeriod(t))return;
+ if(/(?:اخر رقم متسلسل|الرقم المتسلسل الاخير|اخر تسلسل|رقم التسلسل الاخير)/.test(t)){speakVoiceAnswer(String(latestUsedSerial()));return;}
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
   if(!term||term===t){speakVoiceAnswer('احكي اسم الأرنب أو رقم القفص بعد كلمة ابحث عن.');return}
-  $('searchInput').value=term;document.querySelector('[data-tab="rabbits"]')?.click();render();
+  $('searchInput').value=term;summaryFilter='all';activateTab('rabbits');render();
   const found=active.filter(r=>[r.name,r.cage,r.id].some(v=>normalizeVoiceText(v).includes(normalizeVoiceText(term))));
   speakVoiceAnswer(found.length?`وجدت ${found.length} نتيجة: ${found.slice(0,5).map(r=>r.name).join('، ')}`:`لم أجد أرنباً يطابق ${term}`);return;
  }
@@ -831,7 +832,7 @@ function answerVoiceQuestion(transcript){
  }
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
  const aiContext={
-  totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
+  totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,serial:latestUsedSerial(),lastAssignedRabbitId:latestAssignedRabbitId(db.rabbits),cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
@@ -851,7 +852,7 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
  }finally{if(timer)clearTimeout(timer)}
 }
 async function preferredArabicSpeechLanguage(native){
- const preferred=['ar-SA','ar-EG','ar-JO','ar-PS'];
+ const preferred=['ar-PS','ar-JO','ar-EG','ar-SA'];
  if(native?.getSupportedLanguages){
   try{
    const result=await voiceCallWithTimeout(()=>native.getSupportedLanguages(),5000,'VOICE_LANGUAGE_TIMEOUT');
@@ -862,7 +863,7 @@ async function preferredArabicSpeechLanguage(native){
    if(arabic)return arabic;
   }catch(error){console.warn('speech-language-list-unavailable',error)}
  }
- return 'ar-SA';
+ return 'ar-PS';
 }
 async function handleVoiceButton(event){
  event?.preventDefault?.();
@@ -898,17 +899,35 @@ async function handleVoiceButton(event){
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage(native);
    label.textContent='أسمعك الآن… اضغط المايك مرة ثانية للإيقاف.';
-   let timer,result;
-   try{
-    result=await Promise.race([
-     native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
-    ]);
-   }catch(error){if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}throw error;}finally{if(timer)clearTimeout(timer)}
+   let matches=[];
+   for(let attempt=0;attempt<2;attempt++){
+    let timer,result;
+    try{
+     result=await Promise.race([
+      native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية الفلسطينية',partialResults:false}),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
+     ]);
+    }catch(error){
+     const recoverable=attempt===0&&button.dataset.voiceCancelled!=='true'&&/understand|no.?speech|speech/i.test(String(error?.message||''));
+     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
+     if(!recoverable)throw error;
+     try{await native.stop()}catch(stopError){console.warn('speech-retry-stop',stopError)}
+     await new Promise(resolve=>setTimeout(resolve,350));
+     continue;
+    }finally{if(timer)clearTimeout(timer)}
+    if(button.dataset.voiceCancelled==='true')return;
+    matches=Array.isArray(result?.matches)?result.matches:[];
+    if(matches.some(value=>typeof value==='string'&&value.trim()))break;
+    if(attempt===0&&button.dataset.voiceCancelled!=='true'){
+     try{await native.stop()}catch(stopError){console.warn('speech-empty-result-stop',stopError)}
+     await new Promise(resolve=>setTimeout(resolve,350));
+    }
+   }
    if(button.dataset.voiceCancelled==='true')return;
-   const matches=Array.isArray(result?.matches)?result.matches:[];
    const transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
-   acceptVoiceTranscript(transcript);
+   if(transcript)acceptVoiceTranscript(transcript);
+   else speakVoiceAnswer('ما التقطت السؤال. احكيلي مرة ثانية.');
+
    return;
   }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
