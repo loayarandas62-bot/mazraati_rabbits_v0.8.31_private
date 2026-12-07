@@ -111,3 +111,10 @@ label{color:#e8f2eb}input,select,textarea{background:#f7faf7;color:#20352b;borde
 #financePanel .ar-date-field{width:100%;min-width:0}
 #financePanel .ar-date-field .ar-date-display{min-width:0;flex:1 1 auto}
 #financeEditDialog label:has(#financeEditDate){width:100%;min-width:0}
+
+/* dev62: keep rabbit count, add and search controls visible on narrow screens. */
+.section-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.rabbit-count-pill{display:inline-flex;align-items:center;gap:5px;padding:9px 11px;border:1px solid #6d927a;border-radius:12px;background:#e6f3e8;color:#244d35;font-size:13px;font-weight:800;white-space:nowrap}
+.rabbit-count-pill strong{font-size:16px}
+.search-submit{border:0;border-radius:10px;padding:9px 13px;background:#176b55;color:#fff;font:800 13px system-ui;white-space:nowrap}
+@media(max-width:420px){.section-head{align-items:flex-start;flex-direction:column}.section-actions{width:100%;justify-content:space-between}.section-actions button{flex:1}.rabbit-count-pill{flex:0 0 auto}}
