@@ -169,3 +169,5 @@ jobs:
 # dev72: rerun complete verification after AI and veterinary regression test updates.
 
 # dev72: rebuild APK after speech-service retry and veterinary smoke-test workflow updates.
+
+# dev72: run final APK and regression verification after correcting test syntax.
