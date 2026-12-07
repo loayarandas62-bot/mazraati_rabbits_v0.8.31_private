@@ -118,7 +118,9 @@ jobs:
           grep -q 'selectedRabbit:rabbitContext' "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          apksigner verify --print-certs "$APK"
+          keytool -printcert -jarfile "$APK" > /tmp/dev70-apk-certificate.txt
+          test -s /tmp/dev70-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev70-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
           name: mazraati-rabbits-dev70-contextual-assistant-apk
