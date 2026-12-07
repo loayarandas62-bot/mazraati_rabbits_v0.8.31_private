@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/loay-dev72-ai-vet-voice
+      - fix/loay-dev74-vet-finance-speed-approval
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
