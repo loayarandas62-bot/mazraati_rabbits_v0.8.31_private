@@ -62,12 +62,12 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries the verified Arabic locale after first-tap no-match errors', () => {
-  assert.match(app, /const candidates=\[speechLanguage\]/);
-  assert.match(app, /for\(let attempt=0;attempt<2;attempt\+\+\)/);
+test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
+  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(3,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
-  assert.match(app, /Number\(error\?\.code\)===11/);
+  assert.match(app, /message\.includes\('network'\)/);\n  assert.match(app, /Number\(error\?\.code\)===2/);\n  assert.match(app, /Number\(error\?\.code\)===11/);
   assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
 });
 
@@ -75,7 +75,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[0\],maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
@@ -129,7 +129,7 @@ test('Palestinian voice output prefers Levantine locale and AI prompt enforces s
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[0\]/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
