@@ -17,7 +17,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev67-native-speech-apk.yml'
+      - '.github/workflows/dev66-native-speech-apk.yml'
 
 permissions:
   contents: read
@@ -49,7 +49,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.67' index.html
-          grep -q 'v110-dev67' sw.js
+          grep -q 'v111-dev67' sw.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
       - name: Install, build voice bridge, synchronize, and test
