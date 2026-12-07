@@ -936,7 +936,7 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
 async function preferredArabicSpeechLanguage(){return 'ar-PS';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
- if(!voiceOutputActive)return;
+ if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
  try{if(typeof nativeTts?.stop==='function')await Promise.race([nativeTts.stop(),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-stop-before-listening',error)}
  try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-stop-before-listening',error)}
  voiceOutputActive=false;
