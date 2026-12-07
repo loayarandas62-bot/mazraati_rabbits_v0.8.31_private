@@ -255,7 +255,7 @@ test('one microphone session processes only its first transcript and explains no
   const answers = [], alerts = [];
   const label = {textContent:''};
   const button = {disabled:false,querySelector:()=>label};
-  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}},setTimeout,clearTimeout};
+  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){},warn(){}},setTimeout,clearTimeout};
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
