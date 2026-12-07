@@ -36,7 +36,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
   assert.doesNotThrow(() => new vm.Script(`${migration}\n;\n${main}`, { filename: 'browser-classic-scripts.js' }));
 });
 
-test('dev74 uses cache namespace v118 and a separate Android package identity', () => {
+test('dev74 uses cache namespace v120 and a separate Android package identity', () => {
   assert.equal(pkg.version, '0.8.32-dev.74');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
