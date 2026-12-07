@@ -4,7 +4,7 @@ name: Build and verify Mazraati Rabbits dev76 voice finance veterinary
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev76-voice-finance-vet]
+    branches: [fix/loay-dev76-focused-fixes]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -16,7 +16,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev76-voice-finance-vet.yml'
+      - '.github/workflows/dev75-voice-finance-vet.yml'
 
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.76' index.html
-          grep -q 'v121-dev76' sw.js
+          grep -q 'v122-dev76' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -127,7 +127,7 @@ jobs:
           unzip -q "$APK" -d /tmp/dev76-apk
           BASE=/tmp/dev76-apk/assets/public
           grep -q '0.8.32-dev.76' "$BASE/index.html"
-          grep -q 'v121-dev76' "$BASE/sw.js"
+          grep -q 'v122-dev76' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
