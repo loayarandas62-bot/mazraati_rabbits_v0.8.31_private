@@ -3,7 +3,7 @@ name: Deploy and smoke-test Mazraati Gemini Worker
 on:
   push:
     branches:
-      - fix/loay-dev71-female-offspring-voice
+      - fix/loay-dev72-ai-vet-voice
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -28,7 +28,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
-      - name: Verify Worker health and Gemini API response
+      - name: Verify Worker health, general AI response, and veterinary consultation response
         env:
           WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
         run: |
@@ -37,7 +37,7 @@ jobs:
           echo "$health" | grep -q '"ok":true'
           response="$(curl --fail --silent --show-error \
             -H 'Content-Type: application/json' \
-            -d '{"message":"أجب بكلمة جاهز فقط.","context":{}}' \
+            -d '{"message":"استشارة بيطرية: أرنب توقف عن الأكل. اذكر علامات الخطر وما الإجراء الآمن الأولي.","context":{"consultationMode":"veterinary"}}' \
             "$WORKER_URL/api/voice")"
           echo "$response" | node -e '
             let raw = "";
