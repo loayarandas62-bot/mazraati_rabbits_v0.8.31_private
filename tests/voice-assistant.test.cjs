@@ -340,11 +340,11 @@ test('natural rabbit arrival phrasing is accepted and asks for missing record de
 });
 
 test('voice assistant calculates the previous calendar month profit and loss', () => {
-   const helperStart=app.indexOf('const today='),helperEnd=app.indexOf('const formatDate=',helperStart);
+   const helperStart=app.indexOf('const normalizeDateInput='),helperEnd=app.indexOf('const formatDate=',helperStart);
    const start=app.indexOf('function resolveVoiceFinanceMonth(transcript)'),end=app.indexOf('async function askMazraatiAI(raw,context)',start);
    assert.ok(helperStart>=0&&helperEnd>helperStart&&start>=0&&end>start);
    const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
-   const context={Number,Date,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
+   const context={Number,Date,today:()=> '2026-11-30',normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
    const vm=require('node:vm');vm.createContext(context);
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
