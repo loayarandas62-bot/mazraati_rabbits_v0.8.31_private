@@ -18,8 +18,8 @@ test('voice assistant answers across farm sections and can search by spoken name
 
 test('AI voice request cannot hang forever and reports a bounded timeout', () => {
   assert.match(app, /new AbortController\(\)/);
-  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),35000\)/);
-  assert.match(app, /تأخر رد المساعد أكثر من 35 ثانية/);
+  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),26000\)/);
+  assert.match(app, /تأخر رد المساعد أكثر من 26 ثانية/);
   assert.match(app, /clearTimeout\(timeout\)/);
 });
 
@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v118-dev72`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v120-dev74`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -99,7 +99,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.72'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.74'));
 });
 
 
@@ -304,12 +304,15 @@ test('one microphone session processes only its first transcript and explains no
   assert.match(alerts[0],/لم ألتقط كلاماً/);
 });
 
-test('voice control stays in the top bar and never covers the app screen', () => {
-  assert.match(html, /class=\"topbar-actions\"[\s\S]*id=\"voiceBtn\"/);
-  assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
+test('voice, veterinary and speaker controls are separated into a dedicated accessible row', () => {
+  assert.match(html, /class=\"assistant-controls\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\" type=\"button\"/);
+  assert.match(html, /id=\"vetConsultBtn\"/);
+  assert.match(html, /id=\"speakerBtn\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-  assert.match(css, /\.voice-btn\{/);
+  assert.match(css, /\.assistant-controls\{/);
+  assert.match(css, /\.voice-control-btn\{/);
   assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
 });
 
@@ -344,11 +347,11 @@ test('voice assistant calculates the previous calendar month profit and loss', (
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
   const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
-  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
-  const vm=require('node:vm');vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),today:()=> '2026-11-30',validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),normalizeDateInput:value=>String(value),db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},$:id=>fields[id],setDateFieldValue:(input,value)=>{input.value=value},renderFinance:()=>{},document:{querySelector:()=>null},speakVoiceAnswer:x=>answers.push(x)};
+  const vm=require('node:vm');const extract=name=>{const a=app.indexOf('function '+name+'('),b=app.indexOf('\n}',a)+2;return app.slice(a,b)};vm.createContext(context);vm.runInContext(extract('financeTotals')+';'+extract('financeAudit')+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('احسب لي أرباح وخسائر الشهر الماضي'),true);
   assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-  assert.match(answers.at(-1),/المبيعات 400\.00، المصاريف 120\.00، وصافي ربح 280\.00/);
+  assert.match(answers.at(-1),/المبيعات 400\.00 من 1 حركة، المصاريف 120\.00 من 1 حركة، والصافي ربح 280\.00/);
 });
 
 
@@ -939,4 +942,31 @@ test('speaker playback cancels an active microphone session first', () => {
 test('microphone timeout notice matches the actual 18-second recognition limit', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
+});
+
+
+test('voice rabbit edits require explicit confirmation before changing a record', () => {
+ const vm=require('node:vm');
+ const start=app.indexOf('function handleVoiceRabbitEditCommand(');
+ const end=app.indexOf('\nfunction handleVoiceRabbitCommand',start);
+ assert.ok(start>=0&&end>start,'voice edit handler exists');
+ const rabbit={id:'F001',name:'F001',sex:'أنثى',status:'سليم',cage:'C001',statusHistory:[],cageHistory:[]};
+ const spoken=[];let approved=false,saves=0;
+ const context={
+  db:{rabbits:[rabbit]},normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
+  findRabbitByInputId:id=>String(id).toUpperCase()==='F001'?rabbit:null,
+  today:()=> '2026-12-07',validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),
+  normalizeDateInput:value=>String(value),confirm:()=>approved,save:()=>{saves++;return true},
+  speakVoiceAnswer:value=>spoken.push(value)
+ };
+ vm.createContext(context);
+ vm.runInContext(app.slice(start,end)+';this.edit=handleVoiceRabbitEditCommand',context);
+ assert.equal(context.edit('عدّل الأرنب F001 وخلي الحالة مريض'),true);
+ assert.equal(rabbit.status,'سليم','declining confirmation must preserve the record');
+ assert.equal(saves,0);
+ approved=true;
+ context.edit('عدّل الأرنب F001 وخلي الحالة مريض');
+ assert.equal(rabbit.status,'مريض');
+ assert.equal(rabbit.statusHistory.length,1);
+ assert.equal(saves,1);
 });

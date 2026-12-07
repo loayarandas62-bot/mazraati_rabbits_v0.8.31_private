@@ -19,8 +19,8 @@ test('Gemini worker has an explicit Wrangler script name and entrypoint', () => 
   assert.match(deployment, /wrangler whoami/);
 });
 
-test('Gemini upstream call has a bounded 30-second timeout', () => {
-  assert.match(source, /AbortSignal\.timeout\(30000\)/);
+test('Gemini upstream call has a bounded 22-second timeout', () => {
+  assert.match(source, /AbortSignal\.timeout\(22000\)/);
 });
 
 test('health endpoint answers without requiring an API key', async () => {
@@ -63,8 +63,8 @@ test('voice endpoint returns a safe timeout type when upstream fetch fails', asy
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'مرحبا' })
   }), { GEMINI_API_KEY: 'test-key' });
-  assert.equal(response.status, 502);
-  assert.deepEqual(await response.json(), { error: 'AI service temporarily unavailable', failure_type: 'TimeoutError' });
+  assert.equal(response.status, 504);
+  assert.deepEqual(await response.json(), { error: 'Gemini response timed out', failure_type: 'TimeoutError' });
 });
 
 test('voice endpoint sends the prompt to Gemini GenerateContent and returns only its text answer', async () => {
@@ -99,7 +99,7 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /توقف الأرنب عن الأكل/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /إذا طلب المستخدم إدخال بيانات أو تعديل سجل/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /selectedRabbit/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /الحمل غير مؤكد/);
 });
