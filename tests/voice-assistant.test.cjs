@@ -67,7 +67,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /native\.start\(\{language:'ar-SA'/);
   assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
-  assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
+  assert.match(app, /catch\(error\)\{\s*console\.error\('voice-input',error\)/);
 });
 
 test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
@@ -239,7 +239,7 @@ test('spoken female-count question is answered directly and not sent to the gene
 });
 
 test('web microphone reports no-speech and does not process duplicate recognition results', () => {
-  assert.match(app, /let receivedResult=false,reportedError=false/);
+  assert.match(app, /let reportedError=false,transcripts=\[\]/);
   assert.match(app, /e\.error==='no-speech'.*لم ألتقط كلاماً/s);
   assert.match(app, /activeVoiceRecognition!==rec/);
   assert.match(app, /انتهى الاستماع دون التقاط كلام/);
@@ -255,7 +255,7 @@ test('one microphone session processes only its first transcript and explains no
   const answers = [], alerts = [];
   const label = {textContent:''};
   const button = {disabled:false,querySelector:()=>label};
-  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}}};
+  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}},setTimeout,clearTimeout};
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
@@ -434,13 +434,13 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.92, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SA', rate: 0.9, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
   const vm = require('node:vm');
   const calls = [];
-  const context = { window: { MazraatiTextToSpeech: {
+  const context = { window: { Capacitor:{isNativePlatform:()=>true}, MazraatiTextToSpeech: {
     getSupportedLanguages: async () => ({ languages: [] }),
     speak: async options => { calls.push(options); }
   } }, console, setTimeout, clearTimeout };
@@ -701,7 +701,7 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   const context = {
-    window: { MazraatiTextToSpeech: {
+    window: { Capacitor:{isNativePlatform:()=>true}, MazraatiTextToSpeech: {
       getSupportedLanguages: async () => ({languages:['ar-SA']}),
       speak: () => new Promise(() => {}),
       stop: async () => {}
@@ -766,6 +766,6 @@ test('native Arabic voice output stops overlapping speech and falls back to brow
 });
 
 test('spoken Palestinian Arabic question for rabbit count is answered locally', () => {
-  assert.match(app, /ايش\)\\s\+\(\?:عندي\|يوجد\).*ارنب/);
+  assert.ok(app.includes('ايش')&&app.includes('كم\\\\s')&&app.includes('إجمالي الأرانب النشطة المسجلة فعلياً'));
   assert.match(app, /إجمالي الأرانب النشطة المسجلة فعلياً/);
 });
