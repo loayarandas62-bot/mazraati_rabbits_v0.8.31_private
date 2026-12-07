@@ -583,6 +583,7 @@ function installPanelCloseButtons(){document.querySelectorAll('main .panel').for
 installPanelCloseButtons();
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
 $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
+// dev72: general questions always reach the AI service; the dedicated veterinary button forces a safe veterinary consultation context.
 const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
 const aiEndpointInput=$('aiEndpointInput');
 aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
@@ -752,25 +753,32 @@ function answerVoiceFinancePeriod(transcript){
 }
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
+ const veterinaryMode=context?.consultationMode==='veterinary';
+ const message=veterinaryMode?'استشارة بيطرية للأرانب. قدّم إرشادات آمنة وعملية، لا تجزم بتشخيص عن بُعد، ولا تقترح أدوية أو جرعات. وضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المربي: '+raw:raw;
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),35000);
  try {
   const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message:raw,context}),
+   body:JSON.stringify({message,context}),
    signal:controller.signal
   });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
+  if(!response.ok)throw new Error('HTTP '+response.status+': '+String(payload.error||'provider_error'));
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
+  const status=Number(/^HTTP\s+(\d+)/.exec(String(error?.message||''))?.[1]||0);
   const message=error?.name==='AbortError'
-   ?'تأخر رد المساعد أكثر من 35 ثانية. لم يتوقف التطبيق؛ أعد السؤال بعد قليل.'
-   :'تعذر الاتصال بالمساعد الذكي. تحقق من الإنترنت وخدمة المساعد ثم أعد السؤال.';
+   ?'تأخر رد المساعد أكثر من 35 ثانية. جرّب مرة ثانية لما يتحسن الاتصال.'
+   :status===503?'خدمة المساعد مش مفعّلة على الخادم حالياً. لازم فحص إعداد مفتاح Gemini.'
+   :status===502?'وصل السؤال للخادم، لكن خدمة Gemini ما رجّعت جواباً سليماً. المشكلة من خدمة الذكاء الاصطناعي، مش من صياغة سؤالك.'
+   :status===404?'رابط خدمة المساعد غير صحيح أو المسار غير موجود.'
+   :error instanceof TypeError?'ما قدر التطبيق يوصل لخدمة المساعد. افحص اتصال الإنترنت أو اتصال الخادم.'
+   :'تعذّر على المساعد معالجة السؤال حالياً. أعد المحاولة بعد قليل.';
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
@@ -883,6 +891,11 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
+ if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
+  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+  const vetContext={consultationMode:'veterinary',totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
+  void askMazraatiAI(raw,vetContext);return;
+ }
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
  if(/(?:كل الاناث|كل انثى|كل انثي|لكل انثى|لكل انثي|الخلف لكل انثى|الخلف لكل انثي|خلف كل انثى|خلف كل انثي|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
@@ -925,11 +938,13 @@ function answerVoiceQuestion(transcript){
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{sales:db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expenses:db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),salesCount:db.sales.length,expensesCount:db.expenses.length}
  };
- if(window.MAZRAATI_AI_ENABLED===true)void askMazraatiAI(raw,aiContext);else speakVoiceAnswer('لم أفهم السؤال بشكل محدد. جرّب سؤالاً مثل: كم عدد الإناث؟ أو كم ولادة متوقعة؟ أو ما صافي الحسابات؟');
+ const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)||/(?:طبيبي البيطري|الطبيب البيطري|استشارة بيطرية|استشارة طبيب|ارنب.*(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس)|(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس).*ارنب)/.test(t);
+ if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+ void askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'});
 
 }
 let activeVoiceRecognition=null;
-function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}answerVoiceQuestion(clean)}
+function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}answerVoiceQuestion(clean)}
 async function voiceCallWithTimeout(operation,milliseconds,code){
  let timer;
  try{
@@ -998,14 +1013,14 @@ async function handleVoiceButton(event){
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… تحدث بوضوح.';
    let result=null,transcript='';
-   // Retry the already-verified Arabic locale after transient Android recognition errors.
-   // Avoid a second getSupportedLanguages() call on every microphone tap.
-   const candidates=[speechLanguage];
-   for(let attempt=0;attempt<2;attempt++){
+   // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
+   // A failed recognition connection is not evidence that the user asked an unclear question.
+   const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
+   for(let attempt=0;attempt<Math.min(3,candidates.length);attempt++){
     let timer;
     try{
      result=await Promise.race([
-      native.start({language:candidates[0],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),18000)})
      ]);
      if(button.dataset.voiceCancelled==='true')return;
@@ -1014,12 +1029,12 @@ async function handleVoiceButton(event){
      if(transcript)break;
     }catch(error){
      const message=String(error?.message||error).toLowerCase();
-     const retryable=message.includes('no match')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||Number(error?.code)===7||Number(error?.code)===11;
+     const retryable=message.includes('no match')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
      if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
       throw error;
      }
-     if(!retryable||attempt===1)throw error;
+     if(!retryable||attempt===Math.min(3,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
     if(!transcript&&attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
@@ -1036,11 +1051,11 @@ async function handleVoiceButton(event){
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية عند الانتهاء.';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
-  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('التعرف الصوتي يحتاج اتصالاً بالإنترنت في هذا المتصفح.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
-  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')};
+  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('خدمة تحويل الصوت إلى نص لم تستجب. هذا لا يعني أن سؤالك غير مفهوم؛ افحص الإنترنت وأعد المحاولة.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
+  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
   rec.start();
   return;
- }catch(error){console.error('voice-input',error);
+ }catch(error){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;console.error('voice-input',error);
   const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 18 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
@@ -1050,7 +1065,9 @@ async function handleVoiceButton(event){
   if(isNative||!activeVoiceRecognition)label.textContent=original;
  }
 }
+let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
+$('vetConsultBtn')?.addEventListener('click',()=>{veterinaryConsultationPending=true;void handleVoiceButton()});
 $('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer))});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v117-dev71`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v118-dev72`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -62,11 +62,13 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries the verified Arabic locale after first-tap no-match errors', () => {
-  assert.match(app, /const candidates=\[speechLanguage\]/);
-  assert.match(app, /for\(let attempt=0;attempt<2;attempt\+\+\)/);
+test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
+  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(3,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
+  assert.match(app, /message\.includes\('network'\)/);
+  assert.match(app, /Number\(error\?\.code\)===2/);
   assert.match(app, /Number\(error\?\.code\)===11/);
   assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
 });
@@ -75,8 +77,8 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[0\],maxResults:3,popup:false/);
-  assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
+  assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
 test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
@@ -97,7 +99,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.71'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.72'));
 });
 
 
@@ -129,7 +131,7 @@ test('Palestinian voice output prefers Levantine locale and AI prompt enforces s
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[0\]/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
@@ -376,7 +378,7 @@ test('spoken assistant questions never execute rabbit, birth, or finance mutatio
   const source = app.slice(start, end);
   assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
   assert.match(source, /answerVoiceFinancePeriod\(t\)/);
-  assert.match(source, /askMazraatiAI\(raw,aiContext\)/);
+  assert.match(source, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
 
 test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
@@ -519,9 +521,17 @@ test('persistent home button is visible in the top bar and returns from any sect
   assert.match(app, /const isHome=String\(name\)==='home'/);
 });
 
+test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
+  assert.match(html, /id="vetConsultBtn"/);
+  assert.match(app, /vetConsultBtn[^\n]*veterinaryConsultationPending=true/);
+  const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
+  assert.match(app, /veterinaryConsultationPending=false/);
+});
+
 test('unknown voice questions are routed to the configured Gemini assistant', () => {
-  assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
-  assert.match(app, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
+  assert.match(html, /id="vetConsultBtn"/);
+  assert.match(app, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
   assert.match(app, /MAZRAATI_APPROVED_AI_ENDPOINT/);
 });
 
@@ -755,9 +765,9 @@ test('dev65 preserves safe rabbit guidance and routes indirect questions to the 
   assert.match(api, /لا تدّع تشخيص المرض عن بُعد/);
   assert.match(api, /لا تصف دواءً أو جرعة/);
   assert.match(api, /توقف الأرنب عن الأكل/);
-  assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
+  assert.match(html, /id="vetConsultBtn"/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.match(dispatch, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
+  assert.match(dispatch, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
 

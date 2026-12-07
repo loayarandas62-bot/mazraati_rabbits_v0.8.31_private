@@ -1,9 +1,9 @@
-name: Build and verify Mazraati Rabbits dev71 Android APK
+name: Build and verify Mazraati Rabbits dev72 Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev71-female-offspring-voice]
+    branches: [fix/loay-dev72-ai-vet-voice]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
@@ -28,10 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Confirm dev71 workflow revision
-        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 71'
+      - name: Confirm dev72 workflow revision
+        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 72'
 
-      - name: Check out the dev71 voice assistant source
+      - name: Check out the dev72 voice assistant source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -53,11 +53,14 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.71"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.72"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
-          grep -q 'v117-dev71' sw.js
+          grep -q 'v118-dev72' sw.js
           grep -q 'ar-PS' app.js
+          grep -q 'vetConsultBtn' index.html
+          grep -q 'consultationMode' app.js
+          grep -q 'void askMazraatiAI(raw' app.js
           npm run check
 
       - name: Verify Android JSON export writes a native file and opens the share sheet
@@ -134,17 +137,19 @@ jobs:
           BASE=/tmp/mazraati-apk-check/assets/public
           grep -q 'id="backupDetailDialog"' "$BASE/index.html"
           grep -q 'data-backup-details' "$BASE/app.js"
+          grep -q 'vetConsultBtn' "$BASE/index.html"
+          grep -q 'consultationMode' "$BASE/app.js"
           grep -q 'الأرانب النشطة' "$BASE/app.js"
           grep -Fq 'Filesystem.writeFile' "$BASE/app.js"
           grep -Fq 'Share.share' "$BASE/app.js"
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'res/mipmap-anydpi-v26/ic_launcher.xml'
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'res/drawable/mazraati_launcher_foreground.xml'
-          echo 'FINAL APK VERIFIED: dev71 app fixes and Palestinian-flag rabbit launcher icon are packaged.'
+          echo 'FINAL APK VERIFIED: dev72 app fixes and Palestinian-flag rabbit launcher icon are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.71-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.72-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -159,4 +164,10 @@ jobs:
 
 # Build current dev23 after voice-added serial timestamp regression fix.
 
-# retry dev71 Android build after aligning version assertions in the current branch.
+# retry dev72 Android build after aligning version assertions in the current branch.
+
+# dev72: rerun complete verification after AI and veterinary regression test updates.
+
+# dev72: rebuild APK after speech-service retry and veterinary smoke-test workflow updates.
+
+# dev72: run final APK and regression verification after correcting test syntax.
