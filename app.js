@@ -734,21 +734,45 @@ function handleVoiceFinance(transcript){
  if(save())speakVoiceAnswer('تم الحفظ بنجاح.');
  return true;
 }
+function resolveVoiceFinanceMonth(transcript){
+ const t=normalizeVoiceText(transcript).replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660));
+ const monthAliases=[
+  ['يناير','كانون الثاني'],['فبراير','شباط'],['مارس','اذار'],['ابريل'],['مايو','ايار'],['يونيو','حزيران'],
+  ['يوليو','تموز'],['اغسطس','اب'],['سبتمبر','ايلول'],['اكتوبر'],['نوفمبر','تشرين الثاني'],['ديسمبر','كانون الاول']
+ ];
+ let month=0;
+ for(let i=0;i<monthAliases.length;i++){
+  if(monthAliases[i].some(name=>new RegExp('(?:^|\\s)'+name+'(?=\\s|$)').test(t))){month=i+1;break;}
+ }
+ const now=today().split('-').map(Number);
+ const yearMatch=t.match(/(?:^|\s)((?:19|20)\d{2})(?=\s|$)/);
+ let year=yearMatch?Number(yearMatch[1]):now[0];
+ if(/(?:السنه الماضيه|العام الماضي|السنه السابقه|العام السابق)/.test(t)&&!yearMatch)year--;
+ if(!month){
+  const previous=/(?:الشهر الماضي|الشهر السابق|الشهر الفائت|الشهر اللي فات|الشهر الي فات|الشهر اللي راح|الشهر المنصرم)/.test(t);
+  const current=/(?:هذا الشهر|هالشهر|الشهر الحالي|الشهر الجاري)/.test(t);
+  if(!previous&&!current)return null;
+  month=now[1];
+  if(previous){month--;if(month===0){month=12;year--;}}
+ }
+ return {year,month};
+}
 function answerVoiceFinancePeriod(transcript){
  const t=normalizeVoiceText(transcript);
- const previous=/(?:الشهر الماضي|الشهر السابق|الشهر الفائت|الشهر اللي فات|الشهر الي فات|الشهر اللي راح|الشهر المنصرم)/.test(t);
- const current=/(?:هذا الشهر|هالشهر|الشهر الحالي|الشهر الجاري)/.test(t);
- if(!previous&&!current||!/(?:احسب|حساب|كم|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|طلعنا)/.test(t))return false;
- const now=today().split('-').map(Number);let year=now[0],month=now[1];
- if(previous){month--;if(month===0){month=12;year--;}}
- const from=`${year}-${String(month).padStart(2,'0')}-01`;
+ const period=resolveVoiceFinanceMonth(transcript);
+ const financeIntent=/(?:مبيعات|المبيعات|بيع|المبيع|مصروفات|المصروفات|مصاريف|الصرف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|ايراد|ايرادات|حساب|احسب|كم|طلعنا)/.test(t);
+ if(!period||!financeIntent)return false;
+ const year=period.year,month=period.month;
+ const from=String(year)+'-'+String(month).padStart(2,'0')+'-01';
  const lastDay=new Date(Date.UTC(year,month,0)).getUTCDate();
- const to=`${year}-${String(month).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+ const to=String(year)+'-'+String(month).padStart(2,'0')+'-'+String(lastDay).padStart(2,'0');
  setDateFieldValue($('financeFrom'),from);setDateFieldValue($('financeTo'),to);renderFinance();document.querySelector('[data-tab="finance"]')?.click();
- const sales=db.sales.filter(x=>x.date>=from&&x.date<=to),expenses=db.expenses.filter(x=>x.date>=from&&x.date<=to);
- const income=sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=expenses.reduce((n,x)=>n+Number(x.amount||0),0),net=income-expense;
+ const totals=financeTotals(db.sales,db.expenses,from,to);
+ const audit=financeAudit(db.sales,db.expenses,from,to);
  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- speakVoiceAnswer(`حساب ${monthNames[month-1]} ${year}: المبيعات ${income.toFixed(2)}، المصاريف ${expense.toFixed(2)}، وصافي ${net>=0?'ربح':'خسارة'} ${Math.abs(net).toFixed(2)}. عدد عمليات البيع ${sales.length} وعدد المصاريف ${expenses.length}.`);
+ const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySaleRows;
+ const warning=excluded?' تنبيه: استبعدت '+excluded+' حركة لوجود تاريخ أو مبلغ غير صالح أو لأنها غير مصنفة؛ راجع سجل المال.':'';
+ speakVoiceAnswer('حساب '+monthNames[month-1]+' '+year+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، وصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning);
  return true;
 }
 async function askMazraatiAI(raw,context){
