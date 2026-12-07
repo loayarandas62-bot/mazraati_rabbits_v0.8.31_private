@@ -1,0 +1,52 @@
+name: Deploy and smoke-test Mazraati Gemini Worker
+
+on:
+  push:
+    branches:
+      - fix/loay-dev71-female-offspring-voice
+    paths:
+      - 'cloudflare-worker.mjs'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-gemini-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Deploy the updated Gemini Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Verify Worker health and Gemini API response
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
+        run: |
+          set -euo pipefail
+          health="$(curl --fail --silent --show-error "$WORKER_URL/health")"
+          echo "$health" | grep -q '"ok":true'
+          response="$(curl --fail --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"أجب بكلمة جاهز فقط.","context":{}}' \
+            "$WORKER_URL/api/voice")"
+          echo "$response" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (typeof data.answer !== "string" || !data.answer.trim()) {
+                throw new Error("Gemini returned no answer");
+              }
+              console.log("Gemini API smoke test passed; answer received.");
+            });
+          '
