@@ -33,4 +33,5 @@ jobs:
       - name: Build voice bridge and run all project tests
         run: |
           npm run build:voice
+          npm run sync:web
           npm run check
