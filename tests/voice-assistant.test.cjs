@@ -19,7 +19,7 @@ test('voice assistant answers across farm sections and can search by spoken name
 test('AI voice request cannot hang forever and reports a bounded timeout', () => {
   assert.match(app, /new AbortController\(\)/);
   assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),35000\)/);
-  assert.match(app, /تأخر رد المساعد أكثر من 35 ثانية/);
+  assert.match(app, /تأخر رد Gemini عن المهلة المحددة/);
   assert.match(app, /clearTimeout\(timeout\)/);
 });
 
@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v118-dev72`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v120-dev74`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -99,7 +99,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.72'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.74'));
 });
 
 
@@ -124,7 +124,7 @@ test('Palestinian voice output prefers Levantine locale and AI prompt enforces s
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(app, /\['ar-PS','ar-JO','ar','ar-EG','ar-SA'\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /لهجة فلسطينية محكية طبيعية/);
+  assert.match(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
 });
