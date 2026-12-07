@@ -838,7 +838,7 @@ function answerVoiceQuestion(transcript){
   const income=db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),net=income-expense;
   speakVoiceAnswer(`إجمالي المبيعات ${income.toFixed(2)}، والمصروفات ${expense.toFixed(2)}، والصافي ${net.toFixed(2)}.`);return;
  }
- if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب|كم\\s+(?:عدد\\s+)?(?:عندي|لدي|من\\s+الارانب)|(?:عندي|لدي)\\s+كم\\s+ارنب|(?:شو|ايش|ماذا)\\s+(?:عندي|يوجد)\\s+.*ارنب|بدي\\s+(?:اعرف|اشوف|ايش)\\s+.*ارنب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
+ if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب|كم\s+(?:عدد\s+)?(?:عندي|لدي|من\s+الارانب)|(?:عندي|لدي)\s+كم\s+ارنب|(?:شو|ايش|ماذا)\s+(?:عندي|يوجد)\s+.*ارنب|بدي\s+(?:اعرف|اشوف|ايش)\s+.*ارنب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
  const aiContext={
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
