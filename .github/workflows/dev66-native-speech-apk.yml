@@ -1,4 +1,5 @@
 name: Build Mazraati Rabbits dev66 voice APK
+# Re-run the full dev66 validation after synchronizing regression tests.
 
 on:
   workflow_dispatch:
