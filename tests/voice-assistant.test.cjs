@@ -547,7 +547,7 @@ test('voice sale and purchase commands create linked records only after confirma
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'',amount:100});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'شراء أرنب',amount:100});
   assert.equal(context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
   assert.equal(db.sales.length,1);assert.deepEqual(db.sales[0].rabbitIds,['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
   assert.equal(context.handle('اشتريت أرنب ذكر بمبلغ 100'),true);
