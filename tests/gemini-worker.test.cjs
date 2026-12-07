@@ -19,8 +19,9 @@ test('Gemini worker has an explicit Wrangler script name and entrypoint', () => 
   assert.match(deployment, /wrangler whoami/);
 });
 
-test('Gemini upstream call has a bounded 30-second timeout', () => {
-  assert.match(source, /AbortSignal\.timeout\(30000\)/);
+test('Gemini upstream calls have a bounded 18-second timeout and one retry', () => {
+  assert.match(source, /AbortSignal\.timeout\(18000\)/);
+  assert.match(source, /for \(let attempt = 0; attempt < 2; attempt\+\+\)/);
 });
 
 test('health endpoint answers without requiring an API key', async () => {
@@ -98,6 +99,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.equal(upstreamBody.generationConfig.maxOutputTokens, 320);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب المفردات المصرية والخليجية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب المفردات المصرية والخليجية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
