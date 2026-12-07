@@ -1013,14 +1013,14 @@ async function handleVoiceButton(event){
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… تحدث بوضوح.';
    let result=null,transcript='';
-   // Retry the already-verified Arabic locale after transient Android recognition errors.
-   // Avoid a second getSupportedLanguages() call on every microphone tap.
-   const candidates=[speechLanguage];
-   for(let attempt=0;attempt<2;attempt++){
+   // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
+   // A failed recognition connection is not evidence that the user asked an unclear question.
+   const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
+   for(let attempt=0;attempt<Math.min(3,candidates.length);attempt++){
     let timer;
     try{
      result=await Promise.race([
-      native.start({language:candidates[0],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),18000)})
      ]);
      if(button.dataset.voiceCancelled==='true')return;
@@ -1029,12 +1029,12 @@ async function handleVoiceButton(event){
      if(transcript)break;
     }catch(error){
      const message=String(error?.message||error).toLowerCase();
-     const retryable=message.includes('no match')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||Number(error?.code)===7||Number(error?.code)===11;
+     const retryable=message.includes('no match')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
      if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
       throw error;
      }
-     if(!retryable||attempt===1)throw error;
+     if(!retryable||attempt===Math.min(3,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
     if(!transcript&&attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
@@ -1051,7 +1051,7 @@ async function handleVoiceButton(event){
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية عند الانتهاء.';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
-  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('تعذّر الاتصال بخدمة التعرّف على الكلام. تأكد من اتصال الإنترنت، ثم أعد السؤال.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
+  rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('خدمة تحويل الصوت إلى نص لم تستجب. هذا لا يعني أن سؤالك غير مفهوم؛ افحص الإنترنت وأعد المحاولة.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
   rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
   rec.start();
   return;
