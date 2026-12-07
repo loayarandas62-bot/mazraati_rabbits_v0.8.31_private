@@ -860,6 +860,21 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
  }finally{if(timer)clearTimeout(timer)}
 }
 async function preferredArabicSpeechLanguage(){return 'ar-SA'}
+async function startNativeArabicRecognition(native){
+ let lastError=null;
+ for(const language of ['ar-SA','ar']){
+  try{
+   const result=await native.start({language,maxResults:3,popup:false,partialResults:false,prompt:'تحدث الآن بالعربية'});
+   const matches=Array.isArray(result?.matches)?result.matches:[];
+   if(matches.some(value=>typeof value==='string'&&value.trim()))return result;
+   lastError=new Error('NO_MATCH');
+  }catch(error){
+   lastError=error;
+   if(!/no match|no speech input/i.test(String(error?.message||error||'')))throw error;
+  }
+ }
+ throw lastError||new Error('NO_MATCH');
+}
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
@@ -895,7 +910,7 @@ async function handleVoiceButton(event){
    let result;
    try{
     result=await Promise.race([
-     native.start({language:'ar-SA',maxResults:3,popup:false,partialResults:false,prompt:'تحدث الآن بالعربية'}),
+     startNativeArabicRecognition(native),
      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),15000)})
     ]);
    }catch(error){
