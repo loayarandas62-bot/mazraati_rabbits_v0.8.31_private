@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v107-dev63`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v108-dev65`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -633,4 +633,12 @@ test('speaker replays only a real latest answer and never substitutes a canned t
   assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
   assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
   assert.doesNotMatch(app, /lastVoiceAnswer\|\|'اختبار السماعة/);
+});
+
+
+test('dev65 keeps the dedicated speaker control wired to the latest spoken answer', () => {
+  assert.match(html, /id="speakerBtn"/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(!lastVoiceAnswer\)/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer/);
+  assert.match(app, /speechSynthesis\.speak\(utterance\)/);
 });
