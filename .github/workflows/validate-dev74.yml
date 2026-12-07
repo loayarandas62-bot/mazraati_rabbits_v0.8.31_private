@@ -20,5 +20,7 @@ jobs:
         run: |
           node --check app.js
           node --check cloudflare-worker.mjs
+      - name: Sync web assets
+        run: npm run sync:web
       - name: Run regression tests
         run: node --test tests/*.test.cjs
