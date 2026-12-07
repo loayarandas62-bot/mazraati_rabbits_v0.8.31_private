@@ -806,16 +806,16 @@ function handleVoiceArchiveCommand(transcript){
 }
 let lastVoiceRabbitId='';
 function resolveVoiceRabbitContext(raw,t){
- const text=String(raw||'');
+ const text=String(raw||''),normalized=normalizeVoiceText(text);
  const numberWords={'واحد':'1','واحدة':'1','اثنين':'2','اثنتين':'2','ثلاثة':'3','ثلاث':'3','اربعة':'4','أربعة':'4','اربع':'4','أربع':'4','خمسة':'5','خمس':'5','ستة':'6','ست':'6','سبعة':'7','سبع':'7','ثمانية':'8','ثمان':'8','تسعة':'9','تسع':'9','عشرة':'10','عشر':'10'};
  const idPattern=/(?:الانثى|الانثي|انثى|انثي|الذكر|ذكر|الارنب|ارنب)\s*(?:رقم\s*)?([a-z]?\s*[0-9٠-٩۰-۹]+|واحد|واحدة|اثنين|اثنتين|ثلاثة|ثلاث|اربعة|أربعة|اربع|أربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثمان|تسعة|تسع|عشرة|عشر)/i;
- const explicit=text.match(idPattern)||text.match(/\b([mfb]\s*0*[0-9٠-٩۰-۹]+)\b/i);
+ const explicit=normalized.match(idPattern)||normalized.match(/\b([mfb]\s*0*[0-9٠-٩۰-۹]+)\b/i);
  let rabbit=null;
  if(explicit){
   let token=String(explicit[1]||'').replace(/\s+/g,'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660));
   if(numberWords[token])token=numberWords[token];
   if(/^\d+$/.test(token)){
-   const sexHint=/(?:الانثى|الانثي|انثى|انثي)/.test(normalizeVoiceText(text))?'أنثى':/(?:الذكر|ذكر)/.test(normalizeVoiceText(text))?'ذكر':'';
+   const sexHint=/(?:الانثى|انثي)/.test(normalized)?'أنثى':/(?:الذكر|ذكر)/.test(normalized)?'ذكر':'';
    const matches=db.rabbits.filter(r=>(!sexHint||r.sex===sexHint)&&new RegExp('^[MFB]0*'+token+'
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done),rabbitContext=resolveVoiceRabbitContext(raw,t);
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
