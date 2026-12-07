@@ -940,3 +940,26 @@ test('microphone timeout notice matches the actual 18-second recognition limit',
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
 });
+
+
+test('spoken finance questions resolve named Arabic months, including October, without requiring the word calculate', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function resolveVoiceFinanceMonth(transcript)');
+  const end = app.indexOf('function answerVoiceFinancePeriod(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const sandbox = {normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-07'};
+  vm.runInNewContext(app.slice(start,end) + '\nthis.resolve=resolveVoiceFinanceMonth;', sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم كانت المبيعات في شهر أكتوبر؟'))), {year:2026,month:10});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('احسب مصاريف تشرين الثاني 2025'))), {year:2025,month:11});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم المبيعات في شباط'))), {year:2026,month:2});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('حساب الشهر الماضي'))), {year:2026,month:11});
+});
+
+test('spoken monthly finance answer uses validated cent-rounded totals and reports excluded records', () => {
+  const start = app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end = app.indexOf('async function askMazraatiAI(raw,context)', start);
+  assert.ok(start >= 0 && end > start);
+  assert.match(app.slice(start,end), /financeTotals\(db\.sales,db\.expenses,from,to\)/);
+  assert.match(app.slice(start,end), /financeAudit\(db\.sales,db\.expenses,from,to\)/);
+  assert.match(app.slice(start,end), /استبعدت/);
+});
