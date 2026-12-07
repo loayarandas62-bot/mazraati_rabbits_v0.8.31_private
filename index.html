@@ -7,12 +7,12 @@
   <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.61">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.62">
   <title>مزرعة لؤي</title>
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.61</div><h1>مزرعة لؤي</h1></div>
+    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.62</div><h1>مزرعة لؤي</h1></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <main>
@@ -40,8 +40,8 @@
     </nav>
 
     <section id="rabbitsPanel" class="panel">
-      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل 50 أرنباً تجريبياً</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
-      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M015 أو رقم القفص مثل C005" autocomplete="off"></label>
+      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><span class="rabbit-count-pill">الأرانب النشطة: <strong id="rabbitPanelCount">0</strong></span><button id="seedDemoBtn" class="secondary" type="button">تحميل 50 أرنباً تجريبياً</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
+      <div class="search"><span aria-hidden="true">⌕</span><input id="searchInput" aria-label="بحث في سجل الأرانب" placeholder="ابحث برقم الأرنب مثل M015 أو رقم القفص مثل C005" autocomplete="off"><button id="searchRabbitBtn" class="search-submit" type="button">بحث</button></div>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
     </section>
@@ -231,8 +231,8 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.61"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.62"></script>
   <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.61"></script>
+  <script src="app.js?v=0.8.32-dev.62"></script>
 </body>
 </html>
