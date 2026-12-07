@@ -821,7 +821,7 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
   assert.match(voiceHandler,/selectedRabbit:rabbitContext/);
   const vm=require('node:vm');
   const rabbits=[
-    {id:'F005',name:'F005',sex:'أنثى',status:'سليم',birthHistory:[{date:'2026-10-01',count:6}]},
+    {id:'F005',name:'F005',sex:'أنثى',status:'سليم',birthHistory:[{date:'2026-10-01',count:4,litterId:'L1'},{date:'2026-11-01',count:2,litterId:'L2'}]},
     {id:'B001',name:'B001',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F005'}},
     {id:'B002',name:'B002',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F005'}}
   ];
@@ -833,7 +833,9 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
     },
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
     findRabbitByInputId:value=>{const key=String(value||'').toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2');const found=rabbits.filter(r=>r.id.toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2')===key);return found.length===1?found[0]:null;},
-    formatDate:value=>value
+    formatDate:value=>value,
+    femaleBirthHistory:(female,litters)=>{const records=new Map();for(const h of female.birthHistory||[])records.set(h.litterId||('legacy:'+h.date+':'+h.count),h);for(const l of litters.filter(x=>x.mother===female.id))if(!records.has(l.id))records.set(l.id,l);return [...records.values()]},
+    isOffspringRecord:r=>Boolean(r&&(r.litterId||/^B\\d+$/.test(String(r.id||''))))
   };
   vm.createContext(context);
   const start=app.indexOf("let lastVoiceRabbitId='';");
