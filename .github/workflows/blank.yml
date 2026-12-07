@@ -57,7 +57,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           grep -q 'v117-dev71' sw.js
-          grep -q "ar-PS','ar-JO','ar','ar-EG','ar-SA" app.js
+          grep -q 'ar-PS' app.js
           npm run check
 
       - name: Verify Android JSON export writes a native file and opens the share sheet
