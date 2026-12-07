@@ -427,7 +427,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
     console, setTimeout, clearTimeout
   };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   assert.ok(start >= 0 && end > start, 'voice output implementation is present');
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
@@ -445,7 +445,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
     speak: async options => { calls.push(options); }
   } }, console, setTimeout, clearTimeout };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
@@ -466,7 +466,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
     alert: message => { throw new Error(message); }
   };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('تم تسجيل الولادة');
