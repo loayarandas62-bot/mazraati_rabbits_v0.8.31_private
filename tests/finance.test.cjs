@@ -277,3 +277,35 @@ test('selected finance period handler gives a clear error for reversed dates',()
 test('finance period button is wired to the validated calculation handler',()=>{
  assert.match(app,/\$\('financeApply'\)\.onclick=calculateFinancePeriod/);
 });
+
+test('voice finance understands October sales questions and answers locally without AI fallback',()=>{
+ const start=app.indexOf('function resolveVoiceFinanceMonth(');
+ const end=app.indexOf('\\n}',start)+2;
+ const resolve=app.slice(start,end);
+ const answerStart=app.indexOf('function answerVoiceFinancePeriod(');
+ const answerEnd=app.indexOf('\\n}',answerStart)+2;
+ const answer=app.slice(answerStart,answerEnd);
+ assert.ok(resolve.startsWith('function resolveVoiceFinanceMonth('));
+ assert.ok(answer.startsWith('function answerVoiceFinancePeriod('));
+ const spoken=[],fields={financeFrom:{value:''},financeTo:{value:''}};
+ const sandbox={
+  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+  today:()=> '2026-12-08',
+  $:id=>fields[id],
+  setDateFieldValue:(el,value)=>{el.value=value},
+  renderFinance:()=>{},
+  document:{querySelector:()=>({click(){}})},
+  financeTotals:()=>({sales:400,expenses:100,net:300,salesCount:2,expenseCount:1}),
+  financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},legacySaleRows:0}),
+  speakVoiceAnswer:value=>spoken.push(value),
+  Date,Number
+ };
+ vm.runInNewContext(resolve+'; '+answer+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('كم كانت المبيعات في أكتوبر؟'))),{year:2026,month:10});
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('مبيعات تشرين الأول 2025'))),{year:2025,month:10});
+ assert.equal(sandbox.answerVoiceFinancePeriod('كم كانت المبيعات في أكتوبر؟'),true);
+ assert.equal(fields.financeFrom.value,'2026-10-01');
+ assert.equal(fields.financeTo.value,'2026-10-31');
+ assert.match(spoken[0],/أكتوبر 2026/);
+ assert.match(spoken[0],/المبيعات 400.00/);
+});
