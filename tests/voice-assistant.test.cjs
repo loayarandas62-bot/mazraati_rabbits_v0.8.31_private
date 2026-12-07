@@ -647,7 +647,7 @@ test('dev65 keeps the dedicated speaker control wired to the latest spoken answe
 test('dev65 preserves the veterinary advisor and routes non-local questions to it', () => {
   const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(api, /أنت «طبيبي البيطري»/);
-  for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','المشكلات الصحية']) {
+  for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','للمشكلات الصحية']) {
     assert.ok(api.includes(topic), 'veterinary advisor topic retained: ' + topic);
   }
   assert.match(api, /لا تدّع تشخيص المرض عن بُعد/);
