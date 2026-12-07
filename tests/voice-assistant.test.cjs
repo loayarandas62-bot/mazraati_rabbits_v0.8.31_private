@@ -56,16 +56,16 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries Arabic recognition languages after a no-match result', () => {
+test('Android voice uses one bounded Arabic recognition attempt and translates no-match errors', () => {
   assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /no match\\|no speech input/i);
-  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);
+  assert.match(app, /no match\|no speech input/i);
+  assert.match(app, /لم أتمكن من تمييز الكلام/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
-  assert.match(app, /await preferredArabicSpeechLanguage\(\)/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
   assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
@@ -82,13 +82,13 @@ test('mating and birth selectors show explicit placeholders and test data create
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/android-apk.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/dev68-audio-apk.yml'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/speech-recognition'], '^7.0.1');
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.67'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.68'));
 });
 
 
@@ -96,7 +96,7 @@ test('native microphone timeout releases UI without waiting on the unresolved An
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
   assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),15000\)/);
-  assert.match(app, /const stopping=native\.stop\(\)/);
+  assert.match(app, /Promise\.resolve\(native\.stop\(\)\)\.catch/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
 });
@@ -104,8 +104,8 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:'ar-SA'/);
-  assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /return 'ar-SA'/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
   assert.match(app, /return 'ar-SA'/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
@@ -289,11 +289,11 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
   assert.match(bridge, /TextToSpeech/);
-  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
-  assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /nativeTts\.openInstall\(\)/);
   assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
-  assert.match(app, /nativeTts\.stop\?\.\(\)/);
+  assert.match(app, /nativeTts\.stop\(\)/);
   assert.match(app,/const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
   assert.match(app, /speakerBtn.*speakVoiceAnswer/);
 });
@@ -423,7 +423,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   const vm = require('node:vm');
   const calls = [];
   const context = {
-    window: { MazraatiTextToSpeech: { speak: async options => { calls.push(options); } } },
+    window: { Capacitor:{isNativePlatform:()=>true}, MazraatiTextToSpeech: { speak: async options => { calls.push(options); } } },
     console, setTimeout, clearTimeout
   };
   vm.createContext(context);
@@ -622,11 +622,11 @@ test('manual native microphone cancellation clears the pending listening state a
 });
 
 
-test('native microphone permission checks and language discovery are bounded by timeouts', () => {
-  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
-  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
-  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.getSupportedLanguages\(\),5000,'VOICE_LANGUAGE_TIMEOUT'\)/);
-  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.available\(\),5000,'VOICE_AVAILABILITY_TIMEOUT'\)/);
+test('native microphone permission checks are bounded and avoid unsupported language discovery', () => {
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),4000,'VOICE_PERMISSION_TIMEOUT'\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
+  assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
+  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.available\(\),3500,'VOICE_AVAILABILITY_TIMEOUT'\)/);
 });
 
 test('Android speech recognizer postinstall patch is idempotent and never reverses reuse mode', () => {
