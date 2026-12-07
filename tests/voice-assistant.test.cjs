@@ -344,12 +344,12 @@ test('voice assistant calculates the previous calendar month profit and loss', (
    const start=app.indexOf('function resolveVoiceFinanceMonth(transcript)'),end=app.indexOf('async function askMazraatiAI(raw,context)',start);
    assert.ok(helperStart>=0&&helperEnd>helperStart&&start>=0&&end>start);
    const answers=[],fields={financeFrom:{value:''},financeTo:{value:''}};
-   const context={Number,Date,today:()=> '2026-11-30',normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
+   const context={Number,Date,today:()=> '2026-11-30',db:{sales:[{date:'2026-10-02',amount:400},{date:'2026-11-01',amount:900}],expenses:[{date:'2026-10-05',amount:120}]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),$:id=>fields[id],renderFinance:()=>{},document:{querySelector:()=>null},setDateFieldValue:(input,value)=>{input.value=value},speakVoiceAnswer:x=>answers.push(x)};
    const vm=require('node:vm');vm.createContext(context);
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
    assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-   assert.match(answers.at(-1),/المبيعات 400\\.00 من 1 عملية، والمصاريف 120\\.00 من 1 حركة، وصافي ربح 280\\.00/);
+   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، وصافي ربح 280\.00/);
  });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
