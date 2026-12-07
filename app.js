@@ -879,7 +879,7 @@ async function handleVoiceButton(event){
   label.textContent='جاري إيقاف الاستماع…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
-   if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);
+   if(isNative)await stopNativeSpeech(native,'voice-manual-stop');
    else if(activeVoiceRecognition)activeVoiceRecognition.stop();
   }catch(error){console.warn('voice-manual-stop',error)}
   if(isNative){
@@ -912,9 +912,9 @@ async function handleVoiceButton(event){
      ]);
     }catch(error){
      const recoverable=attempt===0&&button.dataset.voiceCancelled!=='true'&&/understand|no.?speech|speech/i.test(String(error?.message||''));
-     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}throw error;}
+     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){void stopNativeSpeech(native,'speech-stop-after-timeout');throw error;}
      if(!recoverable)throw error;
-     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-retry-stop',stopError))}catch(stopError){console.warn('speech-retry-stop',stopError)}
+     await stopNativeSpeech(native,'speech-retry-stop')
      await new Promise(resolve=>setTimeout(resolve,350));
      continue;
     }finally{if(timer)clearTimeout(timer)}
@@ -922,7 +922,7 @@ async function handleVoiceButton(event){
     matches=Array.isArray(result?.matches)?result.matches:[];
     if(matches.some(value=>typeof value==='string'&&value.trim()))break;
     if(attempt===0&&button.dataset.voiceCancelled!=='true'){
-     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-empty-result-stop',stopError))}catch(stopError){console.warn('speech-empty-result-stop',stopError)}
+     await stopNativeSpeech(native,'speech-empty-result-stop')
      await new Promise(resolve=>setTimeout(resolve,350));
     }
    }
