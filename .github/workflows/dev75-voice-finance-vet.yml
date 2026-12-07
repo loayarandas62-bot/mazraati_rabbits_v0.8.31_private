@@ -22,13 +22,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev75-\${{ github.ref }}
+  group: mazraati-dev75-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,7 +101,7 @@ jobs:
           PY
       - name: Build APK
         working-directory: android
-        timeout-minutes: 12
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           chmod +x gradlew
