@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev72 Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev72-female-offspring-voice]
+    branches: [fix/loay-dev72-ai-vet-voice]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm dev72 workflow revision
-        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 71'
+        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 72'
 
       - name: Check out the dev72 voice assistant source
         uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.71"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.72"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           grep -q 'v118-dev72' sw.js
@@ -149,7 +149,7 @@ jobs:
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.71-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.72-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
