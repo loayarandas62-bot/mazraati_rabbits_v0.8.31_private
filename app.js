@@ -823,7 +823,7 @@ function resolveVoiceFinanceMonth(transcript){
 function answerVoiceFinancePeriod(transcript){
  const t=normalizeVoiceText(transcript);
  const period=resolveVoiceFinanceMonth(transcript);
- const financeIntent=/(?:مبيعات|المبيعات|بعنا|بيع|المبيع|مصروفات|المصروفات|مصاريف|صرفنا|الصرف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|ايراد|ايرادات|حساب|احسب|كم|طلعنا)/.test(t);
+ const financeIntent=/(?:مبيعات|المبيعات|بعنا|بيعنا|بيع|المبيع|مصروفات|المصروفات|مصاريف|صرفنا|الصرف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|ايراد|ايرادات|الحسابات المالية|حسابات المال|حساب المال)/.test(t);
  if(!period||!financeIntent)return false;
  const year=period.year,month=period.month;
  const from=String(year)+'-'+String(month).padStart(2,'0')+'-01';
