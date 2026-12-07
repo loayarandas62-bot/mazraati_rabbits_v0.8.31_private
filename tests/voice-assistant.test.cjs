@@ -812,3 +812,38 @@ test('spoken questions about kits and total rabbits return concise direct counts
   context.answer('كم عدد الأرانب؟');
   assert.equal(answers.at(-1),'عدد الأرانب: 4');
 });
+
+
+test('voice assistant resolves rabbit-specific compound and follow-up questions by context', () => {
+  const vm=require('node:vm');
+  const rabbits=[
+    {id:'F005',name:'F005',sex:'أنثى',status:'سليم',birthHistory:[{date:'2026-10-01',count:6}]},
+    {id:'B001',name:'B001',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F005'}},
+    {id:'B002',name:'B002',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F005'}}
+  ];
+  const context={
+    db:{
+      rabbits,
+      litters:[{id:'L1',mother:'F005',date:'2026-10-01',count:4},{id:'L2',mother:'F005',date:'2026-11-01',count:2}],
+      matings:[{id:'M1',female:'F005',male:'M001',date:'2026-12-01',due:'2026-12-31',done:false,outcome:'بانتظار الفحص'}]
+    },
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
+    findRabbitByInputId:value=>{const key=String(value||'').toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2');const found=rabbits.filter(r=>r.id.toUpperCase().replace(/^([MFB])0+(\d+)$/,'$1$2')===key);return found.length===1?found[0]:null;},
+    formatDate:value=>value
+  };
+  vm.createContext(context);
+  const start=app.indexOf("let lastVoiceRabbitId='';");
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  assert.ok(start>=0&&end>start,'contextual rabbit resolver exists');
+  vm.runInContext(app.slice(start,end)+';this.resolve=resolveVoiceRabbitContext',context);
+  const first=context.resolve('الأنثى رقم خمسة كم خلف لديها وهل هي حامل؟','');
+  assert.equal(first.rabbit.id,'F005');
+  assert.equal(first.born,6);
+  assert.equal(first.liveKits,2);
+  assert.match(first.directAnswer,/إجمالي الصغار المسجلين لها 6/);
+  assert.match(first.directAnswer,/الحمل غير مؤكد/);
+  const followup=context.resolve('ومتى تم تعشيرها؟','');
+  assert.equal(followup.rabbit.id,'F005');
+  assert.match(followup.directAnswer,/2026-12-01/);
+  assert.match(followup.directAnswer,/2026-12-31/);
+});
