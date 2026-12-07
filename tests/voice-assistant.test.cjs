@@ -376,7 +376,7 @@ test('spoken assistant questions never execute rabbit, birth, or finance mutatio
   const source = app.slice(start, end);
   assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
   assert.match(source, /answerVoiceFinancePeriod\(t\)/);
-  assert.match(source, /void askMazraatiAI\\(raw,\\{\\.\\.\\.aiContext,consultationMode:veterinaryMode\\?'veterinary':'general'\\}\\)/);
+  assert.match(source, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
 
 test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
