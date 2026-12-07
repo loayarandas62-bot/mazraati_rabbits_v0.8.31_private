@@ -5,6 +5,7 @@ on:
     branches:
       - fix/loay-dev71-female-offspring-voice
     paths:
+      - '.github/workflows/validate-dev71-voice.yml'
       - 'app.js'
       - 'cloudflare-worker.mjs'
       - 'index.html'
