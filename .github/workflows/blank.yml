@@ -3,14 +3,17 @@ name: Build and verify Mazraati Rabbits Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/voice-speaker-response-timeout-dev56]
+    branches: [fix/loay-dev61-palestinian-icon]
     paths:
       - '.github/workflows/blank.yml'
       - 'app.js'
+      - 'api/voice.js'
       - 'index.html'
+      - 'styles.css'
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'test-data/herd-50-demo.json'
       - 'scripts/patch-speech-recognition.cjs'
       - 'sw.js'
 
@@ -27,9 +30,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Confirm workflow revision
-        run: echo 'fix/voice-speaker-response-timeout-dev56 voice microphone cancellation and speaker replay fix revision 58'
+        run: echo 'fix/loay-dev61-palestinian-icon voice microphone cancellation and speaker replay fix revision 58'
 
-      - name: Check out the fix/voice-speaker-response-timeout-dev56 source
+      - name: Check out the fix/loay-dev61-palestinian-icon source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -51,7 +54,7 @@ jobs:
       - name: Install dependencies, sync web assets, and run tests
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.59"
+          test "$(node -p "require('./package.json').version")" = "0.8.32-dev.62"
           npm install --no-audit --no-fund
           npm run build:voice && npm run sync:web
           npm run check
@@ -119,17 +122,21 @@ jobs:
           grep -q 'الأرانب النشطة' "$BASE/app.js"
           grep -Fq 'Filesystem.writeFile' "$BASE/app.js"
           grep -Fq 'Share.share' "$BASE/app.js"
-          echo 'FINAL APK VERIFIED: backup details and native JSON export are packaged.'
+          grep -q 'id="rabbitPanelCount"' "$BASE/index.html"
+          grep -q 'id="searchRabbitBtn"' "$BASE/index.html"
+          grep -Fq 'speakVoiceAnswer(String(latestUsedSerial()))' "$BASE/app.js"
+          grep -Fq 'for(let attempt=0;attempt<2;attempt++)' "$BASE/app.js"
+          echo 'FINAL APK VERIFIED: backup, rabbit-list controls, deterministic serial answers and microphone retry are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.59-verified-apk
+          name: mazraati-rabbits-0.8.32-dev.62-verified-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
 
-# fix/voice-speaker-response-timeout-dev56 test alignment trigger
+# fix/loay-dev61-palestinian-icon test alignment trigger
 
 # rerun after workflow test syntax fix
 
