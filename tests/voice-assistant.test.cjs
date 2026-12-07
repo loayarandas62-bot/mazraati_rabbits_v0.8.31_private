@@ -110,13 +110,16 @@ test('native microphone timeout releases UI without waiting on the unresolved An
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
 });
 
-test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
+test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:candidates\[0\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
-  assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
+  const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
+  assert.match(accept, /answerVoiceQuestion\(clean\)/);
+  assert.doesNotMatch(accept, /confirm\(/);
+  assert.match(app, /if\(!confirm\(question\)\)/); // write operations still require their own confirmation
 });
 
 test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
