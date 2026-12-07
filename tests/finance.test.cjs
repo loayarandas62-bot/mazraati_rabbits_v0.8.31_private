@@ -243,13 +243,13 @@ test('voice report for a named month lists expenses first, then sales, with date
  const source=app.slice(app.indexOf('function answerVoiceFinanceBreakdown('),app.indexOf('function answerVoiceFinancePeriod('));
  const values={financeFrom:{value:''},financeTo:{value:''}};let spoken='';
  const sandbox={db:{sales:[{item:'بيع أربعة أرانب',amount:400,date:'2026-10-10'},{item:'بيع خمسة أرانب',amount:700,date:'2026-11-01'}],expenses:[{item:'علف',amount:570,date:'2026-10-11'},{item:'سلك وظل',amount:320,date:'2026-10-12'},{item:'مصروف نوفمبر',amount:45,date:'2026-11-01'}]},
-  normalizeVoiceText:s=>String(s).normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLowerCase(),normalizeDateInput:s=>String(s),validDate:s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s),today:()=> '2026-12-07',formatDate:s=>s,
+  normalizeVoiceText:s=>String(s).normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLowerCase(),normalizeDateInput:s=>String(s),validDate:s=>s.length===10&&s[4]==='-'&&s[7]==='-',today:()=> '2026-12-07',formatDate:s=>s,
   setDateFieldValue:(el,value)=>{el.value=value},renderFinance:()=>{},$:id=>values[id],document:{querySelector:()=>({click(){}})},speakVoiceAnswer:s=>{spoken=s},Date,Number,Array,String,Math};
  vm.runInNewContext(source+';this.answerVoiceFinanceBreakdown=answerVoiceFinanceBreakdown;',sandbox);
  assert.equal(sandbox.answerVoiceFinanceBreakdown('مصاريف شهر أكتوبر'),true);
  assert.equal(values.financeFrom.value,'2026-10-01');assert.equal(values.financeTo.value,'2026-10-31');
  assert.ok(spoken.indexOf('المصاريف:')<spoken.indexOf('المبيعات:'),'expenses must be spoken before sales');
- assert.match(spoken,/11-10-2026|2026-10-11/);assert.match(spoken,/علف/);assert.match(spoken,/570\\.00/);assert.match(spoken,/بيع أربعة أرانب/);assert.match(spoken,/400\\.00/);
+ assert.match(spoken,/11-10-2026|2026-10-11/);assert.match(spoken,/علف/);assert.ok(spoken.includes('570.00'));assert.match(spoken,/بيع أربعة أرانب/);assert.ok(spoken.includes('400.00'));
  assert.doesNotMatch(spoken,/مصروف نوفمبر|بيع خمسة أرانب/);
 });
 
