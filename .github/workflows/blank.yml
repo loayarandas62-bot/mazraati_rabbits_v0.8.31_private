@@ -13,6 +13,8 @@ on:
       - 'tests/**'
       - 'scripts/patch-speech-recognition.cjs'
       - 'sw.js'
+      - 'android-resources/**'
+      - 'icons/**'
 
 permissions:
   contents: read
@@ -100,6 +102,20 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply the approved Palestinian-flag rabbit launcher icon
+        run: |
+          set -euo pipefail
+          test -s android-resources/drawable/mazraati_launcher_foreground.xml
+          test -s android-resources/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android-resources/values/mazraati_launcher_colors.xml
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp -f android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/
+          cp -f android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/
+          cp -f android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ 2>/dev/null || cp -f android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp -f android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/
+          grep -q 'mazraati_launcher_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          echo 'Applied Palestinian flag and rabbit launcher icon resources.'
+
       - name: Build Android debug APK
         working-directory: android
         run: |
@@ -119,7 +135,9 @@ jobs:
           grep -q 'الأرانب النشطة' "$BASE/app.js"
           grep -Fq 'Filesystem.writeFile' "$BASE/app.js"
           grep -Fq 'Share.share' "$BASE/app.js"
-          echo 'FINAL APK VERIFIED: backup details and native JSON export are packaged.'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'res/mipmap-anydpi-v26/ic_launcher.xml'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'res/drawable/mazraati_launcher_foreground.xml'
+          echo 'FINAL APK VERIFIED: dev71 app fixes and Palestinian-flag rabbit launcher icon are packaged.'
 
       - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
