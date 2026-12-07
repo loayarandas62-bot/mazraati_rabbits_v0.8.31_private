@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [fix/loay-dev66-native-speech-retry]
   push:
-    branches: [fix/loay-dev68-tts-playback-completion]
+    branches: [fix/loay-dev68-audio-overhaul]
     paths:
       - 'app.js'
       - 'api/voice.js'
@@ -17,7 +17,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev66-native-speech-apk.yml'
+      - '.github/workflows/dev68-audio-apk.yml'
 
 permissions:
   contents: read
@@ -49,7 +49,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.68' index.html
-          grep -q 'v111-dev68' sw.js
+          grep -q 'v112-dev68' sw.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
       - name: Install, build voice bridge, synchronize, and test
