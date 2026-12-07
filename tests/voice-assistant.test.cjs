@@ -99,8 +99,8 @@ test('voice recognition uses an Arabic locale and confirms transcript before exe
   assert.match(app, /rec\.lang='ar-PS'/);
   assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
-  assert.match(app, /return 'ar-SA'/);
+  assert.match(app, /const preferred=\['ar-PS','ar-JO','ar-EG','ar-SA'\]/);
+  assert.match(app, /return 'ar-PS'/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
 });
