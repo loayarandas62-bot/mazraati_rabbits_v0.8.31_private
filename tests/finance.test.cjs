@@ -306,3 +306,23 @@ test('voice finance understands October sales questions and calculates only Octo
  assert.match(spoken[0],/المصاريف 100.00 من 1 حركة/);
  assert.match(spoken[0],/صافي ربح 300.00/);
 });
+
+
+test('voice finance month routing does not steal non-financial monthly questions',()=>{
+ const extract=name=>{const start=app.indexOf('function '+name+'(');const end=app.indexOf('\\n}',start)+2;return app.slice(start,end)};
+ const spoken=[],fields={financeFrom:{value:''},financeTo:{value:''}};
+ const sandbox={
+  normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+  today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),
+  validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value),$:id=>fields[id],
+  setDateFieldValue:(el,value)=>{el.value=value},renderFinance:()=>{},
+  document:{querySelector:()=>({click(){}})},speakVoiceAnswer:value=>spoken.push(value),
+  db:{sales:[],expenses:[]},Date,Number
+ };
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.answer=answerVoiceFinancePeriod;',sandbox);
+ assert.equal(sandbox.answer('كم أنثى ولدت في أكتوبر؟'),false);
+ assert.equal(fields.financeFrom.value,'');
+ assert.equal(sandbox.answer('كم كانت المبيعات في أكتوبر؟'),true);
+ assert.equal(fields.financeFrom.value,'2026-10-01');
+ assert.match(spoken[0],/المبيعات 0.00/);
+});
