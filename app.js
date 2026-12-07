@@ -742,7 +742,7 @@ function answerVoiceFinanceBreakdown(transcript){
  let month=0;
  for(let i=0;i<monthAliases.length;i++)if(monthAliases[i].some(name=>t.includes(name))){month=i+1;break;}
  if(!month||!/(?:مصروف|مصاريف|مصروفات|المبيعات|مبيعات|بيع|حسابات|الحسابات)/.test(t))return false;
- const explicitYear=t.match(/\\b(20\\d{2})\\b/);
+ const explicitYear=t.match(/(20[0-9]{2})/);
  const allRecords=[...(Array.isArray(db.sales)?db.sales:[]),...(Array.isArray(db.expenses)?db.expenses:[])];
  let year=explicitYear?Number(explicitYear[1]):0;
  if(!year){
