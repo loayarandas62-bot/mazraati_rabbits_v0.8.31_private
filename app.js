@@ -521,7 +521,7 @@ $('financeForm').noValidate=true;$('financeForm').onsubmit=e=>{e.preventDefault(
 };
 $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle').value.trim(),at=$('reminderAt').value;if(!title||!validDateTime(at)){alert('أدخل عنواناً وموعداً صحيحاً للتذكير.');return}db.reminders.push({id:uid(),title,at,seen:false});if(save())e.target.reset()};
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
-$('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=renderFinance;$('backupBtn').onclick=()=>exportBackup();
+$('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').addEventListener('click',event=>{event.preventDefault();renderFinance();$('financeAudit').scrollIntoView({behavior:'smooth',block:'nearest'})});['financeFrom','financeTo'].forEach(id=>$(id).addEventListener('change',renderFinance));$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
 $('resetDataBtn').onclick=()=>{
  if(!confirm('تنبيه: سيتم مسح جميع سجلات التجربة من التطبيق. ستبقى النسخ الاحتياطية محفوظة ويمكن استعادة البيانات منها. هل تريد المتابعة؟'))return;
