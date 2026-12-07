@@ -106,7 +106,7 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
+  assert.match(app, /native\.start\(\{language:candidates\[0\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
   assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
   assert.match(app, /return 'ar-SA'/);
