@@ -762,15 +762,22 @@ async function askMazraatiAI(raw,context){
    signal:controller.signal
   });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
+  if(!response.ok){const failure=new Error(payload.error||('HTTP '+response.status));failure.status=response.status;failure.providerCode=payload.provider_code||'';throw failure;}
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
+  const status=Number(error?.status||0);
   const message=error?.name==='AbortError'
    ?'تأخر رد المساعد أكثر من 35 ثانية. لم يتوقف التطبيق؛ أعد السؤال بعد قليل.'
-   :'تعذر الاتصال بالمساعد الذكي. تحقق من الإنترنت وخدمة المساعد ثم أعد السؤال.';
+   :error?.name==='TypeError'||/failed to fetch|networkerror|load failed/i.test(String(error?.message||''))
+    ?'الاتصال بالإنترنت أو بالخادم غير متاح حالياً. جرّب مرة ثانية بعد قليل.'
+    :status>=500
+     ?'المساعد الذكي واجه خطأ أثناء معالجة السؤال، وهذا لا يعني بالضرورة انقطاع الإنترنت. جرّب صياغة السؤال بطريقة أبسط.'
+     :/وصل رد فارغ/.test(String(error?.message||''))
+      ?'ما وصلني جواب واضح. وضّح سؤالك بكلمات أبسط.'
+      :'ما قدرت أعالج السؤال بصيغته الحالية. احكيه بطريقة ثانية أو وضّح المقصود.';
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
