@@ -659,11 +659,41 @@ test('manual native microphone cancellation clears the pending listening state a
 });
 
 
-test('native microphone permission checks and language discovery are bounded by timeouts', () => {
+test('microphone startup uses the configured Palestinian Arabic locale without a slow language discovery call', () => {
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
+  assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
-  assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.getSupportedLanguages\(\),5000,'VOICE_LANGUAGE_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.available\(\),5000,'VOICE_AVAILABILITY_TIMEOUT'\)/);
+});
+
+test('voice assistant lists each active female with her linked active offspring count', () => {
+  const vm=require('node:vm'),answers=[];
+  const rabbits=[
+    {id:'F1',sex:'أنثى',birthHistory:[{date:'2026-10-01',count:3}]},
+    {id:'F2',sex:'أنثى',birthHistory:[]},
+    {id:'B1',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F1'}},
+    {id:'B2',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F1'}},
+    {id:'B3',sex:'غير محدد',isOffspring:true,parentIds:{mother:'F2'}}
+  ];
+  const context={
+    db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
+    isOffspringRecord:r=>Boolean(r.isOffspring),
+    femaleBirthHistory:(female)=>female.birthHistory||[],
+    handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
+    handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
+    speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
+    askMazraatiAI:()=>{throw Error('female offspring breakdown is a local question')}
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
+  const end=app.indexOf('let activeVoiceRecognition=null;',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('كل أنثى كم عدد خلف لديها؟');
+  assert.match(answers.at(-1),/F1: 2 خلف نشط مرتبط بها، وإجمالي ولاداتها المسجلة 3/);
+  assert.match(answers.at(-1),/F2: 1 خلف نشط مرتبط بها/);
 });
 
 test('Android recognizer cleanup is synchronous and preserves healthy recognizer after no-match', () => {
