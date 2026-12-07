@@ -78,7 +78,7 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
-  assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
+  assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
 test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
@@ -525,7 +525,7 @@ test('dedicated veterinary button bypasses count shortcuts and sends a veterinar
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(app, /vetConsultBtn[^\n]*veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.match(dispatch, /if\(veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
+  assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
   assert.match(app, /veterinaryConsultationPending=false/);
 });
 
