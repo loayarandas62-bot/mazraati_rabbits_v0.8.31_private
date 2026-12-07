@@ -70,6 +70,18 @@ jobs:
           cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          # Point Android directly to the custom Palestinian rabbit vector.
+          # Capacitor's generated mipmap PNGs otherwise keep the default blue icon.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          s=s.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/mazraati_launcher_foreground"')
+          s=s.replace('android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/mazraati_launcher_foreground"')
+          if 'android:icon="@drawable/mazraati_launcher_foreground"' not in s:
+              raise SystemExit("Launcher icon reference was not updated")
+          p.write_text(s)
+          PY
           npx cap sync android
       - name: Configure stable signing and dev75 version
         run: |
@@ -116,6 +128,8 @@ jobs:
           BASE=/tmp/dev75-apk/assets/public
           grep -q '0.8.32-dev.75' "$BASE/index.html"
           grep -q 'v121-dev75' "$BASE/sw.js"
+          grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
