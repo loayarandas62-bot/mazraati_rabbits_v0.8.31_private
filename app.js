@@ -765,15 +765,20 @@ async function askMazraatiAI(raw,context){
    signal:controller.signal
   });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
+  if(!response.ok)throw new Error('HTTP '+response.status+': '+String(payload.error||'provider_error'));
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
+  const status=Number(/^HTTP\s+(\d+)/.exec(String(error?.message||''))?.[1]||0);
   const message=error?.name==='AbortError'
-   ?'تأخر رد المساعد أكثر من 35 ثانية. لم يتوقف التطبيق؛ أعد السؤال بعد قليل.'
-   :'تعذر الاتصال بالمساعد الذكي. تحقق من الإنترنت وخدمة المساعد ثم أعد السؤال.';
+   ?'تأخر رد المساعد أكثر من 35 ثانية. جرّب مرة ثانية لما يتحسن الاتصال.'
+   :status===503?'خدمة المساعد مش مفعّلة على الخادم حالياً. لازم فحص إعداد مفتاح Gemini.'
+   :status===502?'وصل السؤال للخادم، لكن خدمة Gemini ما رجّعت جواباً سليماً. المشكلة من خدمة الذكاء الاصطناعي، مش من صياغة سؤالك.'
+   :status===404?'رابط خدمة المساعد غير صحيح أو المسار غير موجود.'
+   :error instanceof TypeError?'ما قدر التطبيق يوصل لخدمة المساعد. افحص اتصال الإنترنت أو اتصال الخادم.'
+   :'تعذّر على المساعد معالجة السؤال حالياً. أعد المحاولة بعد قليل.';
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
