@@ -1,0 +1,36 @@
+name: Verify contextual rabbit voice assistant dev70
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/loay-dev70-contextual-rabbit-assistant]
+    paths:
+      - 'app.js'
+      - 'cloudflare-worker.mjs'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dev70-contextual-assistant.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify source syntax
+        run: |
+          node --check app.js
+          node --check cloudflare-worker.mjs
+      - name: Build voice bridge and run all project tests
+        run: |
+          npm run build:voice
+          npm run check
