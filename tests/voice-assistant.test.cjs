@@ -18,7 +18,7 @@ test('voice assistant answers across farm sections and can search by spoken name
 
 test('AI voice request cannot hang forever and reports a bounded timeout', () => {
   assert.match(app, /new AbortController\(\)/);
-  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),35000\)/);
+  assert.match(app, /setTimeout\(\(\)=>controller\.abort\(\),42000\)/);
   assert.match(app, /تأخر رد Gemini عن المهلة المحددة/);
   assert.match(app, /clearTimeout\(timeout\)/);
 });
@@ -392,7 +392,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /لهجة فلسطينية محكية طبيعية/);
+  assert.match(api, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
