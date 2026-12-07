@@ -856,7 +856,7 @@ function resolveVoiceRabbitContext(raw,t){
 
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
- const rabbitContext=resolveVoiceRabbitContext(raw,t);
+ const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
  if(/^(?:السلام عليكم|سلام عليكم|مرحبا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('وعليكم السلام ورحمة الله وبركاته يا لؤي. أنا مستشارك البيطري لمزرعتك. كيف أساعدك؟');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
