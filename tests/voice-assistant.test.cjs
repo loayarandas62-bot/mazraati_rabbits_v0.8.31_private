@@ -721,3 +721,25 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   await pending;
   assert.equal(alerts.length, 1, 'a stalled engine reports failure rather than silently claiming completion');
 });
+
+
+test('common Arabic greetings are answered immediately without a Gemini round trip', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  const answers = [];
+  const context = {
+    db:{rabbits:[],matings:[]}, activeRabbits:()=>[],
+    handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
+    handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
+    askMazraatiAI:()=>{throw Error('a greeting must not call Gemini')}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('السلام عليكم');
+  assert.match(answers.at(-1),/وعليكم السلام/);
+  assert.match(answers.at(-1),/مستشارك البيطري/);
+});
