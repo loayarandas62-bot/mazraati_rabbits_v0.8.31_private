@@ -88,6 +88,8 @@ test('Android workflow builds the stable-signed dev62 package and verifies its c
   assert.ok(verifiedApkWorkflow.includes('versionName "0.8.32-dev.62"'));
   assert.ok(verifiedApkWorkflow.includes('keytool -printcert -jarfile'));
   assert.ok(verifiedApkWorkflow.includes('stable-signed-apk'));
+  assert.ok(verifiedApkWorkflow.includes('cp android-resources/drawable/mazraati_launcher_foreground.xml'));
+  assert.ok(verifiedApkWorkflow.includes('cp android-resources/mipmap-anydpi-v26/ic_launcher.xml'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
   const voiceBridge = fs.readFileSync('voice-bridge.js', 'utf8');
