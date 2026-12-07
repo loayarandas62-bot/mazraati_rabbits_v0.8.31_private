@@ -37,7 +37,7 @@ test('rabbit page shows the active count and an actionable search button', () =>
 test('rabbit list renderer includes every active record without a six-item limit', () => {
   const renderLine = app.split('\n').find(line => line.startsWith('function render(){'));
   assert.ok(renderLine);
-  assert.match(renderLine, /const list=active\.filter\(/);
+  assert.match(renderLine, /const q=\$\('searchInput'\)\.value\.trim\(\);[\s\S]*const list=active\.filter\(/);
   assert.match(renderLine, /\$\('rabbitList'\)\.innerHTML=list\.length\?list\.map\(/);
   assert.doesNotMatch(renderLine, /list\.slice\(0,6\)|active\.slice\(0,6\)/);
 });
@@ -51,7 +51,7 @@ test('the demo fixture contains 50 records, 41 active rabbits, 9 archived and 30
 });
 
 test('AI voice instructions require concise Palestinian answers and forbid code output', () => {
-  assert.match(api, /اللهجة الفلسطينية الطبيعية القريبة من لهجة نابلس/);
+  assert.match(api, /العربية الفلسطينية الطبيعية، وبلهجة نابلس القريبة من كلام أهل الضفة/);
   assert.match(api, /بحد أقصى 20 كلمة/);
   assert.match(api, /ممنوع إظهار أي كود أو صيغة برمجية أو JSON/);
 });
