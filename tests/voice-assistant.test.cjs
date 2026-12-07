@@ -61,7 +61,7 @@ test('native Arabic recognition retries generic Arabic only after no-match and a
  const end=app.indexOf('async function handleVoiceButton',start);
  assert.ok(start>=0&&end>start);
  const context={};
- vm=require('node:vm');
+ const vm=require('node:vm');
  vm.createContext(context);
  vm.runInContext(app.slice(start,end)+';this.run=startNativeArabicRecognition',context);
  const calls=[];
