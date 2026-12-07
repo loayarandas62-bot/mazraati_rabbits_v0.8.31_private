@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v107-dev63`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v108-dev65`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -82,7 +82,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.64'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.65'));
 });
 
 
@@ -633,4 +633,28 @@ test('speaker replays only a real latest answer and never substitutes a canned t
   assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
   assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
   assert.doesNotMatch(app, /lastVoiceAnswer\|\|'اختبار السماعة/);
+});
+
+
+test('dev65 keeps the dedicated speaker control wired to the latest spoken answer', () => {
+  assert.match(html, /id="speakerBtn"/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(!lastVoiceAnswer\)/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer/);
+  assert.match(app, /speechSynthesis\.speak\(utterance\)/);
+});
+
+
+test('dev65 preserves the veterinary advisor and routes non-local questions to it', () => {
+  const api = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(api, /أنت «طبيبي البيطري»/);
+  for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','للمشكلات الصحية']) {
+    assert.ok(api.includes(topic), 'veterinary advisor topic retained: ' + topic);
+  }
+  assert.match(api, /لا تدّع تشخيص المرض عن بُعد/);
+  assert.match(api, /لا تصف دواءً أو جرعة/);
+  assert.match(api, /توقف الأرنب عن الأكل/);
+  assert.match(html, /window\.MAZRAATI_AI_ENABLED = true/);
+  const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  assert.match(dispatch, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
