@@ -870,7 +870,7 @@ function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
- if(/(?:كل الاناث|كل انثى|لكل انثى|لكل انثي|الخلف لكل انثى|خلف كل انثى|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
+ if(/(?:كل الاناث|كل انثى|كل انثي|لكل انثى|لكل انثي|الخلف لكل انثى|الخلف لكل انثي|خلف كل انثى|خلف كل انثي|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
