@@ -592,6 +592,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
+let voiceOutputActive=false;
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
@@ -614,9 +615,12 @@ async function speakVoiceAnswer(message){
     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
    }
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
-   await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
+   voiceOutputActive=true;
+   try{await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');}
+   finally{voiceOutputActive=false;}
    return;
   }catch(error){
+   voiceOutputActive=false;
    console.warn('native-voice-output-failed',error);
    try{await nativeTts.stop?.()}catch(_){}
   }
@@ -626,7 +630,9 @@ async function speakVoiceAnswer(message){
   speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang='ar-SA';utterance.rate=0.92;
   const voices=speechSynthesis.getVoices?.()||[];const arabicVoice=voices.find(v=>/^ar(?:-|$)/i.test(v.lang));if(arabicVoice)utterance.voice=arabicVoice;
-  utterance.onerror=()=>alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.');
+  utterance.onstart=()=>{voiceOutputActive=true};
+  utterance.onend=()=>{voiceOutputActive=false};
+  utterance.onerror=()=>{voiceOutputActive=false;alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.')};
   speechSynthesis.speak(utterance);
  }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
 }
@@ -930,8 +936,10 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
 async function preferredArabicSpeechLanguage(){return 'ar-PS';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
+ if(!voiceOutputActive)return;
  try{if(typeof nativeTts?.stop==='function')await Promise.race([nativeTts.stop(),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-stop-before-listening',error)}
  try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-stop-before-listening',error)}
+ voiceOutputActive=false;
 }
 async function stopVoiceInputBeforePlayback(){
  const button=$('voiceBtn');
