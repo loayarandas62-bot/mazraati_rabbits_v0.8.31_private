@@ -85,7 +85,7 @@ export default {
           }],
           generationConfig: { maxOutputTokens: 256 }
         }),
-        signal: AbortSignal.timeout(30000)
+        signal: AbortSignal.timeout(22000)
       });
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
@@ -110,7 +110,11 @@ export default {
       return reply(200, { answer });
     } catch (error) {
       console.error("Gemini proxy error:", error?.name || "unknown");
-      return reply(502, { error: "AI service temporarily unavailable", failure_type: error?.name || "unknown" });
+      const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+      return reply(timedOut ? 504 : 502, {
+        error: timedOut ? "Gemini response timed out" : "AI service temporarily unavailable",
+        failure_type: error?.name || "unknown"
+      });
     }
   }
 };
