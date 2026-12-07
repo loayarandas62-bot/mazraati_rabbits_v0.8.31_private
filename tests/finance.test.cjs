@@ -16,10 +16,12 @@ function financeHarness() {
   const totals = app.slice(app.indexOf('function financeTotals('), app.indexOf('\n}', app.indexOf('function financeTotals(')) + 2);
   const audit = app.slice(app.indexOf('function financeAudit('), app.indexOf('\n}', app.indexOf('function financeAudit(')) + 2);
   const render = app.slice(app.indexOf('function renderFinance('), app.indexOf('\n}', app.indexOf('function renderFinance(')) + 2);
+  const calculate = app.slice(app.indexOf('function calculateFinancePeriod('), app.indexOf('\n}', app.indexOf('function calculateFinancePeriod(')) + 2);
   assert.ok(totals.startsWith('function financeTotals('), 'financeTotals exists');
   assert.ok(render.startsWith('function renderFinance('), 'renderFinance exists');
+  assert.ok(calculate.startsWith('function calculateFinancePeriod('), 'calculateFinancePeriod exists');
   sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value};
-  vm.runInNewContext(`${totals}; ${audit}; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance;`, sandbox);
+  vm.runInNewContext(`${totals}; ${audit}; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
   return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
 }
 
@@ -250,4 +252,28 @@ test('legacy sale movements stored in expenses are counted as sales, not expense
  assert.match(h.values.financeAudit.textContent,/1 حركة بيع قديمة احتُسبت ضمن المبيعات/);
  assert.match(h.values.financeList.innerHTML,/مبيعات قديمة/);
  assert.match(h.values.financeList.innerHTML,/400\.00/);
+});
+
+
+test('selected finance period button handler calculates and confirms the exact range',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',item:'مبيعات أكتوبر',amount:400,date:'2026-10-10'});
+ h.db.expenses.push({id:'e1',item:'علف',amount:100,date:'2026-10-15'});
+ assert.equal(h.sandbox.calculateFinancePeriod(),true);
+ assert.equal(h.values.incomeTotal.textContent,'400.00');
+ assert.equal(h.values.expenseTotal.textContent,'100.00');
+ assert.equal(h.values.netTotal.textContent,'300.00');
+ assert.match(h.values.financeAudit.textContent,/تم حصر الحسابات من 2026-10-01 إلى 2026-10-31/);
+});
+
+test('selected finance period handler gives a clear error for reversed dates',()=>{
+ const h=financeHarness();
+ h.values.financeFrom.value='2026-11-02';h.values.financeTo.value='2026-11-01';
+ assert.equal(h.sandbox.calculateFinancePeriod(),false);
+ assert.equal(h.values.netTotal.textContent,'تحقق من ترتيب التاريخين');
+ assert.match(h.values.financeAudit.textContent,/تاريخ البداية يجب أن يكون قبل تاريخ النهاية/);
+});
+
+test('finance period button is wired to the validated calculation handler',()=>{
+ assert.match(app,/\$\('financeApply'\)\.onclick=calculateFinancePeriod/);
 });
