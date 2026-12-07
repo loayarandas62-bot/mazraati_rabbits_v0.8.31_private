@@ -782,3 +782,33 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
   assert.match(answers.at(-1),/وعليكم السلام/);
   assert.match(answers.at(-1),/مستشارك البيطري/);
 });
+
+
+test('spoken questions about kits and total rabbits return concise direct counts', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('let activeVoiceRecognition=null;', start);
+  const answers = [];
+  const rabbits = [
+    {id:'f1',sex:'أنثى',isOffspring:false},
+    {id:'b1',sex:'غير محدد',mother:'f1',isOffspring:true},
+    {id:'b2',sex:'غير محدد',mother:'f1',isOffspring:true},
+    {id:'m1',sex:'ذكر'}
+  ];
+  const context = {
+    db:{rabbits,matings:[]},
+    activeRabbits:()=>rabbits,
+    isOffspringRecord:r=>Boolean(r.isOffspring),
+    handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
+    handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim(),
+    speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  context.answer('كم عدد الخلفة؟');
+  assert.equal(answers.at(-1),'عدد الخلفة: 2');
+  context.answer('كم عدد الأرانب؟');
+  assert.equal(answers.at(-1),'عدد الأرانب: 4');
+});
