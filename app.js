@@ -828,7 +828,7 @@ function answerVoiceQuestion(transcript){
   const rows=pending.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(m=>`${db.rabbits.find(r=>r.id===m.female)?.name||'أنثى'} موعدها ${formatDate(m.due)}`);
   speakVoiceAnswer(rows.length?`لديك ${rows.length} ولادة متوقعة. ${rows.slice(0,6).join('، ')}`:'لا توجد ولادات متوقعة مسجلة حالياً.');return;
  }
- if(/(?:الصغار|الخلفه|الارانب الصغيره)/.test(t)){speakVoiceAnswer(`عدد الصغار المسجلين ${active.filter(isOffspringRecord).length}`);return}
+ if(/(?:الصغار|الخلف[هة]|الارانب الصغير[هة])/.test(t)){speakVoiceAnswer(`عدد الخلفة: ${active.filter(isOffspringRecord).length}`);return}
  if(/(?:الارشيف|المؤرشفه|المباع|المتوفي|النافق)/.test(t)){const archived=db.rabbits.filter(r=>r.archived),dead=archived.filter(r=>r.archiveReason==='نافق'),sold=archived.filter(r=>r.archiveReason==='تم بيعه'),wantsList=/(?:اعرض|اذكر|اسماء|مين|من هم)/.test(t);if(/(?:نافق|متوفي|ميت)/.test(t)){speakVoiceAnswer(`عدد الأرانب النافقة في الأرشيف ${dead.length}`);return}if(/(?:مباع|مبيوع|بيع)/.test(t)){speakVoiceAnswer(`عدد الأرانب المباعة في الأرشيف ${sold.length}`);return}if(wantsList){const rows=archived.slice(0,8).map(r=>`${r.id} ${r.archiveReason||'مؤرشف'}`);speakVoiceAnswer(archived.length?`الأرشيف يحتوي ${archived.length} سجلاً. ${rows.join('، ')}${archived.length>8?'، وهناك سجلات أخرى':''}`:'الأرشيف فارغ.');return}speakVoiceAnswer(`عدد الأرانب في الأرشيف ${archived.length}، منها ${sold.length} مباعة و${dead.length} نافقة.`);return}
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
@@ -837,7 +837,7 @@ function answerVoiceQuestion(transcript){
   const income=db.sales.reduce((n,x)=>n+Number(x.amount||0),0),expense=db.expenses.reduce((n,x)=>n+Number(x.amount||0),0),net=income-expense;
   speakVoiceAnswer(`إجمالي المبيعات ${income.toFixed(2)}، والمصروفات ${expense.toFixed(2)}، والصافي ${net.toFixed(2)}.`);return;
  }
- if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`إجمالي الأرانب النشطة المسجلة فعلياً ${active.length}`);return}
+ if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
  const aiContext={
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),
