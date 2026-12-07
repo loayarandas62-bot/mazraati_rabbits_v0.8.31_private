@@ -237,3 +237,17 @@ test('finance audit reports why legacy movements are excluded from a selected pe
  assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);
  assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);
 });
+
+
+test('legacy sale movements stored in expenses are counted as sales, not expenses',()=>{
+ const h=financeHarness();
+ h.db.expenses.push({id:'legacy-sale',item:'بيع قديم',kind:'sale',amount:400,date:'2026-10-10'},{id:'e1',item:'علف',amount:100,date:'2026-10-15'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.incomeTotal.textContent,'400.00');
+ assert.equal(h.values.expenseTotal.textContent,'100.00');
+ assert.equal(h.values.netTotal.textContent,'300.00');
+ assert.equal(h.values.allNetTotal.textContent,'300.00');
+ assert.match(h.values.financeAudit.textContent,/1 حركة بيع قديمة احتُسبت ضمن المبيعات/);
+ assert.match(h.values.financeList.innerHTML,/مبيعات قديمة/);
+ assert.match(h.values.financeList.innerHTML,/\\+400\\.00/);
+});
