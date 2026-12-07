@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v108-dev65`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v110-dev66`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -56,11 +56,17 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
+test('Android voice retries Arabic recognition languages after a no-match result', () => {
+  assert.match(app, /const languageOrder=\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\]/);
+  assert.match(app, /includes\('no match'\)/);
+  assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);
+});
+
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
@@ -82,14 +88,14 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.65'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.66'));
 });
 
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),18000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -97,7 +103,7 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:speechLanguage/);
+  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
   assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
   assert.match(app, /return 'ar-SA'/);
@@ -421,7 +427,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
     console, setTimeout, clearTimeout
   };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   assert.ok(start >= 0 && end > start, 'voice output implementation is present');
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
@@ -439,7 +445,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
     speak: async options => { calls.push(options); }
   } }, console, setTimeout, clearTimeout };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
@@ -460,7 +466,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
     alert: message => { throw new Error(message); }
   };
   vm.createContext(context);
-  const start = app.indexOf("let lastVoiceAnswer='';");
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('تم تسجيل الولادة');
@@ -657,4 +663,32 @@ test('dev65 preserves the veterinary advisor and routes non-local questions to i
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /if\(window\.MAZRAATI_AI_ENABLED===true\)void askMazraatiAI\(raw,aiContext\)/);
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+});
+
+
+test('speaker restores the last spoken answer after the app is recreated', async () => {
+  const vm = require('node:vm');
+  const stored = new Map();
+  const localStorage = {
+    getItem: key => stored.has(key) ? stored.get(key) : null,
+    setItem: (key, value) => stored.set(key, String(value)),
+    removeItem: key => stored.delete(key)
+  };
+  const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
+  const end = app.indexOf('function normalizeVoiceText(', start);
+  assert.ok(start >= 0 && end > start, 'persistent voice output implementation is present');
+  const createAppContext = () => {
+    const context = {
+      window: { MazraatiTextToSpeech: { speak: async () => {} } },
+      localStorage, console, setTimeout, clearTimeout
+    };
+    vm.createContext(context);
+    vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
+    return context;
+  };
+  const firstLaunch = createAppContext();
+  await firstLaunch.speak('عدد الإناث النشطات ثلاثة');
+  assert.equal(stored.get('mazraatiLastVoiceAnswer'), 'عدد الإناث النشطات ثلاثة');
+  const relaunched = createAppContext();
+  assert.equal(relaunched.last(), 'عدد الإناث النشطات ثلاثة');
 });
