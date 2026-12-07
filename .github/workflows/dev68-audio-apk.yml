@@ -3,8 +3,6 @@ name: Build Mazraati Rabbits dev68 voice APK
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [fix/loay-dev67-tts-playback-completion]
   push:
     branches: [fix/loay-dev68-audio-overhaul]
     paths:
