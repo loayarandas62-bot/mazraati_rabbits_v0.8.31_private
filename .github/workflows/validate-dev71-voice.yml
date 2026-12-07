@@ -1,0 +1,43 @@
+name: Validate Mazraati dev71 voice fixes
+
+on:
+  push:
+    branches:
+      - fix/loay-dev71-female-offspring-voice
+    paths:
+      - 'app.js'
+      - 'cloudflare-worker.mjs'
+      - 'index.html'
+      - 'package.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'scripts/**'
+      - 'styles.css'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and build voice bridge
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+      - name: Run syntax checks and full test suite
+        run: npm run check
+      - name: Verify built voice assets contain the latest dialect and answer rules
+        run: |
+          grep -q "ar-PS','ar-JO','ar','ar-EG','ar-SA" www/app.js
+          grep -q 'لهجة فلسطينية محكية طبيعية' cloudflare-worker.mjs
+          grep -q 'v117-dev71' www/sw.js
