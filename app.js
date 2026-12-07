@@ -754,31 +754,42 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const message=veterinaryMode?'استشارة بيطرية للأرانب. قدّم إرشادات آمنة وعملية، لا تجزم بتشخيص عن بُعد، ولا تقترح أدوية أو جرعات. وضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المربي: '+raw:raw;
+ const message=veterinaryMode?'استشارة بيطرية للأرانب. جاوب باللهجة الفلسطينية المحكية وباختصار، وقدّم إرشادات آمنة وعملية، لا تجزم بتشخيص عن بُعد، ولا تقترح أدوية أو جرعات. وضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المربي: '+raw:raw;
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),35000);
+ const timeout=setTimeout(()=>controller.abort(),42000);
  try {
   const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({message,context}),
-   signal:controller.signal
+   signal:controller.signal,
+   cache:'no-store'
   });
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error('HTTP '+response.status+': '+String(payload.error||'provider_error'));
+  if(!response.ok){
+   const providerStatus=Number(payload.provider_status||0);
+   const providerCode=String(payload.provider_code||'');
+   const detail=providerStatus?' · Gemini '+providerStatus+' '+providerCode:'';
+   throw new Error('HTTP '+response.status+': '+String(payload.error||'provider_error')+detail);
+  }
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
   console.error('mazraati-ai',error);
-  const status=Number(/^HTTP\s+(\d+)/.exec(String(error?.message||''))?.[1]||0);
+  const errorText=String(error?.message||'');
+  const status=Number(/^HTTP\s+(\d+)/.exec(errorText)?.[1]||0);
+  const providerStatus=Number(/Gemini\s+(\d+)/.exec(errorText)?.[1]||0);
   const message=error?.name==='AbortError'
-   ?'تأخر رد المساعد أكثر من 35 ثانية. جرّب مرة ثانية لما يتحسن الاتصال.'
-   :status===503?'خدمة المساعد مش مفعّلة على الخادم حالياً. لازم فحص إعداد مفتاح Gemini.'
-   :status===502?'وصل السؤال للخادم، لكن خدمة Gemini ما رجّعت جواباً سليماً. المشكلة من خدمة الذكاء الاصطناعي، مش من صياغة سؤالك.'
+   ?'تأخر رد Gemini عن المهلة المحددة. لم أتجاهل سؤالك؛ جرّب مرة ثانية بعد التأكد من الإنترنت.'
+   :status===503?'خدمة Gemini غير مفعّلة على الخادم. يلزم فحص مفتاح الاتصال.'
+   :status===502&&providerStatus===429?'Gemini رفض الطلب بسبب حد الاستخدام أو الضغط. حاول بعد قليل.'
+   :status===502&&[401,403].includes(providerStatus)?'Gemini رفض مفتاح الاتصال أو صلاحياته. يلزم فحص إعداد المفتاح على الخادم.'
+   :status===502&&providerStatus>=500?'Gemini يواجه عطلاً مؤقتاً. أعد المحاولة بعد قليل.'
+   :status===502?'وصل السؤال إلى الخادم، لكن Gemini لم يُرجع جواباً صالحاً. تم تسجيل نوع الخطأ لفحصه.'
    :status===404?'رابط خدمة المساعد غير صحيح أو المسار غير موجود.'
-   :error instanceof TypeError?'ما قدر التطبيق يوصل لخدمة المساعد. افحص اتصال الإنترنت أو اتصال الخادم.'
-   :'تعذّر على المساعد معالجة السؤال حالياً. أعد المحاولة بعد قليل.';
+   :error instanceof TypeError?'تعذر الاتصال بخدمة المساعد. افحص الإنترنت ثم أعد المحاولة.'
+   :'تعذّر إكمال الرد حالياً. أعد المحاولة بعد قليل.';
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
