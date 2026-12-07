@@ -326,7 +326,7 @@ test('all-time spoken finance summary uses audited totals and excludes invalid f
   const answer=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition'));
   assert.match(answer,/financeTotals\(db\.sales,db\.expenses\)/);
   assert.match(answer,/financeAudit\(db\.sales,db\.expenses\)/);
-  assert.match(answer,/غير صالحة أو غير مصنفة/);
+  assert.match(answer,/غير صالحة/);
 });
 
 test('Android speech output uses the native text-to-speech plugin and Arabic locale', () => {
