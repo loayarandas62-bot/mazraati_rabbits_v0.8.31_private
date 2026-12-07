@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v118-dev72`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v120-dev74`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -99,7 +99,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.72'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.74'));
 });
 
 
@@ -304,12 +304,15 @@ test('one microphone session processes only its first transcript and explains no
   assert.match(alerts[0],/لم ألتقط كلاماً/);
 });
 
-test('voice control stays in the top bar and never covers the app screen', () => {
-  assert.match(html, /class=\"topbar-actions\"[\s\S]*id=\"voiceBtn\"/);
-  assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
+test('voice, veterinary and speaker controls are separated into a dedicated accessible row', () => {
+  assert.match(html, /class=\"assistant-controls\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\" type=\"button\"/);
+  assert.match(html, /id=\"vetConsultBtn\"/);
+  assert.match(html, /id=\"speakerBtn\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-  assert.match(css, /\.voice-btn\{/);
+  assert.match(css, /\.assistant-controls\{/);
+  assert.match(css, /\.voice-control-btn\{/);
   assert.doesNotMatch(css, /\.voice-fab\{position:fixed/);
 });
 
