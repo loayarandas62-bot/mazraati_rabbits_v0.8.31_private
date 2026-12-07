@@ -94,7 +94,7 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.contents[0].parts[0].text, /\"born\":6/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
   assert.equal(upstreamBody.generationConfig.maxOutputTokens, 256);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /طبيبي البيطري/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);\n  assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);\n  assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /توقف الأرنب عن الأكل/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
