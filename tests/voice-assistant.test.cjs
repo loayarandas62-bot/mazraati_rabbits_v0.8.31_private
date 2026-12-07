@@ -306,7 +306,7 @@ test('one microphone session processes only its first transcript and explains no
 
 test('voice control stays in the top bar and never covers the app screen', () => {
   assert.match(html, /class=\"topbar-actions\"[\s\S]*id=\"voiceBtn\"/);
-  assert.match(html, /id=\"voiceBtn\" class=\"voice-btn\" type=\"button\"/);
+  assert.match(html, /id=\"voiceBtn\" class=\"assistant-action voice-control-btn\" type=\"button\"/);
   assert.doesNotMatch(html, /class=\"voice-fab\"/);
   const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
   assert.match(css, /\.voice-control-btn\{/);
