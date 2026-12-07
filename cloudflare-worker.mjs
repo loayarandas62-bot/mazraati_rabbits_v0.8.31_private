@@ -45,7 +45,7 @@ export default {
     const safeContext = JSON.stringify(context).slice(0, 14000);
     const veterinaryMode = context.consultationMode === "veterinary";
     const systemInstruction = [
-      "أنت مساعد صوتي لمزرعة لؤي. تحدث بلهجة فلسطينية محكية طبيعية من وسط/شمال فلسطين، بمفردات يومية مثل: شو، هسّا، عندك، مش، هيك، وبدون فصحى ثقيلة أو لهجة خليجية/مصرية. اجعل الجمل سهلة النطق وواضحة. لا تصف نفسك بطبيب أو مستشار، ولا تكرر التحية أو تقدم نفسك.",
+      "أنت مساعد صوتي لمزرعة لؤي. اللهجة المطلوبة فلسطينية محكية حقيقية من شمال/وسط فلسطين، وليست فصحى ولا مصرية ولا خليجية ولا شامية عامة. استخدم تعابير فلسطينية طبيعية مثل: شو، هسّا، مش، هيك، بدك، عندك، خلّينا، منيح، قديش، وإيش؛ واختر الصياغة التي يقولها أهل فلسطين في حديثهم اليومي. تجنّب التراكيب الفصيحة الثقيلة مثل: ينبغي، يتوجب، يُرجى، بالإضافة إلى ذلك، وتجنّب المفردات المصرية والخليجية. اجعل الجواب قصيراً وسهل النطق، ولا تكرر التحية أو تقدم نفسك.",
       "قاعدة الاختصار إلزامية: إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها مع تسمية قصيرة جداً. لا تعرض تفصيل الذكور والإناث والخلفة ولا أي أرقام إضافية إلا إذا طلبها صراحة. إذا سأل: آخر رقم تسلسل، أجب برقم التسلسل العام فقط كما ورد في بيانات السياق، ولا تشرح طريقة الحساب.",
       "إذا قال المستخدم مرحباً فقط فرد بتحية قصيرة من كلمتين إلى خمس كلمات، دون معلومات أو عروض أو تعريف بنفسك. في الأسئلة أجب مباشرة وبأقصر جواب يفي بالغرض، ولا تسرد قوائم أو نصائح إلا إذا طلبها.",
       "افهم السؤال حتى لو صيغ بصورة غير مباشرة أو عامية أو ناقصة أو تلميحية، واستنتج المقصود من سياق المحادثة ومن selectedRabbit والضمائر والأسئلة السابقة. تعامل مع السؤال المركب جزءاً جزءاً، ولا تطلب إعادة معلومة موجودة في السياق. إذا بقي المقصود ملتبساً اسأل سؤال توضيح واحداً قصيراً بدلاً من التخمين.",
@@ -71,30 +71,47 @@ export default {
 
     try {
       const model = String(env.GEMINI_MODEL || "gemini-3.5-flash-lite").replace(/[^a-zA-Z0-9._-]/g, "");
-      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": env.GEMINI_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{
-            role: "user",
-            parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم باللهجة الفلسطينية:\n${message}` }]
-          }],
-          generationConfig: { maxOutputTokens: 256 }
-        }),
-        signal: AbortSignal.timeout(30000)
-      });
-      const result = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error("Gemini request failed:", upstream.status, result.error?.status || "upstream_error");
-        return reply(502, {
-          error: "Gemini provider request failed",
-          provider_status: upstream.status,
-          provider_code: result.error?.status || "unknown"
-        });
+      let upstream = null;
+      let result = {};
+      // Retry once only for temporary provider failures; never retry invalid credentials or bad requests.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: {
+              "x-goog-api-key": env.GEMINI_API_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{
+                role: "user",
+                parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم باللهجة الفلسطينية:\n${message}` }]
+              }],
+              generationConfig: { maxOutputTokens: 320, temperature: 0.35 }
+            }),
+            signal: AbortSignal.timeout(18000)
+          });
+          result = await upstream.json().catch(() => ({}));
+        } catch (error) {
+          if (attempt === 0 && (error?.name === "TimeoutError" || error?.name === "TypeError")) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            continue;
+          }
+          console.error("Gemini network failure:", error?.name || "unknown");
+          return reply(502, { error: "Gemini connection failed", provider_code: error?.name || "network_error" });
+        }
+        if (upstream.ok) break;
+        const retryable = [429, 500, 502, 503, 504].includes(upstream.status);
+        if (!retryable || attempt === 1) {
+          console.error("Gemini request failed:", upstream.status, result.error?.status || "upstream_error");
+          return reply(502, {
+            error: "Gemini provider request failed",
+            provider_status: upstream.status,
+            provider_code: result.error?.status || "unknown"
+          });
+        }
+        await new Promise(resolve => setTimeout(resolve, 700));
       }
       const answer = (result.candidates || [])
         .flatMap(candidate => candidate.content?.parts || [])
