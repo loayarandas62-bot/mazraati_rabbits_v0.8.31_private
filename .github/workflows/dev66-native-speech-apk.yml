@@ -3,7 +3,7 @@ name: Build Mazraati Rabbits dev66 voice APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev66-voice]
+    branches: [fix/loay-dev66-native-speech-retry]
     paths:
       - 'app.js'
       - 'api/voice.js'
@@ -46,7 +46,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.66' index.html
-          grep -q 'v108-dev66' sw.js
+          grep -q 'v109-dev66' sw.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
       - name: Install, build voice bridge, synchronize, and test
