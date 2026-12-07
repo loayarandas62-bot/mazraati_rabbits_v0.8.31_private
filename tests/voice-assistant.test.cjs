@@ -31,7 +31,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v111-dev67`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v112-dev68`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -57,16 +57,16 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries Arabic recognition languages after a no-match result', () => {
-  assert.match(app, /const languageOrder=\[speechLanguage,'ar-SA','ar-EG','ar-JO','ar-PS','ar'\]/);
-  assert.match(app, /includes\('no match'\)/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
+  assert.match(app, /no match\\|no speech input/i);
   assert.match(app, /لم يتعرّف محرك أندرويد على الكلام/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
-  assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
+  assert.match(app, /await preferredArabicSpeechLanguage\(\)/);
+  assert.match(app, /native\.start\(\{language:'ar-SA',maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{console\.error\('voice-input',error\)/);
 });
 
@@ -95,7 +95,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),18000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),15000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -103,9 +103,9 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 
 test('voice recognition uses an Arabic locale and confirms transcript before executing commands', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
+  assert.match(app, /native\.start\(\{language:'ar-SA'/);
   assert.match(app, /preferredArabicSpeechLanguage\(native\)/);
-  assert.match(app, /const preferred=\['ar-SA','ar-EG','ar-JO','ar-PS'\]/);
+  assert.match(app, /return 'ar-SA'/);
   assert.match(app, /return 'ar-SA'/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   assert.match(app, /هل الكلام صحيح؟ لن أنفذ أي أمر قبل موافقتك/);
@@ -742,4 +742,30 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
   context.answer('السلام عليكم');
   assert.match(answers.at(-1),/وعليكم السلام/);
   assert.match(answers.at(-1),/مستشارك البيطري/);
+});
+
+
+test('Android voice does not wait for unsupported language enumeration and always releases the native mic on timeout', () => {
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SA'\}/);
+  assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
+  assert.match(app, /15000/);
+  assert.match(app, /Promise\.resolve\(native\.stop\(\)\)\.catch/);
+  assert.match(app, /no match\|no speech input/i);
+});
+
+test('browser microphone remains marked active until onend and has a watchdog', () => {
+  assert.match(app, /rec\.continuous=false/);
+  assert.match(app, /watchdog=setTimeout/);
+  assert.match(app, /if\(activeVoiceRecognition===rec\)activeVoiceRecognition=null/);
+});
+
+test('native Arabic voice output stops overlapping speech and falls back to browser speech', () => {
+  assert.match(app, /nativeTts\.stop\(\)/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:'ar-SA'/);
+  assert.match(app, /speechSynthesis\.speak\(utterance\)/);
+});
+
+test('spoken Palestinian Arabic question for rabbit count is answered locally', () => {
+  assert.match(app, /ايش\)\\s\+\(\?:عندي\|يوجد\).*ارنب/);
+  assert.match(app, /إجمالي الأرانب النشطة المسجلة فعلياً/);
 });
