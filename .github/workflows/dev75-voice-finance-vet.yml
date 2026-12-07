@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev75 voice finance veterinary
-# Re-run after final voice-sale, feed-expense, and legacy-sales accounting checks.
+# Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
   workflow_dispatch:
