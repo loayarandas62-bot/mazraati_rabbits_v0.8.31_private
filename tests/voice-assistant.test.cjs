@@ -682,7 +682,7 @@ test('Android speech recognizer postinstall patch is idempotent and never revers
 
 test('speaker replays only a real latest answer and never substitutes a canned test phrase', () => {
   assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
-  assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
+  assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
   assert.doesNotMatch(app, /lastVoiceAnswer\|\|'اختبار السماعة/);
 });
 
