@@ -237,3 +237,25 @@ test('finance audit reports why legacy movements are excluded from a selected pe
  assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);
  assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);
 });
+
+
+test('voice report for a named month lists expenses first, then sales, with dates and totals',()=>{
+ const source=app.slice(app.indexOf('function answerVoiceFinanceBreakdown('),app.indexOf('function answerVoiceFinancePeriod('));
+ const values={financeFrom:{value:''},financeTo:{value:''}};let spoken='';
+ const sandbox={db:{sales:[{item:'بيع أربعة أرانب',amount:400,date:'2026-10-10'},{item:'بيع خمسة أرانب',amount:700,date:'2026-11-01'}],expenses:[{item:'علف',amount:570,date:'2026-10-11'},{item:'سلك وظل',amount:320,date:'2026-10-12'},{item:'مصروف نوفمبر',amount:45,date:'2026-11-01'}]},
+  normalizeVoiceText:s=>String(s).normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLowerCase(),normalizeDateInput:s=>String(s),validDate:s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s),today:()=> '2026-12-07',formatDate:s=>s,
+  setDateFieldValue:(el,value)=>{el.value=value},renderFinance:()=>{},$:id=>values[id],document:{querySelector:()=>({click(){}})},speakVoiceAnswer:s=>{spoken=s},Date,Number,Array,String,Math};
+ vm.runInNewContext(source+';this.answerVoiceFinanceBreakdown=answerVoiceFinanceBreakdown;',sandbox);
+ assert.equal(sandbox.answerVoiceFinanceBreakdown('مصاريف شهر أكتوبر'),true);
+ assert.equal(values.financeFrom.value,'2026-10-01');assert.equal(values.financeTo.value,'2026-10-31');
+ assert.ok(spoken.indexOf('المصاريف:')<spoken.indexOf('المبيعات:'),'expenses must be spoken before sales');
+ assert.match(spoken,/11-10-2026|2026-10-11/);assert.match(spoken,/علف/);assert.match(spoken,/570\\.00/);assert.match(spoken,/بيع أربعة أرانب/);assert.match(spoken,/400\\.00/);
+ assert.doesNotMatch(spoken,/مصروف نوفمبر|بيع خمسة أرانب/);
+});
+
+test('voice finance report requires a recognized month and finance topic',()=>{
+ const source=app.slice(app.indexOf('function answerVoiceFinanceBreakdown('),app.indexOf('function answerVoiceFinancePeriod('));
+ const sandbox={normalizeVoiceText:s=>String(s),db:{sales:[],expenses:[]}};
+ vm.runInNewContext(source+';this.answerVoiceFinanceBreakdown=answerVoiceFinanceBreakdown;',sandbox);
+ assert.equal(sandbox.answerVoiceFinanceBreakdown('كم عدد الإناث؟'),false);
+});
