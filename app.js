@@ -926,6 +926,24 @@ async function preferredArabicSpeechLanguage(native){
  }
  return 'ar-SA';
 }
+async function stopVoiceOutputBeforeListening(){
+ const nativeTts=window.MazraatiTextToSpeech;
+ try{if(typeof nativeTts?.stop==='function')await Promise.race([nativeTts.stop(),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-stop-before-listening',error)}
+ try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-stop-before-listening',error)}
+}
+async function stopVoiceInputBeforePlayback(){
+ const button=$('voiceBtn');
+ if(!button||button.dataset.voiceListening!=='true')return;
+ button.dataset.voiceCancelled='true';
+ const native=window.MazraatiSpeechRecognition;
+ try{
+  if(native&&window.Capacitor?.isNativePlatform?.())await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,1500))]);
+  else if(activeVoiceRecognition)activeVoiceRecognition.stop();
+ }catch(error){console.warn('voice-input-stop-before-playback',error)}
+ button.dataset.voiceListening='false';
+ button.dataset.voiceStarting='false';
+ const label=button.querySelector('span');if(label)label.textContent='احكي معي';
+}
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
@@ -952,6 +970,7 @@ async function handleVoiceButton(event){
  button.dataset.voiceListening='true';
  label.textContent='جاري تشغيل الميكروفون…';
  try{
+  await stopVoiceOutputBeforeListening();
   if(isNative){
    const available=await voiceCallWithTimeout(()=>native.available(),5000,'VOICE_AVAILABILITY_TIMEOUT');
    if(!available?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');
@@ -1014,7 +1033,7 @@ async function handleVoiceButton(event){
  }
 }
 $('voiceBtn').addEventListener('click',handleVoiceButton);
-$('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void speakVoiceAnswer(lastVoiceAnswer)});
+$('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer))});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
