@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev84 assistant understanding and command routing
-# Dev83 voice-stop recovery build with updated cache namespace.
+# Dev84 assistant understanding and command routing build.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
@@ -58,10 +58,10 @@ jobs:
       - name: Verify dev84 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.83'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.84'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.83' index.html
+          grep -q '0.8.32-dev.84' index.html
           grep -q 'v130-dev84' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
