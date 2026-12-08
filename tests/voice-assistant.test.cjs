@@ -40,6 +40,12 @@ test('voice update advances offline cache version', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v126-dev80`/);
 });
 
+test('cancelling native speech clears pending veterinary mode', () => {
+  assert.match(app, /if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;\\n  label\.textContent='بوقف التسجيل وبجهّز جوابك/);
+  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)\{if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;return;\}/);
+  assert.match(app, /attempt===Math\.min\(2,candidates\.length\)-1/);
+});
+
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
