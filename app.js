@@ -1091,9 +1091,9 @@ function answerFemaleOffspringBreakdown(active){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
- const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
   const vetContext={consultationMode:'veterinary',totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
   void askMazraatiAI(raw,vetContext);return;
  }
@@ -1101,6 +1101,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:اخر|الاخير|الاخيره).{0,24}(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم)|(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم).{0,24}(?:اخر|الاخير|الاخيره)/.test(t)){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
+ const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
