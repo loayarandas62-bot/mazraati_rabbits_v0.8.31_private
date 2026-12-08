@@ -50,7 +50,7 @@ test('voice finance parser and confirmation handler dispatch only after confirma
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
   assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
-  assert.match(app, /if\(!confirm\(question\)\)/);
+  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
 });
@@ -148,7 +148,7 @@ test('voice recognition uses Arabic locale and routes recognized speech directly
   const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
   assert.match(accept, /answerVoiceQuestion\(clean\)/);
   assert.doesNotMatch(accept, /confirm\(/);
-  assert.match(app, /if\(!confirm\(question\)\)/); // write operations still require their own confirmation
+  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/); // voice writes require spoken confirmation
 });
 
 test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
@@ -378,7 +378,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
    assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، والصافي ربح 280\.00/);
+   assert.match(answers.at(-1),/المبيعات 400 من 1 عملية، المصاريف 120 من 1 حركة، الصافي ربح 280/);
  });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
@@ -1078,6 +1078,7 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
     setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
     financeTotals:()=>({sales:900,salesCount:2,expenses:230,expenseCount:4,net:670}),
     financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    formatVoiceFinanceAmount:value=>String(Number(Number(value||0).toFixed(2))),
     db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
   };
   vm.createContext(context);
