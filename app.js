@@ -1170,8 +1170,8 @@ function answerVoiceQuestion(transcript){
  if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceCageCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
- if(answerVoiceFinanceLifetime(raw))return;
  if(answerVoiceFinancePeriod(t))return;
+ if(answerVoiceFinanceLifetime(raw))return;
  if(handleVoiceFinance(raw))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
