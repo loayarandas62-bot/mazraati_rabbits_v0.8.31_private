@@ -342,3 +342,6 @@ dialog{background:#294a37;border:1px solid #739477}
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card{border-radius:20px;min-height:112px;padding:17px 15px}
 .tabs .tab{border-radius:16px}
 @media(max-width:380px){.assistant-controls{gap:6px;padding:0 10px}.assistant-action{font-size:11px;min-height:70px}.assistant-icon{font-size:22px}}
+
+/* Keep cumulative and selected-period finance audit lines readable on mobile. */
+.finance-audit{white-space:pre-line;line-height:1.7}
