@@ -32,6 +32,8 @@ test('microphone cannot start a new recognition session while the answer is pend
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
   assert.match(app, /if\(voiceResponsePending\|\|voiceOutputActive\)\{label\.textContent='لسه بجهّز الرد…';return;\}/);
   assert.match(app, /voiceResponsePending=false/);
+  assert.match(app, /ما التقطت السؤال بوضوح بعد محاولتين/);
+  assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
 test('voice conversation waits for a manual tap instead of automatically reopening the microphone', () => {
