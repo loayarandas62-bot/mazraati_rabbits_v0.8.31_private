@@ -677,6 +677,20 @@ async function speakVoiceAnswer(message){
   speechSynthesis.speak(utterance);
  }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
 }
+// Keep a voice conversation open across answers; a second microphone tap ends the session.
+let voiceConversationActive=false;
+let voiceConversationRestartPending=false;
+const speakVoiceAnswerOnce=speakVoiceAnswer;
+speakVoiceAnswer=async function(message){
+ await speakVoiceAnswerOnce(message);
+ if(!voiceConversationActive||voiceConversationRestartPending)return;
+ voiceConversationRestartPending=true;
+ setTimeout(()=>{
+  voiceConversationRestartPending=false;
+  const button=$('voiceBtn');
+  if(voiceConversationActive&&button&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')void handleVoiceButton();
+ },250);
+};
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
@@ -1090,12 +1104,15 @@ async function stopVoiceInputBeforePlayback(){
 }
 async function handleVoiceButton(event){
  event?.preventDefault?.();
+ voiceConversationActive=true;
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
  // Keep the button clickable while listening so a second tap can stop a stuck session.
  if(button.dataset.voiceListening==='true'){
+  voiceConversationActive=false;
+  voiceConversationRestartPending=false;
   label.textContent='بوقف التسجيل وبجهّز جوابك…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
