@@ -867,6 +867,7 @@ function parseVoiceFinanceCommand(transcript){
   .replace(/^(?:يا\s*)?(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت)(?:\s+لي)?\s*/,'')
   .replace(/(?:مصروف|مصاريف|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|بقيمة|شيكل|شواكل|دولار|دولارات|ارنب|ذكر|انثي)/g,' ')
   .replace(/\s+/g,' ').trim();
+ if(/^m\\s*0*\\d+$/i.test(item))item=item.replace(/\\s+/g,'').toUpperCase();
  if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
