@@ -1262,7 +1262,7 @@ async function stopVoicePlaybackAndReset(){
 }
 async function handleVoiceButton(event){
  event?.preventDefault?.();
- const button=$('voiceBtn'),label=button.querySelector('.assistant-label'),original='احكي معي';
+ const button=$('voiceBtn');button.dataset ||= {};const label=button.querySelector('.assistant-label'),original='احكي معي';
  if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)||button.dataset.voiceOutput==='true'){
   await stopVoicePlaybackAndReset();
   return;
