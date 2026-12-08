@@ -1064,3 +1064,30 @@ test('voice conversation resumes listening after each answer and stops on a seco
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
   assert.match(app,/catch\(error\)\{voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
+
+
+test('voice rabbit edits require explicit confirmation before changing a record', () => {
+ const vm=require('node:vm');
+ const start=app.indexOf('function handleVoiceRabbitEditCommand(');
+ const end=app.indexOf('\nfunction handleVoiceRabbitCommand',start);
+ assert.ok(start>=0&&end>start,'voice edit handler exists');
+ const rabbit={id:'F001',name:'F001',sex:'أنثى',status:'سليم',cage:'C001',statusHistory:[],cageHistory:[]};
+ const spoken=[];let approved=false,saves=0;
+ const context={
+  db:{rabbits:[rabbit]},normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
+  findRabbitByInputId:id=>String(id).toUpperCase()==='F001'?rabbit:null,
+  today:()=> '2026-12-07',validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),
+  normalizeDateInput:value=>String(value),confirm:()=>approved,save:()=>{saves++;return true},
+  speakVoiceAnswer:value=>spoken.push(value)
+ };
+ vm.createContext(context);
+ vm.runInContext(app.slice(start,end)+';this.edit=handleVoiceRabbitEditCommand',context);
+ assert.equal(context.edit('عدّل الأرنب F001 وخلي الحالة مريض'),true);
+ assert.equal(rabbit.status,'سليم','declining confirmation must preserve the record');
+ assert.equal(saves,0);
+ approved=true;
+ context.edit('عدّل الأرنب F001 وخلي الحالة مريض');
+ assert.equal(rabbit.status,'مريض');
+ assert.equal(rabbit.statusHistory.length,1);
+ assert.equal(saves,1);
+});
