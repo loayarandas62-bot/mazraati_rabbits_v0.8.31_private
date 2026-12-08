@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev81 finance display and cache
-# Dev80 verification rerun after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
+# Dev81 verification run after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [fix/loay-dev81-rabbit-icon]
+    branches: [fix/loay-dev81-weight-cage-voice-cycle]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
