@@ -1252,7 +1252,7 @@ test('assistant lists every active male rabbit with its recorded cage for distri
   assert.ok(start >= 0 && end > start);
   const vm = require('node:vm');
   const sandbox = {};
-  vm.runInNewContext(app.slice(start, end) + '\\nthis.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
+  vm.runInNewContext(app.slice(start, end) + '\nthis.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
   assert.equal(sandbox.buildVoiceMaleCageAnswer([
     {id:'M001',sex:'ذكر',cage:'C001'},
     {id:'M002',sex:'ذكر',cage:'C003'},
