@@ -364,7 +364,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
    assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، وصافي ربح 280\.00/);
+   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، والصافي ربح 280\.00/);
  });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
