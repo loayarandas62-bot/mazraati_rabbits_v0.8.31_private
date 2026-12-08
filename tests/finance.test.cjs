@@ -7,7 +7,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
-    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:''},
+    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:'',hidden:true},
     financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
@@ -329,9 +329,12 @@ test('voice finance month routing does not steal non-financial monthly questions
  assert.match(spoken[0],/مبيعات أكتوبر 2026: 0.00/);
 });
 
-test('hidden finance audit compatibility node exists for legacy render handlers',()=>{
+test('finance audit is visible and explains included and excluded records',()=>{
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
- assert.match(html,/id="financeAudit"[^>]*hidden/);
+ assert.match(html,/id="financeAudit"[^>]*aria-live="polite"(?![^>]*hidden)/);
+ const h=financeHarness();h.db.expenses.push({id:'old-sale',kind:'sale',item:'بيع قديم',amount:50,date:'2026-10-10'});h.sandbox.renderFinance();
+ assert.equal(h.values.financeAudit.hidden,false);
+ assert.match(h.values.financeAudit.textContent,/المبيعات: الإجمالي 1 · المحتسب 1/);
 });
 
 test('legacy sale with the same ID in both collections is counted once and displayed once',()=>{
@@ -366,3 +369,5 @@ test('finance interface clearly separates cumulative and selected-period totals'
  assert.match(html,/الصافي التراكمي \(ربح \/ خسارة\)/);
  assert.match(html,/صافي الفترة \(ربح \/ خسارة\)/);
 });
+
+test('finance audit visibility is restored after an invalid selected date range',()=>{const h=financeHarness();h.values.financeFrom.value='';h.values.financeTo.value='';h.sandbox.calculateFinancePeriod();assert.equal(h.values.financeAudit.hidden,false);assert.match(h.values.financeAudit.textContent,/أدخل تاريخ البداية/);});
