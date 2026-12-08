@@ -50,5 +50,5 @@ test('voice replies require correct, natural Palestinian Arabic and grounded par
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev84`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v130-dev84`/);
 });
