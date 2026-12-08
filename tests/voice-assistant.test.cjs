@@ -789,7 +789,9 @@ test('speaker replays only a real latest answer and never substitutes a canned t
 
 test('dev65 keeps the dedicated speaker control wired to the latest spoken answer', () => {
   assert.match(html, /id="speakerBtn"/);
-  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(!lastVoiceAnswer\)/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{/);
+  assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
+  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer/);
   assert.match(app, /speechSynthesis\.speak\(utterance\)/);
 });
