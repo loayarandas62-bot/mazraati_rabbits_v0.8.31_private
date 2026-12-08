@@ -1157,13 +1157,13 @@ function buildVoiceMaleCageAnswer(active){
  return 'توزيع الذكور على الأقفاص: '+rows.join('، ')+'.';
 }
 function answerVoiceQuestion(transcript){
- const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
+ const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
-  if(/^(?:نعم|اه|اي|ايوه|أيوه|موافق|موافقة|تمام|أكد|اكد|نفذ|نفّذ)$/i.test(t)){
+  if(/^(?:نعم|اه|اي|ايوه|أيوه|موافق|موافقة|تمام|أكد|اكد|نفذ|نفّذ)$/i.test(confirmationText)){
    const approved=pendingVoiceConfirmation.transcript;pendingVoiceConfirmation=null;approvedVoiceConfirmation=approved;
    answerVoiceQuestion(approved);return;
   }
-  if(/^(?:لا|لأ|الغ|الغاء|إلغاء|مش موافق|غير موافق)$/i.test(t)){
+  if(/^(?:لا|لأ|الغ|الغاء|إلغاء|مش موافق|غير موافق)$/i.test(confirmationText)){
    pendingVoiceConfirmation=null;approvedVoiceConfirmation=null;speakVoiceAnswer('ألغيت العملية، وما تغيّر أي سجل.');return;
   }
   speakVoiceAnswer('جاوبني بنعم للتنفيذ أو لا للإلغاء.');return;
