@@ -1,10 +1,10 @@
-name: Build and verify Mazraati Rabbits dev78 voice finance veterinary
+name: Build and verify Mazraati Rabbits dev79 finance display and cache
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev78-seven-priority-repairs]
+    branches: [fix/loay-dev79-seven-priority-repairs]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev78-${{ github.ref }}
+  group: mazraati-dev79-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,14 +41,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev78 source and signing key
+      - name: Verify dev79 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.78'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.79'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.78' index.html
-          grep -q 'v124-dev78' sw.js
+          grep -q '0.8.32-dev.79' index.html
+          grep -q 'v124-dev79' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -83,7 +83,7 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
-      - name: Configure stable signing and dev78 version
+      - name: Configure stable signing and dev79 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -105,8 +105,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 78",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.78"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 79",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.79"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -123,11 +123,11 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/dev78-apk
-          unzip -q "$APK" -d /tmp/dev78-apk
-          BASE=/tmp/dev78-apk/assets/public
-          grep -q '0.8.32-dev.78' "$BASE/index.html"
-          grep -q 'v124-dev78' "$BASE/sw.js"
+          mkdir -p /tmp/dev79-apk
+          unzip -q "$APK" -d /tmp/dev79-apk
+          BASE=/tmp/dev79-apk/assets/public
+          grep -q '0.8.32-dev.79' "$BASE/index.html"
+          grep -q 'v124-dev79' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
@@ -135,11 +135,11 @@ jobs:
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          keytool -printcert -jarfile "$APK" > /tmp/dev78-apk-certificate.txt
-          test -s /tmp/dev78-apk-certificate.txt
-          grep -q 'SHA256:' /tmp/dev78-apk-certificate.txt
+          keytool -printcert -jarfile "$APK" > /tmp/dev79-apk-certificate.txt
+          test -s /tmp/dev79-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev79-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev78-voice-finance-veterinary-apk
+          name: mazraati-rabbits-dev79-finance-display-cache-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
