@@ -1179,6 +1179,7 @@ async function stopVoiceOutputBeforeListening(){
 async function stopVoiceInputBeforePlayback(){
  const button=$('voiceBtn');
  if(!button||button.dataset.voiceListening!=='true')return;
+ if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
  button.dataset.voiceCancelled='true';
  const native=window.MazraatiSpeechRecognition;
  try{
