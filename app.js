@@ -302,19 +302,19 @@ function calculateFinancePeriod(){
  for(const input of [fromInput,toInput]){
   const display=input.parentElement?.querySelector('.ar-date-display');
   if(display&&!commitArabicDateInput(display,input)){
-   $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: تحقق من كتابة التاريخين بصيغة يوم/شهر/سنة.';
+   $('financeAudit').hidden=true;$('financeAudit').textContent='لم يتم الحصر: تحقق من كتابة التاريخين بصيغة يوم/شهر/سنة.';
    $('netTotal').textContent='تحقق من التاريخ';
    return false;
   }
  }
  const from=normalizeDateInput(fromInput.value),to=normalizeDateInput(toInput.value);
  if(!validDate(from)||!validDate(to)){
-  $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: أدخل تاريخ البداية وتاريخ النهاية بشكل صحيح.';
+  $('financeAudit').hidden=true;$('financeAudit').textContent='لم يتم الحصر: أدخل تاريخ البداية وتاريخ النهاية بشكل صحيح.';
   $('netTotal').textContent='تحقق من التاريخ';
   return false;
  }
  if(from>to){
-  $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له.';
+  $('financeAudit').hidden=true;$('financeAudit').textContent='لم يتم الحصر: تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له.';
   $('netTotal').textContent='تحقق من ترتيب التاريخين';
   return false;
  }
@@ -332,7 +332,7 @@ function renderFinance(){
  const mergeStats=(a,b)=>Object.fromEntries(['total','included','invalidDate','invalidAmount','future','outside'].map(k=>[k,(a?.[k]||0)+(b?.[k]||0)]));
  const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · المستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
  const auditSummary=a=>`المبيعات: ${countText(mergeStats(a.sales,a.legacySales))}. المصاريف: ${countText(a.expenses)}.`;
- $('financeAudit').hidden=false;
+ $('financeAudit').hidden=true;
  $('financeAudit').textContent=`تدقيق السجل الكامل من البداية حتى اليوم — ${auditSummary(auditAll)}${auditPeriod?'\nتدقيق الفترة المختارة — '+auditSummary(auditPeriod):'\nالفترة المختارة غير صالحة؛ لم تُحتسب.'}${auditAll.duplicateCount?`\nتم منع احتساب ${auditAll.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${auditAll.excluded.length?'\nحركات غير صالحة في السجل الكامل:\n'+auditAll.excluded.join('\n'):''}${auditPeriod?.excluded.length?'\nحركات مستبعدة من الفترة:\n'+auditPeriod.excluded.join('\n'):''}`;
  $('allSalesTotal').textContent=all.sales.toFixed(2);
  $('allExpensesTotal').textContent=all.expenses.toFixed(2);
