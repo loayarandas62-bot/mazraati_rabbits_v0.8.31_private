@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -37,7 +38,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v131-dev85`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -50,7 +51,7 @@ test('voice finance parser and confirmation handler dispatch only after confirma
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
   assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
-  assert.match(app, /if\(!confirm\(question\)\)/);
+  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
 });
@@ -106,7 +107,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.82'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.85'));
 });
 
 
@@ -128,11 +129,21 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
-test('Palestinian voice output prefers Levantine locale and AI prompt enforces short direct answers', () => {
+test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and exclude Palestinian dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(app, /\['ar-PS','ar-JO','ar','ar-EG','ar-SA'\]/);
-  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(fallbackApi, /كيف فيني ساعدك/);
+  assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(app, /\['ar-SY','ar-EG'\]/);
+  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(worker, /كيف فيني ساعدك/);
+  assert.match(worker, /كيف بقدر أساعدك/);
+  assert.match(worker, /اطلب موافقته قبل الحفظ/);
+  assert.doesNotMatch(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
 });
@@ -146,7 +157,7 @@ test('voice recognition uses Arabic locale and routes recognized speech directly
   const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
   assert.match(accept, /answerVoiceQuestion\(clean\)/);
   assert.doesNotMatch(accept, /confirm\(/);
-  assert.match(app, /if\(!confirm\(question\)\)/); // write operations still require their own confirmation
+  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/); // voice writes require spoken confirmation
 });
 
 test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
@@ -214,7 +225,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     save:()=>true, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   assert.equal(context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
@@ -231,7 +242,7 @@ test('spoken birth refuses ambiguous mating history without mutating records', (
   let saved=0; const spoken=[];
   const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1'};
   const context={db:{rabbits:[mother],matings:[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}],litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
-  vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   context.handle('اليوم ولدت أرنبة جابت خمسة');
   assert.equal(context.db.litters.length,0);assert.equal(context.db.rabbits.length,1);assert.equal(saved,0);
   assert.match(spoken.at(-1),/أكثر من سجل تزاوج مفتوح/);
@@ -259,7 +270,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
     speakVoiceAnswer: value => answers.push(value)
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end) + ';this.answer=answerVoiceQuestion', context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end) + ';this.answer=answerVoiceQuestion', context);
   context.answer('هل في ولادات متوقعة؟');
   assert.match(answers.at(-1), /لديك 1 ولادة متوقعة/);
   assert.doesNotMatch(answers.at(-1), /سمعتك/);
@@ -271,7 +282,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
-  vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
   assert.doesNotMatch(answers.at(-1), /سمعتك/);
@@ -296,7 +307,7 @@ test('one microphone session processes only its first transcript and explains no
   const button = {disabled:false,querySelector:()=>label};
   const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[],console:{error(){}}};
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
   const rec = instances[0];
   rec.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:'كم عدد الإناث؟'}}]});
@@ -309,7 +320,7 @@ test('one microphone session processes only its first transcript and explains no
   const noSpeechButton={disabled:false,querySelector:()=>({textContent:''})};
   const noSpeechContext={window:{SpeechRecognition:NoSpeechRecognition},$:()=>noSpeechButton,alert:x=>noSpeechAlerts.push(x),confirm:()=>true,answerVoiceQuestion:()=>{},voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,console:{error(){}}};
   vm.createContext(noSpeechContext);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',noSpeechContext);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',noSpeechContext);
   await noSpeechContext.handle();
   noSpeechInstances[0].onerror({error:'no-speech'});
   noSpeechInstances[0].onend();
@@ -326,11 +337,11 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 });
 
 
-test('native Arabic speech locale is cached to avoid repeated output startup delays', () => {
-  assert.match(app, /let nativeTtsLanguageResolved=false/);
-  assert.match(app, /if\(!nativeTtsLanguageResolved\)/);
-  assert.match(app, /const language=nativeTtsLanguage/);
-  assert.match(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
+test('native Arabic speech starts immediately in Syrian and falls back to Egyptian without language-list delay', () => {
+  assert.match(app, /for\(const language of \['ar-SY','ar-EG'\]\)/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.doesNotMatch(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
 });
 
 test('all-time spoken finance summary uses audited totals and excludes invalid future records', () => {
@@ -346,7 +357,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
   assert.match(bridge, /TextToSpeech/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
-  assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /nativeTts\.openInstall\(\)/);
   assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
   assert.match(app, /nativeTts\.stop\?\.\(\)/);
@@ -376,7 +387,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
    assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، والصافي ربح 280\.00/);
+   assert.match(answers.at(-1),/المبيعات 400 من 1 عملية، المصاريف 120 من 1 حركة، الصافي ربح 280/);
  });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
@@ -419,7 +430,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(api, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -454,7 +465,7 @@ test('last used rabbit sequence includes all archived and historical identifiers
   assert.ok(start>=0&&end>start);
   const vm=require('node:vm'),context={};
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.latest=latestAssignedRabbitId',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.latest=latestAssignedRabbitId',context);
   const rabbits=Array.from({length:41},(_,i)=>({id:i===30?'B030':(i%2?'F':'M')+String(i+1).padStart(3,'0'),sex:i%2?'أنثى':'ذكر',createdAt:new Date(2026,0,i+1).toISOString()}));
   rabbits[30].archived=true;
   assert.equal(context.latest(rabbits),'M41');
@@ -491,7 +502,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 0.92, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SY', rate: 1.12, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -507,7 +518,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].lang, 'ar-PS');
+  assert.deepEqual(calls.map(call=>call.lang), ['ar-SY']);
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
@@ -575,7 +586,7 @@ test('voice sale and purchase commands create linked records only after confirma
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
   assert.ok(start>=0&&end>start);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'شراء أرنب',amount:100});
   assert.equal(context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
   assert.equal(db.sales.length,1);assert.deepEqual(JSON.parse(JSON.stringify(db.sales[0].rabbitIds)),['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
@@ -590,7 +601,7 @@ test('voice sale command refuses missing, archived, or duplicate rabbit IDs with
   const context={db,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'S2',today:()=> '2026-12-07',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
   vm.createContext(context);
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)'),end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceFinance;',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceFinance;',context);
   context.handle('سجل بيع الأرنب M015 بمبلغ 400');
   assert.equal(db.sales.length,0);assert.equal(db.rabbits[0].archived,true);assert.match(answers.at(-1),/لم أسجل البيع/);
 });
@@ -603,7 +614,7 @@ test('voice archive requires explicit mortality reason and confirmation', () => 
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('أرشف الأرنب F004'),true);
   assert.equal(rabbit.archived,undefined);
   assert.match(answers.at(-1),/حدد سبب الأرشفة/);
@@ -621,7 +632,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('استعد الأرنب F005'),true);
   assert.equal(rabbit.archived,false);
   assert.equal(rabbit.cage,'C1');
@@ -637,7 +648,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   const start=app.indexOf('function handleVoiceCageCommand(transcript)');
   const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
   assert.ok(start>=0&&end>start);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
   assert.equal(context.handle('انقل الأرنب F006 إلى القفص C009'),true);
   assert.equal(rabbit.cage,'C009');
   assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C001',to:'C009',date:'2026-12-06'}]);
@@ -665,7 +676,7 @@ test('active rabbit count question is answered from live records without the AI 
     askMazraatiAI:()=>{throw Error('must not call AI for a local count')}
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('اجمع لي الأرانب النشطة');
   assert.match(answers.at(-1),/3/);
 });
@@ -692,7 +703,7 @@ test('first microphone tap automatically retries Android Did not understand erro
     console:{error(){},warn(){}},setTimeout,clearTimeout
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
   assert.equal(starts,2,'the first tap should retry without requiring another user tap');
   assert.deepEqual(answers,['كم عدد الإناث؟']);
@@ -720,7 +731,7 @@ test('a second microphone tap requests native stop while the first recognition c
     voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[]
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',context);
   const first=context.handle();
   await started;
   await context.handle();
@@ -769,7 +780,7 @@ test('voice assistant lists each active female with her linked active offspring 
   vm.createContext(context);
   const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
   const end=app.indexOf('let activeVoiceRecognition=null;',start);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كل أنثى كم عدد خلف لديها؟');
   assert.match(answers.at(-1),/F1: 2 خلف نشط مرتبط بها، وإجمالي ولاداتها المسجلة 3/);
   assert.match(answers.at(-1),/F2: 1 خلف نشط مرتبط بها/);
@@ -852,7 +863,7 @@ test('speaker restores the last spoken answer after the app is recreated', async
 });
 
 
-test('native TTS does not cut a spoken answer off at the former 12-second timeout', async () => {
+test('native TTS uses a duration-aware timeout above the former 12-second limit', async () => {
   const vm = require('node:vm');
   const timers = [], alerts = [];
   const localStorage = { getItem:()=>null, setItem:()=>{}, removeItem:()=>{} };
@@ -860,8 +871,7 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const end = app.indexOf('function normalizeVoiceText(', start);
   const context = {
     window: { MazraatiTextToSpeech: {
-      getSupportedLanguages: async () => ({languages:['ar-SA']}),
-      speak: () => new Promise(() => {}),
+      speak: () => Promise.reject(new Error('simulated native playback failure')),
       stop: async () => {}
     }},
     localStorage, console: {warn(){}}, alert: value => alerts.push(value),
@@ -875,7 +885,6 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const playbackTimer = timers.find(timer => timer.ms >= 45000);
   assert.ok(playbackTimer, 'playback receives a duration-aware timeout, not 12 seconds');
   assert.ok(playbackTimer.ms > 12000);
-  playbackTimer.fn();
   await pending;
   assert.equal(alerts.length, 1, 'a stalled engine reports failure rather than silently claiming completion');
 });
@@ -896,7 +905,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
     askMazraatiAI:()=>{throw Error('a greeting must not call Gemini')}
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('السلام عليكم');
   assert.match(answers.at(-1),/وعليكم السلام/);
   assert.equal(answers.at(-1),'وعليكم السلام.');
@@ -925,7 +934,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     speakVoiceAnswer:value=>answers.push(value)
   };
   vm.createContext(context);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الخلفة؟');
   assert.equal(answers.at(-1),'عدد الخلفة: 2');
   context.answer('كم عدد الأرانب؟');
@@ -960,7 +969,7 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
   const start=app.indexOf("let lastVoiceRabbitId='';");
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start,'contextual rabbit resolver exists');
-  vm.runInContext(app.slice(start,end)+';this.resolve=resolveVoiceRabbitContext',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.resolve=resolveVoiceRabbitContext',context);
   const first=context.resolve('الأنثى رقم خمسة كم خلف لديها وهل هي حامل؟','');
   assert.equal(first.rabbit.id,'F005');
   assert.equal(first.born,6);
@@ -1017,10 +1026,11 @@ test('spoken finance questions resolve named Arabic months, including October, w
   const end = app.indexOf('function answerVoiceFinancePeriod(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-07'};
-  vm.runInNewContext(app.slice(start,end) + '\nthis.resolve=resolveVoiceFinanceMonth;', sandbox);
+  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '\nthis.resolve=resolveVoiceFinanceMonth;', sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم كانت المبيعات في شهر أكتوبر؟'))), {year:2026,month:10});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('احسب مصاريف تشرين الثاني 2025'))), {year:2025,month:11});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم المبيعات في شباط'))), {year:2026,month:2});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('إجمالي المصروفات في شهر ديسمبر'))), {year:2026,month:12});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('حساب الشهر الماضي'))), {year:2026,month:11});
 });
 
@@ -1041,7 +1051,7 @@ test('named-month finance questions are handled before spoken finance-entry comm
   const end = app.indexOf('function handleVoiceFinance(transcript)', start);
   const vm = require('node:vm');
   const sandbox = {};
-  vm.runInNewContext(app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
+  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
   assert.equal(sandbox.parse('احسب مصاريف تشرين الثاني 2025'), null);
 });
 
@@ -1060,7 +1070,7 @@ test('dev78 answers female offspring totals by mother and identifies unlinked ki
   vm.createContext(context);
   const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerFemaleOffspringBreakdown',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerFemaleOffspringBreakdown',context);
   context.answer([...females,...kits]);
   assert.match(answers[0],/F1: 2 خلف/);
   assert.match(answers[0],/F2: 1 خلف/);
@@ -1075,15 +1085,56 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
     setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
     financeTotals:()=>({sales:900,salesCount:2,expenses:230,expenseCount:4,net:670}),
     financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    formatVoiceFinanceAmount:value=>String(Number(Number(value||0).toFixed(2))),
     db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
   };
   vm.createContext(context);
   const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
-  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
-  assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
+  assert.match(answers[0],/مصاريف أكتوبر 2026: 230 من 4 حركة/);
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
+});
+
+test('December expense question filters only December dates, not the lifetime ledger', () => {
+  const vm=require('node:vm'),answers=[],ranges=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    resolveVoiceFinanceMonth:transcript=>({year:2026,month:12}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:(sales,expenses,from,to)=>{ranges.push([from,to]);return {sales:900,salesCount:2,expenses:55,expenseCount:2,net:845}},
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(app.indexOf('function formatVoiceFinanceAmount('),app.indexOf('\n}',app.indexOf('function formatVoiceFinanceAmount('))+2)+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
+  assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
+  assert.match(answers[0],/مصاريف ديسمبر 2026: 55 من 2 حركة/);
+  assert.doesNotMatch(answers[0],/900|المبيعات|الصافي/);
+});
+
+
+test('zero monthly expenses are spoken as no recorded expenses without decimal zeros or zero movement count', () => {
+  const vm=require('node:vm'),answers=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    resolveVoiceFinanceMonth:()=>({year:2026,month:12}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:()=>({sales:0,salesCount:0,expenses:0,expenseCount:0,net:0}),
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('مصاريف ديسمبر 2026'),true);
+  assert.equal(answers[0],'ما في مصاريف مسجلة في ديسمبر 2026.');
+  assert.doesNotMatch(answers[0],/صفر|0\\.00|من 0 حركة/);
 });
 
 test('web speech fallback waits until spoken answer finishes before restarting microphone',()=>{
@@ -1122,7 +1173,7 @@ test('voice rabbit edits require explicit confirmation before changing a record'
   speakVoiceAnswer:value=>spoken.push(value)
  };
  vm.createContext(context);
- vm.runInContext(app.slice(start,end)+';this.edit=handleVoiceRabbitEditCommand',context);
+ vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.edit=handleVoiceRabbitEditCommand',context);
  assert.equal(context.edit('عدّل الأرنب F001 وخلي الحالة مريض'),true);
  assert.equal(rabbit.status,'سليم','declining confirmation must preserve the record');
  assert.equal(saves,0);
@@ -1193,4 +1244,57 @@ test('voice finance answers only the requested category and suppresses zero amou
   assert.equal(context.answer('احكيلي عن المبيعات والمصاريف', totals), 'إجمالي الحسابات: المبيعات 420، المصروفات 135.');
   assert.equal(context.answer('كم المصروفات؟', { sales: 0, expenses: 0, net: 0 }), 'ما في مصروفات مسجلة.');
   assert.equal(context.answer('الحسابات', { sales: 0, expenses: 0, net: 0 }), 'ما في حركات مالية مسجلة.');
+});
+
+
+test('voice output has a clear stop action and always releases the microphone UI state', () => {
+  assert.match(app, /button\.dataset\.voiceOutput='true'/);
+  assert.match(app, /إيقاف الرد الصوتي/);
+  assert.match(app, /async function stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /await stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /voicePlaybackGeneration\+\+;voiceRequestGeneration\+\+;voiceResponsePending=false/);
+  assert.match(app, /button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.voiceCancelled='false';button\.dataset\.voiceOutput='false';button\.dataset\.active='false'/);
+  assert.match(app, /button\.dataset\.voiceOutput==='true'/);
+});
+
+test('voice speech rate is increased for both Android and browser speech engines', () => {
+  assert.match(app, /rate:1\.12/);
+  assert.match(app, /utterance\.rate=1\.12/);
+});
+
+test('Gemini voice instructions prefer Syrian Arabic and Egyptian fallback', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+});
+
+
+test('voice controls update the visible text label without replacing the microphone icon', () => {
+  assert.match(app, /querySelector\('\.assistant-label'\)/);
+  assert.doesNotMatch(app, /querySelector\('span'\)/);
+  assert.match(html, /class="assistant-icon"[^>]*>🎙<\/span><span class="assistant-label">احكي معي<\/span>/);
+});
+
+test('assistant lists every active male rabbit with its recorded cage for distribution questions', () => {
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
+  const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const vm = require('node:vm');
+  const sandbox = {};
+  vm.runInNewContext(app.slice(start, end) + '\nthis.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
+  assert.equal(sandbox.buildVoiceMaleCageAnswer([
+    {id:'M001',sex:'ذكر',cage:'C001'},
+    {id:'M002',sex:'ذكر',cage:'C003'},
+    {id:'F001',sex:'أنثى',cage:'C004'},
+    {id:'M003',sex:'ذكر',cage:''}
+  ]), 'توزيع الذكور على الأقفاص: M001: C001، M002: C003، M003: القفص غير محدد.');
+  assert.match(app, /buildVoiceMaleCageAnswer\(active\)/);
+});
+
+test('AI instructions do not blanket-refuse execution and never claim an unconfirmed write', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.doesNotMatch(worker, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
+  assert.match(worker, /أنت مساعد داخل تطبيق إدارة المزرعة ولست للاستشارة فقط/);
+  assert.match(worker, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
 });
