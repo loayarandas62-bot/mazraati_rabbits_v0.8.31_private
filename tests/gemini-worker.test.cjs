@@ -42,6 +42,27 @@ test('voice endpoint rejects missing API key and invalid request bodies safely',
   assert.equal(invalid.status, 400);
 });
 
+test('veterinary conversation mode also answers general topics without restricting the user to rabbits', async () => {
+  let upstreamBody = null;
+  const mockFetch = async (_url, options) => {
+    upstreamBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'أكيد، خلّينا نحكي بالموضوع.' }] }, finishReason: 'STOP' }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'كيف أتعلم اللغة الإنجليزية؟', context: { consultationMode: 'veterinary' } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  const prompt = upstreamBody.systemInstruction.parts[0].text;
+  assert.match(prompt, /الإجابة عن أي موضوع عام/);
+  assert.match(prompt, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
+  assert.match(prompt, /لا تصف دواءً أو جرعة/);
+  assert.match(upstreamBody.contents[0].parts[0].text, /كيف أتعلم اللغة الإنجليزية/);
+});
+
 test('voice endpoint retries one temporary Gemini failure then reports its status', async () => {
   let attempts = 0;
   const mockFetch = async () => { attempts++; return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE' } }), { status: 503 }); };
