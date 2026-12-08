@@ -307,7 +307,7 @@ test('one microphone session processes only its first transcript and explains no
   const noSpeechInstances=[],noSpeechAlerts=[];
   class NoSpeechRecognition { constructor(){noSpeechInstances.push(this)} start(){} stop(){} }
   const noSpeechButton={disabled:false,querySelector:()=>({textContent:''})};
-  const noSpeechContext={window:{SpeechRecognition:NoSpeechRecognition},$:()=>noSpeechButton,alert:x=>noSpeechAlerts.push(x),confirm:()=>true,answerVoiceQuestion:()=>{},console:{error(){}}};
+  const noSpeechContext={window:{SpeechRecognition:NoSpeechRecognition},$:()=>noSpeechButton,alert:x=>noSpeechAlerts.push(x),confirm:()=>true,answerVoiceQuestion:()=>{},voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,console:{error(){}}};
   vm.createContext(noSpeechContext);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',noSpeechContext);
   await noSpeechContext.handle();
