@@ -328,11 +328,12 @@ function renderFinance(){
  if(!$('financeTo').value)setDateFieldValue($('financeTo'),today());
  const from=normalizeDateInput($('financeFrom').value),to=normalizeDateInput($('financeTo').value),valid=validDate(from)&&validDate(to)&&from<=to;
  const all=financeTotals(db.sales,db.expenses),period=valid?financeTotals(db.sales,db.expenses,from,to):{sales:0,expenses:0,net:0};
- const audit=financeAudit(db.sales,db.expenses,valid?from:'',valid?to:'');
+ const auditAll=financeAudit(db.sales,db.expenses),auditPeriod=valid?financeAudit(db.sales,db.expenses,from,to):null;
  const mergeStats=(a,b)=>Object.fromEntries(['total','included','invalidDate','invalidAmount','future','outside'].map(k=>[k,(a?.[k]||0)+(b?.[k]||0)]));
  const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · المستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
+ const auditSummary=a=>`المبيعات: ${countText(mergeStats(a.sales,a.legacySales))}. المصاريف: ${countText(a.expenses)}.`;
  $('financeAudit').hidden=false;
- $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(mergeStats(audit.sales,audit.legacySales))}. المصاريف: ${countText(audit.expenses)}.${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
+ $('financeAudit').textContent=`تدقيق السجل الكامل من البداية حتى اليوم — ${auditSummary(auditAll)}${auditPeriod?'\nتدقيق الفترة المختارة — '+auditSummary(auditPeriod):'\nالفترة المختارة غير صالحة؛ لم تُحتسب.'}${auditAll.duplicateCount?`\nتم منع احتساب ${auditAll.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${auditAll.excluded.length?'\nحركات غير صالحة في السجل الكامل:\n'+auditAll.excluded.join('\n'):''}${auditPeriod?.excluded.length?'\nحركات مستبعدة من الفترة:\n'+auditPeriod.excluded.join('\n'):''}`;
  $('allSalesTotal').textContent=all.sales.toFixed(2);
  $('allExpensesTotal').textContent=all.expenses.toFixed(2);
  $('allNetTotal').textContent=all.net.toFixed(2);
@@ -916,10 +917,11 @@ function answerVoiceFinancePeriod(transcript){
  const excludedSales=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
  const excludedExpenses=audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future;
  const warning=(expenseOnly&&excludedExpenses?' تنبيه: استبعدت '+excludedExpenses+' مصروفات غير صالحة.':salesOnly&&excludedSales?' تنبيه: استبعدت '+excludedSales+' مبيعات غير صالحة.':!expenseOnly&&!salesOnly&&(excludedSales+excludedExpenses)?' تنبيه: استبعدت '+(excludedSales+excludedExpenses)+' حركات غير صالحة.':'');
+ const duplicateWarning=audit.duplicateCount?' تم تجاهل '+audit.duplicateCount+' حركة مكررة بالمعرّف نفسه.':'';
  const monthLabel=monthNames[month-1]+' '+year;
- if(expenseOnly)speakVoiceAnswer('مصاريف '+monthLabel+': '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning);
- else if(salesOnly)speakVoiceAnswer('مبيعات '+monthLabel+': '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning);
- else speakVoiceAnswer('حساب '+monthLabel+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning);
+ if(expenseOnly)speakVoiceAnswer('مصاريف '+monthLabel+': '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
+ else if(salesOnly)speakVoiceAnswer('مبيعات '+monthLabel+': '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
+ else speakVoiceAnswer('حساب '+monthLabel+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning+duplicateWarning);
  return true;
 }
 async function askMazraatiAI(raw,context){
