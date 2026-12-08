@@ -986,7 +986,7 @@ function answerFemaleOffspringBreakdown(active){
   const linked=offspring.filter(kit=>kit.parentIds?.mother===female.id||kit.mother===female.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===female.id));
   linked.forEach(kit=>linkedIds.add(kit.id));
   const born=femaleBirthHistory(female,db.litters).reduce((sum,item)=>sum+Number(item.count||0),0);
-  return female.id+': '+linked.length+' خلف مرتبط فيها حالياً، وإجمالي الولادات المسجلة '+born;
+  return female.id+': '+linked.length+' خلف نشط مرتبط بها، وإجمالي ولاداتها المسجلة '+born;
  });
  const unlinked=offspring.filter(kit=>!linkedIds.has(kit.id)).length;
  speakVoiceAnswer('توزيع الخلفة حسب الأم: '+rows.join('؛ ')+'. في '+unlinked+' من الصغار ما إلهم أم مرتبطة بالسجل، لذلك ما نسبتهم لأي أنثى.');
@@ -1006,7 +1006,7 @@ function answerVoiceQuestion(transcript){
  }
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
- if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة النشطة المسجلة حالياً: '+active.filter(isOffspringRecord).length);return;}
+ if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة: '+active.filter(isOffspringRecord).length);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
