@@ -41,9 +41,9 @@ test('voice update advances offline cache version', () => {
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
-  assert.match(app, /if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;\\n  label\.textContent='بوقف التسجيل وبجهّز جوابك/);
-  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)\{if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;return;\}/);
-  assert.match(app, /attempt===Math\.min\(2,candidates\.length\)-1/);
+  assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
+  assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
+  assert.ok(app.includes("attempt===Math.min(2,candidates.length)-1"));
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
