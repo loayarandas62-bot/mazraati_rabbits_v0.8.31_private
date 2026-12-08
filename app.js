@@ -914,7 +914,7 @@ function answerVoiceFinanceLifetime(transcript){
  if(expenseOnly)speakVoiceAnswer('إجمالي المصاريف من بداية السجل حتى اليوم: '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
  else if(salesOnly)speakVoiceAnswer('إجمالي المبيعات من بداية السجل حتى اليوم: '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
  else speakVoiceAnswer('الحساب من بداية السجل حتى اليوم: المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning+duplicateWarning);
- document.querySelector('[data-tab="finance"]')?.click();
+ renderFinance();document.querySelector('[data-tab="finance"]')?.click();
  return true;
 }
 function answerVoiceFinancePeriod(transcript){
