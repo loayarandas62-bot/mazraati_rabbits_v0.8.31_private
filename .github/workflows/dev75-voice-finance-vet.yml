@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev84 voice stop recovery
+name: Build and verify Mazraati Rabbits dev84 assistant understanding and command routing
 # Dev83 voice-stop recovery build with updated cache namespace.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [release/loay-dev82-phone-check, fix/loay-dev84-voice-stop-recovery]
+    branches: [release/loay-dev82-phone-check, fix/loay-dev84-assistant-understanding-actions]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -120,7 +120,7 @@ jobs:
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
           s,n1=re.subn(r"versionCode\s+\d+","versionCode 84",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.83"',s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.84"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -154,6 +154,6 @@ jobs:
           grep -q 'SHA256:' /tmp/dev84-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev84-voice-stop-recovery-apk
+          name: mazraati-rabbits-dev84-assistant-understanding-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
