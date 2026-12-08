@@ -1096,7 +1096,7 @@ test('web speech fallback waits until spoken answer finishes before restarting m
 test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app,/if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
+  assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
   assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
