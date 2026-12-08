@@ -302,19 +302,19 @@ function calculateFinancePeriod(){
  for(const input of [fromInput,toInput]){
   const display=input.parentElement?.querySelector('.ar-date-display');
   if(display&&!commitArabicDateInput(display,input)){
-   $('financeAudit').textContent='لم يتم الحصر: تحقق من كتابة التاريخين بصيغة يوم/شهر/سنة.';
+   $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: تحقق من كتابة التاريخين بصيغة يوم/شهر/سنة.';
    $('netTotal').textContent='تحقق من التاريخ';
    return false;
   }
  }
  const from=normalizeDateInput(fromInput.value),to=normalizeDateInput(toInput.value);
  if(!validDate(from)||!validDate(to)){
-  $('financeAudit').textContent='لم يتم الحصر: أدخل تاريخ البداية وتاريخ النهاية بشكل صحيح.';
+  $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: أدخل تاريخ البداية وتاريخ النهاية بشكل صحيح.';
   $('netTotal').textContent='تحقق من التاريخ';
   return false;
  }
  if(from>to){
-  $('financeAudit').textContent='لم يتم الحصر: تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له.';
+  $('financeAudit').hidden=false;$('financeAudit').textContent='لم يتم الحصر: تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له.';
   $('netTotal').textContent='تحقق من ترتيب التاريخين';
   return false;
  }
@@ -329,8 +329,10 @@ function renderFinance(){
  const from=normalizeDateInput($('financeFrom').value),to=normalizeDateInput($('financeTo').value),valid=validDate(from)&&validDate(to)&&from<=to;
  const all=financeTotals(db.sales,db.expenses),period=valid?financeTotals(db.sales,db.expenses,from,to):{sales:0,expenses:0,net:0};
  const audit=financeAudit(db.sales,db.expenses,valid?from:'',valid?to:'');
- const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · مستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
- $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` ${audit.legacySaleRows} حركة بيع قديمة احتُسبت ضمن المبيعات.`:''}${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
+ const mergeStats=(a,b)=>Object.fromEntries(['total','included','invalidDate','invalidAmount','future','outside'].map(k=>[k,(a?.[k]||0)+(b?.[k]||0)]));
+ const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · المستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
+ $('financeAudit').hidden=false;
+ $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(mergeStats(audit.sales,audit.legacySales))}. المصاريف: ${countText(audit.expenses)}.${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
  $('allSalesTotal').textContent=all.sales.toFixed(2);
  $('allExpensesTotal').textContent=all.expenses.toFixed(2);
  $('allNetTotal').textContent=all.net.toFixed(2);
