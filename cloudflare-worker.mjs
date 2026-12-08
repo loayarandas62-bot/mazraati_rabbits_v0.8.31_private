@@ -92,14 +92,14 @@ export default {
                 role: "user",
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
-              generationConfig: { maxOutputTokens: 320, temperature: 0.35 }
+              generationConfig: { maxOutputTokens: 240, temperature: 0.35 }
             }),
             signal: AbortSignal.timeout(18000)
           });
           result = await upstream.json().catch(() => ({}));
         } catch (error) {
           if (attempt === 0 && (error?.name === "TimeoutError" || error?.name === "TypeError")) {
-            await new Promise(resolve => setTimeout(resolve, 500));
+            // Retry immediately to avoid adding avoidable voice-response delay.
             continue;
           }
           console.error("Gemini network failure:", error?.name || "unknown");
@@ -115,7 +115,7 @@ export default {
             provider_code: result.error?.status || "unknown"
           });
         }
-        await new Promise(resolve => setTimeout(resolve, 700));
+        // No fixed backoff: keep a single transient retry as fast as possible.
       }
       const answer = (result.candidates || [])
         .flatMap(candidate => candidate.content?.parts || [])
