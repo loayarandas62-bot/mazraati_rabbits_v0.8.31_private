@@ -724,6 +724,7 @@ speakVoiceAnswer=async function(message){
   voiceResponsePending=false;
   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
+  if(voiceConversationActive&&!voiceConversationRestartPending){voiceConversationRestartPending=true;const nextButton=typeof $==='function'?$('voiceBtn'):null;if(voiceConversationActive&&nextButton&&nextButton.dataset.voiceListening!=='true'&&nextButton.dataset.voiceStarting!=='true'){voiceConversationRestartPending=false;void handleVoiceButton();}}
  }
 };
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
@@ -1158,7 +1159,7 @@ function answerVoiceQuestion(transcript){
 }
 let activeVoiceRecognition=null;
 let voiceResponsePending=false;
-function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationActive=false;voiceConversationRestartPending=false;voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
+function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationRestartPending=false;voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceConversationActive=false;voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
 async function voiceCallWithTimeout(operation,milliseconds,code){
  let timer;
  try{
@@ -1195,7 +1196,7 @@ async function stopVoiceInputBeforePlayback(){
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if(voiceResponsePending||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){label.textContent='لسه بجهّز الرد…';return;}
+ if(voiceResponsePending||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){voiceConversationActive=false;voiceConversationRestartPending=false;try{await window.MazraatiTextToSpeech?.stop?.()}catch(error){console.warn('voice-output-manual-stop',error)}try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}label.textContent='تم إيقاف الرد الصوتي';return;}
  voiceConversationActive=true;
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
