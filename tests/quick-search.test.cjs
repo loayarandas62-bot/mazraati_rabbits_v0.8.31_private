@@ -55,3 +55,9 @@ test('main rabbit search filters and summarizes matches by current or previous r
   assert.match(app, /rabbitMatches=q\?active\.filter\(r=>rabbitIdMatchesQuery\(r\.id,q\)/);
   assert.match(html, /placeholder="ابحث برقم الأرنب/);
 });
+
+test('rabbit list shows cage number beside weight for quick identification', () => {
+  assert.match(app, /rabbit-meta-cage/);
+  assert.match(app, /القفص:.*غير محدد/);
+  assert.match(app, /rabbit-meta-weight[\\s\\S]*?rabbit-meta-cage/);
+});
