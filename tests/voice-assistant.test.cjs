@@ -1162,3 +1162,15 @@ test('voice assistant is instructed to resolve pronouns, follow-up instructions,
  assert.match(worker,/افهم الضمائر/);
  assert.match(worker,/إذا طلب المستخدم تصحيح جوابك فراجع البيانات والحساب من جديد/);
 });
+
+
+test('native Android microphone releases listening state before dispatching the final transcript',()=>{
+ const start=app.indexOf('async function handleVoiceButton(event)');
+ const end=app.indexOf("$('voiceBtn').addEventListener",start);
+ const body=app.slice(start,end);
+ const transcriptAt=body.indexOf('acceptVoiceTranscript(transcript)');
+ assert.ok(transcriptAt>0);
+ const before=body.slice(0,transcriptAt);
+ assert.match(before,/button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.active='false'/);
+ assert.match(before,/label\.textContent='وصل كلامك، بجهّز الجواب…'/);
+});
