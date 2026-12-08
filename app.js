@@ -981,7 +981,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب باختصار بلهجة سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
+ const generalScope='أنت مساعد صوتي شخصي حرّ للحوار في أي موضوع عام، بما فيه السياسة والتاريخ والأخبار والعلوم والحياة اليومية، ولست محصوراً بموضوع الأرانب. ناقش الموضوع الذي يختاره المستخدم بشكل طبيعي ومحايد، ولا تحوّل السؤال العام إلى موضوع الأرانب ولا ترفضه بحجة اختصاص التطبيق. أجب باختصار بلهجة سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية.';\n const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';\n const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
  const requestGeneration=++voiceRequestGeneration;
  activeVoiceAnswerController=controller;
