@@ -36,8 +36,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev83-${{ github.ref }}
-  cancel-in-progress: true
+  group: mazraati-dev83-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
