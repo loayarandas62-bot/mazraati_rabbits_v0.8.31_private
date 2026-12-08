@@ -7,12 +7,12 @@
   <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.78">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.79">
   <title>مزرعة لؤي</title>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.78</div><h1>مزرعة لؤي</h1><p class="brand-subtitle">كل تفاصيل مزرعتك… في مكان واحد</p></div>
+    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.79</div><h1>مزرعة لؤي</h1><p class="brand-subtitle">كل تفاصيل مزرعتك… في مكان واحد</p></div>
     <div class="brand-rabbit" aria-hidden="true">
       <svg viewBox="0 0 150 150" role="img" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="rabbitFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#dce9d8"/></linearGradient></defs>
@@ -134,7 +134,7 @@
         <article class="summary"><span>إجمالي المصاريف خلال الفترة</span><strong id="expenseTotal">0</strong></article>
         <article class="summary"><span>صافي الفترة (ربح / خسارة)</span><strong id="netTotal">0.00</strong></article>
       </div>
-      <div id="financeAudit" class="notice finance-audit" aria-live="polite"></div>
+      <div id="financeAudit" class="notice finance-audit" hidden aria-live="polite"></div>
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
@@ -258,7 +258,7 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.78"></script>
-  <script src="app.js?v=0.8.32-dev.78"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.79"></script>
+  <script src="app.js?v=0.8.32-dev.79"></script>
 </body>
 </html>
