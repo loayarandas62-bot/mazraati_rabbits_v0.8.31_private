@@ -40,4 +40,9 @@ test('cancelled AI request cannot speak a stale answer after microphone stop', (
   assert.match(handler, /const requestGeneration=\+\+voiceRequestGeneration/);
   assert.match(handler, /activeVoiceAnswerController=controller/);
   assert.match(handler, /if\(requestGeneration!==voiceRequestGeneration\)return/);
+  const speechStart = app.indexOf('async function speakVoiceAnswer(message)');
+  const speechEnd = app.indexOf('// Keep a voice conversation open across answers', speechStart);
+  const speech = app.slice(speechStart, speechEnd);
+  assert.match(speech, /const playbackGeneration=voicePlaybackGeneration/);
+  assert.match(speech, /if\(playbackGeneration!==voicePlaybackGeneration\)return/);
 });
