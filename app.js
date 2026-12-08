@@ -1225,6 +1225,7 @@ async function handleVoiceButton(event){
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… احكي، وبعد ما تخلص رح أجهّز جوابك.';button.dataset.active='true';
+   // Keep the native microphone open longer so a complete question is not cut off mid-sentence.
    let result=null,transcript='';
    // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
    // A failed recognition connection is not evidence that the user asked an unclear question.
@@ -1234,7 +1235,7 @@ async function handleVoiceButton(event){
     try{
      result=await Promise.race([
       native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),18000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),45000)})
      ]);
      if(button.dataset.voiceCancelled==='true')return;
      const matches=Array.isArray(result?.matches)?result.matches:[];
@@ -1269,7 +1270,7 @@ async function handleVoiceButton(event){
   rec.start();
   return;
  }catch(error){console.error('voice-input',error);voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 18 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
+  const message=error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 45 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
   button.dataset.voiceStarting='false';
