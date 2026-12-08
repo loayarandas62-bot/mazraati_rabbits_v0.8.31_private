@@ -1207,7 +1207,7 @@ async function stopVoiceInputBeforePlayback(){
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if(voiceResponsePending||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){voiceConversationActive=false;voiceConversationRestartPending=false;try{await window.MazraatiTextToSpeech?.stop?.()}catch(error){console.warn('voice-output-manual-stop',error)}try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}label.textContent='تم إيقاف الرد الصوتي';return;}
+ if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){voiceConversationActive=false;voiceConversationRestartPending=false;try{await window.MazraatiTextToSpeech?.stop?.()}catch(error){console.warn('voice-output-manual-stop',error)}try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}label.textContent='تم إيقاف الرد الصوتي';return;}
  voiceConversationActive=true;
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
