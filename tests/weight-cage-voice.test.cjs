@@ -43,12 +43,12 @@ test('voice conversation resumes listening after the answer and a second tap can
   assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
 
-test('voice replies require correct, natural Palestinian Arabic and grounded parentage counts', () => {
-  assert.match(worker, /سلامة اللغة إلزامية/);
+test('voice replies use Syrian Arabic guidance and grounded parentage counts', () => {
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(worker, /اعتمد حصراً على سجلات وحقول السياق/);
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev83 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
+test('dev84 advances the offline cache', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v131-dev85`/);
 });

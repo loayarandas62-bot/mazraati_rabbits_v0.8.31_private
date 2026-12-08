@@ -10,6 +10,7 @@ on:
       - fix/voice-stop-timeout-dev52
       - fix/voice-speaker-response-timeout-dev56
       - fix/loay-dev75-voice-finance-vet
+      - fix/loay-dev84-assistant-understanding-actions
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -81,7 +82,18 @@ jobs:
           WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
         run: |
           set -euo pipefail
-          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"قل مرحباً بالعربية بجملة قصيرة","context":{}}')"
+          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"حيّيني بجملة قصيرة باللهجة السورية الشامية الطبيعية، دون أي تعريف بنفسك.","context":{}}')"
           cat response.json
           test "$HTTP_STATUS" = "200" || { echo "Gemini voice request failed with HTTP $HTTP_STATUS"; exit 1; }
-          node -e "const r=require('./response.json');if(typeof r.answer!=='string'||!r.answer.trim())throw new Error('Gemini returned no answer');console.log('Gemini voice endpoint returned a non-empty Arabic answer.')"
+          node -e "const r=require('./response.json');if(typeof r.answer!=='string'||!r.answer.trim())throw new Error('Gemini returned no answer');if(/غزي|فلسطين|أنا فلسطيني|دورك الاستشارة فقط|للاستشارة فقط/i.test(r.answer))throw new Error('Voice dialect or obsolete consultation-only refusal detected: '+r.answer);console.log('Gemini voice endpoint returned an answer without the obsolete dialect/refusal wording.')"
+
+      - name: Verify voice assistant accepts farm record-entry requests
+        timeout-minutes: 3
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
+        run: |
+          set -euo pipefail
+          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o management-response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"هل يمكنك مساعدتي في إضافة مصروف إلى سجل المال والإنتاج؟ أجب بنعم واطلب مني اسم المصروف والمبلغ، ولا تدّع أنك حفظت شيئاً.","context":{}}')"
+          cat management-response.json
+          test "$HTTP_STATUS" = "200"
+          node -e "const r=require('./management-response.json');if(typeof r.answer!=='string'||!/مصروف/.test(r.answer)||!/مبلغ/.test(r.answer)||/الاستشارة فقط|لا أستطيع تنفيذ|لا يمكنني تسجيل/i.test(r.answer))throw new Error('Record-entry capability/refusal regression: '+r.answer);console.log('Voice assistant offers record-entry help and requests the missing details.')"
