@@ -1055,3 +1055,12 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
   assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
 });
+
+test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
+  assert.match(app,/let voiceConversationActive=false/);
+  assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
+  assert.match(app,/if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
+  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)void handleVoiceButton\(\)/);
+  assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
+  assert.match(app,/catch\(error\)\{voiceConversationActive=false;voiceConversationRestartPending=false/);
+});
