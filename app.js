@@ -668,7 +668,7 @@ function storeLastVoiceAnswer(message){
 }
 async function speakVoiceAnswer(message){
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
- if(voiceResponsePending&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
+ if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
   voiceConversationHistory.push({role:'assistant',text:lastVoiceAnswer});
   voiceConversationHistory=voiceConversationHistory.slice(-12);
  }
@@ -727,14 +727,14 @@ const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
  try{await speakVoiceAnswerOnce(message)}
  finally{
-  voiceResponsePending=false;
+  if(typeof voiceResponsePending!=='undefined')voiceResponsePending=false;
   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
   resumeVoiceConversation();
  }
 };
 function resumeVoiceConversation(){
- if(!voiceConversationActive||voiceConversationRestartPending)return;
+ if(typeof voiceConversationActive==='undefined'||!voiceConversationActive||typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending)return;
  voiceConversationRestartPending=true;
  const button=typeof $==='function'?$('voiceBtn'):null;
  if(voiceConversationActive&&button&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true'){voiceConversationRestartPending=false;void handleVoiceButton();}
