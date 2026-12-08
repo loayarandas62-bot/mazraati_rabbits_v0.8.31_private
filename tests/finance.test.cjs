@@ -297,7 +297,7 @@ test('voice finance understands October sales questions and calculates only Octo
   speakVoiceAnswer:value=>spoken.push(value),
   db,Date,Number
  };
- vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeLedger')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('كم كانت المبيعات في أكتوبر؟'))),{year:2026,month:10});
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('مبيعات تشرين الأول 2025'))),{year:2025,month:10});
  assert.equal(sandbox.answerVoiceFinancePeriod('كم كانت المبيعات في أكتوبر؟'),true);
@@ -321,7 +321,7 @@ test('voice finance month routing does not steal non-financial monthly questions
   document:{querySelector:()=>({click(){}})},speakVoiceAnswer:value=>spoken.push(value),
   db:{sales:[],expenses:[]},Date,Number
  };
- vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.answer=answerVoiceFinancePeriod;',sandbox);
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeLedger')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.answer=answerVoiceFinancePeriod;',sandbox);
  assert.equal(sandbox.answer('كم أنثى ولدت في أكتوبر؟'),false);
  assert.equal(fields.financeFrom.value,'');
  assert.equal(sandbox.answer('كم كانت المبيعات في أكتوبر؟'),true);
