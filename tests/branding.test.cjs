@@ -20,6 +20,18 @@ test('dev80 release keeps the Palestinian rabbit identity consistent', () => {
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
 
+
+test('dev80 web and Android launcher icons use the updated rabbit artwork', () => {
+  const svg = fs.readFileSync('icons/loay-palestine-rabbit.svg', 'utf8');
+  const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
+  assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
+  assert.match(svg, /#17382a/i);
+  assert.match(svg, /#d82935/i);
+  assert.match(svg, /#16834b/i);
+  assert.match(native, /#D82935/i);
+  assert.match(native, /#16834B/i);
+});
+
 test('dev67 applies the forest-green visual system and mobile dashboard polish', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /polished forest dashboard/);
