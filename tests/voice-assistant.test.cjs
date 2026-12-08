@@ -353,7 +353,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.equal(pkg.dependencies['@capacitor-community/text-to-speech'], '^6.0.0');
   assert.match(bridge, /TextToSpeech/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
-  assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /nativeTts\.openInstall\(\)/);
   assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
   assert.match(app, /nativeTts\.stop\?\.\(\)/);
@@ -514,7 +514,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls.map(call=>call.lang), ['ar-SY','ar-EG']);
+  assert.deepEqual(calls.map(call=>call.lang), ['ar-SY']);
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
@@ -867,7 +867,6 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const end = app.indexOf('function normalizeVoiceText(', start);
   const context = {
     window: { MazraatiTextToSpeech: {
-      getSupportedLanguages: async () => ({languages:['ar-SA']}),
       speak: () => new Promise(() => {}),
       stop: async () => {}
     }},
