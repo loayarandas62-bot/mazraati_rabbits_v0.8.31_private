@@ -253,6 +253,8 @@ test('legacy sale movements stored in expenses are counted as sales, not expense
  assert.equal(h.values.allNetTotal.textContent,'300.00');
  assert.match(h.values.financeAudit.textContent,/المبيعات: الإجمالي 1 · المحتسب 1/);
  assert.match(h.values.financeAudit.textContent,/المصاريف: الإجمالي 1 · المحتسب 1/);
+ assert.match(h.values.financeAudit.textContent,/تدقيق السجل الكامل من البداية حتى اليوم/);
+ assert.match(h.values.financeAudit.textContent,/تدقيق الفترة المختارة/);
  assert.match(h.values.financeList.innerHTML,/مبيعات قديمة/);
  assert.match(h.values.financeList.innerHTML,/400\.00/);
 });
