@@ -1104,7 +1104,7 @@ test('December expense question filters only December dates, not the lifetime le
   vm.createContext(context);
   const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
-  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(app.indexOf('function formatVoiceFinanceAmount('),app.indexOf('\n}',app.indexOf('function formatVoiceFinanceAmount('))+2)+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
   assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
   assert.match(answers[0],/مصاريف ديسمبر 2026: 55 من 2 حركة/);
