@@ -5,6 +5,7 @@ on:
     branches:
       - release/loay-dev82-phone-check
       - fix/loay-dev83-voice-stop-recovery
+      - fix/loay-dev86-four-assistant-pillars
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -15,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-gemini-worker-dev83
+  group: mazraati-gemini-worker-dev86
   cancel-in-progress: false
 
 jobs:
@@ -32,7 +33,7 @@ jobs:
           grep -q 'GEMINI_MODEL = "gemini-3.5-flash-lite"' wrangler.toml
           node --check cloudflare-worker.mjs
 
-      - name: Deploy the dev83 Gemini Worker
+      - name: Deploy the dev86 Gemini Worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -49,14 +50,14 @@ jobs:
 
           general="$(curl --fail --silent --show-error \
             -H 'Content-Type: application/json' \
-            -d '{"message":"قل مرحباً بجملة فلسطينية قصيرة.","context":{}}' \
+            -d '{"message":"حيّيني بجملة قصيرة باللهجة السورية الشامية الطبيعية.","context":{}}' \
             "$WORKER_URL/api/voice")"
           echo "$general" | node -e '
             let raw = "";
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !data.answer.trim()) {
+              if (typeof data.answer !== "string" || !data.answer.trim() || /فلسطيني|غزّي|غزي|أنا فلسطيني/i.test(data.answer)) {
                 throw new Error("Gemini general conversation test failed");
               }
               console.log("Gemini general conversation test passed.");
