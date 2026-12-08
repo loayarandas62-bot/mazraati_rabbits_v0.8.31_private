@@ -3,7 +3,7 @@ name: Deploy and smoke-test Mazraati Gemini Worker
 on:
   push:
     branches:
-      - fix/loay-dev74-gemini-response-palestinian-voice
+      - release/loay-dev82-phone-check
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mazraati-gemini-worker-dev82
+  cancel-in-progress: false
+
 jobs:
   deploy-and-test:
     runs-on: ubuntu-latest
@@ -21,32 +25,55 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Deploy the updated Gemini Worker
+      - name: Verify Gemini model and worker syntax
+        run: |
+          set -euo pipefail
+          grep -q 'GEMINI_MODEL = "gemini-3.5-flash-lite"' wrangler.toml
+          node --check cloudflare-worker.mjs
+
+      - name: Deploy the dev82 Gemini Worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
-      - name: Verify Worker health, general AI response, and veterinary consultation response
+      - name: Verify Worker health and Gemini responses
         env:
           WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
         run: |
           set -euo pipefail
           health="$(curl --fail --silent --show-error "$WORKER_URL/health")"
           echo "$health" | grep -q '"ok":true'
-          response="$(curl --fail --silent --show-error \
+
+          general="$(curl --fail --silent --show-error \
             -H 'Content-Type: application/json' \
-            -d '{"message":"استشارة بيطرية: أرنب توقف عن الأكل. اذكر علامات الخطر وما الإجراء الآمن الأولي.","context":{"consultationMode":"veterinary"}}' \
+            -d '{"message":"قل مرحباً بجملة فلسطينية قصيرة.","context":{}}' \
             "$WORKER_URL/api/voice")"
-          echo "$response" | node -e '
+          echo "$general" | node -e '
             let raw = "";
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
               if (typeof data.answer !== "string" || !data.answer.trim()) {
-                throw new Error("Gemini returned no answer");
+                throw new Error("Gemini general conversation test failed");
               }
-              console.log("Gemini API smoke test passed; answer received.");
+              console.log("Gemini general conversation test passed.");
+            });
+          '
+
+          veterinary="$(curl --fail --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"استشارة بيطرية: أرنب توقف عن الأكل. اذكر علامات الخطر وما الإجراء الآمن الأولي.","context":{"consultationMode":"veterinary"}}' \
+            "$WORKER_URL/api/voice")"
+          echo "$veterinary" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (typeof data.answer !== "string" || !data.answer.trim()) {
+                throw new Error("Gemini veterinary consultation test failed");
+              }
+              console.log("Gemini veterinary consultation test passed.");
             });
           '

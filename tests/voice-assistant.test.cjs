@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -106,7 +106,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.81'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.82'));
 });
 
 
@@ -550,6 +550,8 @@ test('persistent home button is visible in the top bar and returns from any sect
 
 test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
   assert.match(html, /id="vetConsultBtn"/);
+  assert.match(html, /class="assistant-label">المساعد الذكي<\/span>/);
+  assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
   assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);

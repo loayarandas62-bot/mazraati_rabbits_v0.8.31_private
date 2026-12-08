@@ -49,6 +49,6 @@ test('voice replies require correct, natural Palestinian Arabic and grounded par
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev81 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
+test('dev82 advances the offline cache', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
 });
