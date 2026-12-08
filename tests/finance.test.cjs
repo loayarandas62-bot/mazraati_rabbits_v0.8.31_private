@@ -336,6 +336,7 @@ test('hidden finance audit compatibility node exists for legacy render handlers'
 
 test('legacy sale with the same ID in both collections is counted once and displayed once',()=>{
  const h=financeHarness();
+ h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-11-30';
  h.db.sales.push({id:'sale-1',item:'بيع أرنب',amount:108,date:'2026-11-12'});
  h.db.expenses.push({id:'sale-1',item:'بيع أرنب قديم',kind:'sale',amount:108,date:'2026-11-12'});
  h.sandbox.renderFinance();
