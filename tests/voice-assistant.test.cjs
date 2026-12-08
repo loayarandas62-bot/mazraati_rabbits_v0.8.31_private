@@ -128,11 +128,13 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
-test('Palestinian voice output prefers Levantine locale and AI prompt enforces short direct answers', () => {
+test('voice output prefers Syrian Arabic and falls back to Egyptian Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(app, /\['ar-PS','ar-JO','ar','ar-EG','ar-SA'\]/);
-  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(app, /\['ar-SY','ar-EG'\]/);
+  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
+  assert.doesNotMatch(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
 });
@@ -1083,7 +1085,7 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
   vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
-  assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
+  assert.match(answers[0],/مصاريف أكتوبر 2026: 230 من 4 حركة/);
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
 });
 
@@ -1103,8 +1105,28 @@ test('December expense question filters only December dates, not the lifetime le
   vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
   assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
-  assert.match(answers[0],/مصاريف ديسمبر 2026: 55.00/);
+  assert.match(answers[0],/مصاريف ديسمبر 2026: 55 من 2 حركة/);
   assert.doesNotMatch(answers[0],/900|المبيعات|الصافي/);
+});
+
+
+test('zero monthly expenses are spoken as no recorded expenses without decimal zeros or zero movement count', () => {
+  const vm=require('node:vm'),answers=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    resolveVoiceFinanceMonth:()=>({year:2026,month:12}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:()=>({sales:0,salesCount:0,expenses:0,expenseCount:0,net:0}),
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('مصاريف ديسمبر 2026'),true);
+  assert.equal(answers[0],'ما في مصاريف مسجلة في ديسمبر 2026.');
+  assert.doesNotMatch(answers[0],/صفر|0\\.00|من 0 حركة/);
 });
 
 test('web speech fallback waits until spoken answer finishes before restarting microphone',()=>{
