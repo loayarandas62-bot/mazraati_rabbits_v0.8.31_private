@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v124-dev78`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v125-dev79`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -100,14 +100,14 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.78'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.79'));
 });
 
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),18000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),45000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -976,9 +976,9 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
   assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
 });
 
-test('microphone timeout notice matches the actual 18-second recognition limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
+test('microphone timeout notice matches the actual 45-second recognition limit', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
 });
 
 
@@ -1105,9 +1105,9 @@ test('voice rabbit edits require explicit confirmation before changing a record'
 });
 
 test('native voice listening allows a full 45-second question before timing out', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
-  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',18000\)/);
+  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
 });
 
 
