@@ -3,6 +3,19 @@ name: Build and verify Mazraati Rabbits dev79 finance display and cache
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [fix/loay-dev78-seven-priority-repairs]
+    paths:
+      - 'app.js'
+      - 'cloudflare-worker.mjs'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'scripts/**'
+      - 'styles.css'
   push:
     branches: [fix/loay-dev79-seven-priority-repairs]
     paths:
