@@ -30,7 +30,7 @@ test('weight form preserves the selected rabbit after rerendering', () => {
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {
   assert.match(app, /let voiceResponsePending=false/);
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
-  assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\)\{/);
+  assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\|\|button\.dataset\.voiceOutput==='true'\)\{/);
   assert.match(app, /voiceResponsePending=false/);
   assert.match(app, /ما التقطت السؤال بوضوح بعد محاولتين/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
