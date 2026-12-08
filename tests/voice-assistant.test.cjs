@@ -1021,6 +1021,7 @@ test('spoken finance questions resolve named Arabic months, including October, w
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم كانت المبيعات في شهر أكتوبر؟'))), {year:2026,month:10});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('احسب مصاريف تشرين الثاني 2025'))), {year:2025,month:11});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم المبيعات في شباط'))), {year:2026,month:2});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('إجمالي المصروفات في شهر ديسمبر'))), {year:2026,month:12});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('حساب الشهر الماضي'))), {year:2026,month:11});
 });
 
@@ -1084,6 +1085,26 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
   assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
   assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
+});
+
+test('December expense question filters only December dates, not the lifetime ledger', () => {
+  const vm=require('node:vm'),answers=[],ranges=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
+    resolveVoiceFinanceMonth:transcript=>({year:2026,month:12}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:(sales,expenses,from,to)=>{ranges.push([from,to]);return {sales:900,salesCount:2,expenses:55,expenseCount:2,net:845}},
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
+  assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
+  assert.match(answers[0],/مصاريف ديسمبر 2026: 55.00/);
+  assert.doesNotMatch(answers[0],/900|المبيعات|الصافي/);
 });
 
 test('web speech fallback waits until spoken answer finishes before restarting microphone',()=>{
