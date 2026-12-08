@@ -722,7 +722,7 @@ speakVoiceAnswer=async function(message){
  try{await speakVoiceAnswerOnce(message)}
  finally{
   voiceResponsePending=false;
-  const button=$('voiceBtn'),label=button?.querySelector('span');
+  const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
  }
 };
