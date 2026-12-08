@@ -16,23 +16,51 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const normalizeDateInput=value=>{let raw=String(value??'').trim().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660));let y,m,d;const iso=raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[Tt\s].*)?$/);if(iso){[,y,m,d]=iso.map((x,i)=>i===0?x:Number(x));}else{raw=raw.replace(/[.\s]/g,'/');if(/^\d{8}$/.test(raw))raw=raw.slice(0,2)+'/'+raw.slice(2,4)+'/'+raw.slice(4);const parts=raw.split('/');if(parts.length!==3||!parts.every(x=>/^\d{1,4}$/.test(x)))return raw;[d,m,y]=parts.map(Number);if(y<100)y+=y>=50?1900:2000}const date=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');return validDate(date)?date:raw};
 const validDate=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const [y,m,d]=date.split('-').map(Number),v=new Date(Date.UTC(y,m-1,d));return v.getUTCFullYear()===y&&v.getUTCMonth()===m-1&&v.getUTCDate()===d};
 const validFinanceDate=value=>{const date=normalizeDateInput(value);return validDate(date)&&date<=today()};
+function financeLedger(sales=[],expenses=[],from='',to=''){
+ const currentDay=today(),seen=new Set(),rows={sales:[],expenses:[]},duplicates=[];
+ const add=(records,type,legacy=false)=>{
+  for(const record of Array.isArray(records)?records:[]){
+   if(!record||typeof record!=='object')continue;
+   const id=String(record.id||'').trim();
+   if(id&&seen.has(id)){duplicates.push({id,type,record});continue;}
+   if(id)seen.add(id);
+   const date=normalizeDateInput(record.date),amount=Number(record.amount);
+   rows[type].push({...record,_financeDate:date,_legacySale:legacy});
+  }
+ };
+ add(sales,'sales',false);
+ add(expenses,'expenses',false);
+ // Legacy sale records are stored in expenses with kind=sale; move them into
+ // the sales side of the ledger, unless the same movement ID already exists.
+ const normalExpenses=rows.expenses.filter(x=>x.kind!=='sale');
+ const legacySales=rows.expenses.filter(x=>x.kind==='sale').map(x=>({...x,_legacySale:true}));
+ rows.expenses=normalExpenses;
+ for(const record of legacySales){
+  const id=String(record.id||'').trim();
+  if(id&&seen.has(id)){duplicates.push({id,type:'legacy-sale',record});continue;}
+  if(id)seen.add(id);
+  rows.sales.push(record);
+ }
+ const valid=record=>{
+  const date=record._financeDate,amount=Number(record.amount);
+  return validDate(date)&&date<=currentDay&&Number.isFinite(amount)&&amount>0&&(!from||date>=from)&&(!to||date<=to);
+ };
+ const salesRows=rows.sales.filter(valid),expenseRows=rows.expenses.filter(valid);
+ const cents=list=>list.reduce((sum,r)=>sum+Math.round((Number(r.amount)+Number.EPSILON)*100),0);
+ return {salesRows,expenseRows,duplicates,salesCents:cents(salesRows),expenseCents:cents(expenseRows)};
+}
 function financeTotals(sales=[],expenses=[],from='',to=''){
- const currentDay=today();
- const inRange=record=>{const date=normalizeDateInput(record?.date),amount=Number(record?.amount);return validDate(date)&&date<=currentDay&&Number.isFinite(amount)&&amount>0&&(!from||date>=from)&&(!to||date<=to)};
- const collect=records=>(Array.isArray(records)?records:[]).filter(inRange);
- const expenseRows=collect(expenses),legacySales=expenseRows.filter(record=>record?.kind==='sale');
- const saleRows=[...collect(sales),...legacySales],normalExpenseRows=expenseRows.filter(record=>record?.kind!=='sale');
- const cents=rows=>rows.reduce((sum,record)=>sum+Math.round((Number(record.amount)+Number.EPSILON)*100),0);
- const salesCents=cents(saleRows),expenseCents=cents(normalExpenseRows);
- return {sales:salesCents/100,expenses:expenseCents/100,net:(salesCents-expenseCents)/100,salesCount:saleRows.length,expenseCount:normalExpenseRows.length,legacySaleCount:legacySales.length};
+ const ledger=financeLedger(sales,expenses,from,to);
+ return {sales:ledger.salesCents/100,expenses:ledger.expenseCents/100,net:(ledger.salesCents-ledger.expenseCents)/100,salesCount:ledger.salesRows.length,expenseCount:ledger.expenseRows.length,legacySaleCount:ledger.salesRows.filter(x=>x._legacySale).length,duplicateCount:ledger.duplicates.length};
 }
 function financeAudit(sales=[],expenses=[],from='',to=''){
  const currentDay=today(),excluded=[];
  const inspect=(records,label)=>{const rows=Array.isArray(records)?records:[],stats={total:rows.length,included:0,invalidDate:0,invalidAmount:0,future:0,outside:0};for(const record of rows){const date=normalizeDateInput(record?.date),amount=Number(record?.amount);let reason='';if(!validDate(date)){stats.invalidDate++;reason='تاريخ غير مفهوم'}else if(!Number.isFinite(amount)||amount<=0){stats.invalidAmount++;reason='مبلغ غير صالح'}else if(date>currentDay){stats.future++;reason='تاريخ بعد اليوم'}else if((from&&date<from)||(to&&date>to)){stats.outside++;reason='خارج الفترة'}else stats.included++;if(reason&&excluded.length<8)excluded.push(label+': '+String(record?.item||record?.id||'حركة بلا اسم')+' · التاريخ '+String(record?.date??'—')+' · المبلغ '+String(record?.amount??'—')+' · '+reason)}return stats};
+ const ledger=financeLedger(sales,expenses,from,to);
  const legacySales=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind==='sale');
  const normalExpenses=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind!=='sale');
  const legacyAudit=inspect(legacySales,'مبيعات قديمة');
- return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:legacyAudit.included};
+ return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:legacyAudit.included,duplicateCount:ledger.duplicates.length};
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
@@ -310,12 +338,17 @@ function renderFinance(){
  const all=financeTotals(db.sales,db.expenses),period=valid?financeTotals(db.sales,db.expenses,from,to):{sales:0,expenses:0,net:0};
  const audit=financeAudit(db.sales,db.expenses,valid?from:'',valid?to:'');
  const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · مستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
- $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` تنبيه: ${audit.legacySaleRows} حركة بيع قديمة احتُسبت ضمن المبيعات.`:''}${audit.excluded.length?'\nأمثلة على الحركات المستبعدة:\n'+audit.excluded.join('\n'):''}`;
+ $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` ${audit.legacySaleRows} حركة بيع قديمة ضمن المبيعات.`:''}${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
+ $('allSalesTotal').textContent=all.sales.toFixed(2);
+ $('allExpensesTotal').textContent=all.expenses.toFixed(2);
  $('allNetTotal').textContent=all.net.toFixed(2);
- $('incomeTotal').textContent=period.sales.toFixed(2);$('expenseTotal').textContent=period.expenses.toFixed(2);$('netTotal').textContent=valid?period.net.toFixed(2):'تحقق من الفترة';
+ $('incomeTotal').textContent=period.sales.toFixed(2);
+ $('expenseTotal').textContent=period.expenses.toFixed(2);
+ $('netTotal').textContent=valid?period.net.toFixed(2):'تحقق من الفترة';
  const money=value=>{const n=Number(value);return Number.isFinite(n)?Math.round((n+Number.EPSILON)*100)/100:0};
- const rows=[...db.sales.map(x=>({...x,kind:'sale',label:'مبيعات'})),...db.expenses.map(x=>({...x,kind:x.kind==='purchase'?'purchase':'expense',isLegacySale:x.kind==='sale',label:x.kind==='purchase'?'شراء أرنب':x.kind==='sale'?'مبيعات قديمة':'مصروف'}))].map(x=>({...x,normalizedDate:normalizeDateInput(x.date)})).sort((a,b)=>String(b.normalizedDate||b.date).localeCompare(String(a.normalizedDate||a.date)));
- $('financeList').innerHTML=rows.length?rows.map(x=>`<article class="rabbit-card"><div><h3>${esc(x.item||x.label)}</h3><div class="muted">${esc(formatDate(x.normalizedDate||x.date))} · ${x.label} · ${esc(x.notes||'—')}</div></div><div class="rabbit-actions"><strong>${x.kind==='sale'||x.isLegacySale?'+':'−'}${money(x.amount).toFixed(2)}</strong><button class="small-btn" type="button" data-finance-edit="${esc(x.id)}" data-finance-kind="${x.kind}">تعديل</button><button class="small-btn" type="button" data-finance-delete="${esc(x.id)}" data-finance-kind="${x.kind}">حذف</button></div></article>`).join(''):'<div class="empty">لا توجد حركات مالية مسجلة.</div>';
+ const ledger=financeLedger(db.sales,db.expenses);
+ const rows=[...ledger.salesRows.map(x=>({...x,kind:'sale',label:x._legacySale?'مبيعات قديمة':'مبيعات'})),...ledger.expenseRows.map(x=>({...x,kind:x.kind==='purchase'?'purchase':'expense',label:x.kind==='purchase'?'شراء أرنب':'مصروف'}))].sort((a,b)=>String(b._financeDate||b.date).localeCompare(String(a._financeDate||a.date)));
+ $('financeList').innerHTML=rows.length?rows.map(x=>`<article class="rabbit-card"><div><h3>${esc(x.item||x.label)}</h3><div class="muted">${esc(formatDate(x._financeDate||x.date))} · ${x.label} · ${esc(x.notes||'—')}</div></div><div class="rabbit-actions"><strong>${x.kind==='sale'?'+':'−'}${money(x.amount).toFixed(2)}</strong><button class="small-btn" type="button" data-finance-edit="${esc(x.id)}" data-finance-kind="${x.kind}">تعديل</button><button class="small-btn" type="button" data-finance-delete="${esc(x.id)}" data-finance-kind="${x.kind}">حذف</button></div></article>`).join(''):'<div class="empty">لا توجد حركات مالية مسجلة.</div>';
 }
 
 function latestRabbitWeight(r){return (r?.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).at(-1)||null}
