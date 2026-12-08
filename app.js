@@ -751,9 +751,9 @@ function resumeVoiceConversation(){
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
- const trigger=/(?:^|\s)(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?/;
- if(!trigger.test(t))return null;
- let body=t.replace(/^.*?(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?\s*/,'');
+ const command=/(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\\s+(?:لي\\s+)?(?:ارنب(?:ة|ه)?)(?:\\s+جديد(?:ة|ه)?)?|(?:ارنب(?:ة|ه)?)(?:\\s+جديد(?:ة|ه)?)?\\s+(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت)/.exec(t);
+ if(!command)return null;
+ let body=t.replace(command[0],' ').replace(/\\s+/g,' ').trim();
  const sexMatch=body.match(/(?:^|\s)(ذكر|انثي)(?=\s|$)/);
  const sex=sexMatch?(sexMatch[1]==='ذكر'?'ذكر':'أنثى'):'';
  const cageMatch=body.match(/(?:(?:في|ب)\s*)?القفص\s+(?:رقم\s+)?([a-z0-9٠-٩۰-۹_-]+)/i);
