@@ -398,3 +398,17 @@ test('voice finance cumulative sales-only question does not mix expenses into sa
 });
 
 test('voice cumulative finance intent is dispatched before monthly and write commands',()=>{assert.ok(app.indexOf('answerVoiceFinanceLifetime(raw)')<app.indexOf('answerVoiceFinancePeriod(t)'));assert.ok(app.indexOf('answerVoiceFinancePeriod(t)')<app.indexOf('handleVoiceFinance(raw)'));});
+
+
+test('finance audit detail is kept out of the finance screen while calculations and dated sales remain visible',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s-hidden-audit',item:'مبيعات أكتوبر',amount:400,date:'2026-10-10'});
+ h.db.expenses.push({id:'e-hidden-audit',item:'علف',amount:100,date:'2026-10-15'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.financeAudit.hidden,true,'detailed audit block must remain hidden');
+ assert.equal(h.values.incomeTotal.textContent,'400.00');
+ assert.equal(h.values.expenseTotal.textContent,'100.00');
+ assert.equal(h.values.netTotal.textContent,'300.00');
+ assert.match(h.values.financeList.innerHTML,/مبيعات أكتوبر/);
+ assert.match(h.values.financeList.innerHTML,/علف/);
+});
