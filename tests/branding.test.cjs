@@ -7,15 +7,15 @@ const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 
-test('dev82 release keeps the Palestinian rabbit identity consistent', () => {
-  assert.equal(pkg.version, '0.8.32-dev.82');
+test('dev83 release keeps the Palestinian rabbit identity consistent', () => {
+  assert.equal(pkg.version, '0.8.32-dev.83');
   assert.match(html, /0\.8\.32-dev\.82/);
   assert.doesNotMatch(html, /0\.8\.32-dev\.77/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#176b55');
   assert.equal(manifest.background_color, '#172a22');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v128-dev82/);
+  assert.match(sw, /v129-dev83/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
