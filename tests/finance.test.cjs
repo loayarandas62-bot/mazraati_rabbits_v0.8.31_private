@@ -302,9 +302,8 @@ test('voice finance understands October sales questions and calculates only Octo
  assert.equal(fields.financeFrom.value,'2026-10-01');
  assert.equal(fields.financeTo.value,'2026-10-31');
  assert.match(spoken[0],/أكتوبر 2026/);
- assert.match(spoken[0],/المبيعات 400.00 من 1 عملية/);
- assert.match(spoken[0],/المصاريف 100.00 من 1 حركة/);
- assert.match(spoken[0],/صافي ربح 300.00/);
+ assert.match(spoken[0],/مبيعات أكتوبر 2026: 400.00 من 1 عملية/);
+ assert.doesNotMatch(spoken[0],/المصاريف|صافي/);
 });
 
 
@@ -325,5 +324,5 @@ test('voice finance month routing does not steal non-financial monthly questions
  assert.equal(fields.financeFrom.value,'');
  assert.equal(sandbox.answer('كم كانت المبيعات في أكتوبر؟'),true);
  assert.equal(fields.financeFrom.value,'2026-10-01');
- assert.match(spoken[0],/المبيعات 0.00/);
+ assert.match(spoken[0],/مبيعات أكتوبر 2026: 0.00/);
 });
