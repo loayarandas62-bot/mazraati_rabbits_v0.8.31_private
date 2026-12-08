@@ -978,6 +978,9 @@ test('veterinary button routes every question to veterinary AI before local coun
   assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير)"));
   assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للطبيب البيطري/s);
 });
+test('speaker replay cancels an unfinished veterinary question instead of leaking vet mode', () => {
+  assert.match(app, /async function stopVoiceInputBeforePlayback\(\)[\s\S]*?if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;/);
+});
 test('manual replay from speaker does not unexpectedly restart microphone listening', () => {
   assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;\s*void stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
 });
