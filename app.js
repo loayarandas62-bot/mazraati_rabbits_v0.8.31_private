@@ -1179,7 +1179,7 @@ async function stopVoiceOutputBeforeListening(){
  voiceOutputActive=false;
 }
 async function stopVoiceInputBeforePlayback(){
- const button=$('voiceBtn');
+ const button=typeof $==='function'?$('voiceBtn'):null;
  if(!button||button.dataset.voiceListening!=='true')return;
  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
  button.dataset.voiceCancelled='true';
@@ -1195,7 +1195,7 @@ async function stopVoiceInputBeforePlayback(){
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if(voiceResponsePending||voiceOutputActive){label.textContent='لسه بجهّز الرد…';return;}
+ if(voiceResponsePending||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){label.textContent='لسه بجهّز الرد…';return;}
  voiceConversationActive=true;
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
