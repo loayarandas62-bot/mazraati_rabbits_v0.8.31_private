@@ -294,7 +294,7 @@ test('one microphone session processes only its first transcript and explains no
   const answers = [], alerts = [];
   const label = {textContent:''};
   const button = {disabled:false,querySelector:()=>label};
-  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}}};
+  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[],console:{error(){}}};
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
@@ -686,6 +686,7 @@ test('first microphone tap automatically retries Android Did not understand erro
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
     answerVoiceQuestion:value=>answers.push(value),
     acceptVoiceTranscript:value=>answers.push(value),
+    voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[],
     console:{error(){},warn(){}},setTimeout,clearTimeout
   };
   vm.createContext(context);
@@ -713,7 +714,8 @@ test('a second microphone tap requests native stop while the first recognition c
   const context={
     window:{MazraatiSpeechRecognition:native,Capacitor:{isNativePlatform:()=>true}},
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,setTimeout,clearTimeout,
-    console:{error(){},warn(){}}
+    console:{error(){},warn(){}},
+    voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[]
   };
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
