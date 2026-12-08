@@ -970,6 +970,15 @@ test('microphone startup stops native and browser speech output before listening
   assert.match(app, /speechSynthesis\.cancel\(\)/);
 });
 
+test('veterinary button routes every question to veterinary AI before local count shortcuts', () => {
+  const start=app.indexOf('function answerVoiceQuestion(transcript)');
+  const body=app.slice(start,app.indexOf('function ',start+20));
+  assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير)"));
+  assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للطبيب البيطري/s);
+});
+test('manual replay from speaker does not unexpectedly restart microphone listening', () => {
+  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;\s*void stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
+});
 test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)/);
   assert.match(app, /button\.dataset\.voiceCancelled='true'/);
