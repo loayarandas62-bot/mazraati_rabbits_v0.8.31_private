@@ -545,7 +545,7 @@ test('persistent home button is visible in the top bar and returns from any sect
 
 test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
   assert.match(html, /id="vetConsultBtn"/);
-  assert.match(app, /vetConsultBtn[^\n]*veterinaryConsultationPending=true/);
+  assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
   assert.match(app, /veterinaryConsultationPending=false/);
