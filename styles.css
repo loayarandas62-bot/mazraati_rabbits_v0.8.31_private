@@ -327,3 +327,18 @@ dialog{background:#294a37;border:1px solid #739477}
 .assistant-action:disabled{opacity:.65}
 @media(min-width:600px){.assistant-controls{padding:0 22px;gap:14px}.assistant-action{min-height:82px}.assistant-icon{font-size:28px}.assistant-label{font-size:14px}}
 @media(max-width:360px){.assistant-controls{gap:6px;padding:0 9px}.assistant-action{min-height:70px}.assistant-label{font-size:11px}}
+
+/* dev78: refreshed main dashboard and distinct voice controls */
+.assistant-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:820px;margin:14px auto 16px;padding:0 15px}
+.assistant-action{min-height:76px;border:1px solid #789b83;border-radius:18px;padding:10px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:800 13px system-ui,Tahoma,sans-serif;box-shadow:0 7px 18px #07190f55;transition:transform .15s ease,filter .15s ease}
+.assistant-action:active{transform:scale(.97)}
+.assistant-icon{font-size:25px;line-height:1}
+.vet-control-btn{background:linear-gradient(145deg,#f0d28b,#c79c4d);color:#253a2b}
+.voice-control-btn{background:linear-gradient(145deg,#238b73,#12614f);color:#fff;border-color:#65b99c}
+.speaker-control-btn{background:linear-gradient(145deg,#6385b7,#344f7c);color:#fff;border-color:#8ca8d1}
+.topbar{background:linear-gradient(120deg,#153e31 0%,#246c52 55%,#b28a3e 100%);border-radius:0 0 30px 30px}
+.topbar h1{letter-spacing:.1px}
+.summary-grid[aria-label="ملخص المزرعة"]{gap:13px;margin:14px 0 18px}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card{border-radius:20px;min-height:112px;padding:17px 15px}
+.tabs .tab{border-radius:16px}
+@media(max-width:380px){.assistant-controls{gap:6px;padding:0 10px}.assistant-action{font-size:11px;min-height:70px}.assistant-icon{font-size:22px}}
