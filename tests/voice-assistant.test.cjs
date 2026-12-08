@@ -245,6 +245,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
     handleVoiceArchiveCommand: () => false,
     handleVoiceCageCommand: () => false,
     handleVoiceFinance: () => false,
+    answerVoiceFinanceLifetime: () => false,
     answerVoiceFinancePeriod: () => false,
     formatDate: () => '10/12/2026',
     normalizeVoiceText: value => String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),
@@ -262,7 +263,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const start = app.indexOf('function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
-  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
+  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
@@ -645,7 +646,7 @@ test('active rabbit count question is answered from live records without the AI 
     db:{rabbits:[],matings:[]}, activeRabbits:()=>herd,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('must not call AI for a local count')}
@@ -745,7 +746,7 @@ test('voice assistant lists each active female with her linked active offspring 
     femaleBirthHistory:(female)=>female.birthHistory||[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('female offspring breakdown is a local question')}
@@ -872,7 +873,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
     db:{rabbits:[],matings:[]}, activeRabbits:()=>[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('a greeting must not call Gemini')}
@@ -902,7 +903,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     isOffspringRecord:r=>Boolean(r.isOffspring),
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim(),
     speakVoiceAnswer:value=>answers.push(value)
   };
