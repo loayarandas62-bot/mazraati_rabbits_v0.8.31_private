@@ -663,8 +663,7 @@ let voicePlaybackGeneration=0;
 let voiceRequestGeneration=0;
 let activeVoiceAnswerController=null;
 let voiceConversationHistory=[];
-let nativeTtsLanguageResolved=false;
-let nativeTtsLanguage='ar-EG';
+let nativeTtsLanguage='ar-SY';
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
@@ -683,24 +682,23 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Syrian Arabic; use Egyptian Arabic when Syrian is unavailable.
-   if(!nativeTtsLanguageResolved){
-    nativeTtsLanguageResolved=true;
-    if(typeof nativeTts.getSupportedLanguages==='function'){
-     try{
-      const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
-      const languages=Array.isArray(result?.languages)?result.languages:[];
-      nativeTtsLanguage=['ar-SY','ar-EG'].find(code=>languages.includes(code))||'ar-EG';
-     }catch(error){console.warn('native-voice-language-list-unavailable',error)}
-    }
-   }
+   // Start Syrian TTS immediately; if the device lacks it, retry Egyptian without a language-list round trip.
    if(playbackGeneration!==voicePlaybackGeneration)return;
-   const language=nativeTtsLanguage;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
-   voiceOutputActive=true;
-   try{await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:1.12,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');}
-   finally{voiceOutputActive=false;}
-   return;
+   let nativeSpoken=false,lastNativeError=null;
+   for(const language of ['ar-SY','ar-EG']){
+    voiceOutputActive=true;
+    try{
+     await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:1.12,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
+     nativeSpoken=true;break;
+    }catch(error){
+     lastNativeError=error;
+     try{await nativeTts.stop?.()}catch(_){}
+     if(playbackGeneration!==voicePlaybackGeneration)return;
+    }finally{voiceOutputActive=false;}
+   }
+   if(nativeSpoken)return;
+   throw lastNativeError||new Error('NATIVE_TTS_UNAVAILABLE');
   }catch(error){
    voiceOutputActive=false;
    if(playbackGeneration!==voicePlaybackGeneration)return;
