@@ -1194,3 +1194,26 @@ test('voice finance answers only the requested category and suppresses zero amou
   assert.equal(context.answer('كم المصروفات؟', { sales: 0, expenses: 0, net: 0 }), 'ما في مصروفات مسجلة.');
   assert.equal(context.answer('الحسابات', { sales: 0, expenses: 0, net: 0 }), 'ما في حركات مالية مسجلة.');
 });
+
+
+test('voice output has a clear stop action and always releases the microphone UI state', () => {
+  assert.match(app, /button\.dataset\.voiceOutput='true'/);
+  assert.match(app, /إيقاف الرد الصوتي/);
+  assert.match(app, /async function stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /await stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /voicePlaybackGeneration\+\+;voiceRequestGeneration\+\+;voiceResponsePending=false/);
+  assert.match(app, /button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.voiceCancelled='false';button\.dataset\.voiceOutput='false';button\.dataset\.active='false'/);
+  assert.match(app, /button\.dataset\.voiceOutput==='true'/);
+});
+
+test('voice speech rate is increased for both Android and browser speech engines', () => {
+  assert.match(app, /rate:1\.12/);
+  assert.match(app, /utterance\.rate=1\.12/);
+});
+
+test('Gemini voice instructions prefer natural, concise Gazan Palestinian speech without forced slang', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.match(worker, /غزّية فلسطينية محكية وطبيعية/);
+  assert.match(worker, /من غير مبالغة أو تصنّع أو حشو كلمات محلية/);
+  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+});
