@@ -1014,3 +1014,44 @@ test('named-month finance questions are handled before spoken finance-entry comm
   vm.runInNewContext(app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
   assert.equal(sandbox.parse('احسب مصاريف تشرين الثاني 2025'), null);
 });
+
+
+test('dev78 answers female offspring totals by mother and identifies unlinked kits', () => {
+  const vm=require('node:vm'),answers=[];
+  const females=[{id:'F1',sex:'أنثى',birthHistory:[{count:4}]},{id:'F2',sex:'أنثى',birthHistory:[]}];
+  const kits=[
+    {id:'B1',isOffspring:true,parentIds:{mother:'F1'}},
+    {id:'B2',isOffspring:true,mother:'F1'},
+    {id:'B3',isOffspring:true,parentIds:{mother:'F2'}},
+    {id:'B4',isOffspring:true}
+  ];
+  const context={db:{litters:[]},isOffspringRecord:r=>Boolean(r.isOffspring),
+    femaleBirthHistory:r=>r.birthHistory||[],speakVoiceAnswer:value=>answers.push(value)};
+  vm.createContext(context);
+  const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerFemaleOffspringBreakdown',context);
+  context.answer([...females,...kits]);
+  assert.match(answers[0],/F1: 2 خلف/);
+  assert.match(answers[0],/F2: 1 خلف/);
+  assert.match(answers[0],/في 1 من الصغار ما إلهم أم مرتبطة/);
+});
+
+test('dev78 monthly expense-only question does not read sales or net totals', () => {
+  const vm=require('node:vm'),answers=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),
+    resolveVoiceFinanceMonth:()=>({year:2026,month:10}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:()=>({sales:900,salesCount:2,expenses:230,expenseCount:4,net:670}),
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
+  assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
+  assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
+});
