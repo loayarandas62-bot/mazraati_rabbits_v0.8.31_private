@@ -307,7 +307,7 @@ test('voice finance understands October sales questions and calculates only Octo
  assert.equal(fields.financeFrom.value,'2026-10-01');
  assert.equal(fields.financeTo.value,'2026-10-31');
  assert.match(spoken[0],/أكتوبر 2026/);
- assert.match(spoken[0],/مبيعات أكتوبر 2026: 400.00 من 1 عملية/);
+ assert.match(spoken[0],/مبيعات أكتوبر 2026: 400 من 1 عملية/);
  assert.doesNotMatch(spoken[0],/المصاريف|صافي/);
 });
 
@@ -329,7 +329,7 @@ test('voice finance month routing does not steal non-financial monthly questions
  assert.equal(fields.financeFrom.value,'');
  assert.equal(sandbox.answer('كم كانت المبيعات في أكتوبر؟'),true);
  assert.equal(fields.financeFrom.value,'2026-10-01');
- assert.match(spoken[0],/مبيعات أكتوبر 2026: 0.00/);
+ assert.match(spoken[0],/ما في مبيعات مسجلة في أكتوبر 2026/);
 });
 
 test('finance audit is visible and explains included and excluded records',()=>{
@@ -391,9 +391,9 @@ test('voice finance cumulative sales-only question does not mix expenses into sa
  const spoken=[],db={sales:[{id:'s1',amount:400,date:'2026-10-10'}],expenses:[{id:'e1',amount:100,date:'2026-10-15'}]};
  const sandbox={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),speakVoiceAnswer:value=>spoken.push(value),renderFinance:()=>{},document:{querySelector:()=>({click(){}})},Date,Number};
  const extract=name=>{const start=app.indexOf('function '+name+'('),end=app.indexOf('\n}',start)+2;return app.slice(start,end)};
- vm.runInNewContext(extract('financeLedger')+';'+extract('financeTotals')+';'+extract('financeAudit')+';'+extract('answerVoiceFinanceLifetime')+';this.answer=answerVoiceFinanceLifetime;',sandbox);
+ vm.runInNewContext(extract('financeLedger')+';'+extract('financeTotals')+';'+extract('financeAudit')+';'+extract('formatVoiceFinanceAmount')+';'+extract('answerVoiceFinanceLifetime')+';this.answer=answerVoiceFinanceLifetime;',sandbox);
  assert.equal(sandbox.answer('كم إجمالي المبيعات من بداية السجل حتى اليوم؟'),true);
- assert.match(spoken[0],/400\.00 من 1 عملية/);
+ assert.match(spoken[0],/400 من 1 عملية/);
  assert.doesNotMatch(spoken[0],/100\.00|مصاريف/);
 });
 
