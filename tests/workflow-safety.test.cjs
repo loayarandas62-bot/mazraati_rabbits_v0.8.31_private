@@ -36,11 +36,11 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
   assert.doesNotThrow(() => new vm.Script(`${migration}\n;\n${main}`, { filename: 'browser-classic-scripts.js' }));
 });
 
-test('dev78 uses cache namespace v123 and a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.78');
+test('dev79 uses cache namespace v123 and a separate Android package identity', () => {
+  assert.equal(pkg.version, '0.8.32-dev.79');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v124-dev78/);
+  assert.match(sw, /CACHE_NAME.*v124-dev79/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
