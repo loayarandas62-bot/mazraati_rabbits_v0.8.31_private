@@ -345,3 +345,9 @@ dialog{background:#294a37;border:1px solid #739477}
 
 /* Keep cumulative and selected-period finance audit lines readable on mobile. */
 .finance-audit{white-space:pre-line;line-height:1.7}
+
+/* dev81: compact rabbit selector beside the cage field on the weighing form */
+.weight-rabbit-row{grid-template-columns:minmax(0,1.35fr) minmax(118px,.85fr);align-items:end}
+.weight-rabbit-row label{min-width:0}
+.weight-rabbit-row select,.weight-rabbit-row input{min-width:0}
+@media(max-width:360px){.weight-rabbit-row{grid-template-columns:minmax(0,1.15fr) minmax(105px,.85fr);gap:7px}.weight-rabbit-row label{font-size:12px}}
