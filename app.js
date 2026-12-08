@@ -751,9 +751,9 @@ function resumeVoiceConversation(){
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
- const command=/(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\\s+(?:لي\\s+)?(?:ارنب(?:ة|ه)?)(?:\\s+جديد(?:ة|ه)?)?|(?:ارنب(?:ة|ه)?)(?:\\s+جديد(?:ة|ه)?)?\\s+(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت)/.exec(t);
+ const command=/(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت|جابولي|اجاني|جاءني)\s+(?:لي\s+)?(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?|(?:ارنب(?:ة|ه)?)(?:\s+جديد(?:ة|ه)?)?\s+(?:اضف|اضيف|ضيف|سجل|دخل|جبت|اشتريت|شريت)/.exec(t);
  if(!command)return null;
- let body=t.replace(command[0],' ').replace(/\\s+/g,' ').trim();
+ let body=t.replace(command[0],' ').replace(/\s+/g,' ').trim();
  const sexMatch=body.match(/(?:^|\s)(ذكر|انثي)(?=\s|$)/);
  const sex=sexMatch?(sexMatch[1]==='ذكر'?'ذكر':'أنثى'):'';
  const cageMatch=body.match(/(?:(?:في|ب)\s*)?القفص\s+(?:رقم\s+)?([a-z0-9٠-٩۰-۹_-]+)/i);
@@ -981,7 +981,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد صوتي شخصي حرّ للحوار في أي موضوع عام، بما فيه السياسة والتاريخ والأخبار والعلوم والحياة اليومية، ولست محصوراً بموضوع الأرانب. ناقش الموضوع الذي يختاره المستخدم بشكل طبيعي ومحايد، ولا تحوّل السؤال العام إلى موضوع الأرانب ولا ترفضه بحجة اختصاص التطبيق. أجب باختصار بلهجة سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية.';
+ const generalScope='أنت مساعد صوتي شخصي حرّ للحوار في أي موضوع عام، بما فيه السياسة والتاريخ والأخبار والعلوم والحياة اليومية، ولست محصوراً بموضوع الأرانب. ناقش الموضوع الذي يختاره المستخدم بشكل طبيعي ومحايد، ولا تحوّل السؤال العام إلى موضوع الأرانب ولا ترفضه بحجة اختصاص التطبيق. أجب باختصار. اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية.';
  const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
