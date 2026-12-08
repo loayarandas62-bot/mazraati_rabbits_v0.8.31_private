@@ -670,6 +670,7 @@ function storeLastVoiceAnswer(message){
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
 async function speakVoiceAnswer(message){
+ const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
   voiceConversationHistory.push({role:'assistant',text:lastVoiceAnswer});
@@ -694,6 +695,7 @@ async function speakVoiceAnswer(message){
      }catch(error){console.warn('native-voice-language-list-unavailable',error)}
     }
    }
+   if(playbackGeneration!==voicePlaybackGeneration)return;
    const language=nativeTtsLanguage;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    voiceOutputActive=true;
@@ -702,10 +704,12 @@ async function speakVoiceAnswer(message){
    return;
   }catch(error){
    voiceOutputActive=false;
+   if(playbackGeneration!==voicePlaybackGeneration)return;
    console.warn('native-voice-output-failed',error);
    try{await nativeTts.stop?.()}catch(_){}
   }
  }
+ if(playbackGeneration!==voicePlaybackGeneration)return;
  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('تعذر تشغيل الصوت على هذا الجهاز. سيبقى الرد مكتوباً: '+lastVoiceAnswer);return}
  try{
   speechSynthesis.cancel();
