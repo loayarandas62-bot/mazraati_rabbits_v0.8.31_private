@@ -1163,7 +1163,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة: '+active.filter(isOffspringRecord).length);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
- if(/(?:الذكور|ذكور|الذكر).{0,55}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,55}(?:الذكور|ذكور|الذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
+ if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(handleVoiceBirthCommand(raw))return;
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
