@@ -854,16 +854,20 @@ function handleVoiceBirthCommand(transcript){
  return true;
 }
 function parseVoiceFinanceCommand(transcript){
- const t=String(transcript||'').trim();
- if(!/(سجل|أضف|ضيف|اشتريت|بعت)/.test(t)||!/(مصروف|مصاريف|شراء|علف|إيراد|ايراد|مبيعات|بيع|أرنب|ارنب)/.test(t))return null;
- const normalized=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const raw=String(transcript||'').trim(),t=raw.normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLocaleLowerCase('ar');
+ if(!/(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت|صرف)/.test(t)||!/(?:مصروف|مصاريف|شراء|علف|ايراد|مبيعات|بيع|ارنب)/.test(t))return null;
+ const normalized=raw.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫]/g,'.');
  const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\s*(\d+(?:[.,]\d{1,2})?)|(?<![A-Za-z])((?:\d+(?:[.,]\d{1,2})?))\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*$/);
  if(!amountMatch)return {error:'لم ألتقط المبلغ بوضوح. أعد الجملة واذكر المبلغ بالأرقام.'};
- const amountText=amountMatch[1]||amountMatch[2];
- const amount=Number(amountText.replace(',','.'));
+ const amountText=amountMatch[1]||amountMatch[2],amount=Number(amountText.replace(',','.'));
  if(!Number.isFinite(amount)||amount<=0)return {error:'المبلغ غير صحيح. أعد المحاولة بمبلغ أكبر من صفر.'};
- const kind=/(إيراد|ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':/(شراء|اشتريت)/.test(t)&&/(أرنب|أرنبة|ارنب)/.test(t)?'purchase':'expense';
- let item=normalized.replace(amountMatch[0],' ').replace(/^(?:يا)?\s*(?:سجل|أضف|ضيف|اشتريت|بعت)(?: لي)?\s*/,'').replace(/(?:مصروف|مصاريف|إيراد|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|شيكل|شواكل|دولار|دولارات|ارنب|أرنب|أرنبة|ذكر|انثي)/g,' ').replace(/\s+/g,' ').trim();
+ const kind=/(?:ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':/(?:شراء|اشتريت|شريت)/.test(t)&&/(?:ارنب)/.test(t)?'purchase':'expense';
+ const cleanItem=value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');
+ let item=cleanItem(normalized.replace(amountMatch[0],' '))
+  .replace(/^(?:يا\s*)?(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت)(?:\s+لي)?\s*/,'')
+  .replace(/(?:مصروف|مصاريف|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|بقيمة|شيكل|شواكل|دولار|دولارات|ارنب|ذكر|انثي)/g,' ')
+  .replace(/\s+/g,' ').trim();
+ if(/^m\s*0*\d+$/i.test(item))item=item.replace(/\s+/g,'').toUpperCase();
  if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
@@ -981,7 +985,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد صوتي شخصي حرّ للحوار في أي موضوع عام، بما فيه السياسة والتاريخ والأخبار والعلوم والحياة اليومية، ولست محصوراً بموضوع الأرانب. ناقش الموضوع الذي يختاره المستخدم بشكل طبيعي ومحايد، ولا تحوّل السؤال العام إلى موضوع الأرانب ولا ترفضه بحجة اختصاص التطبيق. أجب باختصار. اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية.';
+ const generalScope='أنت مساعد ذكي. الحوار المفتوح في مواضيع متعددة، ولست محصوراً بموضوع واحد أو بتربية الأرانب. ناقش الموضوع الذي يختاره المستخدم، مثل العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار، ولا تحوّل السؤال العام إلى موضوع المزرعة. تابع الحديث وافهم أسئلة المتابعة والضمائر من سياق المحادثة، ويمكنك اقتراح موضوع جديد عندما يطلب المستخدم ذلك أو يبدو مناسباً دون فرضه. كن محايداً ودقيقاً، واطلب توضيحاً واحداً عند الغموض. أجب باختصار. اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية أو الأمريكية.';
  const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();

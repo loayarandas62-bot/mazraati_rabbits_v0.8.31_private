@@ -38,7 +38,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v131-dev85`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v132-dev86`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -107,7 +107,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.85'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.86'));
 });
 
 
@@ -132,13 +132,13 @@ test('general last serial question returns one overall numeric serial, not separ
 test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and exclude Palestinian dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
   assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(app, /\['ar-SY','ar-EG'\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
-  assert.match(worker, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
   assert.match(worker, /كيف فيني ساعدك/);
   assert.match(worker, /كيف بقدر أساعدك/);
@@ -1297,4 +1297,29 @@ test('AI instructions do not blanket-refuse execution and never claim an unconfi
   assert.doesNotMatch(worker, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
   assert.match(worker, /أنت مساعد داخل تطبيق إدارة المزرعة ولست للاستشارة فقط/);
   assert.match(worker, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
+});
+
+test('voice finance recording accepts natural commands and Arabic or Persian numerals', () => {
+  const vm=require('node:vm');
+  const normalizeStart=app.indexOf('function normalizeVoiceText');
+  const normalizeEnd=app.indexOf('\n',normalizeStart);
+  const financeStart=app.indexOf('function parseVoiceFinanceCommand(transcript)');
+  const financeEnd=app.indexOf('\nfunction handleVoiceFinance(transcript)',financeStart);
+  assert.ok(normalizeStart>=0&&normalizeEnd>normalizeStart&&financeStart>normalizeEnd&&financeEnd>financeStart);
+  const sandbox={};
+  vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'\n'+app.slice(financeStart,financeEnd)+'\nthis.parse=parseVoiceFinanceCommand;',sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('سجل مصروف العلف بمبلغ ٥٧٠'))),{kind:'expense',item:'العلف',amount:570});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('دون مصروف الشعير ۱۲۵'))),{kind:'expense',item:'الشعير',amount:125});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('أدخل مصروف السلك بقيمة ٣٢٫٥'))),{kind:'expense',item:'السلك',amount:32.5});
+});
+
+test('assistant instructions support several general topics and preserve conversational follow-ups', () => {
+  const worker=fs.readFileSync(path.join(root,'cloudflare-worker.mjs'),'utf8');
+  const fallback=fs.readFileSync(path.join(root,'api/voice.js'),'utf8');
+  assert.match(app,/الحوار المفتوح في مواضيع متعددة/);
+  assert.match(worker,/لا تحصر الحوار بموضوع المزرعة ولا تفرض موضوعاً واحداً/);
+  assert.match(worker,/recentConversation/);
+  assert.match(fallback,/العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
+  assert.match(fallback,/استخدم recentConversation/);
+  assert.match(fallback,/لا تدّع أن الحفظ أو التعديل تم قبل تأكيده/);
 });
