@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v126-dev80`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -106,7 +106,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.80'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.81'));
 });
 
 
@@ -294,7 +294,7 @@ test('one microphone session processes only its first transcript and explains no
   const answers = [], alerts = [];
   const label = {textContent:''};
   const button = {disabled:false,querySelector:()=>label};
-  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),console:{error(){}}};
+  const context = {window:{SpeechRecognition:FakeRecognition},$:()=>button,alert:x=>alerts.push(x),confirm:()=>true,answerVoiceQuestion:x=>answers.push(x),voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[],console:{error(){}}};
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
@@ -304,13 +304,16 @@ test('one microphone session processes only its first transcript and explains no
   rec.onend();
   assert.deepEqual(answers,['كم عدد الإناث؟، هل في ولادات متوقعة؟']);
   assert.equal(alerts.length,0);
-
-  instances.length=0; answers.length=0; alerts.length=0;
-  await context.handle();
-  instances[0].onerror({error:'no-speech'});
-  instances[0].onend();
-  assert.equal(answers.length,0);
-  assert.match(alerts[0],/لم ألتقط كلاماً/);
+  const noSpeechInstances=[],noSpeechAlerts=[];
+  class NoSpeechRecognition { constructor(){noSpeechInstances.push(this)} start(){} stop(){} }
+  const noSpeechButton={disabled:false,querySelector:()=>({textContent:''})};
+  const noSpeechContext={window:{SpeechRecognition:NoSpeechRecognition},$:()=>noSpeechButton,alert:x=>noSpeechAlerts.push(x),confirm:()=>true,answerVoiceQuestion:()=>{},voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,console:{error(){}}};
+  vm.createContext(noSpeechContext);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',noSpeechContext);
+  await noSpeechContext.handle();
+  noSpeechInstances[0].onerror({error:'no-speech'});
+  noSpeechInstances[0].onend();
+  assert.match(noSpeechAlerts[0],/لم ألتقط كلاماً/);
 });
 
 test('voice control stays in the top bar and never covers the app screen', () => {
@@ -683,6 +686,7 @@ test('first microphone tap automatically retries Android Did not understand erro
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,
     answerVoiceQuestion:value=>answers.push(value),
     acceptVoiceTranscript:value=>answers.push(value),
+    voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[],
     console:{error(){},warn(){}},setTimeout,clearTimeout
   };
   vm.createContext(context);
@@ -710,7 +714,8 @@ test('a second microphone tap requests native stop while the first recognition c
   const context={
     window:{MazraatiSpeechRecognition:native,Capacitor:{isNativePlatform:()=>true}},
     $:()=>button,alert:value=>alerts.push(value),confirm:()=>true,setTimeout,clearTimeout,
-    console:{error(){},warn(){}}
+    console:{error(){},warn(){}},
+    voiceConversationActive:false,voiceConversationRestartPending:false,voiceResponsePending:false,voiceOutputActive:false,voiceConversationHistory:[]
   };
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
@@ -801,7 +806,7 @@ test('dev65 keeps the dedicated speaker control wired to the latest spoken answe
 
 test('dev65 preserves safe rabbit guidance and routes indirect questions to the concise assistant', () => {
   const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(api, /أنت مساعد صوتي لمزرعة لؤي/);
+  assert.match(api, /أنت مساعد صوتي شخصي للمستخدم/);
   assert.match(api, /لا تصف نفسك بطبيب أو مستشار/);
   assert.match(api, /افهم السؤال حتى لو صيغ بصورة غير مباشرة/);
   for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','للمشكلات الصحية']) {
@@ -1093,8 +1098,8 @@ test('web speech fallback waits until spoken answer finishes before restarting m
 test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app,/if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
-  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)void handleVoiceButton\(\)/);
+  assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
+  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
@@ -1142,4 +1147,48 @@ test('lactating-mother questions never fall through to total female count', () =
   assert.ok(guardAt >= 0, 'lactation query guard exists');
   assert.ok(femaleFallbackAt > guardAt, 'lactation guard runs before female-count fallback');
   assert.match(body, /ما في سجلّ صريح بحالة الرضاعة/);
+});
+
+
+test('voice dialogue keeps recent user and assistant turns for contextual follow-up questions',()=>{
+ assert.match(app,/let voiceConversationHistory=\[\]/);
+ assert.match(app,/voiceConversationHistory\.push\(\{role:'user',text:clean\}\)/);
+ assert.match(app,/voiceConversationHistory\.push\(\{role:'assistant',text:lastVoiceAnswer\}\)/);
+ assert.match(app,/voiceConversationHistory=voiceConversationHistory\.slice\(-12\)/);
+ assert.match(app,/recentConversation:voiceConversationHistory\.slice\(-12\)/);
+});
+
+test('voice assistant is instructed to resolve pronouns, follow-up instructions, and corrections from dialogue history',()=>{
+ const worker=fs.readFileSync(path.join(root,'cloudflare-worker.mjs'),'utf8');
+ assert.match(worker,/استخدم recentConversation في بيانات السياق كسجل للمحادثة الحالية/);
+ assert.match(worker,/افهم الضمائر/);
+ assert.match(worker,/إذا طلب المستخدم تصحيح جوابك فراجع البيانات والحساب من جديد/);
+});
+
+
+test('native Android microphone releases listening state before dispatching the final transcript',()=>{
+ const start=app.indexOf('async function handleVoiceButton(event)');
+ const end=app.indexOf("$('voiceBtn').addEventListener",start);
+ const body=app.slice(start,end);
+ const transcriptAt=body.indexOf('acceptVoiceTranscript(transcript)');
+ assert.ok(transcriptAt>0);
+ const before=body.slice(0,transcriptAt);
+ assert.match(before,/button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.active='false'/);
+ assert.match(before,/label\.textContent='وصل كلامك، بجهّز الجواب…'/);
+});
+
+test('voice finance answers only the requested category and suppresses zero amounts', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function buildVoiceFinanceAnswer(');
+  const end = app.indexOf('function answerVoiceQuestion(', start);
+  assert.ok(start >= 0 && end > start);
+  const context = { normalizeVoiceText: value => String(value || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي') };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.answer=buildVoiceFinanceAnswer', context);
+  const totals = { sales: 420, expenses: 135, net: 285 };
+  assert.equal(context.answer('كم المصروفات؟', totals), 'إجمالي المصروفات 135.');
+  assert.equal(context.answer('كم المبيعات؟', totals), 'إجمالي المبيعات 420.');
+  assert.equal(context.answer('احكيلي عن المبيعات والمصاريف', totals), 'إجمالي الحسابات: المبيعات 420، المصروفات 135.');
+  assert.equal(context.answer('كم المصروفات؟', { sales: 0, expenses: 0, net: 0 }), 'ما في مصروفات مسجلة.');
+  assert.equal(context.answer('الحسابات', { sales: 0, expenses: 0, net: 0 }), 'ما في حركات مالية مسجلة.');
 });
