@@ -304,6 +304,7 @@ test('one microphone session processes only its first transcript and explains no
   rec.onend();
   assert.deepEqual(answers,['كم عدد الإناث؟، هل في ولادات متوقعة؟']);
   assert.equal(alerts.length,0);
+  context.voiceResponsePending=false;context.voiceConversationActive=false;context.voiceConversationRestartPending=false;
 
   instances.length=0; answers.length=0; alerts.length=0;
   await context.handle();
