@@ -13,6 +13,7 @@ function financeHarness() {
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
   const sandbox = {db, $:id=>values[id], today:()=> '2026-11-29', validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),
     formatDate:s=>s, esc:s=>String(s), uid:()=>`id-${saves+1}`, save:()=>{saves++;return true}, alert:m=>alerts.push(m), Number, Date};
+  const ledger = app.slice(app.indexOf('function financeLedger('), app.indexOf('\n}', app.indexOf('function financeLedger(')) + 2);
   const totals = app.slice(app.indexOf('function financeTotals('), app.indexOf('\n}', app.indexOf('function financeTotals(')) + 2);
   const audit = app.slice(app.indexOf('function financeAudit('), app.indexOf('\n}', app.indexOf('function financeAudit(')) + 2);
   const render = app.slice(app.indexOf('function renderFinance('), app.indexOf('\n}', app.indexOf('function renderFinance(')) + 2);
@@ -21,7 +22,7 @@ function financeHarness() {
   assert.ok(render.startsWith('function renderFinance('), 'renderFinance exists');
   assert.ok(calculate.startsWith('function calculateFinancePeriod('), 'calculateFinancePeriod exists');
   sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value};
-  vm.runInNewContext(`${totals}; ${audit}; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
+  vm.runInNewContext(`${ledger}; ${totals}; ${audit}; this.financeLedger=financeLedger; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
   return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
 }
 
