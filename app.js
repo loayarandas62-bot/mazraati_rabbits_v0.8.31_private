@@ -1232,7 +1232,7 @@ async function handleVoiceButton(event){
    // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
    // A failed recognition connection is not evidence that the user asked an unclear question.
    const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
-   for(let attempt=0;attempt<Math.min(3,candidates.length);attempt++){
+   for(let attempt=0;attempt<Math.min(2,candidates.length);attempt++){
     let timer;
     try{
      result=await Promise.race([
