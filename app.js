@@ -50,7 +50,9 @@ function financeAudit(sales=[],expenses=[],from='',to=''){
  const legacySales=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind==='sale');
  const normalExpenses=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind!=='sale');
  const legacyAudit=inspect(legacySales,'مبيعات قديمة');
- return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:ledger.salesRows.filter(x=>x._legacySale).length,duplicateCount:ledger.duplicates.length};
+ const countedLegacy=ledger.salesRows.filter(x=>x._legacySale).length;
+ legacyAudit.included=countedLegacy;
+ return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:countedLegacy,duplicateCount:ledger.duplicates.length};
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
@@ -328,7 +330,7 @@ function renderFinance(){
  const all=financeTotals(db.sales,db.expenses),period=valid?financeTotals(db.sales,db.expenses,from,to):{sales:0,expenses:0,net:0};
  const audit=financeAudit(db.sales,db.expenses,valid?from:'',valid?to:'');
  const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · مستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
- $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` ${audit.legacySaleRows} حركة بيع قديمة ضمن المبيعات.`:''}${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
+ $('financeAudit').textContent=`مراجعة السجلات — المبيعات: ${countText(audit.sales)}. المصاريف: ${countText(audit.expenses)}.${audit.legacySaleRows?` ${audit.legacySaleRows} حركة بيع قديمة احتُسبت ضمن المبيعات.`:''}${audit.duplicateCount?` تم منع احتساب ${audit.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${audit.excluded.length?'\nحركات مستبعدة:\n'+audit.excluded.join('\n'):''}`;
  $('allSalesTotal').textContent=all.sales.toFixed(2);
  $('allExpensesTotal').textContent=all.expenses.toFixed(2);
  $('allNetTotal').textContent=all.net.toFixed(2);
