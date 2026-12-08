@@ -397,7 +397,7 @@ test('voice finance cumulative sales-only question does not mix expenses into sa
  assert.doesNotMatch(spoken[0],/100\.00|مصاريف/);
 });
 
-test('voice cumulative finance intent is dispatched before monthly and write commands',()=>{assert.ok(app.indexOf('answerVoiceFinanceLifetime(raw)')<app.indexOf('answerVoiceFinancePeriod(t)'));assert.ok(app.indexOf('answerVoiceFinancePeriod(t)')<app.indexOf('handleVoiceFinance(raw)'));});
+test('voice monthly finance intent is dispatched before lifetime and write commands',()=>{assert.ok(app.indexOf('answerVoiceFinancePeriod(t)')<app.indexOf('answerVoiceFinanceLifetime(raw)'));assert.ok(app.indexOf('answerVoiceFinanceLifetime(raw)')<app.indexOf('handleVoiceFinance(raw)'));});
 
 
 test('finance audit detail is kept out of the finance screen while calculations and dated sales remain visible',()=>{
