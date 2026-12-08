@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -1216,4 +1216,11 @@ test('Gemini voice instructions prefer natural, concise Gazan Palestinian speech
   assert.match(worker, /غزّية فلسطينية محكية وطبيعية/);
   assert.match(worker, /من غير مبالغة أو تصنّع أو حشو كلمات محلية/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
+});
+
+
+test('voice controls update the visible text label without replacing the microphone icon', () => {
+  assert.match(app, /querySelector\('\.assistant-label'\)/);
+  assert.doesNotMatch(app, /querySelector\('span'\)/);
+  assert.match(html, /class="assistant-icon"[^>]*>🎙<\/span><span class="assistant-label">احكي معي<\/span>/);
 });
