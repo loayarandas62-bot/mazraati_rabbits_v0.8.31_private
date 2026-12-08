@@ -128,7 +128,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /توقف الأرنب عن الأكل/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا ترفض طلبات المستخدم تلقائياً/);\n  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);\n  assert.doesNotMatch(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا ترفض طلبات المستخدم تلقائياً/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);\n  assert.doesNotMatch(upstreamBody.systemInstruction.parts[0].text, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /selectedRabbit/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /الحمل غير مؤكد/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /في الحسابات المالية لا تخمّن/);
