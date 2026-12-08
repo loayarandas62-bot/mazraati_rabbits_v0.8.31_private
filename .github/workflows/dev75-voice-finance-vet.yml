@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev82 finance display and cache
-# Dev81 verification run after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
+# Dev82 verification run after aligning regression checks with release version and cache namespace.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
