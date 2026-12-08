@@ -7,12 +7,13 @@ const app = fs.readFileSync('app.js', 'utf8');
 function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
-    allNetTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:''},
+    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:'',hidden:true},
     financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
   const sandbox = {db, $:id=>values[id], today:()=> '2026-11-29', validDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s),
     formatDate:s=>s, esc:s=>String(s), uid:()=>`id-${saves+1}`, save:()=>{saves++;return true}, alert:m=>alerts.push(m), Number, Date};
+  const ledger = app.slice(app.indexOf('function financeLedger('), app.indexOf('\n}', app.indexOf('function financeLedger(')) + 2);
   const totals = app.slice(app.indexOf('function financeTotals('), app.indexOf('\n}', app.indexOf('function financeTotals(')) + 2);
   const audit = app.slice(app.indexOf('function financeAudit('), app.indexOf('\n}', app.indexOf('function financeAudit(')) + 2);
   const render = app.slice(app.indexOf('function renderFinance('), app.indexOf('\n}', app.indexOf('function renderFinance(')) + 2);
@@ -21,7 +22,7 @@ function financeHarness() {
   assert.ok(render.startsWith('function renderFinance('), 'renderFinance exists');
   assert.ok(calculate.startsWith('function calculateFinancePeriod('), 'calculateFinancePeriod exists');
   sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value};
-  vm.runInNewContext(`${totals}; ${audit}; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
+  vm.runInNewContext(`${ledger}; ${totals}; ${audit}; this.financeLedger=financeLedger; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
   return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
 }
 
@@ -230,11 +231,12 @@ test('finance date normalization accepts ISO timestamps from legacy records',()=
 
 
 test('finance audit reports why legacy movements are excluded from a selected period',()=>{
+ const ledgerStart=app.indexOf('function financeLedger('),ledgerEnd=app.indexOf('\n}',ledgerStart)+2;
  const start=app.indexOf('function financeAudit('),end=app.indexOf('\n}',start)+2;
- assert.ok(start>=0&&end>start,'financeAudit exists');
+ assert.ok(ledgerStart>=0&&ledgerEnd>ledgerStart&&start>=0&&end>start,'finance helpers exist');
  const sandbox={today:()=> '2026-12-06',normalizeDateInput:v=>String(v??''),validDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),Number};
  vm.createContext(sandbox);
- vm.runInContext(app.slice(start,end)+';this.audit=financeAudit;',sandbox);
+ vm.runInContext(app.slice(ledgerStart,ledgerEnd)+';'+app.slice(start,end)+';this.audit=financeAudit;',sandbox);
  const result=sandbox.audit([{date:'2026-07-15',amount:400},{date:'bad',amount:10},{date:'2026-12-07',amount:20}],[{date:'2026-08-01',amount:200},{date:'2026-09-01',amount:0}],'2026-07-15','2026-12-06');
  assert.equal(result.sales.total,3);assert.equal(result.sales.included,1);assert.equal(result.sales.invalidDate,1);assert.equal(result.sales.future,1);
  assert.equal(result.expenses.included,1);assert.equal(result.expenses.invalidAmount,1);
@@ -249,7 +251,10 @@ test('legacy sale movements stored in expenses are counted as sales, not expense
  assert.equal(h.values.expenseTotal.textContent,'100.00');
  assert.equal(h.values.netTotal.textContent,'300.00');
  assert.equal(h.values.allNetTotal.textContent,'300.00');
- assert.match(h.values.financeAudit.textContent,/1 حركة بيع قديمة احتُسبت ضمن المبيعات/);
+ assert.match(h.values.financeAudit.textContent,/المبيعات: الإجمالي 1 · المحتسب 1/);
+ assert.match(h.values.financeAudit.textContent,/المصاريف: الإجمالي 1 · المحتسب 1/);
+ assert.match(h.values.financeAudit.textContent,/تدقيق السجل الكامل من البداية حتى اليوم/);
+ assert.match(h.values.financeAudit.textContent,/تدقيق الفترة المختارة/);
  assert.match(h.values.financeList.innerHTML,/مبيعات قديمة/);
  assert.match(h.values.financeList.innerHTML,/400\.00/);
 });
@@ -295,16 +300,15 @@ test('voice finance understands October sales questions and calculates only Octo
   speakVoiceAnswer:value=>spoken.push(value),
   db,Date,Number
  };
- vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeLedger')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.resolveVoiceFinanceMonth=resolveVoiceFinanceMonth; this.answerVoiceFinancePeriod=answerVoiceFinancePeriod;',sandbox);
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('كم كانت المبيعات في أكتوبر؟'))),{year:2026,month:10});
  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolveVoiceFinanceMonth('مبيعات تشرين الأول 2025'))),{year:2025,month:10});
  assert.equal(sandbox.answerVoiceFinancePeriod('كم كانت المبيعات في أكتوبر؟'),true);
  assert.equal(fields.financeFrom.value,'2026-10-01');
  assert.equal(fields.financeTo.value,'2026-10-31');
  assert.match(spoken[0],/أكتوبر 2026/);
- assert.match(spoken[0],/المبيعات 400.00 من 1 عملية/);
- assert.match(spoken[0],/المصاريف 100.00 من 1 حركة/);
- assert.match(spoken[0],/صافي ربح 300.00/);
+ assert.match(spoken[0],/مبيعات أكتوبر 2026: 400.00 من 1 عملية/);
+ assert.doesNotMatch(spoken[0],/المصاريف|صافي/);
 });
 
 
@@ -320,10 +324,77 @@ test('voice finance month routing does not steal non-financial monthly questions
   document:{querySelector:()=>({click(){}})},speakVoiceAnswer:value=>spoken.push(value),
   db:{sales:[],expenses:[]},Date,Number
  };
- vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.answer=answerVoiceFinancePeriod;',sandbox);
+ vm.runInNewContext(extract('resolveVoiceFinanceMonth')+'; '+extract('financeLedger')+'; '+extract('financeTotals')+'; '+extract('financeAudit')+'; '+extract('answerVoiceFinancePeriod')+'; this.answer=answerVoiceFinancePeriod;',sandbox);
  assert.equal(sandbox.answer('كم أنثى ولدت في أكتوبر؟'),false);
  assert.equal(fields.financeFrom.value,'');
  assert.equal(sandbox.answer('كم كانت المبيعات في أكتوبر؟'),true);
  assert.equal(fields.financeFrom.value,'2026-10-01');
- assert.match(spoken[0],/المبيعات 0.00/);
+ assert.match(spoken[0],/مبيعات أكتوبر 2026: 0.00/);
 });
+
+test('finance audit is visible and explains included and excluded records',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.match(html,/id="financeAudit"[^>]*class="notice finance-audit"[^>]*aria-live="polite"(?![^>]*hidden)/);
+ assert.match(fs.readFileSync(require.resolve('../styles.css'),'utf8'),/\.finance-audit\{white-space:pre-line/);
+ const h=financeHarness();h.db.expenses.push({id:'old-sale',kind:'sale',item:'بيع قديم',amount:50,date:'2026-10-10'});h.sandbox.renderFinance();
+ assert.equal(h.values.financeAudit.hidden,false);
+ assert.match(h.values.financeAudit.textContent,/المبيعات: الإجمالي 1 · المحتسب 1/);
+});
+
+test('legacy sale with the same ID in both collections is counted once and displayed once',()=>{
+ const h=financeHarness();
+ h.values.financeFrom.value='2026-11-01';h.values.financeTo.value='2026-11-30';
+ h.db.sales.push({id:'sale-1',item:'بيع أرنب',amount:108,date:'2026-11-12'});
+ h.db.expenses.push({id:'sale-1',item:'بيع أرنب قديم',kind:'sale',amount:108,date:'2026-11-12'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'108.00');
+ assert.equal(h.values.incomeTotal.textContent,'108.00');
+ assert.equal((h.values.financeList.innerHTML.match(/sale-1/g)||[]).length,2); // edit and delete controls for one row
+ assert.match(h.values.financeAudit.textContent,/منع احتساب 1 حركة مكررة/);
+});
+test('cumulative totals remain fixed while an empty selected period shows zero',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',amount:702,date:'2026-10-10'});
+ h.db.expenses.push({id:'e1',amount:300,date:'2026-10-12'});
+ h.values.financeFrom.value='2026-08-01';h.values.financeTo.value='2026-08-31';
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allSalesTotal.textContent,'702.00');
+ assert.equal(h.values.allExpensesTotal.textContent,'300.00');
+ assert.equal(h.values.allNetTotal.textContent,'402.00');
+ assert.equal(h.values.incomeTotal.textContent,'0.00');
+ assert.equal(h.values.expenseTotal.textContent,'0.00');
+ assert.equal(h.values.netTotal.textContent,'0.00');
+});
+test('finance interface clearly separates cumulative and selected-period totals',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/الحساب التراكمي — من بداية السجل حتى اليوم/);
+ assert.match(html,/id="allSalesTotal"/);
+ assert.match(html,/id="allExpensesTotal"/);
+ assert.match(html,/الصافي التراكمي \(ربح \/ خسارة\)/);
+ assert.match(html,/صافي الفترة \(ربح \/ خسارة\)/);
+});
+
+test('finance audit visibility is restored after an invalid selected date range',()=>{const h=financeHarness();h.values.financeFrom.value='';h.values.financeTo.value='';h.sandbox.calculateFinancePeriod();assert.equal(h.values.financeAudit.hidden,false);assert.match(h.values.financeAudit.textContent,/أدخل تاريخ البداية/);});
+
+test('voice finance answers cumulative sales, expenses and net from the beginning until today',()=>{
+ const spoken=[],db={sales:[{id:'s1',amount:400,date:'2026-10-10'},{id:'future',amount:900,date:'2026-12-09'}],expenses:[{id:'e1',amount:100,date:'2026-10-15'}]};
+ const sandbox={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),speakVoiceAnswer:value=>spoken.push(value),renderFinance:()=>{},document:{querySelector:()=>({click(){}})},Date,Number};
+ const extract=name=>{const start=app.indexOf('function '+name+'('),end=app.indexOf('\n}',start)+2;return app.slice(start,end)};
+ vm.runInNewContext(extract('financeLedger')+';'+extract('financeTotals')+';'+extract('financeAudit')+';'+extract('answerVoiceFinanceLifetime')+';this.answer=answerVoiceFinanceLifetime;',sandbox);
+ assert.equal(sandbox.answer('كم صافي الحساب من البداية حتى اليوم؟'),true);
+ assert.match(spoken[0],/المبيعات 400\.00/);
+ assert.match(spoken[0],/المصاريف 100\.00/);
+ assert.match(spoken[0],/ربح 300\.00/);
+ assert.doesNotMatch(spoken[0],/900/);
+});
+test('voice finance cumulative sales-only question does not mix expenses into sales',()=>{
+ const spoken=[],db={sales:[{id:'s1',amount:400,date:'2026-10-10'}],expenses:[{id:'e1',amount:100,date:'2026-10-15'}]};
+ const sandbox={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),speakVoiceAnswer:value=>spoken.push(value),renderFinance:()=>{},document:{querySelector:()=>({click(){}})},Date,Number};
+ const extract=name=>{const start=app.indexOf('function '+name+'('),end=app.indexOf('\n}',start)+2;return app.slice(start,end)};
+ vm.runInNewContext(extract('financeLedger')+';'+extract('financeTotals')+';'+extract('financeAudit')+';'+extract('answerVoiceFinanceLifetime')+';this.answer=answerVoiceFinanceLifetime;',sandbox);
+ assert.equal(sandbox.answer('كم إجمالي المبيعات من بداية السجل حتى اليوم؟'),true);
+ assert.match(spoken[0],/400\.00 من 1 عملية/);
+ assert.doesNotMatch(spoken[0],/100\.00|مصاريف/);
+});
+
+test('voice cumulative finance intent is dispatched before monthly and write commands',()=>{assert.ok(app.indexOf('answerVoiceFinanceLifetime(raw)')<app.indexOf('answerVoiceFinancePeriod(t)'));assert.ok(app.indexOf('answerVoiceFinancePeriod(t)')<app.indexOf('handleVoiceFinance(raw)'));});

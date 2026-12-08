@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v123-dev77`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v124-dev78`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -100,7 +100,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.77'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.78'));
 });
 
 
@@ -245,6 +245,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
     handleVoiceArchiveCommand: () => false,
     handleVoiceCageCommand: () => false,
     handleVoiceFinance: () => false,
+    answerVoiceFinanceLifetime: () => false,
     answerVoiceFinancePeriod: () => false,
     formatDate: () => '10/12/2026',
     normalizeVoiceText: value => String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),
@@ -262,7 +263,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const start = app.indexOf('function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
-  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
+  const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
@@ -364,7 +365,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
    vm.runInContext(app.slice(helperStart,helperEnd)+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
    context.answer('احسب لي أرباح وخسائر الشهر الماضي');
    assert.equal(fields.financeFrom.value,'2026-10-01');assert.equal(fields.financeTo.value,'2026-10-31');
-   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، وصافي ربح 280\.00/);
+   assert.match(answers.at(-1),/المبيعات 400\.00 من 1 عملية، والمصاريف 120\.00 من 1 حركة، والصافي ربح 280\.00/);
  });
 
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
@@ -502,7 +503,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   const vm = require('node:vm');
   const spoken = [];
   class Utterance { constructor(text) { this.text = text; } }
-  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) };
+  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => { spoken.push(utterance); queueMicrotask(() => utterance.onend?.()); } };
   const context = {
     window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } }, speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance },
     speechSynthesis: synthesis,
@@ -645,7 +646,7 @@ test('active rabbit count question is answered from live records without the AI 
     db:{rabbits:[],matings:[]}, activeRabbits:()=>herd,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('must not call AI for a local count')}
@@ -745,7 +746,7 @@ test('voice assistant lists each active female with her linked active offspring 
     femaleBirthHistory:(female)=>female.birthHistory||[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('female offspring breakdown is a local question')}
@@ -872,7 +873,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
     db:{rabbits:[],matings:[]}, activeRabbits:()=>[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLocaleLowerCase('ar'),
     speakVoiceAnswer:value=>answers.push(value),window:{MAZRAATI_AI_ENABLED:true},
     askMazraatiAI:()=>{throw Error('a greeting must not call Gemini')}
@@ -902,7 +903,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     isOffspringRecord:r=>Boolean(r.isOffspring),
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
-    handleVoiceFinance:()=>false,answerVoiceFinancePeriod:()=>false,
+    handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
     normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim(),
     speakVoiceAnswer:value=>answers.push(value)
   };
@@ -1013,4 +1014,92 @@ test('named-month finance questions are handled before spoken finance-entry comm
   const sandbox = {};
   vm.runInNewContext(app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
   assert.equal(sandbox.parse('احسب مصاريف تشرين الثاني 2025'), null);
+});
+
+
+test('dev78 answers female offspring totals by mother and identifies unlinked kits', () => {
+  const vm=require('node:vm'),answers=[];
+  const females=[{id:'F1',sex:'أنثى',birthHistory:[{count:4}]},{id:'F2',sex:'أنثى',birthHistory:[]}];
+  const kits=[
+    {id:'B1',isOffspring:true,parentIds:{mother:'F1'}},
+    {id:'B2',isOffspring:true,mother:'F1'},
+    {id:'B3',isOffspring:true,parentIds:{mother:'F2'}},
+    {id:'B4',isOffspring:true}
+  ];
+  const context={db:{litters:[]},isOffspringRecord:r=>Boolean(r.isOffspring),
+    femaleBirthHistory:r=>r.birthHistory||[],speakVoiceAnswer:value=>answers.push(value)};
+  vm.createContext(context);
+  const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerFemaleOffspringBreakdown',context);
+  context.answer([...females,...kits]);
+  assert.match(answers[0],/F1: 2 خلف/);
+  assert.match(answers[0],/F2: 1 خلف/);
+  assert.match(answers[0],/في 1 من الصغار ما إلهم أم مرتبطة/);
+});
+
+test('dev78 monthly expense-only question does not read sales or net totals', () => {
+  const vm=require('node:vm'),answers=[];
+  const context={
+    normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),
+    resolveVoiceFinanceMonth:()=>({year:2026,month:10}),today:()=> '2026-12-08',
+    setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
+    financeTotals:()=>({sales:900,salesCount:2,expenses:230,expenseCount:4,net:670}),
+    financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
+    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+  };
+  vm.createContext(context);
+  const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
+  const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
+  assert.match(answers[0],/مصاريف أكتوبر 2026: 230.00/);
+  assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
+});
+
+test('web speech fallback waits until spoken answer finishes before restarting microphone',()=>{
+ const start=app.indexOf('async function speakVoiceAnswer(message)');
+ const end=app.indexOf('// Keep a voice conversation open across answers',start);
+ const speech=app.slice(start,end);
+ assert.match(speech,/await new Promise\(\(resolve,reject\)=>/);
+ assert.match(speech,/utterance\.onend=\(\)=>finish\(\)/);
+ assert.match(speech,/utterance\.onerror=event=>finish\(/);
+ assert.match(speech,/speechSynthesis\.speak\(utterance\)/);
+ assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
+});
+ 
+test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
+  assert.match(app,/let voiceConversationActive=false/);
+  assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
+  assert.match(app,/if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
+  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)void handleVoiceButton\(\)/);
+  assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
+  assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
+});
+
+
+test('voice rabbit edits require explicit confirmation before changing a record', () => {
+ const vm=require('node:vm');
+ const start=app.indexOf('function handleVoiceRabbitEditCommand(');
+ const end=app.indexOf('\nfunction handleVoiceRabbitCommand',start);
+ assert.ok(start>=0&&end>start,'voice edit handler exists');
+ const rabbit={id:'F001',name:'F001',sex:'أنثى',status:'سليم',cage:'C001',statusHistory:[],cageHistory:[]};
+ const spoken=[];let approved=false,saves=0;
+ const context={
+  db:{rabbits:[rabbit]},normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),
+  findRabbitByInputId:id=>String(id).toUpperCase()==='F001'?rabbit:null,
+  today:()=> '2026-12-07',validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),
+  normalizeDateInput:value=>String(value),confirm:()=>approved,save:()=>{saves++;return true},
+  speakVoiceAnswer:value=>spoken.push(value)
+ };
+ vm.createContext(context);
+ vm.runInContext(app.slice(start,end)+';this.edit=handleVoiceRabbitEditCommand',context);
+ assert.equal(context.edit('عدّل الأرنب F001 وخلي الحالة مريض'),true);
+ assert.equal(rabbit.status,'سليم','declining confirmation must preserve the record');
+ assert.equal(saves,0);
+ approved=true;
+ context.edit('عدّل الأرنب F001 وخلي الحالة مريض');
+ assert.equal(rabbit.status,'مريض');
+ assert.equal(rabbit.statusHistory.length,1);
+ assert.equal(saves,1);
 });
