@@ -347,7 +347,8 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
   assert.match(app, /nativeTts\.stop\?\.\(\)/);
   assert.match(app,/const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
-  assert.match(app, /speakerBtn.*speakVoiceAnswer/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{/);
+  assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
 });
 
 
