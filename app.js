@@ -1091,18 +1091,19 @@ function answerFemaleOffspringBreakdown(active){
 }
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
+ if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
+  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
+  const vetContext={consultationMode:'veterinary',totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
+  void askMazraatiAI(raw,vetContext);return;
+ }
  // A general serial question asks for one herd-wide numeric value, never sex-specific IDs.
  if(/(?:اخر|الاخير|الاخيره).{0,24}(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم)|(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم).{0,24}(?:اخر|الاخير|الاخيره)/.test(t)){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
+ const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
- const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
- if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
-  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  const vetContext={consultationMode:'veterinary',totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
-  void askMazraatiAI(raw,vetContext);return;
- }
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
  if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة: '+active.filter(isOffspringRecord).length);return;}
@@ -1179,6 +1180,7 @@ async function stopVoiceOutputBeforeListening(){
 async function stopVoiceInputBeforePlayback(){
  const button=$('voiceBtn');
  if(!button||button.dataset.voiceListening!=='true')return;
+ if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
  button.dataset.voiceCancelled='true';
  const native=window.MazraatiSpeechRecognition;
  try{
@@ -1200,6 +1202,7 @@ async function handleVoiceButton(event){
  if(button.dataset.voiceListening==='true'){
   voiceConversationActive=false;
   voiceConversationRestartPending=false;
+  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
   label.textContent='بوقف التسجيل وبجهّز جوابك…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
@@ -1232,14 +1235,14 @@ async function handleVoiceButton(event){
    // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
    // A failed recognition connection is not evidence that the user asked an unclear question.
    const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
-   for(let attempt=0;attempt<Math.min(3,candidates.length);attempt++){
+   for(let attempt=0;attempt<Math.min(2,candidates.length);attempt++){
     let timer;
     try{
      result=await Promise.race([
       native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),45000)})
      ]);
-     if(button.dataset.voiceCancelled==='true')return;
+     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      const matches=Array.isArray(result?.matches)?result.matches:[];
      transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
      if(transcript)break;
@@ -1250,12 +1253,12 @@ async function handleVoiceButton(event){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
       throw error;
      }
-     if(!retryable||attempt===Math.min(3,candidates.length)-1)throw error;
+     if(!retryable||attempt===Math.min(2,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
     if(!transcript&&attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
    }
-   if(button.dataset.voiceCancelled==='true')return;
+   if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح بعد محاولتين. اضغط الميكروفون وتحدث مرة أخرى.');
    acceptVoiceTranscript(transcript);
    return;
@@ -1283,8 +1286,17 @@ async function handleVoiceButton(event){
 }
 let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
-$('vetConsultBtn')?.addEventListener('click',()=>{veterinaryConsultationPending=true;void handleVoiceButton()});
-$('speakerBtn')?.addEventListener('click',()=>{if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return}void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer))});
+$('vetConsultBtn')?.addEventListener('click',()=>{
+ veterinaryConsultationPending=true;
+ const mic=$('voiceBtn');
+ if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('span');if(label)label.textContent='أكمل سؤالك للطبيب البيطري…';return;}
+ void handleVoiceButton();
+});
+$('speakerBtn')?.addEventListener('click',()=>{
+ if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
+ voiceConversationActive=false;voiceConversationRestartPending=false;
+ void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer));
+});
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 

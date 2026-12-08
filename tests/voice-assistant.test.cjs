@@ -37,7 +37,13 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v125-dev79`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v126-dev80`/);
+});
+
+test('cancelling native speech clears pending veterinary mode', () => {
+  assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
+  assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
+  assert.ok(app.includes("attempt===Math.min(2,candidates.length)-1"));
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -65,7 +71,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
   assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
-  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(3,candidates\.length\);attempt\+\+\)/);
+  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
   assert.match(app, /message\.includes\('network'\)/);
@@ -100,7 +106,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.79'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.80'));
 });
 
 
@@ -116,8 +122,9 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
   const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   const intent = answer.indexOf('latestUsedSerial()');
-  const rabbitContext = answer.indexOf('resolveVoiceRabbitContext(raw,t)');
-  assert.ok(intent >= 0 && intent < rabbitContext, 'serial intent is handled before broader rabbit context');
+  const veterinaryRoute = answer.indexOf("consultationMode:'veterinary'");
+  const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext', intent);
+  assert.ok(veterinaryRoute >= 0 && intent > veterinaryRoute && rabbitContext > intent, 'veterinary mode routes first; general serial intent precedes ordinary rabbit context');
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
@@ -341,7 +348,8 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
   assert.match(app, /TTS_PLAYBACK_TIMEOUT/);
   assert.match(app, /nativeTts\.stop\?\.\(\)/);
   assert.match(app,/const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
-  assert.match(app, /speakerBtn.*speakVoiceAnswer/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{/);
+  assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
 });
 
 
@@ -539,7 +547,7 @@ test('persistent home button is visible in the top bar and returns from any sect
 
 test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
   assert.match(html, /id="vetConsultBtn"/);
-  assert.match(app, /vetConsultBtn[^\n]*veterinaryConsultationPending=true/);
+  assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
   assert.match(app, /veterinaryConsultationPending=false/);
@@ -717,7 +725,7 @@ test('a second microphone tap requests native stop while the first recognition c
 
 test('manual native microphone cancellation clears the pending listening state and ignores cancelled results', () => {
   assert.match(app, /if\(isNative\)button\.dataset\.voiceCancelled='true'/);
-  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)return/);
+  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)\{if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;return;\}/);
   assert.match(app, /button\.dataset\.voiceListening='false';\s*button\.dataset\.voiceStarting='false';/);
   assert.match(app, /button\.dataset\.voiceCancelled='false'/);
 });
@@ -783,7 +791,9 @@ test('speaker replays only a real latest answer and never substitutes a canned t
 
 test('dev65 keeps the dedicated speaker control wired to the latest spoken answer', () => {
   assert.match(html, /id="speakerBtn"/);
-  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(!lastVoiceAnswer\)/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click',\(\)=>\{/);
+  assert.match(app, /if\(!lastVoiceAnswer\)\{alert\('لا يوجد رد سابق لتشغيله/);
+  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer/);
   assert.match(app, /speechSynthesis\.speak\(utterance\)/);
 });
@@ -964,6 +974,18 @@ test('microphone startup stops native and browser speech output before listening
   assert.match(app, /speechSynthesis\.cancel\(\)/);
 });
 
+test('veterinary button routes every question to veterinary AI before local count shortcuts', () => {
+  const start=app.indexOf('function answerVoiceQuestion(transcript)');
+  const body=app.slice(start,app.indexOf('function ',start+20));
+  assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير|الاخيره)"));
+  assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للطبيب البيطري/s);
+});
+test('speaker replay cancels an unfinished veterinary question instead of leaking vet mode', () => {
+  assert.match(app, /async function stopVoiceInputBeforePlayback\(\)[\s\S]*?if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;/);
+});
+test('manual replay from speaker does not unexpectedly restart microphone listening', () => {
+  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;\s*void stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
+});
 test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)/);
   assert.match(app, /button\.dataset\.voiceCancelled='true'/);
