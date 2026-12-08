@@ -1,11 +1,11 @@
 name: Build and verify Mazraati Rabbits dev83 voice stop recovery
-# Dev82 verification run after aligning regression checks with release version and cache namespace.
+# Dev83 voice-stop recovery build with updated cache namespace.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev81-weight-cage-voice-cycle, fix/loay-dev83-voice-stop-recovery]
+    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev81-weight-cage-voice-cycle, release/loay-dev82-phone-check]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [release/loay-dev83-phone-check]
+    branches: [release/loay-dev82-phone-check, fix/loay-dev83-voice-stop-recovery]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -62,7 +62,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.83' index.html
-          grep -q 'v128-dev83' sw.js
+          grep -q 'v129-dev83' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -141,7 +141,7 @@ jobs:
           unzip -q "$APK" -d /tmp/dev83-apk
           BASE=/tmp/dev83-apk/assets/public
           grep -q '0.8.32-dev.83' "$BASE/index.html"
-          grep -q 'v128-dev83' "$BASE/sw.js"
+          grep -q 'v129-dev83' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
