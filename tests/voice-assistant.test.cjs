@@ -1056,6 +1056,17 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
 });
 
+test('web speech fallback waits until spoken answer finishes before restarting microphone',()=>{
+ const start=app.indexOf('async function speakVoiceAnswer(message)');
+ const end=app.indexOf('// Keep a voice conversation open across answers',start);
+ const speech=app.slice(start,end);
+ assert.match(speech,/await new Promise\(\(resolve,reject\)=>/);
+ assert.match(speech,/utterance\.onend=\(\)=>finish\(\)/);
+ assert.match(speech,/utterance\.onerror=event=>finish\(/);
+ assert.match(speech,/speechSynthesis\.speak\(utterance\)/);
+ assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
+});
+ 
 test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
