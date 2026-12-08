@@ -1176,3 +1176,19 @@ test('native Android microphone releases listening state before dispatching the 
  assert.match(before,/button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.active='false'/);
  assert.match(before,/label\.textContent='وصل كلامك، بجهّز الجواب…'/);
 });
+
+test('voice finance answers only the requested category and suppresses zero amounts', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function buildVoiceFinanceAnswer(');
+  const end = app.indexOf('function answerVoiceQuestion(', start);
+  assert.ok(start >= 0 && end > start);
+  const context = { normalizeVoiceText: value => String(value || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي') };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.answer=buildVoiceFinanceAnswer', context);
+  const totals = { sales: 420, expenses: 135, net: 285 };
+  assert.equal(context.answer('كم المصروفات؟', totals), 'إجمالي المصروفات 135.');
+  assert.equal(context.answer('كم المبيعات؟', totals), 'إجمالي المبيعات 420.');
+  assert.equal(context.answer('احكيلي عن المبيعات والمصاريف', totals), 'إجمالي الحسابات: المبيعات 420، المصروفات 135.');
+  assert.equal(context.answer('كم المصروفات؟', { sales: 0, expenses: 0, net: 0 }), 'ما في مصروفات مسجلة.');
+  assert.equal(context.answer('الحسابات', { sales: 0, expenses: 0, net: 0 }), 'ما في حركات مالية مسجلة.');
+});
