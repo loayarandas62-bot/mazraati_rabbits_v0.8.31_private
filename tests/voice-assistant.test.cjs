@@ -329,11 +329,11 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 });
 
 
-test('native Arabic speech locale is cached to avoid repeated output startup delays', () => {
-  assert.match(app, /let nativeTtsLanguageResolved=false/);
-  assert.match(app, /if\(!nativeTtsLanguageResolved\)/);
-  assert.match(app, /const language=nativeTtsLanguage/);
-  assert.match(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
+test('native Arabic speech starts immediately in Syrian and falls back to Egyptian without language-list delay', () => {
+  assert.match(app, /for\(const language of \['ar-SY','ar-EG'\]\)/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.doesNotMatch(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
+  assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
 });
 
 test('all-time spoken finance summary uses audited totals and excludes invalid future records', () => {
