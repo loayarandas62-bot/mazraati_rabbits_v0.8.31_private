@@ -664,6 +664,10 @@ function storeLastVoiceAnswer(message){
 }
 async function speakVoiceAnswer(message){
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
+ if(voiceResponsePending&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
+  voiceConversationHistory.push({role:'assistant',text:lastVoiceAnswer});
+  voiceConversationHistory=voiceConversationHistory.slice(-12);
+ }
  const nativeTts=window.MazraatiTextToSpeech;
  const withTimeout=(promise,ms,label)=>new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error(label)),ms);
@@ -717,6 +721,8 @@ async function speakVoiceAnswer(message){
 // Keep a voice conversation open across answers; a second microphone tap ends the session.
 let voiceConversationActive=false;
 let voiceConversationRestartPending=false;
+// Keep a short rolling dialogue so follow-up questions and instructions retain their meaning.
+let voiceConversationHistory=[];
 const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
  try{await speakVoiceAnswerOnce(message)}
@@ -959,7 +965,7 @@ async function askMazraatiAI(raw,context){
   const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message,context}),
+   body:JSON.stringify({message,context:{...context,recentConversation:voiceConversationHistory.slice(-12)}}),
    signal:controller.signal,
    cache:'no-store'
   });
@@ -1165,7 +1171,7 @@ function answerVoiceQuestion(transcript){
 }
 let activeVoiceRecognition=null;
 let voiceResponsePending=false;
-function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationRestartPending=false;voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceConversationActive=false;voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
+function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(!clean){voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationRestartPending=false;voiceConversationHistory.push({role:'user',text:clean});voiceConversationHistory=voiceConversationHistory.slice(-12);voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceConversationActive=false;voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
 async function voiceCallWithTimeout(operation,milliseconds,code){
  let timer;
  try{
