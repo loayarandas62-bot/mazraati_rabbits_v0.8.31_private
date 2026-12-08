@@ -498,8 +498,8 @@ $('birthForm').onsubmit=e=>{e.preventDefault();const mating=db.matings.find(m=>m
 function parseFinanceRabbitIds(value){return String(value||'').split(/[,،;؛\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean)}
 function restoreSaleRabbit(r){r.archived=false;r.archivedAt=null;r.archiveReason='';r.status=r.statusBeforeArchive||'سليم';delete r.statusBeforeArchive;if(!r.cage)r.cage=r.cageBeforeArchive||'';delete r.cageBeforeArchive;delete r.archiveSaleId;delete r.archiveDate}
 function editFinanceRecord(item,kind){
-  const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase';
-  const linked=isSale||isPurchase;
+  const isSale=kind==='sale'||kind==='legacy-sale',isLegacySale=kind==='legacy-sale',isPurchase=!isSale&&item.kind==='purchase';
+  const linked=(isSale&&!isLegacySale)||isPurchase;
   const ids=isSale?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):(isPurchase?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[]);
   $('financeEditId').value=item.id;
   $('financeEditKind').value=kind;
@@ -513,9 +513,9 @@ function editFinanceRecord(item,kind){
  }
  $('financeEditForm').onsubmit=e=>{
   e.preventDefault();
-  const kind=$('financeEditKind').value,list=kind==='sale'?db.sales:db.expenses,item=list.find(x=>x.id===$('financeEditId').value);
+  const kind=$('financeEditKind').value,isLegacySale=kind==='legacy-sale',list=kind==='sale'?db.sales:db.expenses,item=list.find(x=>x.id===$('financeEditId').value);
   if(!item){alert('لم أجد الحركة المالية المطلوبة؛ لم يتم الحفظ.');return}
-  const isSale=kind==='sale',isPurchase=!isSale&&item.kind==='purchase',linked=isSale||isPurchase;
+  const isSale=kind==='sale'||isLegacySale,isPurchase=!isSale&&item.kind==='purchase',linked=(isSale&&!isLegacySale)||isPurchase;
   const n=Number($('financeEditAmount').value),d=normalizeDateInput($('financeEditDate').value),notes=$('financeEditNotes').value.trim();
   if(!Number.isFinite(n)||n<=0||!validFinanceDate(d)){alert('تحقق من المبلغ والتاريخ؛ لم يتم التعديل.');return}
   const oldIds=linked?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[];
@@ -533,7 +533,7 @@ function editFinanceRecord(item,kind){
   }
   const confirmText=isSale?'تأكيد تعديل البيع إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستُحدّث حالة الأرشيف والتاريخ والمبلغ.':isPurchase?'تأكيد تعديل الشراء إلى '+nextIds.length+' أرنباً ('+nextIds.join('، ')+')؟ ستبقى السجلات التي أزلتها محفوظة في القطيع دون ربط بحركة الشراء.':'تأكيد تعديل الحركة المالية؟';
   if(!confirm(confirmText))return;
-  if(isSale){
+  if(isSale&&!isLegacySale){
    const nextSet=new Set(nextIds);
    oldIds.filter(id=>!nextSet.has(id)).forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id&&r.archived&&r.archiveSaleId===item.id);if(rabbit)restoreSaleRabbit(rabbit)});
    nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(!rabbit.archived){rabbit.archived=true;rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';rabbit.archiveSaleId=item.id}rabbit.archiveDate=d;rabbit.archivedAt=d});
@@ -544,7 +544,8 @@ function editFinanceRecord(item,kind){
    nextIds.filter(id=>!oldIds.includes(id)).forEach(id=>{const sex=id.startsWith('M')?'ذكر':id.startsWith('F')?'أنثى':'غير محدد';db.rabbits.push({id,name:id,sex,status:'سليم',breed:'',cage:'',birth:'',notes:'أُضيف عند تعديل حركة شراء',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),idAssignedAt:new Date().toISOString(),purchaseDate:d,purchaseFinanceId:item.id})});
    nextIds.forEach(id=>{const rabbit=db.rabbits.find(r=>r.id===id);if(rabbit){rabbit.purchaseDate=d;rabbit.purchaseFinanceId=item.id}});
    item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='شراء أرانب: '+nextIds.join('، ');
-  }else item.item='مصروف';
+  }else if(isLegacySale)item.item=item.item||'مبيعات قديمة';
+  else item.item='مصروف';
   Object.assign(item,{amount:n,date:d,notes});
   if(save())closeAppDialog($('financeEditDialog'));
  };
