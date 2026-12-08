@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits dev84 assistant understanding and command routing
+name: Build and verify Mazraati Rabbits dev85 Syrian voice and response speed
 # Dev84 assistant understanding and command routing build.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [release/loay-dev82-phone-check, fix/loay-dev84-assistant-understanding-actions]
+    branches: [release/loay-dev82-phone-check, fix/loay-dev85-assistant-understanding-actions]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -36,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev84-${{ github.ref }}-${{ github.event_name }}
+  group: mazraati-dev85-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -55,18 +55,20 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev84 source and signing key
+      - name: Verify dev85 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.84'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.85'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.84' index.html
-          grep -q 'v130-dev84' sw.js
+          grep -q '0.8.32-dev.85' index.html
+          grep -q 'v131-dev85' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
+          grep -q "for(const language of \['ar-SY','ar-EG'\])" app.js
+          ! grep -q 'nativeTts.getSupportedLanguages' app.js
       - name: Install, synchronize, and run all tests
         run: |
           set -euo pipefail
@@ -97,7 +99,7 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
-      - name: Configure stable signing and dev84 version
+      - name: Configure stable signing and dev85 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -119,8 +121,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 84",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.84"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 85",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.85"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -137,23 +139,24 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/dev84-apk
-          unzip -q "$APK" -d /tmp/dev84-apk
-          BASE=/tmp/dev84-apk/assets/public
-          grep -q '0.8.32-dev.84' "$BASE/index.html"
-          grep -q 'v130-dev84' "$BASE/sw.js"
+          mkdir -p /tmp/dev85-apk
+          unzip -q "$APK" -d /tmp/dev85-apk
+          BASE=/tmp/dev85-apk/assets/public
+          grep -q '0.8.32-dev.85' "$BASE/index.html"
+          grep -q 'v131-dev85' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q "for(const language of \['ar-SY','ar-EG'\])" "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          keytool -printcert -jarfile "$APK" > /tmp/dev84-apk-certificate.txt
-          test -s /tmp/dev84-apk-certificate.txt
-          grep -q 'SHA256:' /tmp/dev84-apk-certificate.txt
+          keytool -printcert -jarfile "$APK" > /tmp/dev85-apk-certificate.txt
+          test -s /tmp/dev85-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev85-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev84-assistant-understanding-apk
+          name: mazraati-rabbits-dev85-assistant-understanding-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
