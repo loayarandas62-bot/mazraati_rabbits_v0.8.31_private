@@ -1,4 +1,4 @@
-name: Deploy Mazraati Gemini Voice Worker
+name: Deploy Mazraati Gemini Voice Worker from dev82
 
 on:
   workflow_dispatch:
@@ -20,17 +20,17 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Checkout verified AI worker source
+      - name: Checkout dev82 Gemini Worker source
         uses: actions/checkout@v4
         with:
-          ref: fix/stable-android-signing-dev29
+          ref: release/loay-dev82-phone-check
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Verify required secrets
+      - name: Verify required secrets and dev82 model
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -41,30 +41,46 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test -n "$GEMINI_API_KEY"
           test -s cloudflare-worker.mjs
-
-      - name: Validate worker syntax
-        run: node --check cloudflare-worker.mjs
+          grep -q 'GEMINI_MODEL = "gemini-3.5-flash-lite"' wrangler.toml
+          node --check cloudflare-worker.mjs
 
       - name: Install Wrangler
         run: npm install --global wrangler@4
 
-      - name: Deploy Worker
+      - name: Deploy dev82 Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          wrangler deploy cloudflare-worker.mjs \
-            --name mazraati-gemini-ai \
-            --compatibility-date 2026-12-03
-
-      - name: Set Gemini API secret
+          wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai --compatibility-date 2026-12-03
+          wrangler secret put GEMINI_API_KEY --name mazraati-gemini-ai <<< "$GEMINI_API_KEY"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Verify Worker health and Gemini responses
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
         run: |
           set -euo pipefail
-          printf '%s' "$GEMINI_API_KEY" | \
-            wrangler secret put GEMINI_API_KEY \
-            --name mazraati-gemini-ai
+          health="$(curl --fail --silent --show-error "$WORKER_URL/health")"
+          echo "$health" | grep -q '"ok":true'
+          for payload in \
+            '{"message":"قل مرحباً بجملة فلسطينية قصيرة.","context":{}}' \
+            '{"message":"استشارة بيطرية: أرنب توقف عن الأكل. اذكر علامات الخطر والإجراء الآمن الأولي.","context":{"consultationMode":"veterinary"}}'
+          do
+            response="$(curl --fail --silent --show-error -H 'Content-Type: application/json' -d "$payload" "$WORKER_URL/api/voice")"
+            echo "$response" | node -e '
+              let raw = "";
+              process.stdin.on("data", chunk => raw += chunk);
+              process.stdin.on("end", () => {
+                const data = JSON.parse(raw);
+                if (typeof data.answer !== "string" || !data.answer.trim()) {
+                  throw new Error("Gemini smoke test returned no answer");
+                }
+              });
+            '
+          done
+          echo "Gemini general and veterinary smoke tests passed."
