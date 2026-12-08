@@ -693,7 +693,6 @@ async function speakVoiceAnswer(message){
      nativeSpoken=true;break;
     }catch(error){
      lastNativeError=error;
-     try{await nativeTts.stop?.()}catch(_){}
      if(playbackGeneration!==voicePlaybackGeneration)return;
     }finally{voiceOutputActive=false;}
    }
@@ -703,7 +702,7 @@ async function speakVoiceAnswer(message){
    voiceOutputActive=false;
    if(playbackGeneration!==voicePlaybackGeneration)return;
    console.warn('native-voice-output-failed',error);
-   try{await nativeTts.stop?.()}catch(_){}
+   try{await withTimeout(nativeTts.stop?.(),500,'TTS_STOP_TIMEOUT')}catch(_){}
   }
  }
  if(playbackGeneration!==voicePlaybackGeneration)return;
