@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -106,7 +106,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.82'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.83'));
 });
 
 
@@ -491,7 +491,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 0.92, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 1.12, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -1193,4 +1193,34 @@ test('voice finance answers only the requested category and suppresses zero amou
   assert.equal(context.answer('احكيلي عن المبيعات والمصاريف', totals), 'إجمالي الحسابات: المبيعات 420، المصروفات 135.');
   assert.equal(context.answer('كم المصروفات؟', { sales: 0, expenses: 0, net: 0 }), 'ما في مصروفات مسجلة.');
   assert.equal(context.answer('الحسابات', { sales: 0, expenses: 0, net: 0 }), 'ما في حركات مالية مسجلة.');
+});
+
+
+test('voice output has a clear stop action and always releases the microphone UI state', () => {
+  assert.match(app, /button\.dataset\.voiceOutput='true'/);
+  assert.match(app, /إيقاف الرد الصوتي/);
+  assert.match(app, /async function stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /await stopVoicePlaybackAndReset\(\)/);
+  assert.match(app, /voicePlaybackGeneration\+\+;voiceRequestGeneration\+\+;voiceResponsePending=false/);
+  assert.match(app, /button\.dataset\.voiceListening='false';button\.dataset\.voiceStarting='false';button\.dataset\.voiceCancelled='false';button\.dataset\.voiceOutput='false';button\.dataset\.active='false'/);
+  assert.match(app, /button\.dataset\.voiceOutput==='true'/);
+});
+
+test('voice speech rate is increased for both Android and browser speech engines', () => {
+  assert.match(app, /rate:1\.12/);
+  assert.match(app, /utterance\.rate=1\.12/);
+});
+
+test('Gemini voice instructions prefer natural, concise Gazan Palestinian speech without forced slang', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.match(worker, /غزّية فلسطينية محكية وطبيعية/);
+  assert.match(worker, /من غير مبالغة أو تصنّع أو حشو كلمات محلية/);
+  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+});
+
+
+test('voice controls update the visible text label without replacing the microphone icon', () => {
+  assert.match(app, /querySelector\('\.assistant-label'\)/);
+  assert.doesNotMatch(app, /querySelector\('span'\)/);
+  assert.match(html, /class="assistant-icon"[^>]*>🎙<\/span><span class="assistant-label">احكي معي<\/span>/);
 });

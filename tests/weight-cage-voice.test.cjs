@@ -30,7 +30,7 @@ test('weight form preserves the selected rabbit after rerendering', () => {
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {
   assert.match(app, /let voiceResponsePending=false/);
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
-  assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\)\{/);
+  assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\|\|button\.dataset\.voiceOutput==='true'\)\{/);
   assert.match(app, /voiceResponsePending=false/);
   assert.match(app, /ما التقطت السؤال بوضوح بعد محاولتين/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
@@ -49,6 +49,6 @@ test('voice replies require correct, natural Palestinian Arabic and grounded par
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev82 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+test('dev83 advances the offline cache', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
 });
