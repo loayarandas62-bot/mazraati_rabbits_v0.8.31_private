@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
@@ -29,4 +30,28 @@ test('rabbit lookup summarizes lineage, current health, latest mating, and opens
 test('quick-search summary styles are present and accessible result area stays hidden when empty', () => {
   assert.match(css, /\.search-summary:empty\{display:none\}/);
   assert.match(css, /\.search-result-summary/);
+});
+
+test('rabbit number search matches full IDs, numeric-only IDs, and Arabic/Persian digits', () => {
+  const normalizeLine = app.match(/^const normalizeRabbitLookup=.*;$/m)?.[0];
+  const matchLine = app.match(/^const rabbitIdMatchesQuery=.*;$/m)?.[0];
+  assert.ok(normalizeLine, 'rabbit ID normalizer must exist');
+  assert.ok(matchLine, 'rabbit ID matcher must exist');
+  const helpers = vm.runInNewContext(`${normalizeLine}\n${matchLine}\n({ normalizeRabbitLookup, rabbitIdMatchesQuery })`);
+  const matches = helpers.rabbitIdMatchesQuery;
+  assert.equal(matches('M015', 'M015'), true);
+  assert.equal(matches('M015', '15'), true);
+  assert.equal(matches('F001', '1'), true);
+  assert.equal(matches('B003', '٣'), true);
+  assert.equal(matches('M015', '٠١٥'), true);
+  assert.equal(matches('M015', 'm 15'), true);
+  assert.equal(matches('M150', '15'), false);
+  assert.equal(matches('F001', 'M001'), false);
+});
+
+test('main rabbit search filters and summarizes matches by current or previous rabbit ID', () => {
+  assert.match(app, /rabbitIdMatchesQuery\(r\.id,q\)/);
+  assert.match(app, /\(r\.previousIds\|\|\[\]\)\.some\(id=>rabbitIdMatchesQuery\(id,q\)\)/);
+  assert.match(app, /rabbitMatches=q\?active\.filter\(r=>rabbitIdMatchesQuery\(r\.id,q\)/);
+  assert.match(html, /placeholder="ابحث برقم الأرنب/);
 });
