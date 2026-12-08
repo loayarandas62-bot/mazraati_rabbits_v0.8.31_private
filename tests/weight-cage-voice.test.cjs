@@ -30,19 +30,17 @@ test('weight form preserves the selected rabbit after rerendering', () => {
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {
   assert.match(app, /let voiceResponsePending=false/);
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
-  assert.match(app, /if\(voiceResponsePending\|\|voiceOutputActive\)\{label\.textContent='لسه بجهّز الرد…';return;\}/);
+  assert.match(app, /if\(voiceResponsePending\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\)\{/);
   assert.match(app, /voiceResponsePending=false/);
   assert.match(app, /ما التقطت السؤال بوضوح بعد محاولتين/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
-test('voice conversation waits for a manual tap instead of automatically reopening the microphone', () => {
-  const start = app.indexOf('speakVoiceAnswer=async function(message)');
-  const end = app.indexOf('function normalizeVoiceText', start);
-  assert.ok(start >= 0 && end > start);
-  const wrapper = app.slice(start, end);
-  assert.doesNotMatch(wrapper, /setTimeout\(/);
-  assert.doesNotMatch(wrapper, /handleVoiceButton\(/);
+test('voice conversation resumes listening after the answer and a second tap can stop it', () => {
+  assert.match(app, /function resumeVoiceConversation\(\)/);
+  assert.match(app, /if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
+  assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\)\}/);
+  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
 
 test('voice replies require correct, natural Palestinian Arabic and grounded parentage counts', () => {
