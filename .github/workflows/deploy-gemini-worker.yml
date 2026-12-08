@@ -3,7 +3,8 @@ name: Deploy and smoke-test Mazraati Gemini Worker
 on:
   push:
     branches:
-      - release/loay-dev82-phone-check
+      - release/loay-dev83-phone-check
+      - fix/loay-dev83-voice-stop-recovery
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
