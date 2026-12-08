@@ -975,7 +975,7 @@ test('microphone startup stops native and browser speech output before listening
 test('veterinary button routes every question to veterinary AI before local count shortcuts', () => {
   const start=app.indexOf('function answerVoiceQuestion(transcript)');
   const body=app.slice(start,app.indexOf('function ',start+20));
-  assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير)"));
+  assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير|الاخيره)"));
   assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للطبيب البيطري/s);
 });
 test('speaker replay cancels an unfinished veterinary question instead of leaking vet mode', () => {
