@@ -1102,6 +1102,24 @@ function answerFemaleOffspringBreakdown(active){
  speakVoiceAnswer('توزيع الخلفة حسب الأم: '+rows.join('؛ ')+'. في '+unlinked+' من الصغار ما إلهم أم مرتبطة بالسجل، لذلك ما نسبتهم لأي أنثى.');
  return true;
 }
+function buildVoiceFinanceAnswer(transcript,totals){
+ const t=normalizeVoiceText(transcript);
+ const asksExpenses=/(?:المصروفات|المصاريف|مصروفات|مصاريف|الصرف)/.test(t);
+ const asksSales=/(?:المبيعات|مبيعات|بعنا|بيعنا)/.test(t);
+ const asksProfit=/(?:الربح|الارباح|الخساره|الخسائر|الصافي|صافي)/.test(t);
+ const amount=value=>String(Number(Number(value||0).toFixed(2)));
+ const parts=[];
+ if(asksExpenses&&!asksSales&&!asksProfit){
+  return Number(totals.expenses||0)>0?'إجمالي المصروفات '+amount(totals.expenses)+'.':'ما في مصروفات مسجلة.';
+ }
+ if(asksSales&&!asksExpenses&&!asksProfit){
+  return Number(totals.sales||0)>0?'إجمالي المبيعات '+amount(totals.sales)+'.':'ما في مبيعات مسجلة.';
+ }
+ if(Number(totals.sales||0)>0)parts.push('المبيعات '+amount(totals.sales));
+ if(Number(totals.expenses||0)>0)parts.push('المصروفات '+amount(totals.expenses));
+ if(asksProfit&&Number(totals.sales||0)+Number(totals.expenses||0)>0)parts.push((Number(totals.net||0)>=0?'الربح ':'الخسارة ')+amount(Math.abs(Number(totals.net||0))));
+ return parts.length?'إجمالي الحسابات: '+parts.join('، ')+'.':'ما في حركات مالية مسجلة.';
+}
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
@@ -1150,11 +1168,11 @@ function answerVoiceQuestion(transcript){
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
- if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\\d)/.test(t)){
+ if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
   const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
-  const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة؛ راجع سجل المال.':'')+(audit.legacySaleRows?' تم احتساب '+audit.legacySaleRows+' حركة بيع قديمة ضمن المبيعات.':'');
-  speakVoiceAnswer('إجمالي المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصروفات '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+totals.net.toFixed(2)+'.'+warning);return;
+  const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة.':'')+(audit.legacySaleRows?' تم احتساب حركات بيع قديمة ضمن المبيعات.':'');
+  speakVoiceAnswer(buildVoiceFinanceAnswer(t,totals)+warning);return;
  }
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
  const aiContext={
