@@ -857,15 +857,15 @@ function parseVoiceFinanceCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
  if(!/(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت|صرف)/.test(t)||!/(?:مصروف|مصاريف|شراء|علف|ايراد|مبيعات|بيع|ارنب)/.test(t))return null;
  const normalized=raw.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660)).replace(/[٫]/g,'.');
- const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\\s*(\\d+(?:[.,]\\d{1,2})?)|(?<![A-Za-z])((?:\\d+(?:[.,]\\d{1,2})?))\\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\\s)(\\d+(?:[.,]\\d{1,2})?)\\s*$/);
+ const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\s*(\d+(?:[.,]\d{1,2})?)|(?<![A-Za-z])((?:\d+(?:[.,]\d{1,2})?))\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*$/);
  if(!amountMatch)return {error:'لم ألتقط المبلغ بوضوح. أعد الجملة واذكر المبلغ بالأرقام.'};
  const amountText=amountMatch[1]||amountMatch[2],amount=Number(amountText.replace(',','.'));
  if(!Number.isFinite(amount)||amount<=0)return {error:'المبلغ غير صحيح. أعد المحاولة بمبلغ أكبر من صفر.'};
  const kind=/(?:ايراد|مبيعات|بيع|بعت)/.test(t)?'sale':/(?:شراء|اشتريت|شريت)/.test(t)&&/(?:ارنب)/.test(t)?'purchase':'expense';
  let item=normalizeVoiceText(normalized.replace(amountMatch[0],' '))
-  .replace(/^(?:يا\\s*)?(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت)(?:\\s+لي)?\\s*/,'')
+  .replace(/^(?:يا\s*)?(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت)(?:\s+لي)?\s*/,'')
   .replace(/(?:مصروف|مصاريف|ايراد|مبيعات|بيع|شراء|بمبلغ|مبلغ|بقيمة|شيكل|شواكل|دولار|دولارات|ارنب|ذكر|انثي)/g,' ')
-  .replace(/\\s+/g,' ').trim();
+  .replace(/\s+/g,' ').trim();
  if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
