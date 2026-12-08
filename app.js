@@ -659,6 +659,9 @@ let voiceOutputActive=false;
 let voiceConversationActive=false;
 let voiceConversationRestartPending=false;
 let voiceResponsePending=false;
+let voicePlaybackGeneration=0;
+let voiceRequestGeneration=0;
+let activeVoiceAnswerController=null;
 let voiceConversationHistory=[];
 let nativeTtsLanguageResolved=false;
 let nativeTtsLanguage='ar-PS';
@@ -725,12 +728,15 @@ async function speakVoiceAnswer(message){
 // Keep a voice conversation open across answers; a second microphone tap ends the session.
 const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
+ const playbackGeneration=++voicePlaybackGeneration;
  try{await speakVoiceAnswerOnce(message)}
  finally{
-  if(typeof voiceResponsePending!=='undefined')voiceResponsePending=false;
-  const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
-  if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
-  resumeVoiceConversation();
+  if(playbackGeneration===voicePlaybackGeneration){
+   voiceResponsePending=false;
+   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
+   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
+   resumeVoiceConversation();
+  }
  }
 };
 function resumeVoiceConversation(){
@@ -960,6 +966,8 @@ async function askMazraatiAI(raw,context){
  const veterinaryMode=context?.consultationMode==='veterinary';
  const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب عن سؤاله كما هو وباللهجة الفلسطينية المحكية وباختصار. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
  const controller=new AbortController();
+ const requestGeneration=++voiceRequestGeneration;
+ activeVoiceAnswerController=controller;
  const timeout=setTimeout(()=>controller.abort(),42000);
  try {
   const response=await fetch(endpoint,{
@@ -980,6 +988,7 @@ async function askMazraatiAI(raw,context){
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
+  if(requestGeneration!==voiceRequestGeneration)return;
   console.error('mazraati-ai',error);
   const errorText=String(error?.message||'');
   const status=Number(/^HTTP\s+(\d+)/.exec(errorText)?.[1]||0);
@@ -997,6 +1006,7 @@ async function askMazraatiAI(raw,context){
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
+  if(requestGeneration===voiceRequestGeneration)activeVoiceAnswerController=null;
  }
 }
 function handleVoiceCageCommand(transcript){
@@ -1225,7 +1235,16 @@ async function stopVoiceInputBeforePlayback(){
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){voiceConversationActive=false;voiceConversationRestartPending=false;try{await window.MazraatiTextToSpeech?.stop?.()}catch(error){console.warn('voice-output-manual-stop',error)}try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}label.textContent='تم إيقاف الرد الصوتي';return;}
+ if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){
+  voiceConversationActive=false;voiceConversationRestartPending=false;
+  voicePlaybackGeneration++;voiceRequestGeneration++;voiceResponsePending=false;voiceOutputActive=false;
+  try{activeVoiceAnswerController?.abort()}catch(error){console.warn('voice-request-cancel',error)}activeVoiceAnswerController=null;
+  button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.voiceCancelled='false';button.dataset.active='false';
+  label.textContent=original;
+  try{await Promise.race([Promise.resolve(window.MazraatiTextToSpeech?.stop?.()),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-manual-stop',error)}
+  try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}
+  return;
+ }
  voiceConversationActive=true;
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
