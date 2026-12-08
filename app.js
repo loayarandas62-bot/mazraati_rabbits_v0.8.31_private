@@ -1275,6 +1275,8 @@ async function handleVoiceButton(event){
    }
    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح بعد محاولتين. اضغط الميكروفون وتحدث مرة أخرى.');
+   button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
+   label.textContent='وصل كلامك، بجهّز الجواب…';
    acceptVoiceTranscript(transcript);
    return;
   }
