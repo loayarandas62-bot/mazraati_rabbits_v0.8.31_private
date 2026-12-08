@@ -421,7 +421,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(api, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -493,7 +493,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 1.12, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-EG', rate: 1.12, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -509,7 +509,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].lang, 'ar-PS');
+  assert.equal(calls[0].lang, 'ar-EG');
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
@@ -1254,10 +1254,10 @@ test('voice speech rate is increased for both Android and browser speech engines
   assert.match(app, /utterance\.rate=1\.12/);
 });
 
-test('Gemini voice instructions prefer natural, concise Gazan Palestinian speech without forced slang', () => {
+test('Gemini voice instructions prefer Syrian Arabic and Egyptian fallback', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /غزّية فلسطينية محكية وطبيعية/);
-  assert.match(worker, /من غير مبالغة أو تصنّع أو حشو كلمات محلية/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 
