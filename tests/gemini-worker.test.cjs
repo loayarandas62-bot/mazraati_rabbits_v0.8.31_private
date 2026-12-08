@@ -57,7 +57,7 @@ test('veterinary conversation mode also answers general topics without restricti
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 200);
   const prompt = upstreamBody.systemInstruction.parts[0].text;
-  assert.match(prompt, /الإجابة عن أي موضوع عام/);
+  assert.match(prompt, /تجيب عن أي موضوع عام/);
   assert.match(prompt, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
   assert.match(prompt, /لا تصف دواءً أو جرعة/);
   assert.match(upstreamBody.contents[0].parts[0].text, /كيف أتعلم اللغة الإنجليزية/);
@@ -120,8 +120,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.equal(upstreamBody.generationConfig.maxOutputTokens, 320);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب المفردات المصرية والخليجية/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /استخدم اللهجة المصرية الطبيعية بديلاً/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب المفردات المصرية والخليجية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
