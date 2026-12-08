@@ -1259,7 +1259,7 @@ test('assistant lists every active male rabbit with its recorded cage for distri
     {id:'F001',sex:'أنثى',cage:'C004'},
     {id:'M003',sex:'ذكر',cage:''}
   ]), 'توزيع الذكور على الأقفاص: M001: C001، M002: C003، M003: القفص غير محدد.');
-  assert.match(app, /الذكور.{0,55}الاقفاص/);
+  assert.match(app, /buildVoiceMaleCageAnswer\(active\)/);
 });
 
 test('AI instructions do not blanket-refuse execution and never claim an unconfirmed write', () => {
