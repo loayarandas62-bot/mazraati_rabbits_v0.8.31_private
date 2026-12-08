@@ -723,7 +723,7 @@ test('a second microphone tap requests native stop while the first recognition c
 
 test('manual native microphone cancellation clears the pending listening state and ignores cancelled results', () => {
   assert.match(app, /if\(isNative\)button\.dataset\.voiceCancelled='true'/);
-  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)return/);
+  assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)\{if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;return;\}/);
   assert.match(app, /button\.dataset\.voiceListening='false';\s*button\.dataset\.voiceStarting='false';/);
   assert.match(app, /button\.dataset\.voiceCancelled='false'/);
 });
