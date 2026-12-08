@@ -50,7 +50,7 @@ function financeAudit(sales=[],expenses=[],from='',to=''){
  const legacySales=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind==='sale');
  const normalExpenses=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind!=='sale');
  const legacyAudit=inspect(legacySales,'مبيعات قديمة');
- return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:legacyAudit.included,duplicateCount:ledger.duplicates.length};
+ return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:ledger.salesRows.filter(x=>x._legacySale).length,duplicateCount:ledger.duplicates.length};
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
