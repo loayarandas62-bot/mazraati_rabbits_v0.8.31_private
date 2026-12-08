@@ -7,7 +7,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
-    allNetTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:''},
+    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:''},
     financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
@@ -330,4 +330,36 @@ test('voice finance month routing does not steal non-financial monthly questions
 test('hidden finance audit compatibility node exists for legacy render handlers',()=>{
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
  assert.match(html,/id="financeAudit"[^>]*hidden/);
+});
+
+test('legacy sale with the same ID in both collections is counted once and displayed once',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'sale-1',item:'بيع أرنب',amount:108,date:'2026-11-12'});
+ h.db.expenses.push({id:'sale-1',item:'بيع أرنب قديم',kind:'sale',amount:108,date:'2026-11-12'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allNetTotal.textContent,'108.00');
+ assert.equal(h.values.incomeTotal.textContent,'108.00');
+ assert.equal((h.values.financeList.innerHTML.match(/sale-1/g)||[]).length,2); // edit and delete controls for one row
+ assert.match(h.values.financeAudit.textContent,/منع احتساب 1 حركة مكررة/);
+});
+test('cumulative totals remain fixed while an empty selected period shows zero',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'s1',amount:702,date:'2026-10-10'});
+ h.db.expenses.push({id:'e1',amount:300,date:'2026-10-12'});
+ h.values.financeFrom.value='2026-08-01';h.values.financeTo.value='2026-08-31';
+ h.sandbox.renderFinance();
+ assert.equal(h.values.allSalesTotal.textContent,'702.00');
+ assert.equal(h.values.allExpensesTotal.textContent,'300.00');
+ assert.equal(h.values.allNetTotal.textContent,'402.00');
+ assert.equal(h.values.incomeTotal.textContent,'0.00');
+ assert.equal(h.values.expenseTotal.textContent,'0.00');
+ assert.equal(h.values.netTotal.textContent,'0.00');
+});
+test('finance interface clearly separates cumulative and selected-period totals',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/الحساب التراكمي — من بداية السجل حتى اليوم/);
+ assert.match(html,/id="allSalesTotal"/);
+ assert.match(html,/id="allExpensesTotal"/);
+ assert.match(html,/الصافي التراكمي \(ربح \/ خسارة\)/);
+ assert.match(html,/صافي الفترة \(ربح \/ خسارة\)/);
 });
