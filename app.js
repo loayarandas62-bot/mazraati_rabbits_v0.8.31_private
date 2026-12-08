@@ -699,7 +699,7 @@ async function speakVoiceAnswer(message){
    const language=nativeTtsLanguage;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    voiceOutputActive=true;
-   try{await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.92,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');}
+   try{await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:1.12,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');}
    finally{voiceOutputActive=false;}
    return;
   }catch(error){
@@ -715,7 +715,7 @@ async function speakVoiceAnswer(message){
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
   const arabicVoice=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean)||voices.find(v=>/^ar(?:-|$)/i.test(v.lang));
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=0.92;
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
   if(arabicVoice)utterance.voice=arabicVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
@@ -733,12 +733,15 @@ async function speakVoiceAnswer(message){
 const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
  const playbackGeneration=++voicePlaybackGeneration;
+ const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
+ if(button){button.dataset.voiceOutput='true';button.setAttribute?.('aria-label','إيقاف الرد الصوتي');}
+ if(label)label.textContent='إيقاف الرد الصوتي';
  try{await speakVoiceAnswerOnce(message)}
  finally{
   if(playbackGeneration===voicePlaybackGeneration){
    voiceResponsePending=false;
-   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
-   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
+   if(button){button.dataset.voiceOutput='false';button.setAttribute?.('aria-label','بدء التحدث');}
+   if(label&&button?.dataset.voiceListening!=='true'&&button?.dataset.voiceStarting!=='true')label.textContent='احكي معي';
    resumeVoiceConversation();
   }
  }
@@ -1236,17 +1239,32 @@ async function stopVoiceInputBeforePlayback(){
  button.dataset.voiceStarting='false';
  const label=button.querySelector('span');if(label)label.textContent='احكي معي';
 }
+async function stopVoicePlaybackAndReset(){
+ const button=typeof $==='function'?$('voiceBtn'):null;
+ voiceConversationActive=false;voiceConversationRestartPending=false;
+ voicePlaybackGeneration++;voiceRequestGeneration++;voiceResponsePending=false;
+ try{activeVoiceAnswerController?.abort()}catch(error){console.warn('voice-request-cancel',error)}
+ activeVoiceAnswerController=null;
+ const nativeTts=window.MazraatiTextToSpeech;
+ try{await Promise.race([Promise.resolve(nativeTts?.stop?.()),new Promise(resolve=>setTimeout(resolve,1200))])}catch(error){console.warn('voice-output-manual-stop',error)}
+ try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}
+ voiceOutputActive=false;
+ const native=window.MazraatiSpeechRecognition;
+ if(button?.dataset.voiceListening==='true'){
+  button.dataset.voiceCancelled='true';
+  try{if(native&&window.Capacitor?.isNativePlatform?.())await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,900))]);else if(activeVoiceRecognition){activeVoiceRecognition.__mazraatiSuppressTranscript=true;activeVoiceRecognition.stop();}}catch(error){console.warn('voice-input-reset-after-stop',error)}
+ }
+ if(button){
+  button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.voiceCancelled='false';button.dataset.voiceOutput='false';button.dataset.active='false';
+  button.setAttribute?.('aria-label','بدء التحدث');
+  const label=button.querySelector('span');if(label)label.textContent='احكي معي';
+ }
+}
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){
-  voiceConversationActive=false;voiceConversationRestartPending=false;
-  voicePlaybackGeneration++;voiceRequestGeneration++;voiceResponsePending=false;voiceOutputActive=false;
-  try{activeVoiceAnswerController?.abort()}catch(error){console.warn('voice-request-cancel',error)}activeVoiceAnswerController=null;
-  button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.voiceCancelled='false';button.dataset.active='false';
-  label.textContent=original;
-  try{await Promise.race([Promise.resolve(window.MazraatiTextToSpeech?.stop?.()),new Promise(resolve=>setTimeout(resolve,1500))])}catch(error){console.warn('voice-output-manual-stop',error)}
-  try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}
+ if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)||button.dataset.voiceOutput==='true'){
+  await stopVoicePlaybackAndReset();
   return;
  }
  voiceConversationActive=true;
@@ -1267,6 +1285,8 @@ async function handleVoiceButton(event){
   if(isNative){
    button.dataset.voiceListening='false';
    button.dataset.voiceStarting='false';
+   button.dataset.voiceCancelled='false';
+   button.dataset.active='false';
    label.textContent=original;
   }
   return;
