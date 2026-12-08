@@ -755,7 +755,7 @@ test('voice assistant lists each active female with her linked active offspring 
   const end=app.indexOf('let activeVoiceRecognition=null;',start);
   vm.runInContext(app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كل أنثى كم عدد خلف لديها؟');
-  assert.match(answers.at(-1),/F1: 2 خلف نشط مرتبط بها، وإجمالي ولاداتها المسجلة 3/);
+  assert.match(answers.at(-1),/F1: 2 خلف مرتبط فيها حالياً، وإجمالي الولادات المسجلة 3/);
   assert.match(answers.at(-1),/F2: 1 خلف نشط مرتبط بها/);
 });
 
