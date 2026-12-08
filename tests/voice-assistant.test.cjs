@@ -1062,7 +1062,7 @@ test('voice conversation resumes listening after each answer and stops on a seco
   assert.match(app,/if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
   assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)void handleVoiceButton\(\)/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
-  assert.match(app,/catch\(error\)\{voiceConversationActive=false;voiceConversationRestartPending=false/);
+  assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
 
 
