@@ -664,7 +664,7 @@ let voiceRequestGeneration=0;
 let activeVoiceAnswerController=null;
 let voiceConversationHistory=[];
 let nativeTtsLanguageResolved=false;
-let nativeTtsLanguage='ar-PS';
+let nativeTtsLanguage='ar-EG';
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
@@ -683,15 +683,14 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Palestinian Arabic when the Android TTS engine actually offers it.
-   // Do not deliberately select Saudi Arabic ahead of Levantine/generic Arabic.
+   // Prefer Syrian Arabic; use Egyptian Arabic when Syrian is unavailable.
    if(!nativeTtsLanguageResolved){
     nativeTtsLanguageResolved=true;
     if(typeof nativeTts.getSupportedLanguages==='function'){
      try{
       const result=await withTimeout(nativeTts.getSupportedLanguages(),3000,'TTS_LANGUAGE_LIST_TIMEOUT');
       const languages=Array.isArray(result?.languages)?result.languages:[];
-      nativeTtsLanguage=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-PS';
+      nativeTtsLanguage=['ar-SY','ar-EG'].find(code=>languages.includes(code))||languages.find(code=>/^ar(?:-|$)/i.test(code))||'ar-PS';
      }catch(error){console.warn('native-voice-language-list-unavailable',error)}
     }
    }
@@ -715,7 +714,7 @@ async function speakVoiceAnswer(message){
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
   const arabicVoice=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean)||voices.find(v=>/^ar(?:-|$)/i.test(v.lang));
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-EG';utterance.rate=1.12;
   if(arabicVoice)utterance.voice=arabicVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
@@ -925,6 +924,7 @@ function resolveVoiceFinanceMonth(transcript){
  return {year,month};
 }
 // Month-scoped voice finance answers use the same validated date-filtered totals as the finance screen.
+function formatVoiceFinanceAmount(value){const amount=Number(value||0);return Number.isFinite(amount)?amount.toFixed(2).replace(/\.?0+$/,''):'0';}
 function answerVoiceFinanceLifetime(transcript){
  const t=normalizeVoiceText(transcript);
  const financeIntent=/(?:مبيعات|المبيعات|بعنا|بيعنا|بيع|المبيع|مصروفات|المصروفات|مصاريف|صرفنا|الصرف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|ايراد|ايرادات|اجمالي|الاجمالي|المجموع|الحسابات المالية|حسابات المال|حساب المال)/.test(t);
@@ -937,9 +937,10 @@ function answerVoiceFinanceLifetime(transcript){
  const excludedExpenses=audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future;
  const warning=expenseOnly&&excludedExpenses?' تنبيه: استبعدت '+excludedExpenses+' مصروفات غير صالحة.':salesOnly&&excludedSales?' تنبيه: استبعدت '+excludedSales+' مبيعات غير صالحة.':!expenseOnly&&!salesOnly&&(excludedSales+excludedExpenses)?' تنبيه: استبعدت '+(excludedSales+excludedExpenses)+' حركات غير صالحة.':'';
  const duplicateWarning=audit.duplicateCount?' تم تجاهل '+audit.duplicateCount+' حركة مكررة بالمعرّف نفسه.':'';
- if(expenseOnly)speakVoiceAnswer('إجمالي المصاريف من بداية السجل حتى اليوم: '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
- else if(salesOnly)speakVoiceAnswer('إجمالي المبيعات من بداية السجل حتى اليوم: '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
- else speakVoiceAnswer('الحساب من بداية السجل حتى اليوم: المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning+duplicateWarning);
+ if(expenseOnly)speakVoiceAnswer(totals.expenseCount===0&&Number(totals.expenses||0)===0?'ما في مصاريف مسجلة من بداية السجل حتى اليوم.':'إجمالي المصاريف من بداية السجل حتى اليوم: '+formatVoiceFinanceAmount(totals.expenses)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
+ else if(salesOnly)speakVoiceAnswer(totals.salesCount===0&&Number(totals.sales||0)===0?'ما في مبيعات مسجلة من بداية السجل حتى اليوم.':'إجمالي المبيعات من بداية السجل حتى اليوم: '+formatVoiceFinanceAmount(totals.sales)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
+ else if(totals.salesCount===0&&totals.expenseCount===0)speakVoiceAnswer('ما في حركات مالية مسجلة من بداية السجل حتى اليوم.');
+ else {const parts=[];if(totals.salesCount>0)parts.push('المبيعات '+formatVoiceFinanceAmount(totals.sales)+' من '+totals.salesCount+' عملية');if(totals.expenseCount>0)parts.push('المصاريف '+formatVoiceFinanceAmount(totals.expenses)+' من '+totals.expenseCount+' حركة');parts.push((totals.net>=0?'الصافي ربح ':'الصافي خسارة ')+formatVoiceFinanceAmount(Math.abs(totals.net)));speakVoiceAnswer('الحساب من بداية السجل حتى اليوم: '+parts.join('، ')+'.'+warning+duplicateWarning);}
  renderFinance();document.querySelector('[data-tab="finance"]')?.click();
  return true;
 }
@@ -963,15 +964,16 @@ function answerVoiceFinancePeriod(transcript){
  const warning=(expenseOnly&&excludedExpenses?' تنبيه: استبعدت '+excludedExpenses+' مصروفات غير صالحة.':salesOnly&&excludedSales?' تنبيه: استبعدت '+excludedSales+' مبيعات غير صالحة.':!expenseOnly&&!salesOnly&&(excludedSales+excludedExpenses)?' تنبيه: استبعدت '+(excludedSales+excludedExpenses)+' حركات غير صالحة.':'');
  const duplicateWarning=audit.duplicateCount?' تم تجاهل '+audit.duplicateCount+' حركة مكررة بالمعرّف نفسه.':'';
  const monthLabel=monthNames[month-1]+' '+year;
- if(expenseOnly)speakVoiceAnswer('مصاريف '+monthLabel+': '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
- else if(salesOnly)speakVoiceAnswer('مبيعات '+monthLabel+': '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
- else speakVoiceAnswer('حساب '+monthLabel+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning+duplicateWarning);
+ if(expenseOnly)speakVoiceAnswer(totals.expenseCount===0&&Number(totals.expenses||0)===0?'ما في مصاريف مسجلة في '+monthLabel+'.':'مصاريف '+monthLabel+': '+formatVoiceFinanceAmount(totals.expenses)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
+ else if(salesOnly)speakVoiceAnswer(totals.salesCount===0&&Number(totals.sales||0)===0?'ما في مبيعات مسجلة في '+monthLabel+'.':'مبيعات '+monthLabel+': '+formatVoiceFinanceAmount(totals.sales)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
+ else if(totals.salesCount===0&&totals.expenseCount===0)speakVoiceAnswer('ما في حركات مالية مسجلة في '+monthLabel+'.');
+ else {const parts=[];if(totals.salesCount>0)parts.push('المبيعات '+formatVoiceFinanceAmount(totals.sales)+' من '+totals.salesCount+' عملية');if(totals.expenseCount>0)parts.push('المصاريف '+formatVoiceFinanceAmount(totals.expenses)+' من '+totals.expenseCount+' حركة');parts.push((totals.net>=0?'الصافي ربح ':'الصافي خسارة ')+formatVoiceFinanceAmount(Math.abs(totals.net)));speakVoiceAnswer('حساب '+monthLabel+': '+parts.join('، ')+'.'+warning+duplicateWarning);}
  return true;
 }
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب عن سؤاله كما هو وباللهجة الفلسطينية المحكية وباختصار. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
+ const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب باختصار بلهجة سورية شامية طبيعية، وإذا تعذّر إخراج السورية بوضوح فاستخدم اللهجة المصرية. لا تستخدم اللهجة الفلسطينية. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
  const controller=new AbortController();
  const requestGeneration=++voiceRequestGeneration;
  activeVoiceAnswerController=controller;
