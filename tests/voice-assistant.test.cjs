@@ -132,7 +132,7 @@ test('general last serial question returns one overall numeric serial, not separ
 test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and exclude Palestinian dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
   assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
