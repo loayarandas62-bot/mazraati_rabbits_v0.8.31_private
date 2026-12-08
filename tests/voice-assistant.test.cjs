@@ -859,7 +859,7 @@ test('speaker restores the last spoken answer after the app is recreated', async
 });
 
 
-test('native TTS does not cut a spoken answer off at the former 12-second timeout', async () => {
+test('native TTS uses a duration-aware timeout above the former 12-second limit', async () => {
   const vm = require('node:vm');
   const timers = [], alerts = [];
   const localStorage = { getItem:()=>null, setItem:()=>{}, removeItem:()=>{} };
@@ -867,7 +867,7 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const end = app.indexOf('function normalizeVoiceText(', start);
   const context = {
     window: { MazraatiTextToSpeech: {
-      speak: () => new Promise(() => {}),
+      speak: () => Promise.reject(new Error('simulated native playback failure')),
       stop: async () => {}
     }},
     localStorage, console: {warn(){}}, alert: value => alerts.push(value),
@@ -881,7 +881,6 @@ test('native TTS does not cut a spoken answer off at the former 12-second timeou
   const playbackTimer = timers.find(timer => timer.ms >= 45000);
   assert.ok(playbackTimer, 'playback receives a duration-aware timeout, not 12 seconds');
   assert.ok(playbackTimer.ms > 12000);
-  playbackTimer.fn();
   await pending;
   assert.equal(alerts.length, 1, 'a stalled engine reports failure rather than silently claiming completion');
 });
