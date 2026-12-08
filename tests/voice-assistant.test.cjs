@@ -132,13 +132,17 @@ test('general last serial question returns one overall numeric serial, not separ
 test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and exclude Palestinian dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
   assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(app, /\['ar-SY','ar-EG'\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
-  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
   assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(worker, /كيف فيني ساعدك/);
+  assert.match(worker, /كيف بقدر أساعدك/);
+  assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.doesNotMatch(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
@@ -1291,6 +1295,6 @@ test('assistant lists every active male rabbit with its recorded cage for distri
 test('AI instructions do not blanket-refuse execution and never claim an unconfirmed write', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.doesNotMatch(worker, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
-  assert.match(worker, /لا ترفض طلبات المستخدم تلقائياً/);
+  assert.match(worker, /أنت مساعد داخل تطبيق إدارة المزرعة ولست للاستشارة فقط/);
   assert.match(worker, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
 });
