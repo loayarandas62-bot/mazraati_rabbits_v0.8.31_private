@@ -724,9 +724,15 @@ speakVoiceAnswer=async function(message){
   voiceResponsePending=false;
   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
-  if(voiceConversationActive&&!voiceConversationRestartPending){voiceConversationRestartPending=true;const nextButton=typeof $==='function'?$('voiceBtn'):null;if(voiceConversationActive&&nextButton&&nextButton.dataset.voiceListening!=='true'&&nextButton.dataset.voiceStarting!=='true'){voiceConversationRestartPending=false;void handleVoiceButton();}}
+  resumeVoiceConversation();
  }
 };
+function resumeVoiceConversation(){
+ if(!voiceConversationActive||voiceConversationRestartPending)return;
+ voiceConversationRestartPending=true;
+ const button=typeof $==='function'?$('voiceBtn'):null;
+ if(voiceConversationActive&&button&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true'){voiceConversationRestartPending=false;void handleVoiceButton();}
+}
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
