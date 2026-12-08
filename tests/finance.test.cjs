@@ -326,3 +326,8 @@ test('voice finance month routing does not steal non-financial monthly questions
  assert.equal(fields.financeFrom.value,'2026-10-01');
  assert.match(spoken[0],/مبيعات أكتوبر 2026: 0.00/);
 });
+
+test('hidden finance audit compatibility node exists for legacy render handlers',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.match(html,/id="financeAudit"[^>]*hidden/);
+});
