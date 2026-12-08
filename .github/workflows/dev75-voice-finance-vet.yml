@@ -5,7 +5,7 @@ name: Build and verify Mazraati Rabbits dev82 finance display and cache
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev82-weight-cage-voice-cycle]
+    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev81-weight-cage-voice-cycle]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [fix/loay-dev82-weight-cage-voice-cycle]
+    branches: [release/loay-dev82-phone-check]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
