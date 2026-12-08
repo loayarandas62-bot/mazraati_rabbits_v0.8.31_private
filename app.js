@@ -899,6 +899,24 @@ function resolveVoiceFinanceMonth(transcript){
  return {year,month};
 }
 // Month-scoped voice finance answers use the same validated date-filtered totals as the finance screen.
+function answerVoiceFinanceLifetime(transcript){
+ const t=normalizeVoiceText(transcript);
+ const financeIntent=/(?:مبيعات|المبيعات|بعنا|بيعنا|بيع|المبيع|مصروفات|المصروفات|مصاريف|صرفنا|الصرف|الارباح|ارباح|الربح|الخسائر|الخساره|الخسارة|صافي|دخل|ايراد|ايرادات|اجمالي|الاجمالي|المجموع|الحسابات المالية|حسابات المال|حساب المال)/.test(t);
+ const lifetimeIntent=/(?:من\s*(?:البدايه|اول|بدايه)|من\s*بدايه\s*(?:السجل|النشاط|المزرعه)|من\s*اول\s*يوم|حتى\s*اليوم|لحد\s*اليوم|لغاية\s*اليوم|لحد\s*هسا|لليوم|من\s*اول\s*ما\s*بلشنا)/.test(t);
+ if(!financeIntent||!lifetimeIntent)return false;
+ const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
+ const expenseOnly=/(?:مصاريف|المصاريف|مصروفات|المصروفات|صرفنا|الصرف)/.test(t)&&!/(?:مبيعات|المبيعات|بعنا|بيعنا|الربح|الارباح|صافي|دخل|ايراد|ايرادات)/.test(t);
+ const salesOnly=/(?:مبيعات|المبيعات|بعنا|بيعنا)/.test(t)&&!/(?:مصاريف|المصاريف|مصروفات|المصروفات|الربح|الارباح|صافي)/.test(t);
+ const excludedSales=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
+ const excludedExpenses=audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future;
+ const warning=expenseOnly&&excludedExpenses?' تنبيه: استبعدت '+excludedExpenses+' مصروفات غير صالحة.':salesOnly&&excludedSales?' تنبيه: استبعدت '+excludedSales+' مبيعات غير صالحة.':!expenseOnly&&!salesOnly&&(excludedSales+excludedExpenses)?' تنبيه: استبعدت '+(excludedSales+excludedExpenses)+' حركات غير صالحة.':'';
+ const duplicateWarning=audit.duplicateCount?' تم تجاهل '+audit.duplicateCount+' حركة مكررة بالمعرّف نفسه.':'';
+ if(expenseOnly)speakVoiceAnswer('إجمالي المصاريف من بداية السجل حتى اليوم: '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning+duplicateWarning);
+ else if(salesOnly)speakVoiceAnswer('إجمالي المبيعات من بداية السجل حتى اليوم: '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning+duplicateWarning);
+ else speakVoiceAnswer('الحساب من بداية السجل حتى اليوم: المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning+duplicateWarning);
+ document.querySelector('[data-tab="finance"]')?.click();
+ return true;
+}
 function answerVoiceFinancePeriod(transcript){
  const t=normalizeVoiceText(transcript);
  const period=resolveVoiceFinanceMonth(transcript);
@@ -1094,6 +1112,7 @@ function answerVoiceQuestion(transcript){
  if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceCageCommand(raw))return;
  if(handleVoiceRabbitCommand(raw))return;
+ if(answerVoiceFinanceLifetime(raw))return;
  if(answerVoiceFinancePeriod(t))return;
  if(handleVoiceFinance(raw))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
