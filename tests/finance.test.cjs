@@ -389,7 +389,7 @@ test('voice finance answers cumulative sales, expenses and net from the beginnin
 });
 test('voice finance cumulative sales-only question does not mix expenses into sales',()=>{
  const spoken=[],db={sales:[{id:'s1',amount:400,date:'2026-10-10'}],expenses:[{id:'e1',amount:100,date:'2026-10-15'}]};
- const sandbox={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),speakVoiceAnswer:value=>spoken.push(value),document:{querySelector:()=>({click(){}})},Date,Number};
+ const sandbox={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-08',normalizeDateInput:value=>String(value??''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),speakVoiceAnswer:value=>spoken.push(value),renderFinance:()=>{},document:{querySelector:()=>({click(){}})},Date,Number};
  const extract=name=>{const start=app.indexOf('function '+name+'('),end=app.indexOf('\n}',start)+2;return app.slice(start,end)};
  vm.runInNewContext(extract('financeLedger')+';'+extract('financeTotals')+';'+extract('financeAudit')+';'+extract('answerVoiceFinanceLifetime')+';this.answer=answerVoiceFinanceLifetime;',sandbox);
  assert.equal(sandbox.answer('كم إجمالي المبيعات من بداية السجل حتى اليوم؟'),true);
