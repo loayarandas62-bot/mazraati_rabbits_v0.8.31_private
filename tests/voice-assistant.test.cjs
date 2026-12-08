@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v130-dev84`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -1223,4 +1223,27 @@ test('voice controls update the visible text label without replacing the microph
   assert.match(app, /querySelector\('\.assistant-label'\)/);
   assert.doesNotMatch(app, /querySelector\('span'\)/);
   assert.match(html, /class="assistant-icon"[^>]*>🎙<\/span><span class="assistant-label">احكي معي<\/span>/);
+});
+
+test('assistant lists every active male rabbit with its recorded cage for distribution questions', () => {
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
+  const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const vm = require('node:vm');
+  const sandbox = {};
+  vm.runInNewContext(app.slice(start, end) + '\\nthis.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
+  assert.equal(sandbox.buildVoiceMaleCageAnswer([
+    {id:'M001',sex:'ذكر',cage:'C001'},
+    {id:'M002',sex:'ذكر',cage:'C003'},
+    {id:'F001',sex:'أنثى',cage:'C004'},
+    {id:'M003',sex:'ذكر',cage:''}
+  ]), 'توزيع الذكور على الأقفاص: M001: C001، M002: C003، M003: القفص غير محدد.');
+  assert.match(app, /الذكور.{0,55}الاقفاص/);
+});
+
+test('AI instructions do not blanket-refuse execution and never claim an unconfirmed write', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  assert.doesNotMatch(worker, /لا تنفذ ولا تدّع تنفيذ أي تعديل/);
+  assert.match(worker, /لا ترفض طلبات المستخدم تلقائياً/);
+  assert.match(worker, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
 });
