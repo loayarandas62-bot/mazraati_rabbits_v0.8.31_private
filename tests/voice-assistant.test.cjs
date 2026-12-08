@@ -122,7 +122,7 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
   const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   const intent = answer.indexOf('latestUsedSerial()');
-  const rabbitContext = answer.indexOf('resolveVoiceRabbitContext(raw,t)');
+  const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext');
   assert.ok(intent >= 0 && intent < rabbitContext, 'serial intent is handled before broader rabbit context');
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
