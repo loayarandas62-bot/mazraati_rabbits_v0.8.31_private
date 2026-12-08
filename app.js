@@ -671,10 +671,16 @@ async function speakVoiceAnswer(message){
   const arabicVoice=['ar-PS','ar-JO','ar','ar-EG','ar-SA'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean)||voices.find(v=>/^ar(?:-|$)/i.test(v.lang));
   const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=0.92;
   if(arabicVoice)utterance.voice=arabicVoice;
-  utterance.onstart=()=>{voiceOutputActive=true};
-  utterance.onend=()=>{voiceOutputActive=false};
-  utterance.onerror=()=>{voiceOutputActive=false;alert('تعذر إخراج الصوت. تحقق من تثبيت صوت اللغة العربية في إعدادات الهاتف.')};
-  speechSynthesis.speak(utterance);
+  // Wait for actual playback completion before the listening loop restarts.
+  await new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);voiceOutputActive=false;if(error)reject(error);else resolve()};
+   const timer=setTimeout(()=>finish(new Error('TTS_PLAYBACK_TIMEOUT')),Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000)));
+   utterance.onstart=()=>{voiceOutputActive=true};
+   utterance.onend=()=>finish();
+   utterance.onerror=event=>finish(new Error(event?.error||'TTS_PLAYBACK_ERROR'));
+   try{speechSynthesis.speak(utterance)}catch(error){finish(error)}
+  });
  }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
 }
 // Keep a voice conversation open across answers; a second microphone tap ends the session.
