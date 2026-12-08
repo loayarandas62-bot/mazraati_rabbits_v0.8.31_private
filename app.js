@@ -18,29 +18,19 @@ const validDate=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(da
 const validFinanceDate=value=>{const date=normalizeDateInput(value);return validDate(date)&&date<=today()};
 function financeLedger(sales=[],expenses=[],from='',to=''){
  const currentDay=today(),seen=new Set(),rows={sales:[],expenses:[]},duplicates=[];
- const add=(records,type,legacy=false)=>{
+ const add=(records,type)=>{
   for(const record of Array.isArray(records)?records:[]){
    if(!record||typeof record!=='object')continue;
    const id=String(record.id||'').trim();
    if(id&&seen.has(id)){duplicates.push({id,type,record});continue;}
    if(id)seen.add(id);
-   const date=normalizeDateInput(record.date),amount=Number(record.amount);
-   rows[type].push({...record,_financeDate:date,_legacySale:legacy});
+   const date=normalizeDateInput(record.date);
+   const legacy=type==='expenses'&&record.kind==='sale';
+   rows[legacy?'sales':type].push({...record,_financeDate:date,_legacySale:legacy});
   }
  };
- add(sales,'sales',false);
- add(expenses,'expenses',false);
- // Legacy sale records are stored in expenses with kind=sale; move them into
- // the sales side of the ledger, unless the same movement ID already exists.
- const normalExpenses=rows.expenses.filter(x=>x.kind!=='sale');
- const legacySales=rows.expenses.filter(x=>x.kind==='sale').map(x=>({...x,_legacySale:true}));
- rows.expenses=normalExpenses;
- for(const record of legacySales){
-  const id=String(record.id||'').trim();
-  if(id&&seen.has(id)){duplicates.push({id,type:'legacy-sale',record});continue;}
-  if(id)seen.add(id);
-  rows.sales.push(record);
- }
+ add(sales,'sales');
+ add(expenses,'expenses');
  const valid=record=>{
   const date=record._financeDate,amount=Number(record.amount);
   return validDate(date)&&date<=currentDay&&Number.isFinite(amount)&&amount>0&&(!from||date>=from)&&(!to||date<=to);
