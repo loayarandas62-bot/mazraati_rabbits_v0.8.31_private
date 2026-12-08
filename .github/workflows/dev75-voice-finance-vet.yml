@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev80 finance display and cache
-# Dev80 verification: voice, finance, veterinary guidance, branding, and signed APK.
+# Dev80 verification rerun after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
