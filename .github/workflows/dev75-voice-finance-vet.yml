@@ -17,7 +17,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [fix/loay-dev79-seven-priority-repairs]
+    branches: [fix/loay-dev79-finance-display-cache]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
