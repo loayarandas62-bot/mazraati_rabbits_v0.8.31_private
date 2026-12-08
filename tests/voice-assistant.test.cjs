@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v122-dev76`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v123-dev77`/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -100,7 +100,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.76'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.77'));
 });
 
 
@@ -970,7 +970,10 @@ test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
 });
 
-test('speaker cancellation suppresses the browser recognizer final transcript', () => {\n  assert.match(app, /activeVoiceRecognition\\.__mazraatiSuppressTranscript=true;activeVoiceRecognition\\.stop\\(\\)/);\n  assert.match(app, /if\\(rec\\.__mazraatiSuppressTranscript\\)\\{transcripts\\.length=0;\\}else if\\(transcripts\\.length\\)acceptVoiceTranscript/);\n});\n\ntest('microphone timeout notice matches the actual 18-second recognition limit', () => {
+test('speaker cancellation suppresses the browser recognizer final transcript', () => {
+  assert.match(app, /activeVoiceRecognition\.__mazraatiSuppressTranscript=true;activeVoiceRecognition\.stop\(\)/);
+  assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
+});\n\ntest('microphone timeout notice matches the actual 18-second recognition limit', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?18000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 18 ثانية/);
 });
