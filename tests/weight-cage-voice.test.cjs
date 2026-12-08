@@ -38,7 +38,7 @@ test('microphone cannot start a new recognition session while the answer is pend
 
 test('voice conversation resumes listening after the answer and a second tap can stop it', () => {
   assert.match(app, /function resumeVoiceConversation\(\)/);
-  assert.match(app, /if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
+  assert.match(app, /if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
   assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
   assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
