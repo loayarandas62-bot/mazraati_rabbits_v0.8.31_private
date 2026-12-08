@@ -1200,6 +1200,7 @@ async function handleVoiceButton(event){
  if(button.dataset.voiceListening==='true'){
   voiceConversationActive=false;
   voiceConversationRestartPending=false;
+  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
   label.textContent='بوقف التسجيل وبجهّز جوابك…';
   if(isNative)button.dataset.voiceCancelled='true';
   try{
@@ -1239,7 +1240,7 @@ async function handleVoiceButton(event){
       native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),45000)})
      ]);
-     if(button.dataset.voiceCancelled==='true')return;
+     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      const matches=Array.isArray(result?.matches)?result.matches:[];
      transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
      if(transcript)break;
@@ -1250,12 +1251,12 @@ async function handleVoiceButton(event){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
       throw error;
      }
-     if(!retryable||attempt===Math.min(3,candidates.length)-1)throw error;
+     if(!retryable||attempt===Math.min(2,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
     if(!transcript&&attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
    }
-   if(button.dataset.voiceCancelled==='true')return;
+   if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح بعد محاولتين. اضغط الميكروفون وتحدث مرة أخرى.');
    acceptVoiceTranscript(transcript);
    return;
