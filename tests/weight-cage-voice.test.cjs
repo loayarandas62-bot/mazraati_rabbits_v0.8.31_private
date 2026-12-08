@@ -11,7 +11,7 @@ const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8')
 
 test('weighing form keeps rabbit selector compact beside the cage field', () => {
   assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\s\S]*id="farmWeightRabbit"[\s\S]*id="farmWeightCage"/);
-  assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,1\.35fr\) minmax\(118px,\.85fr\)/);
+  assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
   assert.match(html, /id="farmWeightCage"[^>]*required/);
 });
 
@@ -39,7 +39,7 @@ test('microphone cannot start a new recognition session while the answer is pend
 test('voice conversation resumes listening after the answer and a second tap can stop it', () => {
   assert.match(app, /function resumeVoiceConversation\(\)/);
   assert.match(app, /if\(!voiceConversationActive\|\|voiceConversationRestartPending\)return/);
-  assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\)\}/);
+  assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
   assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
 
