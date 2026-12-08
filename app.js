@@ -854,9 +854,9 @@ function handleVoiceBirthCommand(transcript){
  return true;
 }
 function parseVoiceFinanceCommand(transcript){
- const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
+ const raw=String(transcript||'').trim(),t=raw.normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').toLocaleLowerCase('ar');
  if(!/(?:سجل|اضف|ضيف|ادخل|دخل|دون|اشتريت|شريت|بعت|صرف)/.test(t)||!/(?:مصروف|مصاريف|شراء|علف|ايراد|مبيعات|بيع|ارنب)/.test(t))return null;
- const normalized=raw.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660)).replace(/[٫]/g,'.');
+ const normalized=raw.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫]/g,'.');
  const amountMatch=normalized.match(/(?:بمبلغ|مبلغ|بقيمة)\s*(\d+(?:[.,]\d{1,2})?)|(?<![A-Za-z])((?:\d+(?:[.,]\d{1,2})?))\s*(?:شيكل|شواكل|دولار|دولارات)/) || normalized.match(/(?:^|\s)(\d+(?:[.,]\d{1,2})?)\s*$/);
  if(!amountMatch)return {error:'لم ألتقط المبلغ بوضوح. أعد الجملة واذكر المبلغ بالأرقام.'};
  const amountText=amountMatch[1]||amountMatch[2],amount=Number(amountText.replace(',','.'));
