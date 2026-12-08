@@ -1146,3 +1146,19 @@ test('lactating-mother questions never fall through to total female count', () =
   assert.ok(femaleFallbackAt > guardAt, 'lactation guard runs before female-count fallback');
   assert.match(body, /ما في سجلّ صريح بحالة الرضاعة/);
 });
+
+
+test('voice dialogue keeps recent user and assistant turns for contextual follow-up questions',()=>{
+ assert.match(app,/let voiceConversationHistory=\[\]/);
+ assert.match(app,/voiceConversationHistory\.push\(\{role:'user',text:clean\}\)/);
+ assert.match(app,/voiceConversationHistory\.push\(\{role:'assistant',text:lastVoiceAnswer\}\)/);
+ assert.match(app,/voiceConversationHistory=voiceConversationHistory\.slice\(-12\)/);
+ assert.match(app,/recentConversation:voiceConversationHistory\.slice\(-12\)/);
+});
+
+test('voice assistant is instructed to resolve pronouns, follow-up instructions, and corrections from dialogue history',()=>{
+ const worker=fs.readFileSync(path.join(root,'cloudflare-worker.mjs'),'utf8');
+ assert.match(worker,/استخدم recentConversation في بيانات السياق كسجل للمحادثة الحالية/);
+ assert.match(worker,/افهم الضمائر/);
+ assert.match(worker,/إذا طلب المستخدم تصحيح جوابك فراجع البيانات والحساب من جديد/);
+});
