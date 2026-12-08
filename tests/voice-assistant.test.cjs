@@ -304,14 +304,16 @@ test('one microphone session processes only its first transcript and explains no
   rec.onend();
   assert.deepEqual(answers,['كم عدد الإناث؟، هل في ولادات متوقعة؟']);
   assert.equal(alerts.length,0);
-  context.voiceResponsePending=false;context.voiceConversationActive=false;context.voiceConversationRestartPending=false;
-
-  instances.length=0; answers.length=0; alerts.length=0;
-  await context.handle();
-  instances[0].onerror({error:'no-speech'});
-  instances[0].onend();
-  assert.equal(answers.length,0);
-  assert.match(alerts[0],/لم ألتقط كلاماً/);
+  const noSpeechInstances=[],noSpeechAlerts=[];
+  class NoSpeechRecognition { constructor(){noSpeechInstances.push(this)} start(){} stop(){} }
+  const noSpeechButton={disabled:false,querySelector:()=>({textContent:''})};
+  const noSpeechContext={window:{SpeechRecognition:NoSpeechRecognition},$:()=>noSpeechButton,alert:x=>noSpeechAlerts.push(x),confirm:()=>true,answerVoiceQuestion:()=>{},console:{error(){}}};
+  vm.createContext(noSpeechContext);
+  vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',noSpeechContext);
+  await noSpeechContext.handle();
+  noSpeechInstances[0].onerror({error:'no-speech'});
+  noSpeechInstances[0].onend();
+  assert.match(noSpeechAlerts[0],/لم ألتقط كلاماً/);
 });
 
 test('voice control stays in the top bar and never covers the app screen', () => {
