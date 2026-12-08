@@ -834,9 +834,15 @@ function answerVoiceFinancePeriod(transcript){
  const totals=financeTotals(db.sales,db.expenses,from,to);
  const audit=financeAudit(db.sales,db.expenses,from,to);
  const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
- const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة لوجود تاريخ أو مبلغ غير صالح؛ راجع سجل المال.':'')+(audit.legacySaleRows?' تم احتساب '+audit.legacySaleRows+' حركة بيع قديمة ضمن المبيعات.':'');
- speakVoiceAnswer('حساب '+monthNames[month-1]+' '+year+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، وصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning);
+ const expenseOnly=/(?:مصاريف|المصاريف|مصروفات|المصروفات|صرفنا|الصرف)/.test(t)&&!/(?:مبيعات|المبيعات|بعنا|بيعنا|الربح|الارباح|صافي|دخل|ايراد|ايرادات)/.test(t);
+ const salesOnly=/(?:مبيعات|المبيعات|بعنا|بيعنا)/.test(t)&&!/(?:مصاريف|المصاريف|مصروفات|المصروفات|الربح|الارباح|صافي)/.test(t);
+ const excludedSales=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
+ const excludedExpenses=audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future;
+ const warning=(expenseOnly&&excludedExpenses?' تنبيه: استبعدت '+excludedExpenses+' مصروفات غير صالحة.':salesOnly&&excludedSales?' تنبيه: استبعدت '+excludedSales+' مبيعات غير صالحة.':!expenseOnly&&!salesOnly&&(excludedSales+excludedExpenses)?' تنبيه: استبعدت '+(excludedSales+excludedExpenses)+' حركات غير صالحة.':'');
+ const monthLabel=monthNames[month-1]+' '+year;
+ if(expenseOnly)speakVoiceAnswer('مصاريف '+monthLabel+': '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة.'+warning);
+ else if(salesOnly)speakVoiceAnswer('مبيعات '+monthLabel+': '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية.'+warning);
+ else speakVoiceAnswer('حساب '+monthLabel+': المبيعات '+totals.sales.toFixed(2)+' من '+totals.salesCount+' عملية، والمصاريف '+totals.expenses.toFixed(2)+' من '+totals.expenseCount+' حركة، والصافي '+(totals.net>=0?'ربح':'خسارة')+' '+Math.abs(totals.net).toFixed(2)+'.'+warning);
  return true;
 }
 async function askMazraatiAI(raw,context){
@@ -973,14 +979,17 @@ function resolveVoiceRabbitContext(raw,t){
 
 function answerFemaleOffspringBreakdown(active){
  const females=active.filter(r=>r.sex==='أنثى');
- if(!females.length){speakVoiceAnswer('لا توجد إناث نشطات مسجلة حالياً.');return true;}
+ if(!females.length){speakVoiceAnswer('ما في إناث نشطات مسجلات حالياً.');return true;}
  const offspring=active.filter(isOffspringRecord);
+ const linkedIds=new Set();
  const rows=females.map(female=>{
   const linked=offspring.filter(kit=>kit.parentIds?.mother===female.id||kit.mother===female.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===female.id));
+  linked.forEach(kit=>linkedIds.add(kit.id));
   const born=femaleBirthHistory(female,db.litters).reduce((sum,item)=>sum+Number(item.count||0),0);
-  return `${female.id}: ${linked.length} خلف نشط مرتبط بها${born?`، وإجمالي ولاداتها المسجلة ${born}`:''}`;
+  return female.id+': '+linked.length+' خلف مرتبط فيها حالياً، وإجمالي الولادات المسجلة '+born;
  });
- speakVoiceAnswer(`ربط الخلف بالإناث: ${rows.join('؛ ')}. إجمالي الخلف النشط المرتبط بالإناث ${females.reduce((sum,female)=>sum+offspring.filter(kit=>kit.parentIds?.mother===female.id||kit.mother===female.id||db.litters.some(l=>l.id===kit.litterId&&l.mother===female.id)).length,0)}.`);
+ const unlinked=offspring.filter(kit=>!linkedIds.has(kit.id)).length;
+ speakVoiceAnswer('توزيع الخلفة حسب الأم: '+rows.join('؛ ')+'. في '+unlinked+' من الصغار ما إلهم أم مرتبطة بالسجل، لذلك ما نسبتهم لأي أنثى.');
  return true;
 }
 function answerVoiceQuestion(transcript){
@@ -995,8 +1004,9 @@ function answerVoiceQuestion(transcript){
   const vetContext={consultationMode:'veterinary',totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
   void askMazraatiAI(raw,vetContext);return;
  }
+ if(/(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
- if(/(?:كل الاناث|كل انثى|كل انثي|لكل انثى|لكل انثي|الخلف لكل انثى|الخلف لكل انثي|خلف كل انثى|خلف كل انثي|ربط.*الخلف.*الاناث)/.test(t)&&/(?:خلف|صغار|مواليد)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
+ if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة النشطة المسجلة حالياً: '+active.filter(isOffspringRecord).length);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
