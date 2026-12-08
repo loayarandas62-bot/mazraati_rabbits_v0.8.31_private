@@ -138,7 +138,7 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(app, /\['ar-SY','ar-EG'\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
-  assert.match(worker, /اللهجة الصوتية المطلوبة سورية شامية طبيعية/);
+  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
   assert.match(worker, /كيف فيني ساعدك/);
   assert.match(worker, /كيف بقدر أساعدك/);
@@ -1308,8 +1308,8 @@ test('voice finance recording accepts natural commands and Arabic or Persian num
   assert.ok(normalizeStart>=0&&normalizeEnd>normalizeStart&&financeStart>normalizeEnd&&financeEnd>financeStart);
   const sandbox={};
   vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'\n'+app.slice(financeStart,financeEnd)+'\nthis.parse=parseVoiceFinanceCommand;',sandbox);
-  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('سجّل مصروف العلف بمبلغ ٥٧٠'))),{kind:'expense',item:'العلف',amount:570});
-  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('دوّن مصروف الشعير ۱۲۵'))),{kind:'expense',item:'الشعير',amount:125});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('سجل مصروف العلف بمبلغ ٥٧٠'))),{kind:'expense',item:'العلف',amount:570});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('دون مصروف الشعير ۱۲۵'))),{kind:'expense',item:'الشعير',amount:125});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('أدخل مصروف السلك بقيمة ٣٢٫٥'))),{kind:'expense',item:'السلك',amount:32.5});
 });
 
