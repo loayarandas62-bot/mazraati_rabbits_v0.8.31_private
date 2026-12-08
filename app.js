@@ -733,7 +733,7 @@ async function speakVoiceAnswer(message){
 const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
  const playbackGeneration=++voicePlaybackGeneration;
- const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
+ const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('.assistant-label');
  if(button){button.dataset.voiceOutput='true';button.setAttribute?.('aria-label','إيقاف الرد الصوتي');}
  if(label)label.textContent='إيقاف الرد الصوتي';
  try{await speakVoiceAnswerOnce(message)}
@@ -1237,7 +1237,7 @@ async function stopVoiceInputBeforePlayback(){
  }catch(error){console.warn('voice-input-stop-before-playback',error)}
  button.dataset.voiceListening='false';
  button.dataset.voiceStarting='false';
- const label=button.querySelector('span');if(label)label.textContent='احكي معي';
+ const label=button.querySelector('.assistant-label');if(label)label.textContent='احكي معي';
 }
 async function stopVoicePlaybackAndReset(){
  const button=typeof $==='function'?$('voiceBtn'):null;
@@ -1257,12 +1257,12 @@ async function stopVoicePlaybackAndReset(){
  if(button){
   button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.voiceCancelled='false';button.dataset.voiceOutput='false';button.dataset.active='false';
   button.setAttribute?.('aria-label','بدء التحدث');
-  const label=button.querySelector('span');if(label)label.textContent='احكي معي';
+  const label=button.querySelector('.assistant-label');if(label)label.textContent='احكي معي';
  }
 }
 async function handleVoiceButton(event){
  event?.preventDefault?.();
- const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
+ const button=$('voiceBtn'),label=button.querySelector('.assistant-label'),original='احكي معي';
  if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)||button.dataset.voiceOutput==='true'){
   await stopVoicePlaybackAndReset();
   return;
@@ -1366,7 +1366,7 @@ $('voiceBtn').addEventListener('click',handleVoiceButton);
 $('vetConsultBtn')?.addEventListener('click',()=>{
  veterinaryConsultationPending=true;
  const mic=$('voiceBtn');
- if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('span');if(label)label.textContent='أكمل سؤالك للطبيب البيطري…';return;}
+ if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للطبيب البيطري…';return;}
  void handleVoiceButton();
 });
 $('speakerBtn')?.addEventListener('click',()=>{
