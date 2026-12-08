@@ -1298,3 +1298,28 @@ test('AI instructions do not blanket-refuse execution and never claim an unconfi
   assert.match(worker, /أنت مساعد داخل تطبيق إدارة المزرعة ولست للاستشارة فقط/);
   assert.match(worker, /لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
 });
+
+test('voice finance recording accepts natural commands and Arabic or Persian numerals', () => {
+  const vm=require('node:vm');
+  const normalizeStart=app.indexOf('function normalizeVoiceText');
+  const normalizeEnd=app.indexOf('\n',normalizeStart);
+  const financeStart=app.indexOf('function parseVoiceFinanceCommand(transcript)');
+  const financeEnd=app.indexOf('\nfunction handleVoiceFinance(transcript)',financeStart);
+  assert.ok(normalizeStart>=0&&normalizeEnd>normalizeStart&&financeStart>normalizeEnd&&financeEnd>financeStart);
+  const sandbox={};
+  vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'\n'+app.slice(financeStart,financeEnd)+'\nthis.parse=parseVoiceFinanceCommand;',sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('سجّل مصروف العلف بمبلغ ٥٧٠'))),{kind:'expense',item:'العلف',amount:570});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('دوّن مصروف الشعير ۱۲۵'))),{kind:'expense',item:'الشعير',amount:125});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('أدخل مصروف السلك بقيمة ٣٢٫٥'))),{kind:'expense',item:'السلك',amount:32.5});
+});
+
+test('assistant instructions support several general topics and preserve conversational follow-ups', () => {
+  const worker=fs.readFileSync(path.join(root,'cloudflare-worker.mjs'),'utf8');
+  const fallback=fs.readFileSync(path.join(root,'api/voice.js'),'utf8');
+  assert.match(app,/الحوار المفتوح في مواضيع متعددة/);
+  assert.match(worker,/لا تحصر الحوار بموضوع المزرعة ولا تفرض موضوعاً واحداً/);
+  assert.match(worker,/recentConversation/);
+  assert.match(fallback,/العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
+  assert.match(fallback,/استخدم recentConversation/);
+  assert.match(fallback,/لا تدّع أن الحفظ أو التعديل تم قبل تأكيده/);
+});
