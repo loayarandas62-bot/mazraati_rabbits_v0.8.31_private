@@ -1103,3 +1103,9 @@ test('voice rabbit edits require explicit confirmation before changing a record'
  assert.equal(rabbit.statusHistory.length,1);
  assert.equal(saves,1);
 });
+
+test('native voice listening allows a full 45-second question before timing out', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
+  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',18000\)/);
+});
