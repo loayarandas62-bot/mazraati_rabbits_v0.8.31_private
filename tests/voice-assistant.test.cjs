@@ -502,7 +502,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   const vm = require('node:vm');
   const spoken = [];
   class Utterance { constructor(text) { this.text = text; } }
-  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => spoken.push(utterance) };
+  const synthesis = { cancel() {}, getVoices: () => [{ lang: 'ar-SA' }], speak: utterance => { spoken.push(utterance); queueMicrotask(() => utterance.onend?.()); } };
   const context = {
     window: { MazraatiTextToSpeech: { speak: async () => { throw new Error('native TTS unavailable'); } }, speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance },
     speechSynthesis: synthesis,
