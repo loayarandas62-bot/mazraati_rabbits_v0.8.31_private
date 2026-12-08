@@ -140,7 +140,7 @@ jobs:
           mkdir -p /tmp/dev84-apk
           unzip -q "$APK" -d /tmp/dev84-apk
           BASE=/tmp/dev84-apk/assets/public
-          grep -q '0.8.32-dev.83' "$BASE/index.html"
+          grep -q '0.8.32-dev.84' "$BASE/index.html"
           grep -q 'v130-dev84' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
