@@ -1109,3 +1109,15 @@ test('native voice listening allows a full 45-second question before timing out'
   assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
   assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',18000\)/);
 });
+
+
+test('lactating-mother questions never fall through to total female count', () => {
+  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const end = app.indexOf('\nlet activeVoiceRecognition', start);
+  const body = app.slice(start, end);
+  const guardAt = body.indexOf('الامهات المرضعات');
+  const femaleFallbackAt = body.indexOf("if(/(?:الاناث|اناث|انثي|انثى|الانثي)/.test(t))");
+  assert.ok(guardAt >= 0, 'lactation query guard exists');
+  assert.ok(femaleFallbackAt > guardAt, 'lactation guard runs before female-count fallback');
+  assert.match(body, /ما في سجلّ صريح بحالة الرضاعة/);
+});
