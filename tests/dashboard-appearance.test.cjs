@@ -28,7 +28,7 @@ test('main screen background is deliberately non-white and uses responsive dashb
   const rootRule = css.match(/:root\{[^}]+\}/)?.[0] || '';
   const bodyRule = css.match(/body\{[^}]+\}/)?.[0] || '';
   assert.match(rootRule, /background:#e8f4ed/);
-  assert.match(bodyRule, /linear-gradient\(180deg,#263b34/);
+  assert.match(bodyRule, /linear-gradient\(180deg,#e8f4ed/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
   assert.doesNotMatch(bodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
