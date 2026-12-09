@@ -1373,7 +1373,7 @@ async function handleVoiceButton(event){
       throw error;
      }
      if(!retryable){if(transcripts.length)break;throw error;}
-     if((message.includes('unsupported')||message.includes('language'))&&candidateIndex<candidates.length-1)candidateIndex++;
+     if((message.includes('unsupported')||message.includes('language')||message.includes('no match')||message.includes('no-speech')||message.includes('no speech')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again'))&&candidateIndex<candidates.length-1)candidateIndex++;
      emptySegments++;
     }finally{if(timer)clearTimeout(timer)}
     if(button.dataset.voiceStopRequested==='true')break;
