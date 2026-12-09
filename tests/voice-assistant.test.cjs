@@ -665,7 +665,7 @@ test('active rabbit count question is answered from live records without the AI 
   assert.match(answers.at(-1),/3/);
 });
 
-test('first microphone tap automatically retries Android Did not understand error and answers', async () => {
+test('one microphone tap does not retry a failed Android recognition session', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('let activeVoiceRecognition=null;');
   const end = app.indexOf("$('voiceBtn').addEventListener", start);
@@ -689,9 +689,9 @@ test('first microphone tap automatically retries Android Did not understand erro
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
-  assert.equal(starts,2,'the first tap should retry without requiring another user tap');
-  assert.deepEqual(answers,['كم عدد الإناث؟']);
-  assert.equal(alerts.length,0);
+  assert.equal(starts,1,'one tap must start only one recognition session');
+  assert.deepEqual(answers,[]);
+  assert.equal(alerts.length,1);
 });
 
 test('a second microphone tap requests native stop while the first recognition call is pending', async () => {
