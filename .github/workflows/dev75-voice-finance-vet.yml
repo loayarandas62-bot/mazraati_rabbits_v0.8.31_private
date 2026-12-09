@@ -1,11 +1,11 @@
 name: Build and verify Mazraati Rabbits dev82 finance display and cache
-# Dev81 verification run after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
+# Dev82 verification run after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev82-weight-cage-voice-cycle]
+    branches: [fix/loay-dev78-seven-priority-repairs, fix/loay-dev79-finance-display-cache, fix/loay-dev80-rabbit-icon, fix/loay-dev81-weight-cage-voice-cycle]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [fix/loay-dev82-weight-cage-voice-cycle]
+    branches: [fix/loay-dev81-weight-cage-voice-cycle]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -62,7 +62,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.82' index.html
-          grep -q 'v127-dev82' sw.js
+          grep -q 'v128-dev82' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'function resolveVoiceFinanceMonth' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -141,7 +141,7 @@ jobs:
           unzip -q "$APK" -d /tmp/dev82-apk
           BASE=/tmp/dev82-apk/assets/public
           grep -q '0.8.32-dev.82' "$BASE/index.html"
-          grep -q 'v127-dev82' "$BASE/sw.js"
+          grep -q 'v128-dev82' "$BASE/sw.js"
           grep -q 'android:icon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@drawable/mazraati_launcher_foreground"' android/app/src/main/AndroidManifest.xml
           grep -q 'function resolveVoiceFinanceMonth' "$BASE/app.js"
