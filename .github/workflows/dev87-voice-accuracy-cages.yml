@@ -1,15 +1,15 @@
-name: Build and verify Mazraati Rabbits dev87 four assistant pillars
+name: Build and verify Mazraati Rabbits dev88 four assistant pillars
 
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev87-voice-accuracy-cages]
+    branches: [fix/loay-dev88-voice-finalization]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev87-verified-build-v2-${{ github.ref }}
+  group: mazraati-dev88-verified-build-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,14 +28,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev87 source and signing key
+      - name: Verify dev88 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.87'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.88'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.87' index.html
-          grep -q 'v133-dev87' sw.js
+          grep -q '0.8.32-dev.88' index.html
+          grep -q 'v133-dev88' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
@@ -62,7 +62,7 @@ jobs:
           cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npx cap sync android
-      - name: Configure stable signing and dev87 version
+      - name: Configure stable signing and dev88 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -84,8 +84,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 87",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.87"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 88",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.88"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -101,10 +101,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/dev87-apk
-          unzip -q "$APK" -d /tmp/dev87-apk
-          BASE=/tmp/dev87-apk/assets/public
-          grep -q '0.8.32-dev.87' "$BASE/index.html"
+          mkdir -p /tmp/dev88-apk
+          unzip -q "$APK" -d /tmp/dev88-apk
+          BASE=/tmp/dev88-apk/assets/public
+          grep -q '0.8.32-dev.88' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'function resolveVoiceRabbitContext' "$BASE/app.js"
@@ -112,11 +112,11 @@ jobs:
           grep -q 'selectedRabbit:rabbitContext' "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          keytool -printcert -jarfile "$APK" > /tmp/dev87-apk-certificate.txt
-          test -s /tmp/dev87-apk-certificate.txt
-          grep -q 'SHA256:' /tmp/dev87-apk-certificate.txt
+          keytool -printcert -jarfile "$APK" > /tmp/dev88-apk-certificate.txt
+          test -s /tmp/dev88-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev88-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev87-contextual-assistant-apk
+          name: mazraati-rabbits-dev88-contextual-assistant-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
