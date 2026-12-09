@@ -1,5 +1,5 @@
 {
-  "name": "مزرعة لؤي",
+  "name": "مزرعتي للأرانب",
   "short_name": "مزرعتي",
   "lang": "ar",
   "dir": "rtl",
@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#e8f4ed",
   "theme_color": "#16834b",
-  "description": "إدارة مزرعة الأرانب دون إنترنت",
+  "description": "مزرعتي للأرانب — مزرعة لؤي",
   "icons": [
     {
       "src": "./icons/loay-palestine-rabbit.svg",
