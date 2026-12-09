@@ -37,13 +37,13 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
   assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
   assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
-  assert.ok(app.includes("attempt===Math.min(2,candidates.length)-1"));
+  assert.match(app,/native\.stop\(\)/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -69,22 +69,19 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
-  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
-  assert.match(app, /didn't understand/);
-  assert.match(app, /server disconnected/);
-  assert.match(app, /message\.includes\('network'\)/);
-  assert.match(app, /Number\(error\?\.code\)===2/);
-  assert.match(app, /Number\(error\?\.code\)===11/);
-  assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
+test('Android voice uses one bounded recognition attempt per microphone tap', () => {
+  assert.match(app, /One native recognition session per user tap/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
+  assert.doesNotMatch(app, /for\(let attempt=0;/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
+  assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
@@ -106,14 +103,14 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.81'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.82'));
 });
 
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),45000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -139,7 +136,7 @@ test('Palestinian voice output prefers Levantine locale and AI prompt enforces s
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
+  assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
@@ -668,7 +665,7 @@ test('active rabbit count question is answered from live records without the AI 
   assert.match(answers.at(-1),/3/);
 });
 
-test('first microphone tap automatically retries Android Did not understand error and answers', async () => {
+test('one microphone tap does not retry a failed Android recognition session', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('let activeVoiceRecognition=null;');
   const end = app.indexOf("$('voiceBtn').addEventListener", start);
@@ -692,9 +689,9 @@ test('first microphone tap automatically retries Android Did not understand erro
   vm.createContext(context);
   vm.runInContext(app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
-  assert.equal(starts,2,'the first tap should retry without requiring another user tap');
-  assert.deepEqual(answers,['كم عدد الإناث؟']);
-  assert.equal(alerts.length,0);
+  assert.equal(starts,1,'one tap must start only one recognition session');
+  assert.deepEqual(answers,[]);
+  assert.equal(alerts.length,1);
 });
 
 test('a second microphone tap requests native stop while the first recognition call is pending', async () => {
@@ -1003,9 +1000,9 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
   assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
 });
 
-test('microphone timeout notice matches the actual 45-second recognition limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
+test('microphone timeout notice matches the actual 25-second recognition limit', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?25000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
 });
 
 
@@ -1095,11 +1092,11 @@ test('web speech fallback waits until spoken answer finishes before restarting m
  assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
 });
  
-test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
+test('dev82: spoken answers never trigger another microphone session without a tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
-  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
+  assert.match(app,/voiceConversationActive=false;\s*voiceConversationRestartPending=false/);
+  assert.doesNotMatch(app,/voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'[^\n]*void handleVoiceButton/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
@@ -1131,10 +1128,10 @@ test('voice rabbit edits require explicit confirmation before changing a record'
  assert.equal(saves,1);
 });
 
-test('native voice listening allows a full 45-second question before timing out', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
-  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
+test('native voice listening stops after a bounded 25-second capture', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),25000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
+  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',25000\)/);
 });
 
 
