@@ -4,25 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [fix/loay-dev87-voice-accuracy-cages]
-    paths:
-      - 'app.js'
-      - 'cloudflare-worker.mjs'
-      - 'index.html'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'sw.js'
-      - 'tests/**'
-      - 'voice-bridge.mjs'
-      - 'scripts/**'
-      - 'styles.css'
-      - '.github/workflows/dev87-voice-accuracy-cages.yml'
 
 permissions:
   contents: read
 
 concurrency:
   group: mazraati-dev87-contextual-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
