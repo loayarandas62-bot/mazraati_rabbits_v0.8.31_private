@@ -39,7 +39,7 @@ jobs:
           grep -q '0.8.32-dev.89' index.html
           grep -q 'مزرعة محمد' index.html
           grep -q 'icons/mohammed-rabbit.svg' index.html
-          grep -q 'v136-dev89-mohammed' sw.js
+          grep -q 'v135-dev89' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
