@@ -705,12 +705,12 @@ test('first microphone tap automatically retries Android Did not understand erro
   const vm = require('node:vm');
   const start = app.indexOf('let activeVoiceRecognition=null;');
   const end = app.indexOf("$('voiceBtn').addEventListener", start);
-  let starts=0;
+  let starts=0;const attemptedLanguages=[];
   const native = {
     available:async()=>({available:true}),
     checkPermissions:async()=>({speechRecognition:'granted'}),
     getSupportedLanguages:async()=>({languages:['ar-SY']}),
-    start:async()=>{starts++;if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}button.dataset.voiceStopRequested='true';return {matches:['كم عدد الإناث؟']};},
+    start:async(options)=>{starts++;attemptedLanguages.push(options.language);if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}button.dataset.voiceStopRequested='true';return {matches:['كم عدد الإناث؟']};},
     stop:async()=>({status:'stopped'})
   };
   const answers=[],alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
@@ -726,6 +726,7 @@ test('first microphone tap automatically retries Android Did not understand erro
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
   assert.equal(starts,2,'the first tap should retry without requiring another user tap');
+  assert.deepEqual(attemptedLanguages,['ar-SY','ar-EG'],'a no-match switches from Syrian to Egyptian recognition');
   assert.deepEqual(answers,['كم عدد الإناث؟']);
   assert.equal(alerts.length,0);
 });
