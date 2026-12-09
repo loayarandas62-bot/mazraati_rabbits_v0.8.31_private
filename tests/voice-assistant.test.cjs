@@ -360,7 +360,7 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 test('native Arabic speech starts immediately in Syrian and falls back to Egyptian without language-list delay', () => {
   assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);
   assert.match(app, /for\(const language of languages\)/);
-  assert.match(app, /function preferredNativeTtsLanguages\(nativeTts\)/);
+  assert.match(app, /function preferredNativeTtsLanguages()/);
   assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
