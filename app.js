@@ -1391,6 +1391,7 @@ async function handleVoiceButton(event){
    label.textContent='وصل كلامك، بجهّز الجواب…';
    acceptVoiceTranscript(transcript);
    return;
+  }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
