@@ -5,13 +5,13 @@ on:
   pull_request:
     branches: [release/dev90-next]
   push:
-    branches: [feature/dev90-interface-icon-refresh, release/dev90-next]
+    branches: [feature/dev90-interface-icon-refresh, feature/loay-dev91-home-icon-alignment, release/dev90-next]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-verified-build-dev90-recovery-v1-${{ github.ref }}
+  group: mazraati-verified-build-dev91-ui-v1-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = '0.8.32-dev.88' -o "$VERSION" = '0.8.32-dev.89' -o "$VERSION" = '0.8.32-dev.90'
+          test "$VERSION" = '0.8.32-dev.88' -o "$VERSION" = '0.8.32-dev.89' -o "$VERSION" = '0.8.32-dev.90' -o "$VERSION" = '0.8.32-dev.91'
           DEV="${VERSION##*.}"
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
