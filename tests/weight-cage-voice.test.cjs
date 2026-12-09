@@ -9,6 +9,19 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 
+test('old padded cage IDs normalize to C1, C2 and update transfer history without losing links', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('function normalizeCageId('),end=app.indexOf('function load()',start);
+  assert.ok(start>=0&&end>start);
+  const sandbox={};
+  vm.runInNewContext(app.slice(start,end)+';this.normalizeCageId=normalizeCageId;this.normalizeRabbitCageFields=normalizeRabbitCageFields;',sandbox);
+  const rabbit={cage:'C001',cageBeforeArchive:'C002',cageHistory:[{from:'C001',to:'C003',date:'2026-12-01'}]};
+  assert.equal(sandbox.normalizeRabbitCageFields(rabbit),true);
+  assert.equal(rabbit.cage,'C1');assert.equal(rabbit.cageBeforeArchive,'C2');
+  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C1',to:'C3',date:'2026-12-01'}]);
+  assert.equal(sandbox.normalizeCageId('c0004'),'C4');
+});
+
 test('weighing form keeps rabbit selector compact beside the cage field', () => {
   assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\s\S]*id="farmWeightRabbit"[\s\S]*id="farmWeightCage"/);
   assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
@@ -50,5 +63,5 @@ test('voice replies use Syrian Arabic guidance and grounded parentage counts', (
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v132-dev86`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v133-dev87`/);
 });
