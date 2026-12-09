@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev83 finance display and cache
-# Dev82 verification run after correcting the branding assertion: voice, finance, veterinary guidance, and signed APK.
+# Dev83 verification after correcting voice cancellation, duplicate-controller regression, cage migration, and female cage distribution.
 # Re-run after the latest legacy-sale and summary regression corrections.
 
 on:
