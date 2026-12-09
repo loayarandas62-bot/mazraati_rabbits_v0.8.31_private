@@ -1418,35 +1418,31 @@ $('vetConsultBtn')?.addEventListener('click',()=>{
  if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للمساعد الذكي…';return;}
  void handleVoiceButton();
 });
-$('speakerBtn')?.addEventListener('click',async event=>{
- event?.preventDefault?.();
+$('speakerBtn')?.addEventListener('click',()=>{
  const button=$('speakerBtn');
  if(!button)return;
  if(button.dataset.playing==='true'){
-  await stopVoicePlaybackAndReset();
-  button.dataset.playing='false';
-  const label=button.querySelector('.assistant-label');if(label)label.textContent='اسمع الجواب';
-  button.setAttribute('aria-label','تشغيل آخر جواب صوتي');
+  void stopVoicePlaybackAndReset().finally(()=>{
+   button.dataset.playing='false';
+   const label=button.querySelector('.assistant-label');if(label)label.textContent='اسمع الجواب';
+   button.setAttribute('aria-label','تشغيل آخر جواب صوتي');
+  });
   return;
  }
- const answer=String(lastVoiceAnswer||'').trim();
- if(!answer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
+ if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
  button.dataset.playing='true';
  const label=button.querySelector('.assistant-label');
  if(label)label.textContent='جاري تشغيل الجواب…';
  button.setAttribute('aria-label','إيقاف الرد الصوتي');
  voiceConversationActive=false;voiceConversationRestartPending=false;
- try{
-  await stopVoiceInputBeforePlayback();
-  await speakVoiceAnswer(answer);
- }catch(error){
+ void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer)).catch(error=>{
   console.error('speaker-button-playback',error);
   alert('تعذر تشغيل الرد الصوتي. بقي الرد محفوظاً ويمكن إعادة المحاولة.');
- }finally{
+ }).finally(()=>{
   button.dataset.playing='false';
   if(label)label.textContent='اسمع الجواب';
   button.setAttribute('aria-label','تشغيل آخر جواب صوتي');
- }
+ });
 });
 if(cageMigrationBackup){try{makeBackup(JSON.parse(cageMigrationBackup),'نسخة قبل توحيد ترقيم الأقفاص');if(save())cageMigrationBackup=null;}catch(error){console.error('cage-id-migration-backup',error);}}
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
