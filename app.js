@@ -1288,10 +1288,9 @@ async function handleVoiceButton(event){
      if(!retryable||attempt===Math.min(1,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
-    if(!transcript&&attempt===0)// One bounded recognition attempt per tap; retry only after the user taps again.
    }
    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
-   if(!transcript)throw new Error('لم ألتقط السؤال بوضوح بعد محاولتين. اضغط الميكروفون وتحدث مرة أخرى.');
+   if(!transcript)throw new Error('لم ألتقط السؤال بوضوح. اضغط الميكروفون وتحدث مرة أخرى.');
    button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
    label.textContent='وصل كلامك، بجهّز الجواب…';
    acceptVoiceTranscript(transcript);
