@@ -42,7 +42,26 @@ export default {
     if (!message) return reply(400, { error: "Message is required" });
     const context = body.context && typeof body.context === "object" && !Array.isArray(body.context)
       ? body.context : {};
-    const safeContext = JSON.stringify(context).slice(0, 14000);
+    // Keep finance and core totals first; never truncate JSON mid-field and lose month ledgers.
+    const compactContext = {
+      finance: context.finance || null,
+      totals: context.totals || null,
+      serial: context.serial || null,
+      currentDate: context.currentDate || null,
+      selectedRabbit: context.selectedRabbit || null,
+      expectedBirths: Array.isArray(context.expectedBirths) ? context.expectedBirths.slice(0, 30) : [],
+      recentConversation: Array.isArray(context.recentConversation) ? context.recentConversation.slice(-6) : [],
+      rabbits: Array.isArray(context.rabbits) ? context.rabbits.slice(0, 35) : []
+    };
+    let safeContext = JSON.stringify(compactContext);
+    while (safeContext.length > 14000 && compactContext.rabbits.length) {
+      compactContext.rabbits.pop();
+      safeContext = JSON.stringify(compactContext);
+    }
+    if (safeContext.length > 14000) {
+      compactContext.recentConversation = compactContext.recentConversation.slice(-2);
+      safeContext = JSON.stringify(compactContext);
+    }
     const veterinaryMode = context.consultationMode === "veterinary";
     const systemInstruction = [
       "أنت مساعد صوتي شخصي للمستخدم، تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة، وتساعده أيضاً في إدارة مزرعة الأرانب. ناقش العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار وغيرها من المواضيع التي يختارها المستخدم؛ لا تحصر الحوار بموضوع المزرعة ولا تفرض موضوعاً واحداً. اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية كما يتحدث أهل دمشق أو الشام: استخدم تعبيرات سورية واضحة مثل «كيف فيني ساعدك؟» و«شو بدك؟» و«هلق». إذا تعذّر إخراج السورية السليمة فاستخدم اللهجة المصرية الطبيعية بديلاً. ممنوع استخدام الصياغة الفلسطينية أو الغزّية مثل «كيف بقدر أساعدك» أو «أنا فلسطيني»، وممنوع الأمريكية. لا تعرّف بنفسك ولا تبدأ بتحية تلقائية إلا إذا حيّاك المستخدم. اجعل الرد قصيراً ومباشراً وسهل النطق، وابدأ بالمعلومة دون تحية متكررة أو تعريف بنفسك. لا تصف نفسك بطبيب أو مستشار.",
