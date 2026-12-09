@@ -1317,7 +1317,7 @@ async function handleVoiceButton(event){
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
- // Keep the button clickable while listening so a second tap can stop a stuck session.
+ // Keep the button clickable while listening so a second tap can submit the complete spoken turn.
  if(button.dataset.voiceListening==='true'){
   voiceConversationRestartPending=false;
   label.textContent='بوقف التسجيل وبجهّز جوابك…';
