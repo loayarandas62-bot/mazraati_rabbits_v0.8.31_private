@@ -7,7 +7,7 @@ const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 
-test('dev90 keeps the new Mazraati Rabbits title and Loay identity consistent', () => {
+test('dev91 keeps the Mazraati Rabbits title and Loay identity consistent', () => {
   assert.equal(pkg.version, '0.8.32-dev.91');
   assert.match(html, /0\.8\.32-dev\.90/);
   assert.doesNotMatch(html, /0\.8\.32-dev\.77/);
@@ -21,10 +21,10 @@ test('dev90 keeps the new Mazraati Rabbits title and Loay identity consistent', 
 });
 
 
-test('dev80 web and Android launcher icons use the updated rabbit artwork', () => {
+test('web icon mirrors the original Android launcher vector', () => {
   const svg = fs.readFileSync('icons/loay-palestine-rabbit.svg', 'utf8');
   const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
-  assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
+  assert.match(svg, /<svg[^>]*viewBox="0 0 108 108"/);
   assert.match(svg, /#17382a/i);
   assert.match(svg, /#17382a/i);
   assert.match(svg, /مزرعة لؤي/);
