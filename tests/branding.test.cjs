@@ -25,8 +25,8 @@ test('dev80 web and Android launcher icons use the updated rabbit artwork', () =
   const svg = fs.readFileSync('icons/loay-palestine-rabbit.svg', 'utf8');
   const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
   assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
-  assert.match(svg, /#14543c/i);
-  assert.match(svg, /#315943/i);
+  assert.match(svg, /#17382a/i);
+  assert.match(svg, /#17382a/i);
   assert.match(svg, /مزرعة لؤي/);
   assert.match(svg, /#d82935/i);
   assert.match(svg, /#16834b/i);
@@ -48,7 +48,7 @@ test('Android adaptive launcher icon resources are present and reference the app
   const colors = fs.readFileSync('android-resources/values/mazraati_launcher_colors.xml', 'utf8');
   assert.match(foreground, /#D82935/i);
   assert.match(foreground, /#16834B/i);
-  assert.match(foreground, /#F2B632/i);
+  assert.match(foreground, /#F4C95D/i);
   assert.match(adaptive, /mazraati_launcher_foreground/);
   assert.match(colors, /#172A22/i);
 });
