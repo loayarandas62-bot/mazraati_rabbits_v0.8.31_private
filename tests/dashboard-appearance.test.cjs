@@ -43,3 +43,11 @@ test('dashboard summary cards expose accessible labels and keyboard focus', () =
     assert.ok(summary.includes(label), 'accessible summary exists: ' + label);
   }
 });
+
+test('dev93 replaces the forest palette with the new indigo lagoon coral identity', () => {
+  assert.match(css, /--navy:#29265f/);
+  assert.match(css, /--teal:#087f8c/);
+  assert.match(css, /linear-gradient\(125deg,#29265f 0%,#45418c 48%,#087f8c 100%\)/);
+  assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#c43e78,#f07891\)!important\}/);
+  assert.match(css, /\.speaker-control-btn\{background:linear-gradient\(145deg,#ffe2bd,#ffc36c\)/);
+});
