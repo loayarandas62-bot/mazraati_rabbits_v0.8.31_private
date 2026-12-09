@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
 const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
@@ -598,7 +600,7 @@ test('voice sale and purchase commands create linked records only after confirma
   const male={id:'M015',name:'M015',sex:'ذكر',status:'سليم',cage:'C1'};
   const female={id:'F004',name:'F004',sex:'أنثى',status:'سليم',cage:'C2'};
   const db={rabbits:[male,female],sales:[],expenses:[]};
-  const context={db,normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
   vm.createContext(context);
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
@@ -667,13 +669,13 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   assert.ok(start>=0&&end>start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
   assert.equal(context.handle('انقل الأرنب F006 إلى القفص C009'),true);
-  assert.equal(rabbit.cage,'C009');
+  assert.equal(rabbit.cage,'C9');
   assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C1',to:'C9',date:'2026-12-06'}]);
   assert.match(answers.at(-1),/تم نقل/);
   context.handle('حط الأرنب F006 على القفص C010');
-  assert.equal(rabbit.cage,'C010');
+  assert.equal(rabbit.cage,'C10');
   assert.equal(rabbit.cageHistory.length,2);
-  assert.equal(rabbit.cageHistory[1].to,'C010');
+  assert.equal(rabbit.cageHistory[1].to,'C10');
 });
 
 
