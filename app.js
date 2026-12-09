@@ -158,7 +158,7 @@ function normalizeImported(d){
  if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.rabbits)||!Array.isArray(d.matings))throw Error('invalid backup structure');
  for(const k of Object.keys(fresh()))if(d[k]===undefined&&['litters','reminders','alerts','expenses','sales'].includes(k))d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid backup collection');
  const ids=new Set();
- for(const r of d.rabbits){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||typeof r.name!=='string'||!r.name.trim()||!['ذكر','أنثى','غير محدد'].includes(r.sex))throw Error('invalid rabbit record');if(ids.has(r.id))throw Error('duplicate rabbit id');ids.add(r.id);if(r.birth&& !validDate(r.birth))throw Error('invalid rabbit birth date');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};normalizeRabbitCageFields(r);if(!Array.isArray(r.weights)||!Array.isArray(r.cageHistory)||!Array.isArray(r.healthHistory)||!Array.isArray(r.statusHistory)||typeof r.parentIds!=='object'||Array.isArray(r.parentIds))throw Error('invalid rabbit history')}
+ for(const r of d.rabbits){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||typeof r.name!=='string'||!r.name.trim()||!['ذكر','أنثى','غير محدد'].includes(r.sex))throw Error('invalid rabbit record');if(ids.has(r.id))throw Error('duplicate rabbit id');ids.add(r.id);if(r.birth&& !validDate(r.birth))throw Error('invalid rabbit birth date');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};if(typeof normalizeRabbitCageFields==='function')normalizeRabbitCageFields(r);if(!Array.isArray(r.weights)||!Array.isArray(r.cageHistory)||!Array.isArray(r.healthHistory)||!Array.isArray(r.statusHistory)||typeof r.parentIds!=='object'||Array.isArray(r.parentIds))throw Error('invalid rabbit history')}
  const matingIds=new Set();
  for(const m of d.matings){if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.id!=='string'||!m.id.trim()||matingIds.has(m.id)||typeof m.female!=='string'||!m.female.trim()||!validDate(m.date)||!validDate(m.due)||m.due!==dateAdd(m.date,30)||typeof m.done!=='boolean'||(m.outcome!==undefined&&!['بانتظار الفحص','حامل','لم يحدث حمل','تمت الولادة'].includes(m.outcome)))throw Error('invalid mating record');matingIds.add(m.id);const female=d.rabbits.find(r=>r.id===m.female);if(!female||female.sex!=='أنثى')throw Error('missing or invalid mating female');if(m.male){const male=d.rabbits.find(r=>r.id===m.male);if(!male||male.sex!=='ذكر')throw Error('missing or invalid mating male')}if(m.actualBirth&&(!validDate(m.actualBirth)||m.actualBirth<m.date||!m.done))throw Error('invalid actual birth date')}
  const checkHistoryDate=(item,key='date')=>item&&typeof item==='object'&&!Array.isArray(item)&&validDate(item[key]);
@@ -1355,7 +1355,7 @@ async function handleVoiceButton(event){
       native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),120000)})
      ]);
-     if(button.dataset.voiceCancelled==='true')return;
+     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      const matches=Array.isArray(result?.matches)?result.matches:[];
      const segment=matches.find(value=>typeof value==='string'&&value.trim())?.trim()||'';
      if(segment){
@@ -1366,7 +1366,7 @@ async function handleVoiceButton(event){
       label.textContent='سمعتك، كمل كلامك براحتك… اضغط المايك لما تخلص.';
      }else emptySegments++;
     }catch(error){
-     if(button.dataset.voiceCancelled==='true')return;
+     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      if(button.dataset.voiceStopRequested==='true')break;
      const message=String(error?.message||error).toLowerCase();
      const retryable=message.includes('no match')||message.includes('speech timeout')||message.includes('no speech')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||message.includes('unsupported')||message.includes('language')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
@@ -1384,7 +1384,7 @@ async function handleVoiceButton(event){
     if(emptySegments>=3&&!transcripts.length)throw new Error('لم ألتقط كلاماً واضحاً بعد عدة محاولات. جرّب مرة ثانية بهدوء.');
     await new Promise(resolve=>setTimeout(resolve,220));
    }
-   if(button.dataset.voiceCancelled==='true')return;
+   if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    const transcript=transcripts.join(' ').trim();
    if(!transcript)throw new Error('لم ألتقط كلاماً واضحاً. اضغط الميكروفون وتحدث مرة ثانية.');
    button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
