@@ -156,7 +156,7 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
   assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);
-  assert.match(app, /\['ar-SY','ar-EG'\]/);
+  assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);\n  assert.match(app, /\['ar-SY','ar-EG'\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
   assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
@@ -1172,10 +1172,11 @@ test('web speech fallback waits until spoken answer finishes before restarting m
 test('microphone does not automatically reopen after an answer; next turn requires a new tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
-  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
+  assert.match(app,/function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
+  assert.match(app,/preferredNativeTtsLanguages\(nativeTts\)/);
+  assert.match(app,/const arabicVoice=\['ar-SY','ar-EG'\]/);
 });
 
 
@@ -1205,7 +1206,7 @@ test('voice rabbit edits require explicit confirmation before changing a record'
  assert.equal(saves,1);
 });
 
-test('native voice collects speech segments across pauses and has a 120-second safety timeout', () => {
+test('native voice collects speech segments across pauses and has a 30-second safety timeout', () => {
   assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
   assert.match(app, /transcripts\.push\(segment\)/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),30000/);
