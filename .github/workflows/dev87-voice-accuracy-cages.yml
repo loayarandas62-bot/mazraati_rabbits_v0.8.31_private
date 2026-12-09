@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
-          test "$VERSION" = '0.8.32-dev.88' -o "$VERSION" = '0.8.32-dev.89'
+          test "$VERSION" = '0.8.32-dev.88' -o "$VERSION" = '0.8.32-dev.89' -o "$VERSION" = '0.8.32-dev.90'
           DEV="${VERSION##*.}"
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
