@@ -63,7 +63,7 @@
 
     <section id="rabbitsPanel" class="panel">
       <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل 50 أرنباً تجريبياً</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
-      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M015 أو رقم القفص مثل C005" autocomplete="off"></label>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M15 أو رقم القفص مثل C5" autocomplete="off"></label>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
     </section>
@@ -142,7 +142,7 @@
         <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
         <div id="saleFields" class="form-card">
           <h3>الأرانب المباعة</h3>
-          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M001، F002، B12" autocomplete="off" required></label>
+          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M1، F2، B12" autocomplete="off" required></label>
           <small>أدخل رقم أرنب واحداً أو عدة أرقام، وافصل بينها بفاصلة أو مسافة.</small>
         </div>
         <div id="purchaseFields" class="form-card hidden">
@@ -167,7 +167,7 @@
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
-      <h3>البحث في سجل الأوزان</h3><div class="form-card"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F010 أو M006"></label><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
+      <h3>البحث في سجل الأوزان</h3><div class="form-card"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
     <section id="cagesPanel" class="panel hidden">
@@ -187,7 +187,7 @@
       </div>
       <h3>بحث سجل ولادات أنثى</h3>
       <div class="form-card">
-        <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F001"></label>
+        <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F1"></label>
         <div class="two-cols"><label>من تاريخ (اختياري)<input id="femaleBirthFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ (اختياري)<input id="femaleBirthTo" type="date" lang="ar-EG"></label></div>
         <button id="femaleBirthSearchBtn" class="primary" type="button">بحث سجل الأنثى</button>
         <div id="femaleBirthSearchResult" aria-live="polite"></div>
@@ -253,7 +253,7 @@
       <input id="financeEditId" type="hidden"><input id="financeEditKind" type="hidden">
       <label>المبلغ<input id="financeEditAmount" type="number" min="0.01" step="0.01" required></label>
       <label>التاريخ<input id="financeEditDate" type="date" lang="ar-EG" required></label>
-      <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M001، F002" autocomplete="off"></label>
+      <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M1، F2" autocomplete="off"></label>
       <label>ملاحظات<textarea id="financeEditNotes" rows="2"></textarea></label>
       <button class="primary full" type="submit">حفظ التعديل</button>
     </form>
