@@ -120,6 +120,11 @@ test('native microphone timeout releases UI without waiting on the unresolved An
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
 });
 
+test('female cage distribution does not fall through to the female-count shortcut', () => {
+  assert.match(app, /if\\(\\/(?:عدد\\|كم\\|اجمالي\\|الاجمالي\\|كمية)/);
+  assert.match(worker, /عند طلب توزيع الإناث على الأقفاص/);
+});
+
 test('AI receives the exact last serial and audited month totals instead of guessing from partial records', () => {
   assert.match(app, /serial:\{lastUsed:latestUsedSerial\(\),latestAssignedId:latestAssignedRabbitId\(db\.rabbits\)\}/);
   assert.match(app, /financeMonths=Object\.fromEntries\(financeMonthKeys\.map/);
