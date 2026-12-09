@@ -49,11 +49,9 @@ test('microphone cannot start a new recognition session while the answer is pend
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
-test('voice conversation resumes listening after the answer and a second tap can stop it', () => {
+test('voice conversation waits for a new tap after each spoken answer', () => {
   assert.match(app, /function resumeVoiceConversation\(\)/);
-  assert.match(app, /if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
-  assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
-  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
+  assert.match(app, /function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
 });
 
 test('voice replies use Syrian Arabic guidance and grounded parentage counts', () => {
@@ -63,5 +61,5 @@ test('voice replies use Syrian Arabic guidance and grounded parentage counts', (
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v133-dev87`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v134-dev88`/);
 });
