@@ -362,3 +362,8 @@ body{background:radial-gradient(ellipse at 8% 8%,#fff2c8 0,transparent 34%),radi
 .assistant-controls{margin-top:16px}
 .ai-control-btn{background:linear-gradient(145deg,#e1f6e8,#aee5c1);color:#14543c;border-color:#65b986}
 .rabbit-card{border-color:#d5e9dc;background:linear-gradient(110deg,#fff,#f3fbf5)}
+
+
+/* Shared bright rabbit mark for the partner build. */
+.brand-rabbit img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 5px 5px #21183d30)}
+@media(max-width:370px){.brand-rabbit img{width:96px;height:96px}}

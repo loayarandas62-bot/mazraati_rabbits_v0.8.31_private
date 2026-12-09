@@ -3,38 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#16834b">
-  <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
+  <meta name="theme-color" content="#6B4ED1">
+  <meta name="description" content="مزرعتي للأرانب — مزرعة محمد">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.89">
-  <title>مزرعة لؤي</title>
+  <link rel="icon" type="image/svg+xml" href="icons/mohammed-rabbit.svg">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.89-mohammed-ui">
+  <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.89</div><h1>مزرعة لؤي</h1><p class="brand-subtitle">كل تفاصيل مزرعتك… في مكان واحد</p></div>
-    <div class="brand-rabbit" aria-hidden="true">
-      <svg viewBox="0 0 150 150" role="img" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="rabbitFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#dce9d8"/></linearGradient></defs>
-        <ellipse cx="63" cy="132" rx="48" ry="8" fill="#0b1d14" opacity=".25"/>
-        <path d="M45 68C25 29 32 3 47 8c17 6 20 38 20 58M76 64C75 23 91 1 103 10c14 11 1 43-9 64" fill="url(#rabbitFur)" stroke="#e8d9b5" stroke-width="3" stroke-linecap="round"/>
-        <path d="M46 22c8 13 12 27 14 39M94 20c-6 13-10 26-12 39" fill="none" stroke="#d99a91" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-        <ellipse cx="67" cy="91" rx="43" ry="39" fill="url(#rabbitFur)" stroke="#e8d9b5" stroke-width="3"/>
-        <ellipse cx="67" cy="105" rx="25" ry="19" fill="#fffdf4"/>
-        <circle cx="52" cy="83" r="4" fill="#263c2d"/><circle cx="83" cy="83" r="4" fill="#263c2d"/>
-        <path d="M64 94q4-5 8 0q-4 7-8 0" fill="#bd7770"/><path d="M68 99q-3 7-10 5m10-5q3 7 10 5" fill="none" stroke="#8b7464" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="38" cy="96" r="7" fill="#e8a39a" opacity=".45"/><circle cx="96" cy="96" r="7" fill="#e8a39a" opacity=".45"/>
-        <path d="M36 115q-8 9-17 2M97 115q8 9 17 2" fill="none" stroke="#d8c7a4" stroke-width="5" stroke-linecap="round"/>
-        <path d="M107 112l8 8 15-18" fill="none" stroke="#e8c66e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M12 74v43" stroke="#f8f4e8" stroke-width="5" stroke-linecap="round"/>
-        <path d="M15 76l34 4-8 14 8 14-34-4Z" fill="#fff"/>
-        <path d="M15 76l34 4-8 14H15Z" fill="#d82935"/>
-        <path d="M15 94h26l8 14-34-4Z" fill="#16834b"/>
-        <path d="M15 76l12 17-12 15Z" fill="#111"/>
-      </svg>
-      <span class="rabbit-spark spark-one">✦</span><span class="rabbit-spark spark-two">✧</span>
-    </div>
+    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1><p class="brand-subtitle">مزرعة محمد</p></div>
+    <div class="brand-rabbit"><img src="icons/mohammed-rabbit.svg" alt="أيقونة مزرعة محمد"></div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
-const androidWorkflow = fs.readFileSync('.github/workflows/android-apk.yml', 'utf8');
+const androidWorkflow = fs.readFileSync('.github/workflows/dev89-mohammed-bright-ui.yml', 'utf8');
 
 test('mating records no longer expose unnecessary pregnancy-check status controls', () => {
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
@@ -45,9 +45,9 @@ test('dev87 uses cache namespace v133 and a separate Android package identity', 
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
-  assert.equal(capacitor.appName, 'مزرعة لؤي');
-  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
+  assert.equal(capacitor.appName, 'مزرعتي للأرانب');
+  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.mohammed'));
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
   assert.match(app, /function normalizeImported/);
