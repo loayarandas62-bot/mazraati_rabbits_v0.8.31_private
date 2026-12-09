@@ -1330,8 +1330,8 @@ test('assistant instructions support several general topics and preserve convers
 
 
 test('monthly finance questions without a year use the app current year and inspect the exact month key', () => {
-  assert.match(app, /إذا ذكر الشهر دون سنة فاعتمد سنة context\\.currentDate/);
-  assert.match(app, /context\\.finance\\.months بالمفتاح YYYY-MM/);
+  assert.match(app, /إذا ذكر الشهر دون سنة فاعتمد سنة context\.currentDate/);
+  assert.match(app, /context\.finance\\.months بالمفتاح YYYY-MM/);
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
