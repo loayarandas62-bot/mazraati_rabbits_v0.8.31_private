@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev87 uses cache namespace v133 and a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.90');
+  assert.equal(pkg.version, '0.8.32-dev.91');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v136-dev90/);
+  assert.match(sw, /CACHE_NAME.*v137-dev91/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
