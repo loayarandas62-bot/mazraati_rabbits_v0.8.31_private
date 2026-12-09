@@ -10,7 +10,7 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
 test('quick search provides a live result area and explicit rabbit/cage examples', () => {
   assert.match(html, /id="searchSummary"[^>]*aria-live="polite"/);
-  assert.match(html, /M015.*C005/);
+  assert.match(html, /M15.*C5/);
 });
 
 test('exact cage lookup summarizes the current residents and count', () => {
