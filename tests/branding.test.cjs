@@ -15,7 +15,7 @@ test('dev87 release keeps the Palestinian rabbit identity consistent', () => {
   assert.equal(manifest.theme_color, '#16834b');
   assert.equal(manifest.background_color, '#e8f4ed');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v135-dev89/);
+  assert.match(sw, /v136-dev89-loay-ui/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
@@ -25,7 +25,7 @@ test('dev80 web and Android launcher icons use the updated rabbit artwork', () =
   const svg = fs.readFileSync('icons/loay-palestine-rabbit.svg', 'utf8');
   const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
   assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
-  assert.match(svg, /#17382a/i);
+  assert.match(svg, /linearGradient id="bg"/);
   assert.match(svg, /#d82935/i);
   assert.match(svg, /#16834b/i);
   assert.match(native, /#D82935/i);
