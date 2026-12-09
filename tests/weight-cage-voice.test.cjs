@@ -50,8 +50,9 @@ test('microphone cannot start a new recognition session while the answer is pend
 });
 
 test('voice conversation waits for a new tap after each spoken answer', () => {
-  assert.match(app, /function resumeVoiceConversation\(\)/);
   assert.match(app, /function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
+  assert.match(app, /const arabicVoice=\['ar-SY','ar-EG'\]/);
+  assert.match(app, /preferredNativeTtsLanguages\(nativeTts\)/);
 });
 
 test('voice replies use Syrian Arabic guidance and grounded parentage counts', () => {
