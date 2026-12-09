@@ -40,7 +40,8 @@ test('native Arabic speech output is wired alongside native speech recognition',
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
   assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);
   assert.match(app, /for\(const language of languages\)/);
-  assert.match(app, /function preferredNativeTtsLanguages\(nativeTts\)/);
+  assert.match(app, /function preferredNativeTtsLanguages\(\)/);
+  assert.match(app, /return \['ar-SY','ar-EG'\]/);
   assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
 });
 
