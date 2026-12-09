@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v137-dev94`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v138-dev94`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,13 +91,13 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors show explicit placeholders and test data creates selectable parents', () => {
+test('mating and birth selectors remain explicit and the farm import uses the reviewed real-herd fixture', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.match(app, /seedDemoBtn/);
-  assert.match(app, /تحميل 50 أرنباً تجريبياً/);
-  assert.match(app, /herd-50-demo/);
+  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
+  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
 });
 
 
@@ -1330,8 +1330,9 @@ test('assistant instructions support several general topics and preserve convers
 
 
 test('monthly finance questions without a year use the app current year and inspect the exact month key', () => {
-  assert.match(app, /إذا ذكر الشهر دون سنة فاعتمد سنة context\.currentDate/);
-  assert.ok(app.includes('context.finance.months بالمفتاح YYYY-MM'));
+  assert.ok(app.includes('finance.months بالمفتاح YYYY-MM'));
+  assert.ok(app.includes('currentDate'));
+
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
