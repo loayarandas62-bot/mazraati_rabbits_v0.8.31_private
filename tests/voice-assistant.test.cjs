@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v134-dev88`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v135-dev89`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.88'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.89'));
 });
 
 
@@ -996,7 +996,7 @@ test('veterinary button routes every question to veterinary AI before local coun
   const start=app.indexOf('function answerVoiceQuestion(transcript)');
   const body=app.slice(start,app.indexOf('function ',start+20));
   assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير|الاخيره)"));
-  assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للطبيب البيطري/s);
+  assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للمساعد الذكي/s);
 });
 test('speaker replay cancels an unfinished veterinary question instead of leaking vet mode', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)[\s\S]*?if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;/);
