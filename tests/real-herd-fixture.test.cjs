@@ -1,0 +1,34 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'data/loay-real-herd-2026.json'), 'utf8'));
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+
+test('real herd fixture contains only the supplied farm records and expected counts', () => {
+  assert.equal(data.rabbits.length, 28);
+  assert.equal(data.matings.length, 9);
+  assert.equal(data.litters.length, 7);
+  assert.equal(data.rabbits.find(r => r.id === 'M1')?.birth, '2026-02-05');
+  assert.equal(data.rabbits.find(r => r.id === 'F1')?.sex, 'أنثى');
+  assert.equal(data.rabbits.find(r => r.id === 'F2')?.sex, 'أنثى');
+  assert.equal(data.rabbits.find(r => r.id === 'F3')?.sex, 'أنثى');
+  assert.equal(data.sales.length, 0);
+  assert.equal(data.expenses.length, 0);
+});
+
+test('real herd loader is clearly labelled and refuses to overwrite existing records', () => {
+  assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
+  assert.match(app, /data\/loay-real-herd-2026\.json/);
+  assert.match(app, /توجد سجلات محفوظة بالفعل/);
+  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي'\)/);
+  assert.doesNotMatch(app, /تحميل 50 أرنباً تجريبياً/);
+});
+
+test('real herd data is included in the offline app shell cache', () => {
+  assert.match(sw, /v138-dev94/);
+  assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
+});
