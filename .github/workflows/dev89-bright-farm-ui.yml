@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [release/dev89-next]
   push:
-    branches: [ui/loay-dev94-radical-palette]
+    branches: [ui/loay-dev93-radical-palette]
 
 permissions:
   contents: read
