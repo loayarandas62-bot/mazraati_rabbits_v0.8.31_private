@@ -121,7 +121,8 @@ test('native microphone timeout releases UI without waiting on the unresolved An
 });
 
 test('female cage distribution does not fall through to the female-count shortcut', () => {
-  assert.match(app, /if\\(\\/(?:عدد\\|كم\\|اجمالي\\|الاجمالي\\|كمية)/);
+  assert.ok(app.includes("if(/(?:عدد|كم|اجمالي|الاجمالي|كمية)"));
+  assert.ok(!app.includes("if(/(?:الاناث|اناث|انثي|انثى|الانثي)/.test(t))"));
   assert.match(worker, /عند طلب توزيع الإناث على الأقفاص/);
 });
 
