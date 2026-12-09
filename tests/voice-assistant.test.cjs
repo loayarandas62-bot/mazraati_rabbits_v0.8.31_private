@@ -661,7 +661,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
 
 
 test('voice cage transfer confirms and preserves the dated cage history', () => {
-  const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C001',cageHistory:[],archived:false};
+  const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C1',cageHistory:[],archived:false};
   const context={normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceCageCommand(transcript)');
