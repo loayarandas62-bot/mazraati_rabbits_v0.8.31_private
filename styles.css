@@ -353,17 +353,15 @@ dialog{background:#294a37;border:1px solid #739477}
 @media(max-width:360px){.weight-rabbit-row{grid-template-columns:minmax(0,1.15fr) minmax(105px,.85fr);gap:7px}.weight-rabbit-row label{font-size:12px}}
 
 
-/* dev89: bright, welcoming farm dashboard palette. */
-:root{background:#e8f4ed;--navy:#14543c;--teal:#169b78;--green:#16834b;--coral:#e14b55;--gold:#f2b632;--purple:#7250b5;--line:#cfe4d6;--shadow:0 8px 22px #174b3520}
-body{background:radial-gradient(ellipse at 8% 8%,#fff2c8 0,transparent 34%),radial-gradient(ellipse at 94% 22%,#d9eaff 0,transparent 30%),linear-gradient(180deg,#eaf7ee 0%,#e2f0f4 58%,#f9f0dc 100%)}
-.panel{background:linear-gradient(145deg,#ffffff,#f0faf3);border-color:#c8e3d1}
-.tabs .tab{border-color:#c9dfd2;background:linear-gradient(145deg,#fff,#f2fbf5);color:#285440}
-.tabs .tab.active{background:linear-gradient(120deg,#16834b,#21a77e);color:#fff}
-.assistant-controls{margin-top:16px}
-.ai-control-btn{background:linear-gradient(145deg,#e1f6e8,#aee5c1);color:#14543c;border-color:#65b986}
-.rabbit-card{border-color:#d5e9dc;background:linear-gradient(110deg,#fff,#f3fbf5)}
-
-
+/* dev92: lock the established forest-green palette; do not inherit a pale/white dashboard. */
+:root{color-scheme:light;background:#10251d;--navy:#f1d28b;--teal:#a8d7b5;--green:#a8d7b5;--line:#496b56;--muted:#c0d0c5;--shadow:0 12px 30px #06170f66}
+html{background:#10251d}
+body{background:linear-gradient(180deg,#10251d 0%,#1b382a 48%,#14291f 100%);color:#edf5ef}
+.panel{background:linear-gradient(155deg,#294a37 0%,#203d2e 100%);border-color:#66816b;color:#eff6ed}
+.tabs .tab{background:#294438;border-color:#527360;color:#e6f1e9}
+.tabs .tab.active{background:linear-gradient(120deg,#176b55,#258c70);color:#fff}
+.rabbit-card{border-color:#66816b;background:linear-gradient(145deg,#294a36,#203c2d);color:#edf5ef}
+.ai-control-btn{background:linear-gradient(145deg,#d4e8d4,#a8d7b5);color:#174b35;border-color:#78a987}
 /* Bright Palestinian rabbit icon shared by launcher and app header. */
 .brand-rabbit img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 5px 5px #07190f30)}
 @media(max-width:370px){.brand-rabbit img{width:96px;height:96px}}
