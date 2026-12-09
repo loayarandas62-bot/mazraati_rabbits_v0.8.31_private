@@ -285,8 +285,8 @@ dialog{background:#294a37;border:1px solid #739477}
 .topbar{min-height:174px;align-items:center;gap:10px}
 .brand-copy{position:relative;z-index:2;min-width:0;flex:1}
 .brand-subtitle{margin:7px 0 0;color:#d9e9d9;font-size:12px;font-weight:650;letter-spacing:.1px}
-.brand-rabbit{position:relative;z-index:1;flex:0 0 116px;width:116px;height:116px;display:grid;place-items:center;border:1px solid #e9d49a55;border-radius:34px 34px 25px 25px;background:linear-gradient(145deg,#ffffff18,#d7b75b18);box-shadow:inset 0 1px 0 #ffffff20,0 8px 22px #07190f35;transform:rotate(2deg)}
-.brand-rabbit svg{width:112px;height:112px;filter:drop-shadow(0 5px 5px #07190f30)}
+.brand-rabbit{position:relative;z-index:1;flex:0 0 116px;width:116px;height:116px;display:grid;place-items:center;border:1px solid #e9d49a55;border-radius:28px;background:transparent;box-shadow:0 8px 22px #07190f35}
+.brand-rabbit img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 5px 5px #07190f30)}
 .rabbit-spark{position:absolute;color:#f4d98d;text-shadow:0 2px 8px #07190f70}
 .spark-one{top:10px;left:12px;font-size:19px}.spark-two{right:8px;bottom:15px;font-size:22px}
 .tabs{
@@ -312,7 +312,7 @@ dialog{background:#294a37;border:1px solid #739477}
 .tabs .tab.active::before{background:#fff8e7;color:#30452f}
 .tabs .tab:active{transform:translateY(1px) scale(.985)}
 @media(min-width:600px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-@media(max-width:370px){.brand-rabbit{flex-basis:94px;width:94px;height:100px}.brand-rabbit svg{width:96px;height:96px}.topbar{padding-left:13px;padding-right:13px}.tabs .tab{min-height:60px;padding:9px}.tabs .tab::before{flex-basis:33px;width:33px;height:33px}}
+@media(max-width:370px){.brand-rabbit{flex-basis:94px;width:94px;height:100px}.brand-rabbit img{width:96px;height:96px}.topbar{padding-left:13px;padding-right:13px}.tabs .tab{min-height:60px;padding:9px}.tabs .tab::before{flex-basis:33px;width:33px;height:33px}}
 
 
 /* dev73: separate voice/veterinary actions from header controls for clear, non-overlapping touch targets. */
