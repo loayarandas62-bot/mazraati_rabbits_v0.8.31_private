@@ -38,7 +38,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v132-dev86`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v133-dev87`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -71,7 +71,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-SY','ar-JO','ar'\]\)\]/);
   assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
@@ -107,17 +107,25 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.86'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.87'));
 });
 
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),45000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),120000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
+});
+
+test('AI receives the exact last serial and audited month totals instead of guessing from partial records', () => {
+  assert.match(app, /serial:\{lastUsed:latestUsedSerial\(\),latestAssignedId:latestAssignedRabbitId\(db\.rabbits\)\}/);
+  assert.match(app, /financeMonths=Object\.fromEntries\(financeMonthKeys\.map/);
+  assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
+  assert.match(worker, /serial\.lastUsed/);
+  assert.match(worker, /finance\.months/);
 });
 
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
@@ -149,10 +157,10 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
 });
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
-  assert.match(app, /rec\.lang='ar-PS'/);
+  assert.match(app, /rec\.lang='ar-SY'/);
   assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
   const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
   assert.match(accept, /answerVoiceQuestion\(clean\)/);
@@ -643,7 +651,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
 
 test('voice cage transfer confirms and preserves the dated cage history', () => {
   const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C001',cageHistory:[],archived:false};
-  const context={normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
+  const context={normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceCageCommand(transcript)');
   const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
@@ -651,7 +659,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
   assert.equal(context.handle('انقل الأرنب F006 إلى القفص C009'),true);
   assert.equal(rabbit.cage,'C009');
-  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C001',to:'C009',date:'2026-12-06'}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C1',to:'C9',date:'2026-12-06'}]);
   assert.match(answers.at(-1),/تم نقل/);
   context.handle('حط الأرنب F006 على القفص C010');
   assert.equal(rabbit.cage,'C010');
@@ -689,7 +697,7 @@ test('first microphone tap automatically retries Android Did not understand erro
   const native = {
     available:async()=>({available:true}),
     checkPermissions:async()=>({speechRecognition:'granted'}),
-    getSupportedLanguages:async()=>({languages:['ar-PS']}),
+    getSupportedLanguages:async()=>({languages:['ar-SY']}),
     start:async()=>{starts++;if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}return {matches:['كم عدد الإناث؟']};},
     stop:async()=>({status:'stopped'})
   };
@@ -719,7 +727,7 @@ test('a second microphone tap requests native stop while the first recognition c
   const native = {
     available:async()=>({available:true}),
     checkPermissions:async()=>({speechRecognition:'granted'}),
-    getSupportedLanguages:async()=>({languages:['ar-PS']}),
+    getSupportedLanguages:async()=>({languages:['ar-SY']}),
     start:()=>{resolveStarted();return new Promise(resolve=>{resolveStart=resolve})},
     stop:async()=>{stops++;resolveStart?.({matches:[]})}
   };
@@ -750,7 +758,7 @@ test('manual native microphone cancellation clears the pending listening state a
 
 
 test('microphone startup uses the configured Palestinian Arabic locale without a slow language discovery call', () => {
-  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
   assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
@@ -1014,9 +1022,9 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
   assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
 });
 
-test('microphone timeout notice matches the actual 45-second recognition limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
+test('microphone timeout notice matches the 120-second recognition safety limit', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?120000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 120 ثانية/);
 });
 
 
