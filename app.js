@@ -1260,7 +1260,7 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Android's installed recognizer is configured for Palestinian Arabic.
+// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
 // Avoid a synchronous language-list round trip on every microphone tap.
 async function preferredArabicSpeechLanguage(){return 'ar-SY';}
 async function stopVoiceOutputBeforeListening(){
