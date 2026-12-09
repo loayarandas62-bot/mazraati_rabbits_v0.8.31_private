@@ -39,6 +39,8 @@ jobs:
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
+          ! grep -q '<option value="C001">' index.html
+          ! grep -Eq '"C0+[0-9]+"' test-data/herd-50-demo.json
       - name: Install, synchronize, and run all tests
         run: |
           set -euo pipefail
