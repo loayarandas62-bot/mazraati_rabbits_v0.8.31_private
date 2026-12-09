@@ -37,7 +37,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -69,10 +69,10 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice uses one bounded recognition attempt per microphone tap', () => {
-  assert.match(app, /One native recognition session per user tap/);
+test('Android voice retries one empty or transient native result inside a single bounded user tap', () => {
+  assert.match(app, /for\(let attempt=0;attempt<2&&!transcript;attempt\+\+\)/);
+  assert.match(app, /activeVoiceCancelResolver/);
   assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
-  assert.doesNotMatch(app, /for\(let attempt=0;/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
@@ -103,7 +103,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.82'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.83'));
 });
 
 
@@ -1092,7 +1092,7 @@ test('web speech fallback waits until spoken answer finishes before restarting m
  assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
 });
  
-test('dev82: spoken answers never trigger another microphone session without a tap',()=>{
+test('dev83: spoken answers never trigger another microphone session without a tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
   assert.match(app,/voiceConversationActive=false;\s*voiceConversationRestartPending=false/);
