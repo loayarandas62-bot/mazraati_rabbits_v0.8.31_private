@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits assistant and Android app
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev88-voice-finalization]
+    branches: [feature/dev90-interface-icon-refresh]
 
 permissions:
   contents: read
