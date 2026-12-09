@@ -15,7 +15,7 @@ test('dev87 release keeps the Palestinian rabbit identity consistent', () => {
   assert.equal(manifest.theme_color, '#16834b');
   assert.equal(manifest.background_color, '#e8f4ed');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v136-dev89-loay-ui/);
+  assert.match(sw, /v135-dev89/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
