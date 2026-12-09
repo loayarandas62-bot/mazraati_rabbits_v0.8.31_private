@@ -2,8 +2,8 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v135-dev89`;
-// dev89 bright branding refresh: reinstall the changed app shell and icon.
+const CACHE_NAME = `${CACHE_PREFIX}v138-dev94`;
+// dev93 radical palette refresh: reinstall the changed app shell and icon.
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const APP_SHELL = [
   './floot-migration.js',
   './manifest.webmanifest',
   './icons/loay-palestine-rabbit.svg',
-  './test-data/herd-50-demo.json'
+  './test-data/herd-50-demo.json',
+  './data/loay-real-herd-2026.json'
 ];
 
 self.addEventListener('install', event => {

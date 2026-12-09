@@ -1,17 +1,17 @@
-name: Build and verify Mazraati Rabbits dev89 bright branded interface
+name: Build and verify Mazraati Rabbits dev94 bright branded interface
 
 on:
   workflow_dispatch:
   pull_request:
     branches: [release/dev89-next]
   push:
-    branches: [work/loay-dev89-bright-interface]
+    branches: [ui/loay-dev93-radical-palette]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev89-bright-ui-build-${{ github.ref }}
+  group: mazraati-dev94-bright-ui-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,14 +30,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev89 source and signing key
+      - name: Verify dev94 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.89'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.94'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.89' index.html
-          grep -q 'v135-dev89' sw.js
+          grep -q '0.8.32-dev.94' index.html
+          grep -q 'v138-dev94' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
@@ -74,7 +74,7 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
-      - name: Configure stable signing and dev89 version
+      - name: Configure stable signing and dev94 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -96,8 +96,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 89",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.89"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 94",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.94"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -113,10 +113,10 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/dev89-apk
-          unzip -q "$APK" -d /tmp/dev89-apk
-          BASE=/tmp/dev89-apk/assets/public
-          grep -q '0.8.32-dev.89' "$BASE/index.html"
+          mkdir -p /tmp/dev94-apk
+          unzip -q "$APK" -d /tmp/dev94-apk
+          BASE=/tmp/dev94-apk/assets/public
+          grep -q '0.8.32-dev.94' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'function resolveVoiceRabbitContext' "$BASE/app.js"
@@ -124,11 +124,11 @@ jobs:
           grep -q 'selectedRabbit:rabbitContext' "$BASE/app.js"
           grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
           grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
-          keytool -printcert -jarfile "$APK" > /tmp/dev89-apk-certificate.txt
-          test -s /tmp/dev89-apk-certificate.txt
-          grep -q 'SHA256:' /tmp/dev89-apk-certificate.txt
+          keytool -printcert -jarfile "$APK" > /tmp/dev94-apk-certificate.txt
+          test -s /tmp/dev94-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev94-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev89-bright-interface-apk
+          name: mazraati-rabbits-dev94-radical-palette-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

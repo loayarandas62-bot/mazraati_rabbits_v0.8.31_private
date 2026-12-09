@@ -19,4 +19,11 @@ const demoSource = path.join(root, 'test-data', 'herd-50-demo.json');
 const demoTarget = path.join(target, 'test-data');
 fs.mkdirSync(demoTarget, { recursive: true });
 fs.copyFileSync(demoSource, path.join(demoTarget, 'herd-50-demo.json'));
-console.log(`Synced ${files.length} web assets, app icon, and the 50-rabbit demo fixture into www/`);
+
+// Keep the user's reviewed real-herd import available in the Android web bundle.
+const herdSource = path.join(root, 'data', 'loay-real-herd-2026.json');
+const herdTarget = path.join(target, 'data');
+fs.mkdirSync(herdTarget, { recursive: true });
+if (!fs.existsSync(herdSource)) throw new Error('Required real-herd data is missing: data/loay-real-herd-2026.json');
+fs.copyFileSync(herdSource, path.join(herdTarget, 'loay-real-herd-2026.json'));
+console.log(`Synced ${files.length} web assets, app icon, and both demo and real-herd fixtures into www/`);

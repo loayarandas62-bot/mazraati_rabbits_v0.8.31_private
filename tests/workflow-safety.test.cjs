@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev87 uses cache namespace v133 and a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.89');
+  assert.equal(pkg.version, '0.8.32-dev.94');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v135-dev89/);
+  assert.match(sw, /CACHE_NAME.*v138-dev94/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -126,13 +126,13 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('50-rabbit demo button imports the packaged fixture only into an empty database', () => {
-  assert.match(app, /fetch\('test-data\/herd-50-demo\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==50/);
+test('real-herd import is validated, protected against replacement, and packaged offline', () => {
+  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
+  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
   assert.match(app, /Object\.values\(db\)\.some/);
-  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل بيانات 50 أرنباً التجريبية'\)/);
-  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /herd-50-demo\.json/);
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /test-data\/herd-50-demo\.json/);
+  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي'\)/);
+  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
 
 test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
