@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-verified-build-v4-${{ github.ref }}
+  group: mazraati-verified-build-dev90-recovery-v1-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
