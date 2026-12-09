@@ -9,7 +9,7 @@ const pkg = require('../package.json');
 
 test('dev91 keeps the Mazraati Rabbits title and Loay identity consistent', () => {
   assert.equal(pkg.version, '0.8.32-dev.91');
-  assert.match(html, /0\.8\.32-dev\.90/);
+  assert.match(html, /0\.8\.32-dev\.91/);
   assert.doesNotMatch(html, /0\.8\.32-dev\.77/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#16834b');
