@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev88-verified-build-v2-${{ github.ref }}
+  group: mazraati-dev88-verified-build-v3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
