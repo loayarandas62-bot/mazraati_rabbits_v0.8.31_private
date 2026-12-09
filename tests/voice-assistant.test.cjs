@@ -1016,9 +1016,9 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
   assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;[\s\S]*?return;/);
 });
 
-test('microphone timeout notice matches the 120-second recognition safety limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?30000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 30 ثانية/);
+test('microphone timeout notice matches the 60-second recognition safety limit', () => {
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?60000/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 60 ثانية/);
 });
 
 
