@@ -675,8 +675,7 @@ function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
-async function preferredNativeTtsLanguages(){return ['ar-SY','ar-EG'];}
-async function speakVoiceAnswer(message){
+async async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
@@ -694,7 +693,7 @@ async function speakVoiceAnswer(message){
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=preferredNativeTtsLanguages();
+   const languages=['ar-SY','ar-EG'];
    for(const language of languages){
     voiceOutputActive=true;
     try{
