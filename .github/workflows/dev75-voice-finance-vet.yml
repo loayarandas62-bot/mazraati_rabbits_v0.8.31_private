@@ -1,6 +1,7 @@
 name: Build and verify Mazraati Rabbits dev83 finance display and cache
 # Dev83 verification after correcting voice cancellation, duplicate-controller regression, cage migration, and female cage distribution.
 # Re-run after the latest legacy-sale and summary regression corrections.
+# Re-run dev83 after correcting the final browser-recognition and timeout assertions.
 
 on:
   workflow_dispatch:
