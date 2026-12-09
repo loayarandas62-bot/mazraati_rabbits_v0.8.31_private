@@ -32,15 +32,14 @@ test('microphone cannot start a new recognition session while the answer is pend
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
   assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\)\{/);
   assert.match(app, /voiceResponsePending=false/);
-  assert.match(app, /ما التقطت السؤال بوضوح بعد محاولتين/);
+  assert.match(app, /ما التقطت السؤال بوضوح\. جرّب مرة ثانية بهدوء/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
-test('voice conversation resumes listening after the answer and a second tap can stop it', () => {
+test('voice conversation ends after each answer and requires a fresh user tap', () => {
   assert.match(app, /function resumeVoiceConversation\(\)/);
-  assert.match(app, /if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
-  assert.match(app, /if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
-  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false/);
+  assert.match(app, /voiceConversationActive=false;\s*voiceConversationRestartPending=false/);
+  assert.doesNotMatch(app, /voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'[^\n]*void handleVoiceButton/);
 });
 
 test('voice replies require correct, natural Palestinian Arabic and grounded parentage counts', () => {
@@ -49,6 +48,6 @@ test('voice replies require correct, natural Palestinian Arabic and grounded par
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev81 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
+test('dev82 advances the offline cache', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
 });
