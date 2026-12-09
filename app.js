@@ -1305,6 +1305,7 @@ async function stopVoicePlaybackAndReset(){
   const label=button.querySelector('.assistant-label');if(label)label.textContent='احكي معي';
  }
 }
+// dev87: collect separate Android speech segments across pauses until the user submits the turn.
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn');button.dataset ||= {};const label=button.querySelector('.assistant-label'),original='احكي معي';
