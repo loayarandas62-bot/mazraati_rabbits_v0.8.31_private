@@ -98,10 +98,10 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\\s+\\d+","versionCode 89",s,count=1)
-          s,n2=re.subn(r'versionName\\s+"[^"]+"','versionName "0.8.32-dev.89"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 89",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.89"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
-          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.mohammed"',s): raise SystemExit("Unexpected partner Android applicationId")
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"',s): raise SystemExit("Unexpected partner Android applicationId")
           p.write_text(s)
           PY
       - name: Build partner APK
