@@ -11,6 +11,8 @@ test('new farm dashboard keeps the requested Arabic RTL identity and assistant c
   assert.match(html, /<title>مزرعة لؤي<\/title>/);
   assert.match(html, /class="topbar"/);
   assert.match(html, /class="brand-rabbit"/);
+  assert.match(html, /مزرعة لؤي/);
+  assert.match(html, /icons\\/loay-palestine-rabbit\\.svg/);
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(html, /id="voiceBtn"/);
   assert.match(html, /id="speakerBtn"/);
