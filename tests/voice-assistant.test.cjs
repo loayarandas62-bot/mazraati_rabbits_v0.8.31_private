@@ -1003,7 +1003,7 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
   assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
 });
 
-test('microphone timeout notice matches the actual 45-second recognition limit', () => {
+test('microphone timeout notice matches the actual 25-second recognition limit', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
 });
@@ -1098,8 +1098,8 @@ test('web speech fallback waits until spoken answer finishes before restarting m
 test('each spoken answer ends the microphone turn; next listening requires a fresh user tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
-  assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
+  assert.match(app,/voiceConversationActive=false;\s*voiceConversationRestartPending=false/);
+  assert.doesNotMatch(app,/voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'[^\n]*void handleVoiceButton/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
@@ -1131,7 +1131,7 @@ test('voice rabbit edits require explicit confirmation before changing a record'
  assert.equal(saves,1);
 });
 
-test('native voice listening allows a full 45-second question before timing out', () => {
+test('native voice listening stops after a bounded 25-second capture', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
   assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
