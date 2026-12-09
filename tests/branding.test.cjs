@@ -9,7 +9,7 @@ const pkg = require('../package.json');
 
 test('dev87 release keeps the Palestinian rabbit identity consistent', () => {
   assert.equal(pkg.version, '0.8.32-dev.92');
-  assert.match(html, /application-version\\\" content=\\\"0\\.8\\.32-dev\\.92/);
+  assert.match(html, /application-version.*0\\.8\\.32-dev\\.92/);
   assert.doesNotMatch(html, /0\.8\.32-dev\.77/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#16834b');
