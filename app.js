@@ -1262,33 +1262,24 @@ async function handleVoiceButton(event){
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… احكي، وبعد ما تخلص رح أجهّز جوابك.';button.dataset.active='true';
-   // Keep the native microphone open longer so a complete question is not cut off mid-sentence.
-   let result=null,transcript='';
-   // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
-   // A failed recognition connection is not evidence that the user asked an unclear question.
-   const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
-   for(let attempt=0;attempt<1;attempt++){
-    let timer;
-    try{
-     result=await Promise.race([
-      native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
-     ]);
-     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
-     const matches=Array.isArray(result?.matches)?result.matches:[];
-     transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
-     if(transcript)break;
-    }catch(error){
-     const message=String(error?.message||error).toLowerCase();
-     const retryable=message.includes('no match')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
-     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
-      try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
-      throw error;
-     }
-     if(!retryable||attempt===Math.min(1,candidates.length)-1)throw error;
-     console.warn('speech-transient-error-retrying',message);
-    }finally{if(timer)clearTimeout(timer)}
-   }
+   // One native recognition session per user tap; never retry in the background.
+   const speechLanguage=await preferredArabicSpeechLanguage();
+   label.textContent='أسمعك الآن… احكي سؤالك، وسأجهّز الجواب فور انتهائك.';button.dataset.active='true';
+   let transcript='',timer;
+   try{
+    const result=await Promise.race([
+     native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
+    ]);
+    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
+    const matches=Array.isArray(result?.matches)?result.matches:[];
+    transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
+   }catch(error){
+    if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
+     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
+    }
+    throw error;
+   }finally{if(timer)clearTimeout(timer)}
    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح. اضغط الميكروفون وتحدث مرة أخرى.');
    button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
