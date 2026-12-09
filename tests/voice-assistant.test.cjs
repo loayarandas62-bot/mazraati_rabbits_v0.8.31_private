@@ -71,7 +71,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-SY','ar-JO','ar'\]\)\]/);
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-EG','ar'\]\)\]/);
   assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
