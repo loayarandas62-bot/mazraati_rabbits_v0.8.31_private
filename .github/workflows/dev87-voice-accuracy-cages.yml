@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: mazraati-dev87-contextual-apk-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
