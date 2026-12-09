@@ -707,7 +707,7 @@ test('first microphone tap automatically retries Android Did not understand erro
     available:async()=>({available:true}),
     checkPermissions:async()=>({speechRecognition:'granted'}),
     getSupportedLanguages:async()=>({languages:['ar-SY']}),
-    start:async()=>{starts++;if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}return {matches:['كم عدد الإناث؟']};},
+    start:async()=>{starts++;if(starts===1){const error=new Error("Didn't understand, try again.");error.code=7;throw error;}button.dataset.voiceStopRequested='true';return {matches:['كم عدد الإناث؟']};},
     stop:async()=>({status:'stopped'})
   };
   const answers=[],alerts=[],label={textContent:''},button={dataset:{},querySelector:()=>label};
@@ -758,15 +758,16 @@ test('a second microphone tap requests native stop while the first recognition c
 });
 
 
-test('manual native microphone cancellation clears the pending listening state and ignores cancelled results', () => {
-  assert.match(app, /if\(isNative\)button\.dataset\.voiceCancelled='true'/);
+test('manual native microphone finish submits the turn; playback cancellation remains separate', () => {
+  assert.match(app, /if\(button\.dataset\.voiceListening==='true'\)\{[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
+  assert.match(app, /button\.dataset\.voiceCancelled='true'/);
   assert.match(app, /if\(button\.dataset\.voiceCancelled==='true'\)\{if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;return;\}/);
   assert.match(app, /button\.dataset\.voiceListening='false';\s*button\.dataset\.voiceStarting='false';/);
   assert.match(app, /button\.dataset\.voiceCancelled='false'/);
 });
 
 
-test('microphone startup uses the configured Palestinian Arabic locale without a slow language discovery call', () => {
+test('microphone startup uses the configured Syrian Arabic locale without a slow language discovery call', () => {
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
   assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
