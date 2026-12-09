@@ -49,5 +49,5 @@ test('dev93 theme uses saturated dark non-white surfaces and readable controls',
 test('local voice cage-count answer does not enumerate IDs unless requested', () => {
   const handler = app.slice(app.indexOf("if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t))"));
   assert.match(handler, /wantsList=/);
-  assert.match(handler, /عدد الأقفاص المستخدمة: \\?\$\\?\{cages\.length\}/);
+  assert.ok(handler.includes('`عدد الأقفاص المستخدمة: ${cages.length}`'));
 });
