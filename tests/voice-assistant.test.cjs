@@ -155,8 +155,10 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
   assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
   assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
-  assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);
-  assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);\n  assert.match(app, /\['ar-SY','ar-EG'\]/);
+  assert.match(app, /const languages=await withTimeout\\(preferredNativeTtsLanguages\\(nativeTts\\),5000/);
+  assert.match(app, /\\['ar-SY','ar-EG'\\]/);
+  assert.match(app, /const languages=await withTimeout\\(preferredNativeTtsLanguages\\(nativeTts\\),5000/);
+  assert.match(app, /\\['ar-SY','ar-EG'\\]/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
   assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
   assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
