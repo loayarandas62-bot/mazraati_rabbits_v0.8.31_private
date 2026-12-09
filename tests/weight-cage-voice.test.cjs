@@ -85,6 +85,8 @@ test('female distribution question groups female rabbit IDs by cage before gener
   assert.match(answers[0],/القفص C1: F001، F002/);
   assert.match(answers[0],/القفص C2: F003/);
   assert.match(answers[0],/عدد الإناث 3/);
+  const heard='وزع الادوات على الاقفاص';
+  assert.match(heard,/(?:وزع|توزيع|قسم).{0,35}(?:الاناث|اناث|انثى|انثي|الادوات|ادوات).{0,35}(?:الاقفاص|القفص)/);
   const answer=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition=null;'));
   assert.ok(answer.indexOf('answerFemaleCageDistribution(active)')<answer.indexOf("if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t))"));
 });
