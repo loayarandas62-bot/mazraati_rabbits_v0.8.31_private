@@ -1415,7 +1415,7 @@ $('voiceBtn').addEventListener('click',handleVoiceButton);
 $('vetConsultBtn')?.addEventListener('click',()=>{
  veterinaryConsultationPending=true;
  const mic=$('voiceBtn');
- if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للطبيب البيطري…';return;}
+ if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للمساعد الذكي…';return;}
  void handleVoiceButton();
 });
 $('speakerBtn')?.addEventListener('click',()=>{

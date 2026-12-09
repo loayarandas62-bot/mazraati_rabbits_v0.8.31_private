@@ -5,8 +5,8 @@
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#172a22",
-  "theme_color": "#176b55",
+  "background_color": "#e8f4ed",
+  "theme_color": "#16834b",
   "description": "إدارة مزرعة الأرانب دون إنترنت",
   "icons": [
     {

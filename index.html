@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#176b55">
+  <meta name="theme-color" content="#16834b">
   <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.88">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.89">
   <title>مزرعة لؤي</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.88</div><h1>مزرعة لؤي</h1><p class="brand-subtitle">كل تفاصيل مزرعتك… في مكان واحد</p></div>
+    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.89</div><h1>مزرعة لؤي</h1><p class="brand-subtitle">كل تفاصيل مزرعتك… في مكان واحد</p></div>
     <div class="brand-rabbit" aria-hidden="true">
       <svg viewBox="0 0 150 150" role="img" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="rabbitFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#dce9d8"/></linearGradient></defs>
@@ -27,13 +27,18 @@
         <circle cx="38" cy="96" r="7" fill="#e8a39a" opacity=".45"/><circle cx="96" cy="96" r="7" fill="#e8a39a" opacity=".45"/>
         <path d="M36 115q-8 9-17 2M97 115q8 9 17 2" fill="none" stroke="#d8c7a4" stroke-width="5" stroke-linecap="round"/>
         <path d="M107 112l8 8 15-18" fill="none" stroke="#e8c66e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 74v43" stroke="#f8f4e8" stroke-width="5" stroke-linecap="round"/>
+        <path d="M15 76l34 4-8 14 8 14-34-4Z" fill="#fff"/>
+        <path d="M15 76l34 4-8 14H15Z" fill="#d82935"/>
+        <path d="M15 94h26l8 14-34-4Z" fill="#16834b"/>
+        <path d="M15 76l12 17-12 15Z" fill="#111"/>
       </svg>
       <span class="rabbit-spark spark-one">✦</span><span class="rabbit-spark spark-two">✧</span>
     </div>
     <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">
-    <button id="vetConsultBtn" class="assistant-action vet-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🩺</span><span class="assistant-label">المساعد الذكي</span></button>
+    <button id="vetConsultBtn" class="assistant-action ai-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🤖</span><span class="assistant-label">المساعد الذكي</span></button>
     <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
     <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
   </section>
@@ -260,7 +265,7 @@
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.88"></script>
-  <script src="app.js?v=0.8.32-dev.88"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
+  <script src="app.js?v=0.8.32-dev.89"></script>
 </body>
 </html>
