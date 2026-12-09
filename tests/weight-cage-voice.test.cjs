@@ -31,6 +31,9 @@ test('microphone cannot start a new recognition session while the answer is pend
   assert.match(app, /let voiceResponsePending=false/);
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
   assert.match(app, /if\(\(typeof voiceResponsePending!=='undefined'&&voiceResponsePending\)\|\|\(typeof voiceOutputActive!=='undefined'&&voiceOutputActive\)\)\{/);
+  assert.match(app, /async function cancelVoiceAnswer\(\)/);
+  assert.match(app, /activeVoiceAnswerController=controller/);
+  assert.match(app, /voiceOutputGeneration\+\+/);
   assert.match(app, /voiceResponsePending=false/);
   assert.match(app, /ما التقطت السؤال بوضوح\. جرّب مرة ثانية بهدوء/);
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
@@ -48,6 +51,40 @@ test('voice replies require correct, natural Palestinian Arabic and grounded par
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev82 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
+test('dev83 advances the offline cache', () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v129-dev83`/);
+});
+
+
+test('legacy cage codes are normalized in records and movement history without changing rabbit IDs', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('function normalizeCageCode(value)');
+  const end=app.indexOf('let storageLoadError=null;',start);
+  assert.ok(start>=0&&end>start);
+  const context={};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.normalize=normalizeCageData;this.code=normalizeCageCode',context);
+  const data={rabbits:[{id:'F001',cage:'C001',cageBeforeArchive:'C004',cageHistory:[{from:'C001',to:'C002',date:'2026-12-01'}]}]};
+  assert.equal(context.normalize(data),true);
+  assert.equal(data.rabbits[0].id,'F001');
+  assert.equal(data.rabbits[0].cage,'C1');
+  assert.equal(data.rabbits[0].cageBeforeArchive,'C4');
+  assert.deepEqual(data.rabbits[0].cageHistory[0],{from:'C1',to:'C2',date:'2026-12-01'});
+  assert.equal(context.code('C0007'),'C7');
+});
+
+test('female distribution question groups female rabbit IDs by cage before generic cage counting', () => {
+  const vm=require('node:vm'),answers=[];
+  const start=app.indexOf('function answerFemaleCageDistribution(active)');
+  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  assert.ok(start>=0&&end>start);
+  const context={speakVoiceAnswer:value=>answers.push(value)};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.answer=answerFemaleCageDistribution',context);
+  context.answer([{id:'F001',sex:'أنثى',cage:'C1'},{id:'F002',sex:'أنثى',cage:'C1'},{id:'F003',sex:'أنثى',cage:'C2'},{id:'M001',sex:'ذكر',cage:'C2'}]);
+  assert.match(answers[0],/القفص C1: F001، F002/);
+  assert.match(answers[0],/القفص C2: F003/);
+  assert.match(answers[0],/عدد الإناث 3/);
+  const answer=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition=null;'));
+  assert.ok(answer.indexOf('answerFemaleCageDistribution(active)')<answer.indexOf("if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t))"));
 });
