@@ -2,6 +2,8 @@ name: Build and verify Mazraati Rabbits assistant and Android app
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [release/dev90-next]
   push:
     branches: [feature/dev90-interface-icon-refresh, release/dev90-next]
 
