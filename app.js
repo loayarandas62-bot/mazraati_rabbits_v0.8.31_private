@@ -1320,7 +1320,7 @@ async function handleVoiceButton(event){
   if(isNative){
    button.dataset.voiceStopRequested='true';
    try{await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);}catch(error){console.warn('voice-manual-stop',error)}
-  }else if(activeVoiceRecognition){try{activeVoiceRecognition.stop()}catch(error){console.warn('voice-manual-stop',error)}}
+  }else if(activeVoiceRecognition){button.dataset.voiceStopRequested='true';try{activeVoiceRecognition.stop()}catch(error){console.warn('voice-manual-stop',error)}}
   return;
  }
  if(button.dataset.voiceStarting==='true')return;
@@ -1342,14 +1342,14 @@ async function handleVoiceButton(event){
    const candidates=[speechLanguage,'ar-EG'];
    const transcripts=[];
    let candidateIndex=0,emptySegments=0,lastSpeechAt=Date.now();
-   const idleLimit=25000;
+   const idleLimit=60000; // Allow long thinking pauses without ending the question.
    if(button.dataset.voiceStopRequested==='true')throw new Error('لم ألتقط كلاماً؛ أعد الضغط وتحدث براحتك.');
    while(button.dataset.voiceListening==='true'&&button.dataset.voiceStopRequested!=='true'){
     let timer;
     try{
      const result=await Promise.race([
       native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),30000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),60000)})
      ]);
      if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      const matches=Array.isArray(result?.matches)?result.matches:[];
@@ -1396,7 +1396,7 @@ async function handleVoiceButton(event){
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
   rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('خدمة تحويل الصوت إلى نص لم تستجب. هذا لا يعني أن سؤالك غير مفهوم؛ افحص الإنترنت وأعد المحاولة.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
-  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;button.dataset.active='false';if(rec.__mazraatiSuppressTranscript){transcripts.length=0;}else if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
+  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;if(rec.__mazraatiSuppressTranscript){transcripts.length=0;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;button.dataset.active='false';return;}if(button.dataset.voiceStopRequested==='true'){button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent='وصل كلامك، بجهّز الجواب…';button.dataset.active='false';if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('ما التقطت كلاماً واضحاً. أعد السؤال.')}return;}if(button.dataset.voiceListening==='true'){label.textContent=transcripts.length?'سمعتك، كمل كلامك براحتك…':'أسمعك الآن… خذ وقتك في السؤال.';setTimeout(()=>{if(button.dataset.voiceListening==='true'&&button.dataset.voiceStopRequested!=='true'&&activeVoiceRecognition!==rec){try{activeVoiceRecognition=rec;rec.start()}catch(error){activeVoiceRecognition=null;console.warn('voice-recognition-restart',error);button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else alert('توقف الميكروفون قبل التقاط السؤال. أعد المحاولة.')}}},350);return;}button.dataset.voiceStarting='false';button.dataset.active='false';label.textContent=original;if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else if(!reportedError){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
   rec.start();
   return;
  }catch(error){console.error('voice-input',error);voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
