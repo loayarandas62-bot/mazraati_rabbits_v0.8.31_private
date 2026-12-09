@@ -64,6 +64,28 @@ const hasBirthInMonth=(femaleId,date,litters,rabbits,excludeLitterId='',excludeL
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
+function normalizeCageCode(value){
+ const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');
+ if(!raw)return '';
+ const alpha=raw.match(/^([A-Z]+)0*(\d+)$/);
+ if(alpha)return alpha[1]+String(Number(alpha[2]));
+ const numeric=raw.match(/^0*(\d+)$/);
+ return numeric?String(Number(numeric[1])):raw;
+}
+function normalizeCageData(data){
+ let changed=false;
+ const update=(record,key)=>{
+  if(!record||record[key]===undefined||record[key]===null||record[key]==='')return;
+  const next=normalizeCageCode(record[key]);
+  if(next!==record[key]){record[key]=next;changed=true;}
+ };
+ for(const rabbit of Array.isArray(data?.rabbits)?data.rabbits:[]){
+  update(rabbit,'cage');update(rabbit,'cageBeforeArchive');
+  for(const move of Array.isArray(rabbit.cageHistory)?rabbit.cageHistory:[]){update(move,'from');update(move,'to');}
+ }
+ return changed;
+}
+let cageDataNeedsMigration=false;
 let storageLoadError=null;
 function load(){
  let raw=null;
@@ -74,6 +96,7 @@ function load(){
   if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid stored data');
   for(const k of Object.keys(fresh()))if(d[k]===undefined)d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid collection: '+k);
   d.rabbits.forEach(r=>{if(!r||typeof r!=='object'||Array.isArray(r))throw Error('invalid rabbit');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};});
+  if(normalizeCageData(d))cageDataNeedsMigration=true;
   return d;
  }catch(err){
   storageLoadError=err;
@@ -95,7 +118,19 @@ function makeBackup(data,reason='حفظ تلقائي'){
   catch(err){if(keep===1)throw err}
  }
 }
+if(cageDataNeedsMigration){
+ try{
+  const previousRaw=localStorage.getItem(KEY);
+  if(previousRaw){const previous=JSON.parse(previousRaw);makeBackup(previous,'نسخة قبل توحيد ترقيم الأقفاص');}
+  const normalized=JSON.stringify(db);
+  localStorage.setItem(KEY,normalized);
+  lastSavedDb=JSON.parse(normalized);
+  cageDataNeedsMigration=false;
+ }catch(error){console.error('cage-code-migration',error);}
+}
+
 function save(){
+ normalizeCageData(db);
  if(storageLoadError){alert('توقفت الكتابة لحماية بياناتك: تعذرت قراءة السجل المحفوظ. لم تُستبدل البيانات التالفة، ويمكنك استعادة نسخة احتياطية سليمة.');return false}
  const raw=JSON.stringify(db);
  try{
@@ -173,6 +208,7 @@ function normalizeImported(d){
  for(const sale of d.sales){if(sale.rabbitIds!==undefined){if(!Array.isArray(sale.rabbitIds)||!sale.rabbitIds.length||new Set(sale.rabbitIds).size!==sale.rabbitIds.length)throw Error('invalid sale rabbit links');for(const id of sale.rabbitIds){const rabbit=d.rabbits.find(r=>r.id===id);if(!rabbit||!rabbit.archived||rabbit.archiveSaleId!==sale.id||rabbit.archiveDate!==sale.date)throw Error('sale and archive link mismatch')}}}
  for(const purchase of d.expenses.filter(x=>x.kind==='purchase')){const ids=Array.isArray(purchase.rabbitIds)&&purchase.rabbitIds.length?purchase.rabbitIds:[purchase.rabbitId];if(!ids.length||new Set(ids).size!==ids.length)throw Error('invalid purchase rabbit links');for(const id of ids){const rabbit=d.rabbits.find(r=>r.id===id);if(!rabbit||rabbit.purchaseFinanceId!==purchase.id||rabbit.purchaseDate!==purchase.date)throw Error('purchase and rabbit link mismatch')}}
  const reminderIds=new Set();for(const item of d.reminders){if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.id!=='string'||!item.id.trim()||reminderIds.has(item.id)||typeof item.title!=='string'||!item.title.trim()||!validDateTime(item.at)||typeof item.seen!=='boolean')throw Error('invalid reminder record');reminderIds.add(item.id)}
+ normalizeCageData(d);
  return d
 }
 function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاريخ غير صالح';const current=today();if(b>current)return 'لم يولد بعد';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=current.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(ny,nm-1,0)).getUTCDate();days+=daysInPreviousMonth}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
@@ -660,6 +696,10 @@ let voiceConversationActive=false;
 let voiceConversationRestartPending=false;
 let voiceResponsePending=false;
 let voiceConversationHistory=[];
+let activeVoiceAnswerController=null;
+let voiceTurnSequence=0;
+let voiceOutputGeneration=0;
+let activeVoiceCancelResolver=null;
 let nativeTtsLanguageResolved=false;
 let nativeTtsLanguage='ar-PS';
 function storeLastVoiceAnswer(message){
@@ -667,6 +707,7 @@ function storeLastVoiceAnswer(message){
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
 async function speakVoiceAnswer(message){
+ const outputGeneration=++voiceOutputGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
   voiceConversationHistory.push({role:'assistant',text:lastVoiceAnswer});
@@ -691,6 +732,7 @@ async function speakVoiceAnswer(message){
      }catch(error){console.warn('native-voice-language-list-unavailable',error)}
     }
    }
+   if(outputGeneration!==voiceOutputGeneration)return;
    const language=nativeTtsLanguage;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    voiceOutputActive=true;
@@ -699,6 +741,7 @@ async function speakVoiceAnswer(message){
    return;
   }catch(error){
    voiceOutputActive=false;
+   if(outputGeneration!==voiceOutputGeneration)return;
    console.warn('native-voice-output-failed',error);
    try{await nativeTts.stop?.()}catch(_){}
   }
@@ -720,7 +763,7 @@ async function speakVoiceAnswer(message){
    utterance.onerror=event=>finish(new Error(event?.error||'TTS_PLAYBACK_ERROR'));
    try{speechSynthesis.speak(utterance)}catch(error){finish(error)}
   });
- }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
+ }catch(error){if(outputGeneration!==voiceOutputGeneration)return;console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
 }
 // A spoken answer always ends the current microphone turn.
 // Never reopen Android speech recognition automatically: the user must tap the mic again.
@@ -956,6 +999,9 @@ function answerVoiceFinancePeriod(transcript){
  return true;
 }
 async function askMazraatiAI(raw,context){
+ const turn=++voiceTurnSequence;
+ const controller=new AbortController();
+ activeVoiceAnswerController=controller;
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
  const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب عن سؤاله كما هو وباللهجة الفلسطينية المحكية وباختصار. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
@@ -970,6 +1016,7 @@ async function askMazraatiAI(raw,context){
    cache:'no-store'
   });
   const payload=await response.json().catch(()=>({}));
+  if(controller.signal.aborted||turn!==voiceTurnSequence)return;
   if(!response.ok){
    const providerStatus=Number(payload.provider_status||0);
    const providerCode=String(payload.provider_code||'');
@@ -980,6 +1027,7 @@ async function askMazraatiAI(raw,context){
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
  } catch(error) {
+  if(controller.signal.aborted||turn!==voiceTurnSequence)return;
   console.error('mazraati-ai',error);
   const errorText=String(error?.message||'');
   const status=Number(/^HTTP\s+(\d+)/.exec(errorText)?.[1]||0);
@@ -997,6 +1045,7 @@ async function askMazraatiAI(raw,context){
   await speakVoiceAnswer(message);
  } finally {
   clearTimeout(timeout);
+  if(activeVoiceAnswerController===controller)activeVoiceAnswerController=null;
  }
 }
 function handleVoiceCageCommand(transcript){
@@ -1120,6 +1169,19 @@ function buildVoiceFinanceAnswer(transcript,totals){
  if(asksProfit&&Number(totals.sales||0)+Number(totals.expenses||0)>0)parts.push((Number(totals.net||0)>=0?'الربح ':'الخسارة ')+amount(Math.abs(Number(totals.net||0))));
  return parts.length?'إجمالي الحسابات: '+parts.join('، ')+'.':'ما في حركات مالية مسجلة.';
 }
+function answerFemaleCageDistribution(active){
+ const females=active.filter(r=>r.sex==='أنثى');
+ if(!females.length){speakVoiceAnswer('ما في إناث نشطات مسجلات حالياً.');return true;}
+ const groups=new Map();
+ for(const female of females){
+  const cage=String(female.cage||'').trim()||'بدون قفص';
+  if(!groups.has(cage))groups.set(cage,[]);
+  groups.get(cage).push(female);
+ }
+ const lines=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([cage,rows])=>'القفص '+cage+': '+rows.map(r=>r.id).join('، ')+' ('+rows.length+' إناث)');
+ speakVoiceAnswer('عدد الإناث '+females.length+'. توزيعهن على الأقفاص: '+lines.join('؛ ')+'.');
+ return true;
+}
 function answerVoiceQuestion(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done);
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
@@ -1165,6 +1227,7 @@ function answerVoiceQuestion(transcript){
  }
  if(/(?:الصغار|الخلف[هة]|الارانب الصغير[هة])/.test(t)){speakVoiceAnswer(`عدد الخلفة: ${active.filter(isOffspringRecord).length}`);return}
  if(/(?:الارشيف|المؤرشفه|المباع|المتوفي|النافق)/.test(t)){const archived=db.rabbits.filter(r=>r.archived),dead=archived.filter(r=>r.archiveReason==='نافق'),sold=archived.filter(r=>r.archiveReason==='تم بيعه'),wantsList=/(?:اعرض|اذكر|اسماء|مين|من هم)/.test(t);if(/(?:نافق|متوفي|ميت)/.test(t)){speakVoiceAnswer(`عدد الأرانب النافقة في الأرشيف ${dead.length}`);return}if(/(?:مباع|مبيوع|بيع)/.test(t)){speakVoiceAnswer(`عدد الأرانب المباعة في الأرشيف ${sold.length}`);return}if(wantsList){const rows=archived.slice(0,8).map(r=>`${r.id} ${r.archiveReason||'مؤرشف'}`);speakVoiceAnswer(archived.length?`الأرشيف يحتوي ${archived.length} سجلاً. ${rows.join('، ')}${archived.length>8?'، وهناك سجلات أخرى':''}`:'الأرشيف فارغ.');return}speakVoiceAnswer(`عدد الأرانب في الأرشيف ${archived.length}، منها ${sold.length} مباعة و${dead.length} نافقة.`);return}
+ if(/(?:وزع|توزيع|قسم).{0,35}(?:الاناث|اناث|انثى|انثي).{0,35}(?:الاقفاص|القفص)|(?:الاناث|اناث|انثى|انثي).{0,35}(?:وزع|توزيع|قسم).{0,35}(?:الاقفاص|القفص)/.test(t)){answerFemaleCageDistribution(active);return;}
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
@@ -1222,63 +1285,110 @@ async function stopVoiceInputBeforePlayback(){
  button.dataset.voiceStarting='false';
  const label=button.querySelector('span');if(label)label.textContent='احكي معي';
 }
+async function cancelVoiceAnswer(){
+ voiceConversationActive=false;voiceConversationRestartPending=false;
+ voiceTurnSequence++;voiceOutputGeneration++;
+ const controller=activeVoiceAnswerController;activeVoiceAnswerController=null;
+ if(controller)try{controller.abort()}catch(error){console.warn('voice-answer-abort',error)}
+ voiceResponsePending=false;
+ try{
+  const stopping=window.MazraatiTextToSpeech?.stop?.();
+  if(stopping)await Promise.race([Promise.resolve(stopping),new Promise(resolve=>setTimeout(resolve,1200))]);
+ }catch(error){console.warn('voice-output-manual-stop',error)}
+ try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}
+ voiceOutputActive=false;
+ const button=typeof $==='function'?$('voiceBtn'):null;
+ if(button){
+  button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.voiceCancelled='false';button.dataset.active='false';
+  const label=button.querySelector('span');if(label)label.textContent='احكي معي';
+ }
+}
 async function handleVoiceButton(event){
  event?.preventDefault?.();
  const button=$('voiceBtn'),label=button.querySelector('span'),original='احكي معي';
- if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){voiceConversationActive=false;voiceConversationRestartPending=false;try{await window.MazraatiTextToSpeech?.stop?.()}catch(error){console.warn('voice-output-manual-stop',error)}try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(error){console.warn('browser-voice-output-manual-stop',error)}label.textContent='تم إيقاف الرد الصوتي';return;}
- voiceConversationActive=true;
  button.dataset ||= {};
  const native=window.MazraatiSpeechRecognition;
  const isNative=Boolean(native&&window.Capacitor?.isNativePlatform?.());
- // Keep the button clickable while listening so a second tap can stop a stuck session.
  if(button.dataset.voiceListening==='true'){
-  voiceConversationActive=false;
-  voiceConversationRestartPending=false;
+  voiceConversationActive=false;voiceConversationRestartPending=false;
   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  label.textContent='بوقف التسجيل وبجهّز جوابك…';
-  if(isNative)button.dataset.voiceCancelled='true';
+  button.dataset.voiceCancelled='true';
+  const cancelRecognition=activeVoiceCancelResolver;activeVoiceCancelResolver=null;
+  if(cancelRecognition)cancelRecognition({__mazraatiCancelled:true});
+  if(!isNative&&activeVoiceRecognition){
+   activeVoiceRecognition.__mazraatiCancelled=true;
+   activeVoiceRecognition.__mazraatiSuppressTranscript=true;
+  }
   try{
-   if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,2500))]);
+   if(isNative)await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,1200))]);
    else if(activeVoiceRecognition)activeVoiceRecognition.stop();
   }catch(error){console.warn('voice-manual-stop',error)}
-  if(isNative){
-   button.dataset.voiceListening='false';
-   button.dataset.voiceStarting='false';
-   label.textContent=original;
-  }
+  button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
+  label.textContent=original;
   return;
  }
- if(button.dataset.voiceStarting==='true')return;
+ if((typeof voiceResponsePending!=='undefined'&&voiceResponsePending)||(typeof voiceOutputActive!=='undefined'&&voiceOutputActive)){
+  await cancelVoiceAnswer();
+  return;
+ }
+ voiceConversationActive=true;
+ button.dataset.voiceCancelled='false';
  button.dataset.voiceStarting='true';
  button.dataset.voiceListening='true';
  label.textContent='بجهّز الميكروفون…';button.dataset.active='true';
  try{
   await stopVoiceOutputBeforeListening();
+  if(button.dataset.voiceCancelled==='true')return;
   if(isNative){
    const available=await voiceCallWithTimeout(()=>native.available(),5000,'VOICE_AVAILABILITY_TIMEOUT');
+   if(button.dataset.voiceCancelled==='true')return;
    if(!available?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على هذا الجهاز.');
    let permission=await voiceCallWithTimeout(()=>native.checkPermissions(),7000,'VOICE_PERMISSION_TIMEOUT');
+   if(button.dataset.voiceCancelled==='true')return;
    if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
+   if(button.dataset.voiceCancelled==='true')return;
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
-   // One native recognition session per user tap; never retry in the background.
    const speechLanguage=await preferredArabicSpeechLanguage();
+   if(button.dataset.voiceCancelled==='true')return;
    label.textContent='أسمعك الآن… احكي سؤالك، وسأجهّز الجواب فور انتهائك.';button.dataset.active='true';
-   let transcript='',timer;
-   try{
-    const result=await Promise.race([
-     native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
-    ]);
-    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
-    const matches=Array.isArray(result?.matches)?result.matches:[];
-    transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
-   }catch(error){
-    if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
-     try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
+   let transcript='';
+   const deadline=Date.now()+25000;
+   for(let attempt=0;attempt<2&&!transcript;attempt++){
+    const remaining=deadline-Date.now();
+    if(remaining<=0)throw new Error('VOICE_RECOGNITION_TIMEOUT');
+    let timer,resolveCancelled;
+    const cancelled=new Promise(resolve=>{resolveCancelled=()=>resolve({__mazraatiCancelled:true});activeVoiceCancelResolver=resolveCancelled;});
+    try{
+     const result=await Promise.race([
+      native.start({language:speechLanguage,maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      cancelled,
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),remaining)})
+     ]);
+     if(result?.__mazraatiCancelled||button.dataset.voiceCancelled==='true')return;
+     const matches=Array.isArray(result?.matches)?result.matches:[];
+     transcript=matches.find(value=>typeof value==='string'&&value.trim())||'';
+    }catch(error){
+     if(button.dataset.voiceCancelled==='true')return;
+     if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
+      try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
+      throw error;
+     }
+     const message=String(error?.message||error).toLowerCase();
+     const retryable=/no match|didn't understand|did not understand|try again|server disconnected|network/.test(message)||[2,7,11].includes(Number(error?.code));
+     if(!retryable||attempt===1)throw error;
+     try{await Promise.race([native.stop(),new Promise(resolve=>setTimeout(resolve,250))])}catch(stopError){console.warn('speech-recovery-stop',stopError)}
+    }finally{
+     if(timer)clearTimeout(timer);
+     if(activeVoiceCancelResolver===resolveCancelled)activeVoiceCancelResolver=null;
     }
-    throw error;
-   }finally{if(timer)clearTimeout(timer)}
-   if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
+    if(!transcript&&attempt===0&&Date.now()<deadline-500){
+     label.textContent='أعيد تهيئة الاستماع…';
+     await new Promise(resolve=>setTimeout(resolve,300));
+     if(button.dataset.voiceCancelled==='true')return;
+     label.textContent='أسمعك الآن… احكي سؤالك، وسأجهّز الجواب فور انتهائك.';
+    }
+   }
+   if(button.dataset.voiceCancelled==='true')return;
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح. اضغط الميكروفون وتحدث مرة أخرى.');
    button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
    label.textContent='وصل كلامك، بجهّز الجواب…';
@@ -1290,15 +1400,26 @@ async function handleVoiceButton(event){
   const rec=new SR();activeVoiceRecognition=rec;
   rec.lang='ar-PS';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
-  let receivedResult=false,reportedError=false,transcripts=[];
-  rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
+  let reportedError=false,transcripts=[];
+  rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}};
   rec.onerror=e=>{reportedError=true;if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('الميكروفون غير مسموح. فعّل إذن الميكروفون للتطبيق من إعدادات الهاتف.');else if(e.error==='network')alert('خدمة تحويل الصوت إلى نص لم تستجب. هذا لا يعني أن سؤالك غير مفهوم؛ افحص الإنترنت وأعد المحاولة.');else if(e.error==='no-speech')alert('لم ألتقط كلاماً. اضغط الميكروفون وتحدث بوضوح.');else if(e.error!=='aborted')alert('تعذر تشغيل التعرف الصوتي: '+(e.error||'خطأ غير معروف'))};
-  rec.onend=()=>{if(activeVoiceRecognition===rec)activeVoiceRecognition=null;button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;button.dataset.active='false';if(rec.__mazraatiSuppressTranscript){transcripts.length=0;}else if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));else{if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.')}};
+  rec.onend=()=>{
+   if(activeVoiceRecognition===rec)activeVoiceRecognition=null;
+   button.dataset.voiceListening='false';button.dataset.voiceStarting='false';label.textContent=original;button.dataset.active='false';
+   if(rec.__mazraatiCancelled||rec.__mazraatiSuppressTranscript)return;
+   if(transcripts.length)acceptVoiceTranscript(transcripts.join('، '));
+   else if(!reportedError)alert('انتهى الاستماع دون التقاط كلام. أعد المحاولة.');
+  };
   rec.start();
   return;
- }catch(error){console.error('voice-input',error);voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  const voiceErrorText=String(error?.message||'').toLowerCase();const message=/no match|didn't understand|did not understand|try again/.test(voiceErrorText)?'ما التقطت السؤال بوضوح. جرّب مرة ثانية بهدوء.':/network|server disconnected/.test(voiceErrorText)?'انقطع اتصال خدمة التعرّف على الصوت. افحص الإنترنت وحاول مرة ثانية.':error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 25 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
-  alert(message);
+ }catch(error){
+  if(button.dataset.voiceCancelled!=='true'){
+   console.error('voice-input',error);voiceConversationActive=false;voiceConversationRestartPending=false;
+   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
+   const voiceErrorText=String(error?.message||'').toLowerCase();
+   const message=/no match|didn't understand|did not understand|try again/.test(voiceErrorText)?'ما التقطت السؤال بوضوح. جرّب مرة ثانية بهدوء.':/network|server disconnected/.test(voiceErrorText)?'انقطع اتصال خدمة التعرّف على الصوت. افحص الإنترنت وحاول مرة ثانية.':error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 25 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
+   alert(message);
+  }
  }finally{
   button.dataset.voiceStarting='false';
   button.dataset.voiceListening='false';
