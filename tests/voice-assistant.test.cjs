@@ -44,7 +44,7 @@ test('voice update advances offline cache version', () => {
 test('cancelling native speech clears pending veterinary mode', () => {
   assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
   assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
-  assert.ok(app.includes("attempt===Math.min(2,candidates.length)-1"));
+  assert.ok(app.includes("candidateIndex<candidates.length-1"));
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -71,21 +71,21 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-EG','ar'\]\)\]/);
-  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
+  assert.match(app, /const candidates=\[speechLanguage,'ar-EG'\]/);
+  assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
   assert.match(app, /message\.includes\('network'\)/);
   assert.match(app, /Number\(error\?\.code\)===2/);
   assert.match(app, /Number\(error\?\.code\)===11/);
-  assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
+  assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,220\)\)/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:candidates\[candidateIndex\],maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
@@ -126,6 +126,8 @@ test('AI receives the exact last serial and audited month totals instead of gues
   assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
   assert.match(worker, /serial\.lastUsed/);
   assert.match(worker, /finance\.months/);
+  assert.match(app, /operationExecution:\{performed:false\}/);
+  assert.match(worker, /operationExecution\.performed/);
 });
 
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
@@ -158,7 +160,7 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-SY'/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
+  assert.match(app, /native\.start\(\{language:candidates\[candidateIndex\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
@@ -1161,7 +1163,7 @@ test('voice conversation resumes listening after each answer and stops on a seco
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
   assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
   assert.match(app,/if\(voiceConversationActive&&button&&button\.dataset\.voiceListening!=='true'&&button\.dataset\.voiceStarting!=='true'\)\{voiceConversationRestartPending=false;void handleVoiceButton\(\);\}/);
-  assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationActive=false/);
+  assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
 });
 
@@ -1192,10 +1194,11 @@ test('voice rabbit edits require explicit confirmation before changing a record'
  assert.equal(saves,1);
 });
 
-test('native voice listening allows a full 45-second question before timing out', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
-  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
+test('native voice collects speech segments across pauses and has a 120-second safety timeout', () => {
+  assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
+  assert.match(app, /transcripts\.push\(segment\)/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),120000/);
+  assert.match(app, /اضغط المايك لما تخلص/);
 });
 
 
