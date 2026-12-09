@@ -8,7 +8,8 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
 test('new farm dashboard keeps the requested Arabic RTL identity and assistant controls', () => {
   assert.match(html, /<html lang="ar" dir="rtl">/);
-  assert.match(html, /<title>مزرعة لؤي<\/title>/);
+  assert.match(html, /<title>مزرعتي للأرانب<\/title>/);
+  assert.match(html, /<h1>مزرعتي للأرانب<\/h1><p class="brand-subtitle">مزرعة لؤي<\/p>/);
   assert.match(html, /class="topbar"/);
   assert.match(html, /class="brand-rabbit"/);
   assert.match(html, /id="vetConsultBtn"/);
