@@ -1227,7 +1227,7 @@ function answerVoiceQuestion(transcript){
  }
  if(/(?:الصغار|الخلف[هة]|الارانب الصغير[هة])/.test(t)){speakVoiceAnswer(`عدد الخلفة: ${active.filter(isOffspringRecord).length}`);return}
  if(/(?:الارشيف|المؤرشفه|المباع|المتوفي|النافق)/.test(t)){const archived=db.rabbits.filter(r=>r.archived),dead=archived.filter(r=>r.archiveReason==='نافق'),sold=archived.filter(r=>r.archiveReason==='تم بيعه'),wantsList=/(?:اعرض|اذكر|اسماء|مين|من هم)/.test(t);if(/(?:نافق|متوفي|ميت)/.test(t)){speakVoiceAnswer(`عدد الأرانب النافقة في الأرشيف ${dead.length}`);return}if(/(?:مباع|مبيوع|بيع)/.test(t)){speakVoiceAnswer(`عدد الأرانب المباعة في الأرشيف ${sold.length}`);return}if(wantsList){const rows=archived.slice(0,8).map(r=>`${r.id} ${r.archiveReason||'مؤرشف'}`);speakVoiceAnswer(archived.length?`الأرشيف يحتوي ${archived.length} سجلاً. ${rows.join('، ')}${archived.length>8?'، وهناك سجلات أخرى':''}`:'الأرشيف فارغ.');return}speakVoiceAnswer(`عدد الأرانب في الأرشيف ${archived.length}، منها ${sold.length} مباعة و${dead.length} نافقة.`);return}
- if(/(?:وزع|توزيع|قسم).{0,35}(?:الاناث|اناث|انثى|انثي).{0,35}(?:الاقفاص|القفص)|(?:الاناث|اناث|انثى|انثي).{0,35}(?:وزع|توزيع|قسم).{0,35}(?:الاقفاص|القفص)/.test(t)){answerFemaleCageDistribution(active);return;}
+ if(/(?:وزع|توزيع|قسم).{0,35}(?:الاناث|اناث|انثى|انثي|الادوات|ادوات).{0,35}(?:الاقفاص|القفص)|(?:الاناث|اناث|انثى|انثي|الادوات|ادوات).{0,35}(?:وزع|توزيع|قسم).{0,35}(?:الاقفاص|القفص)/.test(t)){answerFemaleCageDistribution(active);return;}
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
