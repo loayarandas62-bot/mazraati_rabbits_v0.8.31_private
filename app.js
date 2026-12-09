@@ -1005,7 +1005,6 @@ async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
  const message=veterinaryMode?'أنت مساعد صوتي شخصي للمستخدم، ويمكنه الحديث معك في أي موضوع عام دون حصر الحوار بالأرانب. أجب عن سؤاله كما هو وباللهجة الفلسطينية المحكية وباختصار. إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري. سؤال المستخدم: '+raw:raw;
- const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),42000);
  try {
   const response=await fetch(endpoint,{
