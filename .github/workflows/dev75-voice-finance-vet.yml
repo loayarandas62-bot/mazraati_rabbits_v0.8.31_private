@@ -18,7 +18,7 @@ on:
       - 'scripts/**'
       - 'styles.css'
   push:
-    branches: [fix/loay-dev81-weight-cage-voice-cycle]
+    branches: [fix/loay-dev81-weight-cage-voice-cycle, fix/loay-dev82-stop-voice-restart]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
