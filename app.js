@@ -1418,10 +1418,35 @@ $('vetConsultBtn')?.addEventListener('click',()=>{
  if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للمساعد الذكي…';return;}
  void handleVoiceButton();
 });
-$('speakerBtn')?.addEventListener('click',()=>{
- if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
+$('speakerBtn')?.addEventListener('click',async event=>{
+ event?.preventDefault?.();
+ const button=$('speakerBtn');
+ if(!button)return;
+ if(button.dataset.playing==='true'){
+  await stopVoicePlaybackAndReset();
+  button.dataset.playing='false';
+  const label=button.querySelector('.assistant-label');if(label)label.textContent='اسمع الجواب';
+  button.setAttribute('aria-label','تشغيل آخر جواب صوتي');
+  return;
+ }
+ const answer=String(lastVoiceAnswer||'').trim();
+ if(!answer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
+ button.dataset.playing='true';
+ const label=button.querySelector('.assistant-label');
+ if(label)label.textContent='جاري تشغيل الجواب…';
+ button.setAttribute('aria-label','إيقاف الرد الصوتي');
  voiceConversationActive=false;voiceConversationRestartPending=false;
- void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer));
+ try{
+  await stopVoiceInputBeforePlayback();
+  await speakVoiceAnswer(answer);
+ }catch(error){
+  console.error('speaker-button-playback',error);
+  alert('تعذر تشغيل الرد الصوتي. بقي الرد محفوظاً ويمكن إعادة المحاولة.');
+ }finally{
+  button.dataset.playing='false';
+  if(label)label.textContent='اسمع الجواب';
+  button.setAttribute('aria-label','تشغيل آخر جواب صوتي');
+ }
 });
 if(cageMigrationBackup){try{makeBackup(JSON.parse(cageMigrationBackup),'نسخة قبل توحيد ترقيم الأقفاص');if(save())cageMigrationBackup=null;}catch(error){console.error('cage-id-migration-backup',error);}}
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
