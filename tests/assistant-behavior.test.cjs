@@ -23,7 +23,7 @@ test('cage-count questions return the total and do not enumerate cage IDs unless
 
 test('microphone allows a long pause and waits for the user to tap submit', () => {
   assert.match(app, /const idleLimit=60000/);
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT')),60000/);
+  assert.ok(app.includes("VOICE_RECOGNITION_TIMEOUT')),60000"));
   assert.match(app, /button\.dataset\.voiceStopRequested='true';try\{activeVoiceRecognition\.stop\(\)/);
   assert.match(app, /if\(button\.dataset\.voiceListening==='true'\)[\s\S]*?rec\.start\(\)/);
   assert.match(app, /button\.dataset\.voiceStopRequested==='true'[\s\S]*?acceptVoiceTranscript\(transcripts\.join\('، '\)\)/);
