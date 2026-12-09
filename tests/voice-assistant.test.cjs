@@ -514,7 +514,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   const calls = [];
   const context = {
     window: { MazraatiTextToSpeech: { speak: async options => { calls.push(options); } } },
-    console, setTimeout, clearTimeout
+    console, alert:()=>{}, setTimeout, clearTimeout
   };
   vm.createContext(context);
   const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
@@ -531,9 +531,8 @@ test('speaker does not block playback when Android reports no installed Arabic l
   const vm = require('node:vm');
   const calls = [];
   const context = { window: { MazraatiTextToSpeech: {
-    getSupportedLanguages: async () => ({ languages: [] }),
     speak: async options => { calls.push(options); }
-  } }, console, setTimeout, clearTimeout };
+  } }, console, alert:()=>{}, setTimeout, clearTimeout };
   vm.createContext(context);
   const start = app.indexOf("const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';");
   const end = app.indexOf('function normalizeVoiceText(', start);
@@ -873,7 +872,7 @@ test('speaker restores the last spoken answer after the app is recreated', async
   const createAppContext = () => {
     const context = {
       window: { MazraatiTextToSpeech: { speak: async () => {} } },
-      localStorage, console, setTimeout, clearTimeout
+      localStorage, console, alert:()=>{}, setTimeout, clearTimeout
     };
     vm.createContext(context);
     vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer;this.last=()=>lastVoiceAnswer', context);
