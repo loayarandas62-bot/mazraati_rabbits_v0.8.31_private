@@ -1190,7 +1190,7 @@ test('voice rabbit edits require explicit confirmation before changing a record'
 test('native voice collects speech segments across pauses and has a 30-second safety timeout', () => {
   assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
   assert.match(app, /transcripts\.push\(segment\)/);
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),30000/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),60000/);
   assert.match(app, /اضغط المايك لما تخلص/);
 });
 
