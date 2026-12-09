@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v136-dev93`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v137-dev94`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.93-radical-palette'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.94-finance-bg-fix'));
 });
 
 
@@ -1326,4 +1326,12 @@ test('assistant instructions support several general topics and preserve convers
   assert.match(fallback,/العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
   assert.match(fallback,/استخدم recentConversation/);
   assert.match(fallback,/لا تدّع أن الحفظ أو التعديل تم قبل تأكيده/);
+});
+
+
+test('monthly finance questions without a year use the app current year and inspect the exact month key', () => {
+  assert.match(app, /إذا ذكر الشهر دون سنة فاعتمد سنة context\\.currentDate/);
+  assert.match(app, /context\\.finance\\.months بالمفتاح YYYY-MM/);
+  assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
+  assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
