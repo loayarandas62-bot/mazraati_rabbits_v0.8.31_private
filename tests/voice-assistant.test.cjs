@@ -155,7 +155,7 @@ test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and
   assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
   assert.match(fallbackApi, /كيف فيني ساعدك/);
   assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
-  assert.ok(app.includes("const languages=await withTimeout(preferredNativeTtsLanguages(nativeTts),5000"));
+  assert.ok(app.includes("const languages=['ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
   assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
@@ -358,9 +358,9 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 
 
 test('native Arabic speech starts immediately in Syrian and falls back to Egyptian without language-list delay', () => {
-  assert.match(app, /const languages=preferredNativeTtsLanguages\(\)/);
+  assert.match(app, /const languages=\['ar-SY','ar-EG'\]/);
   assert.match(app, /for\(const language of languages\)/);
-  assert.match(app, /function preferredNativeTtsLanguages()/);
+  assert.doesNotMatch(app, /preferredNativeTtsLanguages/);
   assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
@@ -1178,7 +1178,7 @@ test('microphone does not automatically reopen after an answer; next turn requir
   assert.match(app,/function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
-  assert.match(app,/preferredNativeTtsLanguages\(nativeTts\)/);
+  assert.match(app,/const languages=\['ar-SY','ar-EG'\]/);
   assert.match(app,/const arabicVoice=\['ar-SY','ar-EG'\]/);
 });
 
