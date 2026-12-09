@@ -3,9 +3,9 @@ name: Build and verify Mazraati Rabbits dev93 bright branded interface
 on:
   workflow_dispatch:
   pull_request:
-    branches: [release/dev93-next]
+    branches: [release/dev89-next]
   push:
-    branches: [work/loay-dev93-bright-interface]
+    branches: [ui/loay-dev93-radical-palette]
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.93' index.html
-          grep -q 'v135-dev93' sw.js
+          grep -q 'v136-dev93' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
@@ -129,6 +129,6 @@ jobs:
           grep -q 'SHA256:' /tmp/dev93-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev93-bright-interface-apk
+          name: mazraati-rabbits-dev93-radical-palette-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
