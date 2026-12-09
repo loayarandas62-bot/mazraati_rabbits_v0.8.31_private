@@ -37,13 +37,13 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v127-dev81`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v128-dev82`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
   assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
   assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
-  assert.ok(app.includes("attempt===Math.min(1,candidates.length)-1"));
+  assert.match(app,/native\.stop\(\)/);
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -69,22 +69,19 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 });
 
 
-test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
-  assert.match(app, /for\(let attempt=0;attempt<1;attempt\+\+\)/);
-  assert.match(app, /didn't understand/);
-  assert.match(app, /server disconnected/);
-  assert.match(app, /message\.includes\('network'\)/);
-  assert.match(app, /Number\(error\?\.code\)===2/);
-  assert.match(app, /Number\(error\?\.code\)===11/);
-  assert.match(app, /One bounded recognition attempt per tap/);
+test('Android voice uses one bounded recognition attempt per microphone tap', () => {
+  assert.match(app, /One native recognition session per user tap/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
+  assert.doesNotMatch(app, /for\(let attempt=0;/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
+  assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
   assert.match(app, /window\.MazraatiSpeechRecognition/);
   assert.match(app, /native\.requestPermissions\(\)/);
   assert.match(app, /const speechLanguage=await preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\],maxResults:3,popup:false/);
+  assert.match(app, /native\.start\(\{language:speechLanguage,maxResults:3,popup:false/);
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
@@ -139,7 +136,7 @@ test('Palestinian voice output prefers Levantine locale and AI prompt enforces s
 
 test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
   assert.match(app, /rec\.lang='ar-PS'/);
-  assert.match(app, /native\.start\(\{language:candidates\[attempt\]/);
+  assert.match(app, /native\.start\(\{language:speechLanguage/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-PS';\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
