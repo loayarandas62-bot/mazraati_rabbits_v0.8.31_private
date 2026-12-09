@@ -1215,7 +1215,7 @@ function answerVoiceQuestion(transcript){
   const found=active.filter(r=>[r.name,r.cage,r.id].some(v=>normalizeVoiceText(v).includes(normalizeVoiceText(term))));
   speakVoiceAnswer(found.length?`وجدت ${found.length} نتيجة: ${found.slice(0,5).map(r=>r.name).join('، ')}`:`لم أجد أرنباً يطابق ${term}`);return;
  }
- if(/(?:الاناث|اناث|انثي|انثى|الانثي)/.test(t)){speakVoiceAnswer(`عدد الإناث النشطات ${active.filter(r=>r.sex==='أنثى').length}`);return}
+ if(/(?:عدد|كم|اجمالي|الاجمالي|كمية).{0,20}(?:الاناث|اناث|انثي|انثى|الانثي)|(?:الاناث|اناث|انثي|انثى|الانثي).{0,20}(?:عدد|كم|اجمالي|الاجمالي|كمية)/.test(t)){speakVoiceAnswer(`عدد الإناث النشطات ${active.filter(r=>r.sex==='أنثى').length}`);return}
  if(/(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(`عدد الذكور النشطين ${active.filter(r=>r.sex==='ذكر').length}`);return}
  if(/(?:مريض|مرضي|مرضى|المريضه|المريضه|المرضي)/.test(t)){speakVoiceAnswer(`عدد الأرانب المريضة ${active.filter(r=>r.status==='مريض').length}`);return}
  if(/(?:موعد الولاده|الولادات? المتوقعه|ولادات? متوقعه|الولادات? المتوقعة|ولادات? متوقعة|الحوامل|حامل|التزاوج|متي تولد)/.test(t)){
