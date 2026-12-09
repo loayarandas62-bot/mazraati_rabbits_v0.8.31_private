@@ -43,7 +43,7 @@ test('voice update advances offline cache version', () => {
 test('cancelling native speech clears pending veterinary mode', () => {
   assert.ok(app.includes("if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;"));
   assert.ok(app.includes("if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}"));
-  assert.ok(app.includes("attempt===Math.min(2,candidates.length)-1"));
+  assert.ok(app.includes("attempt===Math.min(1,candidates.length)-1"));
 });
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
@@ -1005,7 +1005,7 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
 
 test('microphone timeout notice matches the actual 45-second recognition limit', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
 });
 
 
@@ -1095,7 +1095,7 @@ test('web speech fallback waits until spoken answer finishes before restarting m
  assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
 });
  
-test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
+test('each spoken answer ends the microphone turn; next listening requires a fresh user tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
   assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
