@@ -361,7 +361,7 @@ test('native Arabic speech starts immediately in Syrian and falls back to Egypti
   assert.match(app, /const languages=await withTimeout\(preferredNativeTtsLanguages\(nativeTts\),5000/);
   assert.match(app, /for\(const language of languages\)/);
   assert.match(app, /function preferredNativeTtsLanguages()/);
-  assert.match(app, /nativeTts\.getSupportedLanguages\(\)/);
+  assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
   assert.doesNotMatch(app, /TTS_LANGUAGE_LIST_TIMEOUT/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
 });
@@ -540,7 +540,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls.map(call=>call.lang), ['ar-EG']);
+  assert.deepEqual(calls.map(call=>call.lang), ['ar-SY']);
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
