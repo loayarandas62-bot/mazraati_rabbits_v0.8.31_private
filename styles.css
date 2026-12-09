@@ -353,17 +353,63 @@ dialog{background:#294a37;border:1px solid #739477}
 @media(max-width:360px){.weight-rabbit-row{grid-template-columns:minmax(0,1.15fr) minmax(105px,.85fr);gap:7px}.weight-rabbit-row label{font-size:12px}}
 
 
-/* dev89: bright, welcoming farm dashboard palette. */
-:root{background:#e8f4ed;--navy:#14543c;--teal:#169b78;--green:#16834b;--coral:#e14b55;--gold:#f2b632;--purple:#7250b5;--line:#cfe4d6;--shadow:0 8px 22px #174b3520}
-body{background:radial-gradient(ellipse at 8% 8%,#fff2c8 0,transparent 34%),radial-gradient(ellipse at 94% 22%,#d9eaff 0,transparent 30%),linear-gradient(180deg,#eaf7ee 0%,#e2f0f4 58%,#f9f0dc 100%)}
-.panel{background:linear-gradient(145deg,#ffffff,#f0faf3);border-color:#c8e3d1}
-.tabs .tab{border-color:#c9dfd2;background:linear-gradient(145deg,#fff,#f2fbf5);color:#285440}
-.tabs .tab.active{background:linear-gradient(120deg,#16834b,#21a77e);color:#fff}
-.assistant-controls{margin-top:16px}
-.ai-control-btn{background:linear-gradient(145deg,#e1f6e8,#aee5c1);color:#14543c;border-color:#65b986}
-.rabbit-card{border-color:#d5e9dc;background:linear-gradient(110deg,#fff,#f3fbf5)}
-
-
+/* dev92: vivid colorful dashboard with a tinted background, never plain white. */
+:root{color-scheme:light;background:#d9f0e7;color:#24364b;--navy:#4930a8;--teal:#008c83;--green:#008b62;--coral:#e83e79;--gold:#bd8500;--purple:#6600ff;--line:#b7d9d1;--muted:#52677a;--shadow:0 8px 22px #284b5b20}
+html{background:#d9f0e7}
+body{background:radial-gradient(ellipse at 8% 8%,#ffe4a8 0,transparent 34%),radial-gradient(ellipse at 94% 18%,#d9d2ff 0,transparent 31%),radial-gradient(ellipse at 48% 88%,#c8f5df 0,transparent 40%),linear-gradient(135deg,#c9eee5 0%,#d8e8ff 52%,#ffe1eb 100%);color:#24364b}
+.topbar{background:linear-gradient(120deg,#5934c7 0%,#e33f91 55%,#f0a52e 100%);color:#fff}
+.panel{background:linear-gradient(145deg,#e3f7ed,#dcecff);border-color:#a9d9cb;color:#263a50}
+.tabs .tab{background:linear-gradient(145deg,#e8f7f0,#e4eaff);border-color:#b8d9d6;color:#344766}
+.tabs .tab.active{background:linear-gradient(120deg,#5934c7,#d83d91);color:#fff;border-color:transparent}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-total{background:linear-gradient(135deg,#6600ff,#8952ff)!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-female{background:linear-gradient(135deg,#ff0066,#ff5595)!important;color:#fff!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-male{background:linear-gradient(135deg,#ffcc00,#ffe36b)!important;color:#493500!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-due{background:linear-gradient(135deg,#00c982,#00ff99)!important;color:#064b39!important}
+.summary-grid[aria-label="ملخص المزرعة"] .summary-card span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card strong{color:inherit!important}
+.rabbit-card{border-color:#afd9d4;background:linear-gradient(110deg,#dff7ef,#e1eaff);color:#263a50}
+.form-card{background:linear-gradient(145deg,#e2f7ee,#f4e8ff);border-color:#b9d9d5}
+.search{background:#e7f5f4;border-color:#a9d5d0}
+.search input{color:#24364b}
+.primary{background:linear-gradient(120deg,#e83e79,#ff9a35);color:#fff}
+.secondary,.small-btn{background:linear-gradient(120deg,#d8f5e9,#dbeaff);color:#205b58;border-color:#9ecfc5}
+.dialog-form{background:linear-gradient(145deg,#e2f5eb,#e6e7ff);color:#263a50}
+.dialog-head h2,.section-head h2{color:#4930a8}
+.empty{background:#dcefeb;color:#425d6d;border-color:#9dcfc2}
+.assistant-controls .vet-control-btn{background:linear-gradient(145deg,#ffe28a,#ffbd42);color:#4a3500}
+.assistant-controls .voice-control-btn{background:linear-gradient(145deg,#00c982,#008d78);color:#fff}
+.assistant-controls .speaker-control-btn{background:linear-gradient(145deg,#7d65e8,#4930a8);color:#fff}
 /* Bright Palestinian rabbit icon shared by launcher and app header. */
 .brand-rabbit img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 5px 5px #07190f30)}
 @media(max-width:370px){.brand-rabbit img{width:96px;height:96px}}
+
+
+/* dev93: saturated non-white surfaces and strong contrast across every dashboard section. */
+:root{color-scheme:dark;--ink:#f8f5ff;--muted:#d5d0ed;--line:#7163ad;--shadow:0 10px 26px #09051f66}
+html,body{background:#17102f!important;color:#f8f5ff!important}
+body{background:radial-gradient(ellipse at 8% 8%,#512c91 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#075e68 0,transparent 32%),linear-gradient(145deg,#17102f 0%,#20204c 52%,#102f3b 100%)!important}
+main{background:transparent!important}
+.topbar{background:linear-gradient(120deg,#5120a8 0%,#a51b72 52%,#b75b16 100%)!important;color:#fff!important}
+.panel,.form-card,.rabbit-card,.dialog-form,dialog{background:linear-gradient(145deg,#30205f 0%,#243c66 100%)!important;color:#fff!important;border:1px solid #806cc5!important;box-shadow:0 10px 24px #09051f70!important}
+.panel:nth-of-type(even),.form-card:nth-of-type(even){background:linear-gradient(145deg,#174e59,#26366a)!important}
+.section-head h2,.panel h3,.dialog-head h2{color:#ffe18a!important}
+.section-head p,.muted,.notice,.offline-note,label{color:#eee9ff!important}
+.tabs .tab{background:linear-gradient(145deg,#39236f,#214d65)!important;color:#fff!important;border:1px solid #806cc5!important}
+.tabs .tab.active{background:linear-gradient(120deg,#8b35dc,#d52d87)!important;color:#fff!important}
+.summary-card{border:1px solid #ffffff55!important}
+.summary-total{background:linear-gradient(135deg,#7137ed,#a34cff)!important;color:#fff!important}
+.summary-female{background:linear-gradient(135deg,#d51b70,#fa5795)!important;color:#fff!important}
+.summary-male{background:linear-gradient(135deg,#b17b00,#f4c52e)!important;color:#251900!important}
+.summary-due{background:linear-gradient(135deg,#008d70,#00dca1)!important;color:#002c23!important}
+input,select,textarea,.search,.ar-date-picker{background:#171b42!important;color:#fff!important;border:1px solid #8b82c8!important}
+input::placeholder,textarea::placeholder,.search input::placeholder{color:#c5c0e8!important}
+.search input{background:transparent!important;color:#fff!important}
+.empty{background:linear-gradient(135deg,#38265f,#214956)!important;color:#fff!important;border:1px dashed #9a8bd8!important}
+.primary{background:linear-gradient(120deg,#c92d83,#7137ed)!important;color:#fff!important;border:1px solid #e99bd0!important}
+.secondary,.small-btn{background:linear-gradient(120deg,#236b70,#3857a1)!important;color:#fff!important;border:1px solid #82c8ce!important}
+.danger-btn{background:linear-gradient(120deg,#a61d43,#711c48)!important;color:#fff!important}
+.assistant-action{color:#fff!important}
+.ai-control-btn{background:linear-gradient(145deg,#d99b27,#f2c95e)!important;color:#251900!important}
+.voice-control-btn{background:linear-gradient(145deg,#00a982,#08715e)!important;color:#fff!important}
+.speaker-control-btn{background:linear-gradient(145deg,#7751d6,#42258e)!important;color:#fff!important}
+.ar-date-display,.ar-date-field{background:#171b42!important;color:#fff!important;border-color:#8b82c8!important}
+.finance-audit{color:#fff!important}

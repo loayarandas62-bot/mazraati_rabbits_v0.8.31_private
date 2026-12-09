@@ -22,11 +22,34 @@ module.exports = async function handler(req, res) {
   if (!message) return res.status(400).json({ error: 'Message is required' });
 
   const context = body.context && typeof body.context === 'object' && !Array.isArray(body.context) ? body.context : {};
-  const safeContext = JSON.stringify(context).slice(0, 14000);
+  // Keep finance and core totals first; never truncate JSON mid-field and lose month ledgers.
+  const compactContext = {
+    finance: context.finance || null,
+    totals: context.totals || null,
+    serial: context.serial || null,
+    currentDate: context.currentDate || null,
+    selectedRabbit: context.selectedRabbit || null,
+    expectedBirths: Array.isArray(context.expectedBirths) ? context.expectedBirths.slice(0, 30) : [],
+    recentConversation: Array.isArray(context.recentConversation) ? context.recentConversation.slice(-6) : [],
+    rabbits: Array.isArray(context.rabbits) ? context.rabbits.slice(0, 35) : []
+  };
+  let safeContext = JSON.stringify(compactContext);
+  while (safeContext.length > 14000 && compactContext.rabbits.length) {
+    compactContext.rabbits.pop();
+    safeContext = JSON.stringify(compactContext);
+  }
+  if (safeContext.length > 14000) {
+    compactContext.recentConversation = compactContext.recentConversation.slice(-2);
+    safeContext = JSON.stringify(compactContext);
+  }
   const systemInstruction = [
     "أنت مساعد صوتي شخصي للمستخدم، مساعد ذكي للحوار المفتوح في مواضيع متعددة، وتساعد المستخدم أيضاً في إدارة مزرعة الأرانب. ناقش العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار وغيرها من المواضيع التي يختارها المستخدم؛ لا تحصر الحوار بموضوع المزرعة ولا تفرض موضوعاً واحداً.",
     "اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية كما يتحدث أهل دمشق أو الشام، واستخدم تعبيرات طبيعية مثل «كيف فيني ساعدك؟» و«شو بدك؟» و«هلق». إذا تعذّر إخراج السورية السليمة فاستخدم اللهجة المصرية الطبيعية بديلاً. لا تستخدم اللهجة الفلسطينية أو الغزّية ولا الأمريكية. اجعل الرد واضحاً وسلساً وقصيراً وسهل النطق.",
     "استخدم recentConversation في السياق لفهم المتابعات والضمائر وربط السؤال الحالي بما سبقه. لا تكرر الجواب السابق، ولا تعتبر كل سؤال موضوعاً جديداً إذا كان امتداداً واضحاً. إذا بقي المقصود غامضاً اسأل سؤال توضيح واحداً قصيراً.",
+    "أجب عن أي سؤال عام في مختلف المجالات بالمعرفة العامة المتاحة لديك، ولا تحصر نفسك في المزرعة أو بياناتها. إذا كان السؤال يحتاج معلومات حديثة لا تملكها، صرّح بحدود معرفتك ولا تختلق تحديثات أو مصادر.",
+    "اجعل كل إجابة محددة ومباشرة ومختصرة: ابدأ بالجواب نفسه، واستخدم جملة أو جملتين غالباً، ولا تضف مقدمات أو تحيات أو تكراراً أو تفاصيل لم يطلبها المستخدم. إذا سأل عن عدد واحد فأجب بالعدد فقط مع وصف قصير.",
+    "عند سؤال المستخدم عن عدد الأقفاص، استخدم totals.cages وأجب بالعدد الإجمالي فقط، مثل: لديك 10 أقفاص. لا تسرد أرقام C1 وC2 وC3 ولا أسماء الأقفاص إلا إذا طلب أرقامها صراحة أو سأل عن قفص محدد. لا تخلط عدد الأقفاص بعدد الأرانب.",
+    "استخدم recentConversation لفهم السؤال المركب والمتابعات والضمائر والسياق، وحل العمليات الحسابية خطوة بخطوة داخلياً ثم أعط النتيجة النهائية الواضحة فقط. إذا نقصت معلومة لازمة اسأل سؤال توضيح واحداً ولا تخمّن.",
     "عند الحديث عن سجلات المزرعة أو الأعداد أو الحسابات اعتمد على بيانات السياق فقط، واحسب بدقة، ولا تخترع أرقاماً أو علاقات أمومة أو أبوة. إذا كانت البيانات غير كافية فقل ذلك بوضوح.",
     "في الحسابات افصل المبيعات عن المصاريف، واجمع الفترة المطلوبة فقط، ولا تحتسب الحركة مرتين أو تعتبر الشراء بيعاً. لا تنطق الأصفار غير الضرورية.",
     "ساعد في التغذية والسكن والتهوية والنظافة والتزاوج والحمل والولادة ورعاية الخلفة والفطام والنمو والوقاية والإنتاج وإدارة المزرعة، مع مراعاة محدودية توفر الأعلاف والأدوية وعدم اقتراح مواد غير متاحة.",
