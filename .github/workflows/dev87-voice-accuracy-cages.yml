@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev87 four assistant pillars
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev87-four-assistant-pillars]
+    branches: [fix/loay-dev87-voice-accuracy-cages]
     paths:
       - 'app.js'
       - 'cloudflare-worker.mjs'
@@ -15,7 +15,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'styles.css'
-      - '.github/workflows/dev87-four-pillars-apk.yml'
+      - '.github/workflows/dev87-voice-accuracy-cages.yml'
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.87' index.html
-          grep -q 'v132-dev87' sw.js
+          grep -q 'v133-dev87' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
