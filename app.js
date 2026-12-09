@@ -694,7 +694,7 @@ async function speakVoiceAnswer(message){
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=await withTimeout(preferredNativeTtsLanguages(nativeTts),5000,'TTS_LANGUAGE_LIST_TIMEOUT').catch(()=>['ar-SY','ar-EG']);
+   const languages=preferredNativeTtsLanguages();
    for(const language of languages){
     voiceOutputActive=true;
     try{
