@@ -277,7 +277,7 @@ test('spoken female-count question is answered directly and not sent to the gene
 });
 
 test('web microphone reports no-speech and does not process duplicate recognition results', () => {
-  assert.match(app, /let reportedError=false,transcripts=[]/);
+  assert.match(app, /let reportedError=false,transcripts=\[\]/);
   assert.match(app, /e\.error==='no-speech'.*لم ألتقط كلاماً/s);
   assert.match(app, /activeVoiceRecognition!==rec/);
   assert.match(app, /انتهى الاستماع دون التقاط كلام/);
@@ -1004,7 +1004,8 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
 });
 
 test('microphone timeout notice matches the actual 25-second recognition limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?25000/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
+  assert.match(app, /const deadline=Date.now\(\)\+25000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
 });
 
