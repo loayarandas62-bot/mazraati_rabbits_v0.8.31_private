@@ -675,7 +675,7 @@ function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
-async function preferredNativeTtsLanguages(nativeTts){if(!nativeTts?.getSupportedLanguages)return ['ar-SY','ar-EG'];if(!nativeTtsLanguagesPromise)nativeTtsLanguagesPromise=Promise.resolve().then(()=>nativeTts.getSupportedLanguages()).then(result=>{const languages=Array.isArray(result?.languages)?result.languages:Array.isArray(result)?result:[];const normalized=languages.map(value=>String(value||'').toLowerCase());const hasSyrian=normalized.some(value=>value==='ar-sy');const hasEgyptian=normalized.some(value=>value==='ar-eg');return hasSyrian?['ar-SY','ar-EG']:hasEgyptian?['ar-EG']:['ar-EG','ar-SY'];}).catch(()=>['ar-SY','ar-EG']);return nativeTtsLanguagesPromise;}
+async function preferredNativeTtsLanguages(){return ['ar-SY','ar-EG'];}
 async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
