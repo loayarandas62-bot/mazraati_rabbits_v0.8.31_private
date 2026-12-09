@@ -722,22 +722,22 @@ async function speakVoiceAnswer(message){
   });
  }catch(error){console.error('voice-output',error);alert('تعذر إخراج الصوت؛ الرد مكتوب: '+lastVoiceAnswer)}
 }
-// Keep a voice conversation open across answers; a second microphone tap ends the session.
+// A spoken answer always ends the current microphone turn.
+// Never reopen Android speech recognition automatically: the user must tap the mic again.
 const speakVoiceAnswerOnce=speakVoiceAnswer;
 speakVoiceAnswer=async function(message){
  try{await speakVoiceAnswerOnce(message)}
  finally{
   if(typeof voiceResponsePending!=='undefined')voiceResponsePending=false;
+  voiceConversationActive=false;
+  voiceConversationRestartPending=false;
   const button=typeof $==='function'?$('voiceBtn'):null,label=button?.querySelector('span');
   if(label&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true')label.textContent='احكي معي';
-  resumeVoiceConversation();
  }
 };
 function resumeVoiceConversation(){
- if(typeof voiceConversationActive==='undefined'||!voiceConversationActive||typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending)return;
- voiceConversationRestartPending=true;
- const button=typeof $==='function'?$('voiceBtn'):null;
- if(voiceConversationActive&&button&&button.dataset.voiceListening!=='true'&&button.dataset.voiceStarting!=='true'){voiceConversationRestartPending=false;void handleVoiceButton();}
+ voiceConversationActive=false;
+ voiceConversationRestartPending=false;
 }
 function normalizeVoiceText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar');}
 function parseVoiceRabbitCommand(transcript){
@@ -1267,12 +1267,12 @@ async function handleVoiceButton(event){
    // Retry transient Android speech-service failures with Palestinian, Levantine, then generic Arabic.
    // A failed recognition connection is not evidence that the user asked an unclear question.
    const candidates=[...new Set([speechLanguage,'ar-PS','ar-JO','ar'])];
-   for(let attempt=0;attempt<Math.min(2,candidates.length);attempt++){
+   for(let attempt=0;attempt<1;attempt++){
     let timer;
     try{
      result=await Promise.race([
       native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),45000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),25000)})
      ]);
      if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
      const matches=Array.isArray(result?.matches)?result.matches:[];
@@ -1285,10 +1285,10 @@ async function handleVoiceButton(event){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
       throw error;
      }
-     if(!retryable||attempt===Math.min(2,candidates.length)-1)throw error;
+     if(!retryable||attempt===Math.min(1,candidates.length)-1)throw error;
      console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
-    if(!transcript&&attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
+    if(!transcript&&attempt===0)// One bounded recognition attempt per tap; retry only after the user taps again.
    }
    if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
    if(!transcript)throw new Error('لم ألتقط السؤال بوضوح بعد محاولتين. اضغط الميكروفون وتحدث مرة أخرى.');
@@ -1309,7 +1309,7 @@ async function handleVoiceButton(event){
   rec.start();
   return;
  }catch(error){console.error('voice-input',error);voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  const voiceErrorText=String(error?.message||'').toLowerCase();const message=/no match|didn't understand|did not understand|try again/.test(voiceErrorText)?'ما التقطت السؤال بوضوح بعد محاولتين. هذا مش معناه إن سؤالك غلط؛ جرّب تحكيه مرة ثانية بهدوء.':/network|server disconnected/.test(voiceErrorText)?'انقطع اتصال خدمة التعرّف على الصوت. افحص الإنترنت وحاول مرة ثانية.':error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 45 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
+  const voiceErrorText=String(error?.message||'').toLowerCase();const message=/no match|didn't understand|did not understand|try again/.test(voiceErrorText)?'ما التقطت السؤال بوضوح بعد محاولتين. هذا مش معناه إن سؤالك غلط؛ جرّب تحكيه مرة ثانية بهدوء.':/network|server disconnected/.test(voiceErrorText)?'انقطع اتصال خدمة التعرّف على الصوت. افحص الإنترنت وحاول مرة ثانية.':error?.message==='VOICE_RECOGNITION_TIMEOUT'?'انتهت مهلة الاستماع بعد 25 ثانية. أُوقف الاستماع؛ اضغط الميكروفون وحاول مجدداً.':error?.message==='VOICE_AVAILABILITY_TIMEOUT'?'تأخر فحص خدمة الميكروفون. أعد المحاولة.':error?.message==='VOICE_PERMISSION_TIMEOUT'?'تأخر التحقق من إذن الميكروفون. أغلق التطبيق وافتحه ثم أعد المحاولة.':error?.message||'تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';
   alert(message);
  }finally{
   button.dataset.voiceStarting='false';
