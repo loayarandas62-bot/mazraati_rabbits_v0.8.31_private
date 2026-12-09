@@ -1092,7 +1092,7 @@ test('web speech fallback waits until spoken answer finishes before restarting m
  assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
 });
  
-test('each spoken answer ends the microphone turn; next listening requires a fresh user tap',()=>{
+test('dev82: spoken answers never trigger another microphone session without a tap',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
   assert.match(app,/voiceConversationActive=false;\s*voiceConversationRestartPending=false/);
