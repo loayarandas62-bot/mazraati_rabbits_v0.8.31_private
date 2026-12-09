@@ -1,4 +1,4 @@
-name: Build and verify Mazraati Rabbits assistant and Android app
+name: Build and verify Mazraati Rabbits assistant and Android app # dev90 validation
 
 on:
   workflow_dispatch:
