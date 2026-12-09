@@ -1,0 +1,645 @@
+{
+  "rabbits": [
+    {
+      "id": "M1",
+      "name": "M1",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-02-05",
+      "notes": "سجل حقيقي أدخله المستخدم؛ لا توجد بيانات أخرى مفترضة.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {}
+    },
+    {
+      "id": "F1",
+      "name": "F1",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "",
+      "notes": "سجل حقيقي أدخله المستخدم؛ لا توجد بيانات أخرى مفترضة.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {}
+    },
+    {
+      "id": "F2",
+      "name": "F2",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "",
+      "notes": "سجل حقيقي أدخله المستخدم؛ لا توجد بيانات أخرى مفترضة.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {}
+    },
+    {
+      "id": "F3",
+      "name": "F3",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "",
+      "notes": "سجل حقيقي أدخله المستخدم؛ لا توجد بيانات أخرى مفترضة.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {}
+    },
+    {
+      "id": "B1",
+      "name": "B1",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L002"
+    },
+    {
+      "id": "B2",
+      "name": "B2",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L002"
+    },
+    {
+      "id": "B3",
+      "name": "B3",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B4",
+      "name": "B4",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B5",
+      "name": "B5",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B6",
+      "name": "B6",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B7",
+      "name": "B7",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B8",
+      "name": "B8",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-12",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1"
+      },
+      "litterId": "L003"
+    },
+    {
+      "id": "B9",
+      "name": "B9",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2"
+      },
+      "litterId": "L004"
+    },
+    {
+      "id": "B10",
+      "name": "B10",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2"
+      },
+      "litterId": "L004"
+    },
+    {
+      "id": "B11",
+      "name": "B11",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2"
+      },
+      "litterId": "L004"
+    },
+    {
+      "id": "B12",
+      "name": "B12",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2"
+      },
+      "litterId": "L004"
+    },
+    {
+      "id": "B13",
+      "name": "B13",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L006"
+    },
+    {
+      "id": "B14",
+      "name": "B14",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L006"
+    },
+    {
+      "id": "B15",
+      "name": "B15",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L006"
+    },
+    {
+      "id": "B16",
+      "name": "B16",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L006"
+    },
+    {
+      "id": "B17",
+      "name": "B17",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B18",
+      "name": "B18",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B19",
+      "name": "B19",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B20",
+      "name": "B20",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B21",
+      "name": "B21",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B22",
+      "name": "B22",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B23",
+      "name": "B23",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    },
+    {
+      "id": "B24",
+      "name": "B24",
+      "sex": "غير محدد",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-11-22",
+      "notes": "مولود حقيقي؛ رقم تعريفي مؤقت أنشئ لتنظيم السجل.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3"
+      },
+      "litterId": "L008"
+    }
+  ],
+  "matings": [
+    {
+      "id": "T001",
+      "female": "F1",
+      "date": "2026-07-25",
+      "due": "2026-08-24",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-08-26"
+    },
+    {
+      "id": "T002",
+      "female": "F1",
+      "date": "2026-09-10",
+      "due": "2026-10-10",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-12"
+    },
+    {
+      "id": "T003",
+      "female": "F1",
+      "date": "2026-11-25",
+      "due": "2026-12-25",
+      "done": false,
+      "outcome": "بانتظار الفحص"
+    },
+    {
+      "id": "T004",
+      "female": "F2",
+      "date": "2026-08-01",
+      "due": "2026-08-31",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-09-04"
+    },
+    {
+      "id": "T005",
+      "female": "F2",
+      "date": "2026-09-20",
+      "due": "2026-10-20",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-10-23"
+    },
+    {
+      "id": "T006",
+      "female": "F2",
+      "date": "2026-11-24",
+      "due": "2026-12-24",
+      "done": false,
+      "outcome": "بانتظار الفحص"
+    },
+    {
+      "id": "T007",
+      "female": "F3",
+      "date": "2026-08-03",
+      "due": "2026-09-02",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-09-04"
+    },
+    {
+      "id": "T008",
+      "female": "F3",
+      "date": "2026-09-16",
+      "due": "2026-10-16",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-10-18"
+    },
+    {
+      "id": "T009",
+      "female": "F3",
+      "date": "2026-10-20",
+      "due": "2026-11-19",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-22"
+    }
+  ],
+  "litters": [
+    {
+      "id": "L001",
+      "date": "2026-08-26",
+      "count": 5,
+      "mother": "F1",
+      "matingId": "T001",
+      "notes": "الخلفة 5؛ بيع 3 وبقي ذكر وأنثى. لا توجد تواريخ بيع مسجلة."
+    },
+    {
+      "id": "L002",
+      "date": "2026-11-12",
+      "count": 6,
+      "mother": "F1",
+      "matingId": "T002",
+      "notes": "الخلفة 6؛ بعد تمييز الجنس: 3 إناث و3 ذكور. ملاحظة: الولادة بعد 63 يوماً من التلقيح؛ التاريخان كما أكدهما المستخدم."
+    },
+    {
+      "id": "L003",
+      "date": "2026-09-04",
+      "count": 7,
+      "mother": "F2",
+      "matingId": "T004",
+      "notes": "الخلفة 7؛ بيع 3 وبقيت 4 إناث. لا توجد تواريخ بيع مسجلة."
+    },
+    {
+      "id": "L004",
+      "date": "2026-10-23",
+      "count": 3,
+      "mother": "F2",
+      "matingId": "T005",
+      "notes": "الخلفة 3؛ ماتوا جميعاً."
+    },
+    {
+      "id": "L005",
+      "date": "2026-09-04",
+      "count": 6,
+      "mother": "F3",
+      "matingId": "T007",
+      "notes": "الخلفة 6؛ بيع 2 وبقي ذكر و3 إناث. سعر البيع المذكور 50 شيكلاً للصغير؛ لا توجد تواريخ بيع."
+    },
+    {
+      "id": "L006",
+      "date": "2026-10-18",
+      "count": 3,
+      "mother": "F3",
+      "matingId": "T008",
+      "notes": "الخلفة 3؛ ماتوا جميعاً."
+    },
+    {
+      "id": "L007",
+      "date": "2026-11-22",
+      "count": 8,
+      "mother": "F3",
+      "matingId": "T009",
+      "notes": "الخلفة 8؛ جميعهم ما زالوا موجودين، والجنس غير محدد."
+    }
+  ],
+  "reminders": [],
+  "alerts": [],
+  "expenses": [],
+  "sales": [],
+  "metadata": {
+    "title": "سجل مزرعة لؤي الحقيقي",
+    "createdFromUserStatements": true,
+    "asOf": "2026-12-09",
+    "important": "ملف مستقل عن بيانات الاختبار؛ لا يحتوي تواريخ بيع أو مصروفات أو آباء للصغار لأن المستخدم لم يحددها. أرقام B أُنشئت للتنظيم فقط."
+  }
+}
