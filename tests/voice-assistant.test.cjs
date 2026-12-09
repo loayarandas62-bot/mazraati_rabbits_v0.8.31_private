@@ -134,6 +134,7 @@ test('AI receives the exact last serial and audited month totals instead of gues
   assert.match(worker, /finance\.months/);
   assert.match(app, /operationExecution:\{performed:false\}/);
   assert.match(worker, /operationExecution\.performed/);
+  assert.match(api, /operationExecution\.performed/);
 });
 
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
@@ -1164,7 +1165,7 @@ test('web speech fallback waits until spoken answer finishes before restarting m
  assert.match(speech,/TTS_PLAYBACK_TIMEOUT/);
 });
  
-test('voice conversation resumes listening after each answer and stops on a second mic tap',()=>{
+test('voice conversation resumes after answers and the second mic tap submits the captured turn',()=>{
   assert.match(app,/let voiceConversationActive=false/);
   assert.match(app,/const speakVoiceAnswerOnce=speakVoiceAnswer/);
   assert.match(app,/if\(typeof voiceConversationActive==='undefined'\|\|!voiceConversationActive\|\|typeof voiceConversationRestartPending!=='undefined'&&voiceConversationRestartPending\)return/);
