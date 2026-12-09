@@ -71,13 +71,13 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
   assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,'ar-PS','ar-JO','ar'\]\)\]/);
-  assert.match(app, /for\(let attempt=0;attempt<Math\.min\(2,candidates\.length\);attempt\+\+\)/);
+  assert.match(app, /for\(let attempt=0;attempt<1;attempt\+\+\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
   assert.match(app, /message\.includes\('network'\)/);
   assert.match(app, /Number\(error\?\.code\)===2/);
   assert.match(app, /Number\(error\?\.code\)===11/);
-  assert.match(app, /await new Promise\(resolve=>setTimeout\(resolve,650\)\)/);
+  assert.match(app, /One bounded recognition attempt per tap/);
 });
 
 test('Android voice uses the native Capacitor plugin and catches failures without closing the app', () => {
@@ -113,7 +113,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),45000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),25000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -1133,7 +1133,7 @@ test('voice rabbit edits require explicit confirmation before changing a record'
 
 test('native voice listening allows a full 45-second question before timing out', () => {
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
-  assert.match(app, /انتهت مهلة الاستماع بعد 45 ثانية/);
+  assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
   assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
 });
 
