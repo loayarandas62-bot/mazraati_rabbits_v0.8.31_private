@@ -1004,7 +1004,7 @@ test('speaker cancellation suppresses the browser recognizer final transcript', 
 });
 
 test('microphone timeout notice matches the actual 25-second recognition limit', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?45000/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT[\s\S]*?25000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
 });
 
@@ -1132,9 +1132,9 @@ test('voice rabbit edits require explicit confirmation before changing a record'
 });
 
 test('native voice listening stops after a bounded 25-second capture', () => {
-  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),45000/);
+  assert.match(app, /VOICE_RECOGNITION_TIMEOUT'\)\),25000/);
   assert.match(app, /انتهت مهلة الاستماع بعد 25 ثانية/);
-  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',45000\)/);
+  assert.doesNotMatch(app, /VOICE_RECOGNITION_TIMEOUT',25000\)/);
 });
 
 
