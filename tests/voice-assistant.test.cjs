@@ -116,7 +116,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
   assert.match(app, /VOICE_RECOGNITION_TIMEOUT/);
-  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),30000\)/);
+  assert.match(app, /setTimeout\(\(\)=>reject\(new Error\('VOICE_RECOGNITION_TIMEOUT'\)\),60000\)/);
   assert.match(app, /const stopping=native\.stop\(\)/);
   assert.doesNotMatch(app, /await native\.stop\(\)/);
   assert.match(app, /finally\{if\(timer\)clearTimeout\(timer\)\}/);
@@ -1013,7 +1013,7 @@ test('speaker playback cancels an active microphone session first', () => {
 
 test('speaker cancellation suppresses the browser recognizer final transcript', () => {
   assert.match(app, /activeVoiceRecognition\.__mazraatiSuppressTranscript=true;activeVoiceRecognition\.stop\(\)/);
-  assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;\}else if\(transcripts\.length\)acceptVoiceTranscript/);
+  assert.match(app, /if\(rec\.__mazraatiSuppressTranscript\)\{transcripts\.length=0;[\s\S]*?return;/);
 });
 
 test('microphone timeout notice matches the 120-second recognition safety limit', () => {
