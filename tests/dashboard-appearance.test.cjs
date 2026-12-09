@@ -56,11 +56,11 @@ test('dev93 replaces the forest palette with the new indigo lagoon coral identit
 
 
 test('dev94 visible page and content panels are tinted rather than white', () => {
-  const bodyRules = css.match(/body\\{[^}]+\\}/g) || [];
+  const bodyRules = css.match(/body\{[^}]+\\}/g) || [];
   const finalBody = bodyRules.at(-1) || '';
-  const panelRules = css.match(/\\.panel\\{[^}]+\\}/g) || [];
+  const panelRules = css.match(/\.panel\{[^}]+\\}/g) || [];
   const finalPanel = panelRules.at(-1) || '';
-  assert.match(finalBody, /background:linear-gradient\\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%\\)!important/);
-  assert.match(finalPanel, /background:linear-gradient\\(135deg,#e3e0f7 0%,#dcecf0 100%\\)!important/);
-  assert.doesNotMatch(finalPanel, /background:\\s*(?:#fff|white)(?:;|$)/i);
+  assert.match(finalBody, /background:linear-gradient\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%\)!important/);
+  assert.match(finalPanel, /background:linear-gradient\(135deg,#e3e0f7 0%,#dcecf0 100%\)!important/);
+  assert.doesNotMatch(finalPanel, /background:\s*(?:#fff|white)(?:;|$)/i);
 });
