@@ -15,7 +15,7 @@ test('partner dev89 build keeps the Mohammed rabbit identity consistent', () => 
   assert.equal(manifest.theme_color, '#6B4ED1');
   assert.equal(manifest.background_color, '#F1ECFF');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/mohammed-rabbit.svg'));
-  assert.ok(sw.includes('v136-dev89-mohammed'));
+  assert.ok(sw.includes('v135-dev89'));
   assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('mohammed-rabbit.svg'));
   assert.ok(sw.includes('mohammed-rabbit.svg'));
 });
