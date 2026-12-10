@@ -200,11 +200,11 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 });
 
 
-test('dev94 partner branch has a separate Android identity and partner APK build', () => {
+test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
-  assert.equal(capacitor.appName, 'مزرعة محمد');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
+  assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
   assert.match(partnerWorkflow, /mazraati-rabbits-dev100-loay-palestinian-apk/);
