@@ -254,7 +254,7 @@ function renderWeights(){
   $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
   const cages=knownCageIds(db.rabbits);
-  $('farmWeightCage').innerHTML='<option value="">اختر رقم القفص</option>'+cages.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('farmWeightCage').innerHTML='<option value="">اختر القفص</option>'+cages.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   if(cages.includes(selectedCage))$('farmWeightCage').value=selectedCage;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const all=db.rabbits;
