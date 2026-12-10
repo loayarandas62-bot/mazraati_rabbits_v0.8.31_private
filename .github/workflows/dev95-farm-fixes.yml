@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [fix/dev95-mohammed-farm-count-kit-due-dates]
   push:
-    branches: [fix/dev97-mohammed-archive-duecount-date-fields]
+    branches: [fix/dev96-mohammed-archive-duecount-date-fields]
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.97' index.html
-          grep -q 'v141-dev97-mohammed' sw.js
+          grep -q 'v142-dev97-mohammed' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
