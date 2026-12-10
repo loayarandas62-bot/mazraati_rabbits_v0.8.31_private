@@ -5,8 +5,8 @@
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#cfe2c2",
-  "theme_color": "#16834b",
+  "background_color": "#10251d",
+  "theme_color": "#10251d",
   "description": "نسخة الشريك من مزرعتي للأرانب",
   "icons": [
     {
