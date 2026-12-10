@@ -155,7 +155,8 @@ const gazaClockCheck = spawnSync(process.execPath, ['-e', `
     static now() { return instant; }
   }
   const context = { Date: FixedDate };
-  vm.runInNewContext(todayLine + '\\n' + normalizeLine + '\\n' + validDateLine + '\\n' + financeLine + '\\n' + matingLine + '\\nthis.api={today,validDate,validFinanceDate,matingValidation};', context);
+  assert(normalizeLine, 'normalizeDateInput helper exists');
+  vm.runInNewContext([todayLine, normalizeLine, validDateLine, financeLine, matingLine, 'this.api={today,validDate,validFinanceDate,matingValidation};'].join(String.fromCharCode(10)), context);
   const api = context.api;
   const rabbits = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'}];
   assert.equal(api.today(), '2026-12-11');
