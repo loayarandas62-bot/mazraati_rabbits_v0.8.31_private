@@ -65,5 +65,5 @@ test('voice replies use Palestinian Arabic guidance and grounded parentage count
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v149-dev102-palestinian-flag-globe-ai-isolated-data`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v150-dev102-speaker-gesture-visible-background`/);
 });
