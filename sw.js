@@ -2,8 +2,8 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v139-dev94-mohammed`;
-// dev94 Mohammed partner app shell: reinstall the changed app shell and icon.
+const CACHE_NAME = `${CACHE_PREFIX}v140-dev95-mohammed`;
+// dev95 Mohammed partner app shell: farm count, litter, due-date, and date-field fixes.
 const APP_SHELL = [
   './',
   './index.html',
