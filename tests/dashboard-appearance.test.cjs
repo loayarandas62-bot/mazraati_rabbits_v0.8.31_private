@@ -27,15 +27,13 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 });
 
 test('main screen background is deliberately non-white and uses responsive dashboard styling', () => {
-  const rootRule = css.match(/:root\{[^}]+\}/)?.[0] || '';
-  const bodyRules = css.match(/body\{[^}]+\}/g) || [];
-  const bodyRule = bodyRules.at(-1) || '';
-  assert.match(css, /:root\{[^}]*background:#cfe2c2[^}]*\}/);
-  assert.match(bodyRule, /linear-gradient\(145deg,#d7e8cb 0%,#bfd9ae 52%,#d9e9cf 100%\)/);
-  assert.match(bodyRule, /linear-gradient\(145deg,#d7e8cb/);
+  const finalBodyRule = css.slice(css.lastIndexOf('body{'));
+  assert.match(css, /--forest-950:#10251d/);
+  assert.match(finalBodyRule, /linear-gradient\(180deg,var\(--forest-950\),#1b382a 48%,#14291f\)/);
+  assert.match(finalBodyRule, /color:#edf5ee/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
-  assert.doesNotMatch(bodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
+  assert.doesNotMatch(finalBodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
 });
 
 test('dashboard summary cards expose accessible labels and keyboard focus', () => {
