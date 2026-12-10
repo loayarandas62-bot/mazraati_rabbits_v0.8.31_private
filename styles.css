@@ -502,3 +502,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9270cf;border-color:#
 #financePanel .form-card p,#statsPanel .form-card p,#financePanel .form-card small,#statsPanel .form-card small,#financePanel .form-card .muted,#statsPanel .form-card .muted{color:#59447f!important}
 #financePanel .form-card label,#statsPanel .form-card label,#financePanel .notice,#statsPanel .notice{color:#493477!important}
 @media(max-width:390px){.panel{border-radius:20px}}
+
+
+/* dev102: make the Palestinian flag dominant and keep the app shell visibly non-white. */
+html{background:#e3d9f3!important}
+body{background:radial-gradient(ellipse at 8% 5%,#f7e8ff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#d2e9ef 0,transparent 34%),linear-gradient(155deg,#e3d9f3 0%,#e7e8f8 52%,#f6e4e8 100%)!important}
+.brand-rabbit{flex-basis:100px;width:100px;height:100px;border-radius:28px}
+.brand-rabbit img{width:98px;height:98px}
+.assistant-controls{margin-bottom:18px}
