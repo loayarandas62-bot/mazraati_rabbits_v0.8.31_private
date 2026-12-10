@@ -28,7 +28,7 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 
 test('main screen changes only the page background and preserves the established interface palette', () => {
   const finalBodyRule = css.slice(css.lastIndexOf('body{'));
-  assert.match(finalBodyRule, /linear-gradient\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important/);
+  assert.ok(finalBodyRule.includes('linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important'));
   assert.doesNotMatch(finalBodyRule, /color:/);
   assert.match(css, /--navy:#29265f/);
   assert.match(css, /\.summary-grid\{display:grid/);
