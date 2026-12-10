@@ -1,4 +1,5 @@
 name: Build and verify Mazraati Rabbits dev102 APK
+# Re-run after aligning all dev102 regression assertions.
 
 on:
   workflow_dispatch:
