@@ -11,6 +11,17 @@ test('dev99 weight entry clearly labels rabbit ID, cage number, and numeric weig
   assert.match(html,/<label><span class="field-title">تاريخ الوزن<\/span><input id="farmWeightDate" type="date"/);
 });
 
+test('dev99 shows a caption above every requested date field',()=>{
+  for(const id of ['matingDate','birthDate','financeFrom','financeTo','financeDate','purchaseRabbitBirth','farmWeightDate','statsFrom','statsTo','femaleBirthFrom','femaleBirthTo','rabbitBirth','dateEditInput','financeEditDate']){
+    const at=html.indexOf('id="'+id+'"');
+    const start=html.lastIndexOf('<label',at);
+    const end=html.indexOf('</label>',at);
+    assert.ok(at>=0&&start>=0&&end>at&&html.slice(start,end).includes('class="field-title"'),id);
+  }
+  const app=fs.readFileSync('app.js','utf8');
+  assert.ok(app.includes('<span class="field-title">تاريخ النقل</span><input id="cageDate"'));
+  assert.ok(app.includes('<span class="field-title">تاريخ الفطام الفعلي</span><input id="weanDate"'));
+});
 test('mother birth-history from/to fields use a wider mobile layout',()=>{
   assert.match(html,/class="two-cols female-birth-range"/);
   assert.match(html,/id="femaleBirthFrom"/);
