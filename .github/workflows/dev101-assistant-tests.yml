@@ -1,0 +1,53 @@
+name: Verify dev101 assistant scope and voice tests
+
+on:
+  push:
+    branches:
+      - fix/dev101-palestinian-voice-test-alignment
+    paths:
+      - 'app.js'
+      - 'cloudflare-worker.mjs'
+      - 'api/voice.js'
+      - 'voice-bridge.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dev101-assistant-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev101-assistant-tests
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build voice bridge and synchronize web assets
+        run: |
+          set -euo pipefail
+          npm run build:voice
+          npm run sync:web
+      - name: Verify general and veterinary assistant scope
+        run: |
+          set -euo pipefail
+          node --check app.js
+          node --check cloudflare-worker.mjs
+          node --check api/voice.js
+          grep -q 'الحوار المفتوح في مواضيع متعددة' app.js
+          grep -q 'تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة' cloudflare-worker.mjs
+          grep -q 'العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم' cloudflare-worker.mjs
+          grep -q 'قريبة من لهجة المستخدم الفلسطينية الغزّية' cloudflare-worker.mjs
+          grep -q 'هذا الوضع لا يقيّد الحوار بالطب البيطري' cloudflare-worker.mjs
+          grep -q 'تساعد المستخدم أيضاً في إدارة مزرعة الأرانب' api/voice.js
+      - name: Run complete regression suite
+        run: npm run check
