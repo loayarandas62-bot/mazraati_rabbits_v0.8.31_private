@@ -103,9 +103,21 @@ begin
 
   if p_operation_id is null or p_expected_revision is null
      or p_state is null or jsonb_typeof(p_state) <> 'object'
-     or pg_column_size(p_state) > 1048576 then
+     or pg_column_size(p_state) > 1048576
+     or jsonb_typeof(p_state->'rabbits') <> 'array'
+     or jsonb_typeof(p_state->'matings') <> 'array'
+     or jsonb_typeof(p_state->'litters') <> 'array'
+     or jsonb_typeof(p_state->'reminders') <> 'array'
+     or jsonb_typeof(p_state->'alerts') <> 'array'
+     or jsonb_typeof(p_state->'expenses') <> 'array'
+     or jsonb_typeof(p_state->'sales') <> 'array' then
     raise exception 'invalid sync payload' using errcode = '22023';
   end if;
+
+  -- Serialize retries of the same operation ID to avoid duplicate-key races.
+  perform pg_advisory_xact_lock(
+    hashtextextended(p_farm_id::text || ':' || p_operation_id::text, 0)
+  );
 
   -- Idempotent retry: the same operation ID never applies twice.
   select o.resulting_revision into prior_revision
