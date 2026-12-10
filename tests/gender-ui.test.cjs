@@ -21,10 +21,10 @@ test('gender summary and mating selectors remain visible and correctly filtered'
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
-  assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#a83c70,#d45d8e\)!important\}/);
-  assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#6550a2,#8974c8\)!important\}/);
+  assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#c43e78,#f07891\)!important\}/);
+  assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#087f8c,#35b6b0\)!important\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v147-dev100-isolated-demo-backups`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v148-dev101-purple-isolated-demo-backups`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
