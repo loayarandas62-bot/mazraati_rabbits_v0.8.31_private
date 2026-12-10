@@ -9,7 +9,7 @@ const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
 test('dev94 partner build keeps the Mohammed identity and unique Android package', () => {
-  assert.equal(pkg.version, '0.8.32-dev.94');
+  assert.equal(pkg.version, '0.8.32-dev.95');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.match(html, /0\.8\.32-dev\.94/);
@@ -19,7 +19,7 @@ test('dev94 partner build keeps the Mohammed identity and unique Android package
   assert.equal(manifest.background_color, '#dcdaf2');
   assert.equal(manifest.name, 'مزرعة محمد');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/mohammed-rabbit.svg'));
-  assert.match(sw, /v139-dev94-mohammed/);
+  assert.match(sw, /v140-dev95-mohammed/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /mohammed-rabbit\.svg/);
   assert.match(sw, /mohammed-rabbit\.svg/);
 });
