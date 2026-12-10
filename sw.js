@@ -12,7 +12,7 @@ const APP_SHELL = [
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
-  './icons/mohammed-rabbit.svg',
+  './icons/loay-palestine-rabbit.svg',
   './test-data/herd-50-demo.json',
   './data/loay-real-herd-2026.json'
 ];
