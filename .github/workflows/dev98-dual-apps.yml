@@ -217,3 +217,5 @@ jobs:
           if-no-files-found: error
 
 # Fresh CI trigger: workflow activated for dev98 verification.
+
+# Trigger CI after aligning quick-kit history assertions with today() calls.
