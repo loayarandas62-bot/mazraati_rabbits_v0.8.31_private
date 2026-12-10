@@ -472,3 +472,10 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 .weight-date-row{align-items:start}
 .weight-field-stack{display:grid;gap:10px;min-width:0}
 .weight-field-stack label{min-width:0}
+
+
+/* dev100 note: readable dark-green text on green-tinted finance and production cards. */
+#financePanel .form-card h3,#statsPanel .form-card h3{color:#174b35!important}
+#financePanel .form-card p,#statsPanel .form-card p,#financePanel .form-card small,#statsPanel .form-card small,#financePanel .form-card .muted,#statsPanel .form-card .muted{color:#285440!important}
+#financePanel .form-card label,#statsPanel .form-card label{color:#174b35!important}
+#financePanel .notice,#statsPanel .notice{color:#174b35!important}
