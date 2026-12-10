@@ -45,9 +45,9 @@ test('dev87 uses cache namespace v133 and a separate Android package identity', 
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
-  assert.equal(capacitor.appName, 'مزرعة لؤي');
-  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
+  assert.equal(capacitor.appName, 'مزرعة محمد');
+  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.mohammed'));
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
   assert.match(app, /function normalizeImported/);
@@ -130,7 +130,7 @@ test('real-herd import is validated, protected against replacement, and packaged
   assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
   assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
   assert.match(app, /Object\.values\(db\)\.some/);
-  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي'\)/);
+  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة محمد'\)/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
