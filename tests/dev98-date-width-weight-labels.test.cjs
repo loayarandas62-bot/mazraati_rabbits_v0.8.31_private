@@ -34,7 +34,7 @@ test('litter management shows original births separately from remaining active k
 test('each active kit has quick cage and white weight inputs with a save action',()=>{
   const app=fs.readFileSync('app.js','utf8');
   assert.match(app,/data-kit-cage/);
-  assert.match(app,/data-kit-weight/);
+  assert.match(app,/data-kit-weight value=\"\"/);
   assert.match(css,/\.kit-management-card \.kit-quick-fields input\{[^}]*background:#fff!important/);
   assert.match(app,/data-kit-save/);
   assert.match(app,/function saveQuickKitDetails/);
@@ -52,4 +52,10 @@ test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwor
   assert.match(android,/#ED101B/);
   assert.match(android,/#079B39/);
   assert.doesNotMatch(workflow,/git fetch origin ui\/loay-dev93-radical-palette/);
+});
+
+test('quick kit cage saves do not duplicate previous weight unless a new value is entered',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/weightText===''\?null:Number\(weightText\)/);
+  assert.match(app,/if\(weight!==null\)\{r\.weights\|\|=\[\]/);
 });
