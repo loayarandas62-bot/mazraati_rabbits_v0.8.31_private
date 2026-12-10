@@ -63,6 +63,38 @@ test('finance date and purchased-rabbit birth date fields remain widened in fina
   assert.match(html, /id="purchaseRabbitBirth" type="date"/);
 });
 
+test('one sale transaction accepts multiple unique active rabbits and archives every selected rabbit', () => {
+  assert.match(html, /id="saleRabbitIds"[^>]*placeholder="M1، F2، B12"/);
+  assert.match(app, /split\(\/[，,؛;\\s\]\+/);
+  assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
+  assert.match(app, /const selected=ids\.map\(findRabbitByInputId\)/);
+  assert.match(app, /selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
+  assert.match(app, /item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
+  assert.match(app, /selected\.forEach\(r=>\{r\.archived=true;[\s\S]*?r\.archiveSaleId=item\.id/);
+});
+
+test('maternal birth-history search is independent from the farm-wide period search', () => {
+  const period = app.slice(app.indexOf('function calculatePeriod()'), app.indexOf('function femaleBirthHistory('));
+  const maternal = app.slice(app.indexOf('function searchFemaleBirthHistory()'), app.indexOf('function calculateFinancePeriod()'));
+  assert.match(period, /statsFrom/);
+  assert.match(period, /db\.litters\.filter/);
+  assert.doesNotMatch(period, /femaleBirthSearchId|femaleBirthFrom|femaleBirthTo/);
+  assert.match(maternal, /femaleBirthSearchId/);
+  assert.match(maternal, /femaleBirthFrom/);
+  assert.match(maternal, /femaleBirthTo/);
+  assert.match(maternal, /femaleBirthSearchResult/);
+  assert.doesNotMatch(maternal, /statsFrom|statsTo|periodStats/);
+});
+
+test('rabbit birth-date and computed-age fields are present in production and purchase entry without changing weight fields', () => {
+  assert.match(html, /id="rabbitBirth" type="date"/);
+  assert.match(html, /id="purchaseRabbitBirth" type="date"/);
+  assert.match(app, /العمر \$\{age\(r\.birth\)\}/);
+  assert.match(app, /العمر:<\/b> \$\{age\(r\.birth\)\}/);
+  assert.match(css, /#financePanel #purchaseRabbitBirth/);
+  assert.doesNotMatch(css.slice(css.indexOf('/* dev96: widen only the maternal birth-history date range')), /farmWeightDate|farmWeightValue/);
+});
+
 test('finance ledger computes net correctly, handles legacy sales, cents, periods and duplicates', () => {
   const start = app.indexOf('function financeLedger(');
   const end = app.indexOf('const formatDate=', start);
