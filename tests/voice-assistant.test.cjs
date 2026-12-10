@@ -148,22 +148,19 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
-test('all voice service prompts prefer Syrian Arabic, use Egyptian fallback, and exclude Palestinian dialect', () => {
+test('all voice service prompts use clear respectful natural Arabic close to the user dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
-  assert.match(fallbackApi, /اللهجة المصرية الطبيعية بديلاً/);
-  assert.match(fallbackApi, /كيف فيني ساعدك/);
-  assert.doesNotMatch(fallbackApi, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
+  assert.match(fallbackApi, /عربية سليمة وواضحة وطبيعية/);
+  assert.match(fallbackApi, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(fallbackApi, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
   assert.ok(app.includes("const languages=['ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
-  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
-  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
-  assert.match(worker, /كيف فيني ساعدك/);
-  assert.match(worker, /كيف بقدر أساعدك/);
+  assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
+  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(worker, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
-  assert.doesNotMatch(worker, /اللهجة المطلوبة فلسطينية محكية حقيقية/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
 });
@@ -452,7 +449,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
+  assert.match(api, /عربية سليمة وواضحة وطبيعية/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -1266,10 +1263,10 @@ test('voice speech rate is increased for both Android and browser speech engines
   assert.match(app, /utterance\.rate=1\.12/);
 });
 
-test('Gemini voice instructions prefer Syrian Arabic and Egyptian fallback', () => {
+test('Gemini voice instructions use clear respectful natural Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /اللهجة الصوتية المطلوبة أولاً سورية شامية طبيعية/);
-  assert.match(worker, /استخدم اللهجة المصرية الطبيعية بديلاً/);
+  assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
+  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 
