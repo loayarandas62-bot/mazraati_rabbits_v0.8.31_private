@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev87 uses cache namespace v133 and a separate Android package identity', () => {
-  assert.equal(pkg.version, '0.8.32-dev.94');
+  assert.equal(pkg.version, '0.8.32-dev.95');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v139-dev94-mohammed/);
+  assert.match(sw, /CACHE_NAME.*v140-dev95-mohammed/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -202,10 +202,10 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 
 test('dev94 partner branch has a separate Android identity and partner APK build', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const partnerWorkflow = fs.readFileSync('.github/workflows/dev89-bright-farm-ui.yml', 'utf8');
+  const partnerWorkflow = fs.readFileSync('.github/workflows/dev95-farm-fixes.yml', 'utf8');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.mohammed/);
-  assert.match(partnerWorkflow, /0\.8\.32-dev\.94-partner/);
-  assert.match(partnerWorkflow, /mazraati-rabbits-dev94-mohammed-partner-apk/);
+  assert.match(partnerWorkflow, /0\.8\.32-dev\.95-mohammed/);
+  assert.match(partnerWorkflow, /mazraati-rabbits-dev95-mohammed-fixes-apk/);
 });

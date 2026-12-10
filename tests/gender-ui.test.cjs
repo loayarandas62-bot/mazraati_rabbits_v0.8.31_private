@@ -14,7 +14,7 @@ test('gender summary and mating selectors remain visible and correctly filtered'
   assert.match(html, /<span>الذكور<\/span><strong id="maleCount">/);
   assert.match(html, /<select id="matingFemale" required><\/select>/);
   assert.match(html, /<select id="matingMale" required><\/select>/);
-  assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
+  assert.ok(app.includes("$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length"));
   assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\)/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\),males=active\.filter\(r=>r\.sex==='ذكر'\)/);
@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#a83c70,#d45d8e\)!important\}/);
   assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#6550a2,#8974c8\)!important\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v139-dev94-mohammed`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v140-dev95-mohammed`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -45,7 +45,7 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='female'&&r\.sex==='أنثى'/);
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
-  assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
+  assert.ok(app.includes("$('kitCount').textContent=active.filter(isUnsexedOffspringRecord).length"));
   assert.ok(app.includes("if(kind==='due'||kind==='kits'){activateTab('breeding');return}"));
   assert.match(css, /\.summary-female\{background:linear-gradient/);
 });
@@ -59,12 +59,20 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.32-dev.94-mohammed-partner'));
+  assert.ok(html.includes('styles.css?v=0.8.32-dev.95-mohammed-fixes'));
 });
 
 
 test('converting an unsexed kit to a female increases females and decreases the unsexed-kit count', () => {
-  assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
-  assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+  assert.ok(app.includes("$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length"));
+  assert.ok(app.includes("$('kitCount').textContent=active.filter(isUnsexedOffspringRecord).length"));
+  assert.ok(app.includes("const isUnsexedOffspringRecord=r=>Boolean(isOffspringRecord(r)&&r.sex==='غير محدد')"));
+});
+
+
+test('gendered offspring leave the unsexed litter list while their lineage remains linked', () => {
+  assert.ok(app.includes("const isUnsexedOffspringRecord=r=>Boolean(isOffspringRecord(r)&&r.sex==='غير محدد')"));
+  assert.ok(app.includes("const isUnsexedOffspringRecord=r=>Boolean(isOffspringRecord(r)&&r.sex==='غير محدد')"));
+  assert.ok(app.includes("r.previousIds=[...(r.previousIds||[]),r.id]"));
+  assert.ok(app.includes("replaceRabbitId(r.id,nextId);r.id=nextId"));
 });
