@@ -8,15 +8,15 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
-test('dev101 Loay build keeps the Palestinian identity and independent Android package', () => {
+test('dev102 Loay build keeps the Palestinian identity and independent Android package', () => {
   assert.equal(pkg.version, '0.8.32-dev.102');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
-  assert.match(html, /0\.8\.32-dev\.101/);
+  assert.match(html, /0\.8\.32-dev\.102/);
   assert.match(html, /مزرعة لؤي/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
-  assert.equal(manifest.theme_color, '#10251d');
-  assert.equal(manifest.background_color, '#10251d');
+  assert.equal(manifest.theme_color, '#39246f');
+  assert.equal(manifest.background_color, '#39246f');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
   assert.match(sw, /v149-dev102-palestinian-flag-globe-ai-isolated-data/);
