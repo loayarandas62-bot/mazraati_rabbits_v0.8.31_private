@@ -1,0 +1,221 @@
+name: Build unified dev98 for Loay and Mohammed
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/loay-dev98-date-fields-weight-labels]
+    paths:
+      - '.github/workflows/dev98-dual-apps.yml'
+      - 'app.js'
+      - 'api/voice.js'
+      - 'cloudflare-worker.mjs'
+      - 'index.html'
+      - 'package.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'styles.css'
+      - 'scripts/**'
+      - 'capacitor.config.json'
+      - 'icons/**'
+      - 'android-resources/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev98-dual-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app_id: com.mazraati.rabbits.v2
+            app_name: مزرعة لؤي
+            icon: loay-palestine-rabbit.svg
+            variant: loay
+          - app_id: com.mazraati.rabbits.mohammed
+            app_name: مزرعة محمد
+            icon: mohammed-rabbit.svg
+            variant: mohammed
+    env:
+      APP_ID: ${{ matrix.app_id }}
+      APP_NAME: ${{ matrix.app_name }}
+      APP_ICON: ${{ matrix.icon }}
+      APP_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Verify common dev98 source and signing material
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.98'
+          test -s app.js
+          test -s index.html
+          test -s signing/mazraati-debug.keystore
+          grep -q '0.8.32-dev.98' index.html
+          grep -q 'id="voiceBtn"' index.html
+          grep -q 'id="speakerBtn"' index.html
+          grep -q 'function resolveVoiceRabbitContext' app.js
+          ! grep -q '<option value="C001">' index.html
+          ! grep -Eq '"C0+[0-9]+"' test-data/herd-50-demo.json
+
+      - name: Install, bundle voice, and run source tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+          node --check cloudflare-worker.mjs
+          grep -q 'الحوار المفتوح في مواضيع متعددة' app.js
+          grep -q 'recentConversation' cloudflare-worker.mjs
+          grep -q 'العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم' api/voice.js
+
+      - name: Apply this build's app identity and artwork
+        run: |
+          set -euo pipefail
+          if [ "$APP_VARIANT" = "loay" ]; then
+            cp android-resources/drawable/mazraati_launcher_foreground_loay.xml android-resources/drawable/mazraati_launcher_foreground.xml
+            cp android-resources/values/mazraati_launcher_colors_loay.xml android-resources/values/mazraati_launcher_colors.xml
+          else
+            cp android-resources/drawable/mazraati_launcher_foreground_mohammed.xml android-resources/drawable/mazraati_launcher_foreground.xml
+            cp android-resources/values/mazraati_launcher_colors_mohammed.xml android-resources/values/mazraati_launcher_colors.xml
+          fi
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cap = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+          cap.appId = process.env.APP_ID;
+          cap.appName = process.env.APP_NAME;
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(cap, null, 2) + '\n');
+
+          const html = fs.readFileSync('index.html', 'utf8')
+            .replace(/مزرعة محمد/g, process.env.APP_NAME)
+            .replace(/مزرعة لؤي/g, process.env.APP_NAME)
+            .replace(/icons\/(?:mohammed-rabbit|loay-palestine-rabbit)\.svg/g, 'icons/' + process.env.APP_ICON);
+          fs.writeFileSync('index.html', html);
+
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          manifest.name = process.env.APP_NAME;
+          manifest.description = process.env.APP_NAME + ' — إدارة مزرعة الأرانب';
+          manifest.icons = manifest.icons.map(icon => ({...icon, src: './icons/' + process.env.APP_ICON}));
+          fs.writeFileSync('manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
+
+          const syncPath = 'scripts/sync-www.cjs';
+          let sync = fs.readFileSync(syncPath, 'utf8');
+          sync = sync.replace(/mohammed-rabbit\.svg/g, process.env.APP_ICON);
+          fs.writeFileSync(syncPath, sync);
+          NODE
+          test -s "icons/$APP_ICON"
+          if [ "$APP_VARIANT" = "loay" ]; then grep -q 'id="round"' icons/loay-palestine-rabbit.svg; grep -q '#ED101B' android-resources/drawable/mazraati_launcher_foreground.xml; fi
+          npm run sync:web
+          grep -q "$APP_NAME" www/index.html
+          grep -q "$APP_ICON" www/index.html
+
+      - name: Add Android project and install matching launcher artwork
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          s=s.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/mazraati_launcher_foreground"')
+          s=s.replace('android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/mazraati_launcher_foreground"')
+          if 'android:icon="@drawable/mazraati_launcher_foreground"' not in s:
+              raise SystemExit("The selected launcher icon was not applied")
+          p.write_text(s)
+          PY
+          npx cap sync android
+
+      - name: Configure stable signing and app-specific version
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          marker="android {"
+          config="""android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s: raise SystemExit("Android Gradle android block not found")
+          s=s.replace(marker,config,1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 98",s,count=1)
+          suffix=os.environ["APP_VARIANT"]
+          s,n2=re.subn(r'versionName\s+"[^"]+"',f'versionName "0.8.32-dev.98-{suffix}"',s,count=1)
+          app_id=os.environ["APP_ID"]
+          if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
+          if not re.search(r'applicationId\s+"'+re.escape(app_id)+r'"',s):
+              raise SystemExit("Unexpected Android applicationId: "+app_id)
+          p.write_text(s)
+          PY
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify APK identity, app content, and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/dev98-apk
+          unzip -q "$APK" -d /tmp/dev98-apk
+          BASE=/tmp/dev98-apk/assets/public
+          grep -q '0.8.32-dev.98' "$BASE/index.html"
+          grep -q "$APP_NAME" "$BASE/index.html"
+          grep -q "$APP_ICON" "$BASE/index.html"
+          grep -q 'id="voiceBtn"' "$BASE/index.html"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'function resolveVoiceRabbitContext' "$BASE/app.js"
+          grep -q 'MazraatiSpeechRecognition' "$BASE/voice-bridge.js"
+          grep -q 'MazraatiTextToSpeech' "$BASE/voice-bridge.js"
+          grep -Fq "$APP_ID" android/app/build.gradle
+          keytool -printcert -jarfile "$APK" > /tmp/dev98-apk-certificate.txt
+          test -s /tmp/dev98-apk-certificate.txt
+          grep -q 'SHA256:' /tmp/dev98-apk-certificate.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-dev98-${{ matrix.variant }}-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+# Fresh CI trigger: workflow activated for dev98 verification.
+
+# Trigger CI after aligning quick-kit history assertions with today() calls.

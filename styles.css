@@ -462,3 +462,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid #35aeb0;border-color:#
 html{background:#dcdaf2!important}
 body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}
 .panel{background:linear-gradient(135deg,#e3e0f7 0%,#dcecf0 100%)!important;border-color:#bfc4e4!important}
+
+
+/* dev98: widen only the requested mother-history and rabbit date controls. */
+@media(max-width:520px){
+  #statsPanel .female-birth-range{grid-template-columns:minmax(0,1fr)}
+}
+#statsPanel .female-birth-range>label,
+#financePanel .finance-date-field,
+#financePanel .purchase-birth-field,
+#rabbitDialog .rabbit-birth-field{width:100%;min-width:0}
+#purchaseFields .purchase-birth-field{grid-column:1/-1}
+#statsPanel .female-birth-range .ar-date-field,
+#financePanel .finance-date-field .ar-date-field,
+#financePanel .purchase-birth-field .ar-date-field,
+#rabbitDialog .rabbit-birth-field .ar-date-field{width:100%;min-width:0}
+
+
+/* dev98: quick litter management inputs remain legible on phones. */
+.kit-management-card .kit-quick-fields{margin-top:10px;align-items:end}
+.kit-management-card .kit-quick-fields input{width:100%;min-width:0;background:#fff!important;color:#202020!important;border:1px solid #b9c3d3!important;border-radius:10px;padding:11px 12px;}
+.kit-management-card .kit-quick-fields label{min-width:0}
+
+/* dev98 follow-up: make mother date fields and per-kit cage controls fill narrow screens. */
+#statsPanel .female-birth-range{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+#statsPanel .female-birth-range>label{width:100%;min-width:0}
+#statsPanel .female-birth-range .ar-date-field{display:flex;width:100%;max-width:none;min-width:0;box-sizing:border-box}
+#statsPanel .female-birth-range .ar-date-display{width:100%;min-width:0;flex:1 1 auto}
+.kit-management-card .kit-quick-fields{grid-template-columns:minmax(0,1fr)}

@@ -1,0 +1,82 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8');
+const css=fs.readFileSync('styles.css','utf8');
+
+test('weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
+  assert.match(html,/<label>رقم الأرنب<select id="farmWeightRabbit"/);
+  assert.match(html,/<label>رقم القفص<input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
+  assert.match(html,/<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
+  assert.match(html,/<label>تاريخ الوزن<input id="farmWeightDate" type="date"/);
+});
+
+test('mother birth-history from/to fields use a wider mobile layout',()=>{
+  assert.match(html,/class="two-cols female-birth-range"/);
+  assert.match(html,/id="femaleBirthFrom"/);
+  assert.match(html,/id="femaleBirthTo"/);
+  assert.match(css,/@media\(max-width:520px\)\{\s*#statsPanel \.female-birth-range\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
+
+test('rabbit transaction and birth-date fields are widened without widening unrelated controls',()=>{
+  assert.match(html,/class="finance-date-field"[^>]*>التاريخ<input id="financeDate"/);
+  assert.match(html,/class="purchase-birth-field"[^>]*>تاريخ الميلاد<input id="purchaseRabbitBirth"/);
+  assert.match(html,/class="rabbit-birth-field"[^>]*>تاريخ الميلاد<input id="rabbitBirth"/);
+  assert.match(css,/#purchaseFields \.purchase-birth-field\{grid-column:1\/-1\}/);
+  assert.match(css,/#financePanel \.finance-date-field,\s*#financePanel \.purchase-birth-field,\s*#rabbitDialog \.rabbit-birth-field\{width:100%;min-width:0\}/);
+});
+
+test('litter management shows original births separately from remaining active kits',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/إجمالي المواليد:.*المتبقي حالياً:.*الخارج\/المؤرشف:/);
+  assert.match(app,/Number\(l\.count\|\|0\)-exited/);
+});
+test('each active kit has quick cage and white weight inputs with a save action',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/data-kit-cage/);
+  assert.match(app,/data-kit-weight value=\"\"/);
+  assert.match(css,/\.kit-management-card \.kit-quick-fields input\{[^}]*background:#fff!important/);
+  assert.match(app,/data-kit-save/);
+  assert.match(app,/function saveQuickKitDetails/);
+  assert.match(app,/r\.cageHistory\.push\(\{from:oldCage,to:nextCage,date:today\(\)\}\)/);
+  assert.match(app,/r\.weights\.push\(\{value:weight,date:today\(\)\}\)/);
+});
+test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
+  const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
+  const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground_loay.xml','utf8');
+  const workflow=fs.readFileSync('.github/workflows/dev98-dual-apps.yml','utf8');
+  assert.match(icon,/#050505/);
+  assert.match(icon,/#ed101b/);
+  assert.match(icon,/#079b39/);
+  assert.match(icon,/fill="#fff"/);
+  assert.match(android,/#ED101B/);
+  assert.match(android,/#079B39/);
+  assert.doesNotMatch(workflow,/git fetch origin ui\/loay-dev93-radical-palette/);
+});
+
+test('quick kit cage saves do not duplicate previous weight unless a new value is entered',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/weightText===''\?null:Number\(weightText\)/);
+  assert.match(app,/if\(weight!==null\)\{r\.weights\|\|=\[\]/);
+});
+
+
+test('mother history date text is committed before filtering the selected date range',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/for\(const fieldId of \['femaleBirthFrom','femaleBirthTo'\]\)/);
+  assert.match(app,/commitArabicDateInput\(display,input\)/);
+  assert.match(css,/#statsPanel \.female-birth-range \.ar-date-field\{display:flex;width:100%;max-width:none/);
+});
+
+test('individual kit cage and weight controls are visible without opening a collapsed details panel',()=>{
+  assert.match(html,/<h3>سجلات الصغار الفردية<\/h3>[\s\S]*?<div id="kitList" class="rabbit-list"><\/div>/);
+  assert.doesNotMatch(html,/<details class="kits-details">/);
+});
+
+test('a kit can leave the litter count without archiving or deleting its rabbit record',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/r\.litterExited=true;r\.litterExitDate=today\(\);r\.litterExitCage=nextCage/);
+  assert.match(app,/r\.archived\|\|r\.litterExited/);
+  assert.match(app,/data-kit-exit/);
+  assert.match(app,/سيبقى الأرنب في المزرعة وسجله محفوظاً/);
+});

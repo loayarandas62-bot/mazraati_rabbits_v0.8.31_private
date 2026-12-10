@@ -1,25 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14543c"/><stop offset=".58" stop-color="#169b78"/><stop offset="1" stop-color="#f2b632"/></linearGradient>
-  <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e8eee2"/></linearGradient>
-  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#10251d" flood-opacity=".22"/></filter>
-</defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="235" r="194" fill="#fff8e8" opacity=".98"/>
-<g filter="url(#shadow)">
-  <path d="M183 221C140 113 158 48 200 55c44 8 55 105 55 176Z" fill="url(#fur)" stroke="#315943" stroke-width="13" stroke-linejoin="round"/>
-  <path d="M275 229C275 119 319 53 358 78c40 26-8 120-48 169Z" fill="url(#fur)" stroke="#315943" stroke-width="13" stroke-linejoin="round"/>
-  <path d="M192 153c15 31 24 64 29 99M328 159c-14 30-24 61-31 94" fill="none" stroke="#e6a2a0" stroke-width="15" stroke-linecap="round"/>
-  <ellipse cx="256" cy="285" rx="142" ry="132" fill="url(#fur)" stroke="#315943" stroke-width="13"/>
-  <ellipse cx="256" cy="326" rx="81" ry="62" fill="#fffdf5"/>
-  <ellipse cx="211" cy="269" rx="12" ry="17" fill="#20382a"/><ellipse cx="301" cy="269" rx="12" ry="17" fill="#20382a"/>
-  <path d="M242 304q14-17 28 0q-14 24-28 0" fill="#d98283"/>
-  <path d="M256 322q-16 22-38 11m38-11q16 22 38 11" fill="none" stroke="#80695b" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="153" cy="306" r="18" fill="#e8a39a" opacity=".55"/><circle cx="359" cy="306" r="18" fill="#e8a39a" opacity=".55"/>
+<defs><clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath></defs>
+<g clip-path="url(#round)">
+<rect width="512" height="512" fill="#fff"/>
+<path d="M0 0H512V153H0Z" fill="#050505"/>
+<path d="M0 315H512V512H0Z" fill="#079b39"/>
+<path d="M0 43L224 256L0 469Z" fill="#ed101b"/>
+<ellipse cx="260" cy="430" rx="170" ry="13" fill="#006b2b" opacity=".7"/>
+<g stroke="#080808" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+<path d="M316 204C278 177 250 132 251 78C252 57 268 57 292 66C345 86 369 145 372 216" fill="#fff"/>
+<path d="M350 212C338 159 320 109 309 78C302 58 314 55 331 67C379 101 394 158 388 218" fill="#fff"/>
+<path d="M270 91C276 135 298 177 339 207" fill="none" stroke="#f47b83" stroke-width="24"/>
+<path d="M360 218C398 206 441 223 461 254C482 285 477 315 449 337C425 356 393 367 361 370C385 398 384 433 370 461C356 488 328 489 310 477L170 477C128 477 108 455 110 420C112 379 145 347 192 330C225 318 257 316 278 297C295 281 291 249 310 231Z" fill="#fff"/>
+<path d="M157 398C130 375 105 375 93 402C76 440 95 478 128 483C153 487 172 469 174 446" fill="#fff"/>
+<path d="M181 477C224 485 267 478 294 477C310 476 319 486 316 498H179Z" fill="#fff"/>
+<path d="M345 475C367 469 389 479 395 497H341C331 490 333 481 345 475Z" fill="#fff"/>
+<path d="M281 368C310 382 320 413 303 441C292 458 272 468 249 475" fill="none" stroke-width="7"/>
+<path d="M386 259C396 250 411 250 421 259C430 269 428 282 416 286C401 291 385 281 386 259Z" fill="#050505" stroke="none"/>
+<circle cx="407" cy="262" r="5" fill="#fff" stroke="none"/>
+<path d="M464 307Q480 302 489 309Q486 323 471 329" fill="#f47b83" stroke="none"/>
 </g>
-<path d="M130 392h252l-22 38H152Z" fill="#16834b"/>
-<path d="M130 392h252l-9 14H139Z" fill="#fff"/>
-<path d="M130 392h252l-9 8H139Z" fill="#d82935"/>
-<path d="M130 392l42 19-42 19Z" fill="#111"/>
-<text x="256" y="474" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="30" font-weight="800" fill="#fff8e8">مزرعة لؤي</text>
+</g>
 </svg>
