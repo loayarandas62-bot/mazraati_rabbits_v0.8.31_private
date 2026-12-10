@@ -38,7 +38,7 @@ test('native Arabic speech output is wired alongside native speech recognition',
   assert.match(bridge, /@capacitor-community\/text-to-speech/);
   assert.match(bridge, /window\.MazraatiTextToSpeech = TextToSpeech/);
   assert.match(app, /nativeTts\.speak\(\{text:lastVoiceAnswer,lang:language/);
-  assert.match(app, /const languages=\['ar-SY','ar-EG'\]/);
+  assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
   assert.match(app, /for\(const language of languages\)/);
   assert.doesNotMatch(app, /preferredNativeTtsLanguages/);
     assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
