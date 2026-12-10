@@ -1459,7 +1459,14 @@ $('vetConsultBtn')?.addEventListener('click',()=>{
 $('speakerBtn')?.addEventListener('click',()=>{
  if(!lastVoiceAnswer){alert('لا يوجد رد سابق لتشغيله. استخدم الميكروفون واسأل أولاً.');return;}
  voiceConversationActive=false;voiceConversationRestartPending=false;
- void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer));
+ const mic=$('voiceBtn');
+ // Start TTS inside the actual tap whenever the microphone is already idle.
+ // This preserves Android WebView's transient user activation for browser TTS fallback.
+ if(mic?.dataset.voiceListening==='true'){
+  void stopVoiceInputBeforePlayback().then(()=>speakVoiceAnswer(lastVoiceAnswer));
+ }else{
+  void speakVoiceAnswer(lastVoiceAnswer);
+ }
 });
 if(cageMigrationBackup){try{makeBackup(JSON.parse(cageMigrationBackup),'نسخة قبل توحيد ترقيم الأقفاص');if(save())cageMigrationBackup=null;}catch(error){console.error('cage-id-migration-backup',error);}}
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}

@@ -2,8 +2,8 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v149-dev102-palestinian-flag-globe-ai-isolated-data`;
-// dev102 Palestinian flag and globe assistant app shell: reinstall the changed app shell and icon.
+const CACHE_NAME = `${CACHE_PREFIX}v150-dev102-speaker-gesture-visible-background`;
+// dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',

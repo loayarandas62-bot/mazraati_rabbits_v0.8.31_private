@@ -510,3 +510,11 @@ body{background:radial-gradient(ellipse at 8% 5%,#f7e8ff 0,transparent 34%),radi
 .brand-rabbit{flex-basis:100px;width:100px;height:100px;border-radius:28px}
 .brand-rabbit img{width:98px;height:98px}
 .assistant-controls{margin-bottom:18px}
+
+
+/* dev102 repair: visibly tinted page canvas and content panels; remove the near-white wash. */
+html{background:#d5c8e9!important}
+body{background:linear-gradient(135deg,#d5c8e9 0%,#c9dce9 52%,#eed4df 100%)!important}
+main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border-radius:24px}
+.panel{background:linear-gradient(145deg,#ddd3ef 0%,#d2e2ed 100%)!important;border-color:#b9acd8!important}
+.form-card{background:linear-gradient(145deg,#e9e0f4 0%,#dce9ef 100%)!important;border-color:#c4b8df!important}
