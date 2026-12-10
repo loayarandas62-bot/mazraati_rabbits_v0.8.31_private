@@ -9,6 +9,8 @@ on:
       - 'cloudflare-worker.mjs'
       - 'api/voice.js'
       - 'voice-bridge.js'
+      - 'styles.css'
+      - 'sw.js'
       - 'tests/**'
       - 'package.json'
       - 'package-lock.json'
