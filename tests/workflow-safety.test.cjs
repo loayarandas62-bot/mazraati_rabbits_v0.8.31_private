@@ -40,7 +40,7 @@ test('dev87 uses cache namespace v133 and a separate Android package identity', 
   assert.equal(pkg.version, '0.8.32-dev.98');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v140-dev98-shared/);
+  assert.match(sw, /CACHE_NAME.*v141-dev98-litter-icon/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
