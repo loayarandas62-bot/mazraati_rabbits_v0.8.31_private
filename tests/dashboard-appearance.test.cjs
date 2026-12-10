@@ -28,7 +28,7 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 
 test('dev101 applies the purple page background and the unified interface palette', () => {
   const finalBodyRule = [...css.matchAll(/body\{[^}]*\}/g)].at(-1)?.[0] || '';
-  assert.ok(finalBodyRule.includes('linear-gradient(155deg,#e8e0f6 0%,#eee8fa 55%,#f8eaf0 100%)!important'));
+  assert.ok(finalBodyRule.includes('linear-gradient(155deg,#e3d9f3 0%,#e7e8f8 52%,#f6e4e8 100%)!important'));
   assert.match(css, /--navy:#29265f/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
