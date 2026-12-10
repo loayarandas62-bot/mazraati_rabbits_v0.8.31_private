@@ -49,10 +49,14 @@ function financeAudit(sales=[],expenses=[],from='',to=''){
  const ledger=financeLedger(sales,expenses,from,to);
  const legacySales=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind==='sale');
  const normalExpenses=(Array.isArray(expenses)?expenses:[]).filter(x=>x?.kind!=='sale');
+ const salesAudit=inspect(sales,'مبيعات');
+ const expensesAudit=inspect(normalExpenses,'مصاريف');
  const legacyAudit=inspect(legacySales,'مبيعات قديمة');
  const countedLegacy=ledger.salesRows.filter(x=>x._legacySale).length;
+ salesAudit.included=ledger.salesRows.filter(x=>!x._legacySale).length;
+ expensesAudit.included=ledger.expenseRows.length;
  legacyAudit.included=countedLegacy;
- return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:countedLegacy,duplicateCount:ledger.duplicates.length};
+ return {sales:salesAudit,expenses:expensesAudit,legacySales:legacyAudit,excluded,legacySaleRows:countedLegacy,duplicateCount:ledger.duplicates.length};
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
@@ -276,7 +280,7 @@ function renderWeights(){
 }
 function renderStats(){
  const a=activeRabbits(),pregnant=new Set(db.matings.filter(m=>isActiveFemaleMating(m)&&!m.done).map(m=>m.female)).size;
- const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=Array.isArray(r.birthHistory)?r.birthHistory:[];return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
+ const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=femaleBirthHistory(r,db.litters);return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
  $('femaleProduction').innerHTML=females.length?females.map(x=>{const next=db.matings.filter(m=>m.female===x.rabbit.id&&!m.done&&m.outcome!=='لم يحدث حمل').sort((a,b)=>a.due.localeCompare(b.due))[0];return `<article class="rabbit-card female-production-card"><div><h3>${esc(x.rabbit.id)}</h3><div class="muted">${x.births} ولادة · ${x.kits} مولوداً مسجلاً · القادمة: ${esc(next?.due?formatDate(next.due):'غير محددة')}</div></div><button class="small-btn" type="button" data-female-detail="${esc(x.rabbit.id)}">سجل الأم</button></article>`}).join(''):'<div class="empty">لا توجد إناث نشطة للمقارنة.</div>';
  const values=[['الإجمالي',a.length],['الإناث',a.filter(r=>r.sex==='أنثى').length],['الذكور',a.filter(r=>r.sex==='ذكر').length],['حوامل/لديهن تزاوج غير منتهٍ',pregnant],['الولادات المتوقعة',upcomingFemaleMatings().length],['الصغار',a.filter(isOffspringRecord).length],['إجمالي الولادات',db.litters.length]];
  $('statsSummary').innerHTML=values.map(([label,value])=>`<article class="summary"><span>${label}</span><strong>${value}</strong></article>`).join('');
