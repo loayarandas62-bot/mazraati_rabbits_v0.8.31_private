@@ -44,4 +44,4 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run syntax checks and full regression suite
-        run: npm run check
+        run: npm run build:voice && npm run sync:web && npm run check
