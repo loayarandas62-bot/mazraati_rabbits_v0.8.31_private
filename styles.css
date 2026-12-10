@@ -475,3 +475,20 @@ input,select,textarea,.search input{background:#d5e7cc!important;color:#203b27!i
 input::placeholder,textarea::placeholder,.search input::placeholder{color:#536c57!important;opacity:1}
 .tab:not(.active){background:#d6e7cd!important;color:#294d32!important;border-color:#b2cba9!important}
 .empty{color:#405c44!important}
+
+
+/* dev100 final: restore the forest-green palette consistently across the whole interface. */
+:root{color-scheme:dark;--navy:#dceee1;--teal:#8ccf9b;--green:#75b987;--line:#496b56;--muted:#b6cdb9;--shadow:0 12px 30px #06170f66;color:#edf5ee;background:var(--forest-950)}
+html{background:var(--forest-950)!important}
+body{background:linear-gradient(180deg,var(--forest-950),#1b382a 48%,#14291f)!important;color:#edf5ee!important}
+main{background:transparent!important}
+.panel,.form-card,.summary,.rabbit-card,.search,.empty,.dialog-form,dialog,.reset-card{background:#1b382a!important;color:#edf5ee!important;border-color:#496b56!important}
+.summary span,.summary strong,.rabbit-card h3,.section-head h2,.dialog-head h2,label,.detail-row,.detail-row b,.weight-row,.muted{color:#dceee1!important}
+input,select,textarea,.search input{background:#10251d!important;color:#edf5ee!important;border-color:#5d8b68!important}
+input::placeholder,textarea::placeholder,.search input::placeholder{color:#b6cdb9!important;opacity:1}
+.tab:not(.active){background:#1b382a!important;color:#dceee1!important;border-color:#496b56!important}
+.rabbit-id-cage{font-size:.82em;color:#a8d7b5}
+.rabbit-id-cage-row{grid-template-columns:1fr 1fr}
+.weight-date-row{align-items:start}
+.weight-field-stack{display:grid;gap:10px;min-width:0}
+.weight-field-stack label{min-width:0}
