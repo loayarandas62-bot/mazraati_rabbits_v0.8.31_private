@@ -24,8 +24,8 @@ test('offspring history remains linked while only unsexed active kits count as s
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [] } };
-  require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;this.isUnsexedKitRecord=isUnsexedKitRecord;', context);
-  const {isKitRecord,isOffspringRecord,isUnsexedKitRecord}=context;
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;this.isUnsexedKitRecord=isUnsexedKitRecord;this.isActiveFemaleRabbit=isActiveFemaleRabbit;this.isActiveFemaleMating=isActiveFemaleMating;this.isUpcomingBirthMating=isUpcomingBirthMating;', context);
+  const {isKitRecord,isOffspringRecord,isUnsexedKitRecord,isActiveFemaleRabbit,isActiveFemaleMating,isUpcomingBirthMating}=context;
   assert.equal(isKitRecord({id:'B5'}), true);
   assert.equal(isOffspringRecord({id:'B5'}), true);
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
@@ -34,6 +34,14 @@ test('offspring history remains linked while only unsexed active kits count as s
   assert.equal(isUnsexedKitRecord({id:'F014',sex:'أنثى',previousIds:['B6'],litterId:'L1'}), false);
   assert.equal(isUnsexedKitRecord({id:'B7',sex:'غير محدد',archived:true}), false);
   assert.equal(isUnsexedKitRecord({id:'B8',sex:'غير محدد',litterExited:true}), false);
+  const females=[{id:'F1',sex:'أنثى'},{id:'F2',sex:'أنثى',archived:true},{id:'M1',sex:'ذكر'}];
+  const pending={female:'F1',done:false,outcome:'حامل',due:'2099-01-01'};
+  const soldMother={female:'F2',done:false,outcome:'حامل',due:'2099-01-01'};
+  assert.equal(isActiveFemaleRabbit('F1',females),true);
+  assert.equal(isActiveFemaleMating(pending,females),true);
+  assert.equal(isUpcomingBirthMating(pending,females),true);
+  assert.equal(isActiveFemaleMating(soldMother,females),false);
+  assert.equal(isUpcomingBirthMating(soldMother,females),false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
   assert.match(app,/active\.filter\(isUnsexedKitRecord\)\.length/);
   assert.match(app,/db\.rabbits\.filter\(isUnsexedKitRecord\)/);
