@@ -1,16 +1,16 @@
 {
-  "name": "مزرعة محمد",
+  "name": "مزرعة لؤي",
   "short_name": "مزرعتي",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#dcdaf2",
-  "theme_color": "#45418c",
+  "background_color": "#cfe2c2",
+  "theme_color": "#16834b",
   "description": "نسخة الشريك من مزرعتي للأرانب",
   "icons": [
     {
-      "src": "./icons/mohammed-rabbit.svg",
+      "src": "./icons/loay-palestine-rabbit.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
