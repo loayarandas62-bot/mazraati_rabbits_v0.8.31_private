@@ -62,3 +62,10 @@ test('main rabbit list explicitly displays the mother and father for every B off
  assert.ok(app.includes("الأم: ${esc(mother?.id||'غير مسجلة')}"));
  assert.ok(app.includes("الأب: ${esc(father?.id||'غير مسجل')}"));
 });
+
+test('rabbit form shows calculated current age from birth date', () => {
+  assert.match(html, /id="rabbitAge"[^>]*readonly/);
+  assert.match(app, /function updateRabbitAge\(\)/);
+  assert.match(app, /ageAtDate\(birth,today\(\)\)/);
+  assert.match(app, /updateRabbitAge\(\);showAppDialog/);
+});
