@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v141-dev98-litter-icon`;
+const CACHE_NAME = `${CACHE_PREFIX}v142-dev98-cage-exit`;
 // dev98 shared Loay/Mohammed app shell: refresh the requested date and weight labels.
 const APP_SHELL = [
   './',
