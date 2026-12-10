@@ -123,11 +123,11 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\\s+\\d+", "versionCode 101", s, count=1)
-          s, name_count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "0.8.32-dev.101"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 101", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.101"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.v2"', s):
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
               raise SystemExit("Android package identity changed unexpectedly")
           p.write_text(s)
           PY
