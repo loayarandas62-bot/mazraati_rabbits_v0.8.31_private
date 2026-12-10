@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.equal(pkg.version, '0.8.32-dev.102');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v149-dev102-palestinian-flag-globe-ai-isolated-data/);
+  assert.match(sw, /CACHE_NAME.*v150-dev102-speaker-gesture-visible-background/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -234,5 +234,5 @@ test('dev102 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v149-dev102-palestinian-flag-globe-ai-isolated-data/);
+  assert.match(sw, /v150-dev102-speaker-gesture-visible-background/);
 });
