@@ -24,16 +24,19 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [] } };
-  require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;', context);
-  const isKitRecord=context.isKitRecord, isOffspringRecord=context.isOffspringRecord;
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;this.isUnsexedOffspringRecord=isUnsexedOffspringRecord;', context);
+  const isKitRecord=context.isKitRecord, isOffspringRecord=context.isOffspringRecord, isUnsexedOffspringRecord=context.isUnsexedOffspringRecord;
   assert.equal(isKitRecord({id:'B5'}), true);
   assert.equal(isOffspringRecord({id:'B5'}), true);
   assert.equal(isKitRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
-  assert.match(app,/active\.filter\(isKitRecord\)\.length/);
-  assert.match(app,/db\.rabbits\.filter\(r=>isOffspringRecord\(r\)&&!r\.archived\)/);
+  assert.equal(isUnsexedOffspringRecord({id:'B5',sex:'غير محدد'}), true);
+  assert.equal(isUnsexedOffspringRecord({id:'B5',sex:'أنثى'}), false);
+  assert.equal(isUnsexedOffspringRecord({id:'M021',sex:'ذكر',litterId:'L1'}), false);
+  assert.ok(app.includes("active.filter(isUnsexedOffspringRecord).length"));
+  assert.ok(app.includes("db.rabbits.filter(r=>isUnsexedOffspringRecord(r)&&!r.archived)"));
 });
 
 test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
