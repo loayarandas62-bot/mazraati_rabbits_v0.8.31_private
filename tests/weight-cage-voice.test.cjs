@@ -23,7 +23,7 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
 });
 
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
-  assert.match(css, /\.weight-field-stack\{display:grid;gap:10px/);
+  assert.match(html, /id="farmWeightRabbit"/);\n  assert.match(html, /class="weight-field-stack"[\\s\\S]*id="farmWeightValue"[\\s\\S]*id="farmWeightCage"/);\n  assert.match(css, /\.weight-field-stack\{display:grid;gap:10px/);
   assert.match(html, /id="farmWeightCage"[^>]*required/);
 });
 
