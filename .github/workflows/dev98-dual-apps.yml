@@ -92,7 +92,13 @@ jobs:
       - name: Apply this build's app identity and artwork
         run: |
           set -euo pipefail
-          # Loay icon and Android vector are versioned on this branch.
+          if [ "$APP_VARIANT" = "loay" ]; then
+            cp android-resources/drawable/mazraati_launcher_foreground_loay.xml android-resources/drawable/mazraati_launcher_foreground.xml
+            cp android-resources/values/mazraati_launcher_colors_loay.xml android-resources/values/mazraati_launcher_colors.xml
+          else
+            cp android-resources/drawable/mazraati_launcher_foreground_mohammed.xml android-resources/drawable/mazraati_launcher_foreground.xml
+            cp android-resources/values/mazraati_launcher_colors_mohammed.xml android-resources/values/mazraati_launcher_colors.xml
+          fi
           node <<'NODE'
           const fs = require('node:fs');
           const cap = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
