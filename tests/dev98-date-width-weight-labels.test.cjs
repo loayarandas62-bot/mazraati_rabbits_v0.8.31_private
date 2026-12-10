@@ -59,3 +59,24 @@ test('quick kit cage saves do not duplicate previous weight unless a new value i
   assert.match(app,/weightText===''\?null:Number\(weightText\)/);
   assert.match(app,/if\(weight!==null\)\{r\.weights\|\|=\[\]/);
 });
+
+
+test('mother history date text is committed before filtering the selected date range',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/for\(const fieldId of \['femaleBirthFrom','femaleBirthTo'\]\)/);
+  assert.match(app,/commitArabicDateInput\(display,input\)/);
+  assert.match(css,/#statsPanel \.female-birth-range \.ar-date-field\{display:flex;width:100%;max-width:none/);
+});
+
+test('individual kit cage and weight controls are visible without opening a collapsed details panel',()=>{
+  assert.match(html,/<h3>سجلات الصغار الفردية<\/h3>[\s\S]*?<div id="kitList" class="rabbit-list"><\/div>/);
+  assert.doesNotMatch(html,/<details class="kits-details">/);
+});
+
+test('a kit can leave the litter count without archiving or deleting its rabbit record',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/r\.litterExited=true;r\.litterExitDate=today\(\);r\.litterExitCage=nextCage/);
+  assert.match(app,/r\.archived\|\|r\.litterExited/);
+  assert.match(app,/data-kit-exit/);
+  assert.match(app,/سيبقى الأرنب في المزرعة وسجله محفوظاً/);
+});
