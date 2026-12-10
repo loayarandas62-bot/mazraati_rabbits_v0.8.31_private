@@ -234,5 +234,5 @@ test('dev101 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(css, /v148-dev101-purple-isolated-demo-backups/);
+  assert.match(sw, /v148-dev101-purple-isolated-demo-backups/);
 });
