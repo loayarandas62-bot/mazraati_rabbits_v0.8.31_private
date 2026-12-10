@@ -137,6 +137,33 @@ assert.match(src.match(/\$\('birthForm'\)\.onsubmit=.*$/m)?.[0] || '', /date<mat
 assert.match(src, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/, 'mating form validates female, male, and date before confirmed replacement');
 assert.match(src, /invalid backup structure/, 'backup imports require a valid data structure');
 assert.match(src, /missing or invalid mating female/, 'backup imports reject broken parent references');
+const { spawnSync } = require('node:child_process');
+const gazaClockCheck = spawnSync(process.execPath, ['-e', `
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const assert = require('node:assert/strict');
+  const src = fs.readFileSync('app.js', 'utf8');
+  const todayLine = src.match(/^const today=.*;$/m)[0];
+  const validDateLine = src.match(/^const validDate=.*;$/m)[0];
+  const matingLine = src.match(/^const matingValidation=.*;$/m)[0];
+  const financeLine = src.match(/^const validFinanceDate=.*;$/m)[0];
+  const NativeDate = Date;
+  const instant = Date.UTC(2026, 11, 10, 22, 30);
+  class FixedDate extends NativeDate {
+    constructor(...args) { super(...(args.length ? args : [instant])); }
+    static now() { return instant; }
+  }
+  const context = { Date: FixedDate };
+  vm.runInNewContext(todayLine + '\\n' + validDateLine + '\\n' + financeLine + '\\n' + matingLine + '\\nthis.api={today,validDate,validFinanceDate,matingValidation};', context);
+  const api = context.api;
+  const rabbits = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'}];
+  assert.equal(api.today(), '2026-12-11');
+  assert.equal(api.validFinanceDate('2026-12-11'), true);
+  assert.equal(api.matingValidation('F1','M1','2026-12-11',rabbits,[]), '');
+  assert.equal(api.matingValidation('F1','M1','2026-12-10',rabbits,[]), '');
+  assert.match(api.matingValidation('F1','M1','2026-12-12',rabbits,[]), /تاريخ التزاوج/);
+`], { encoding: 'utf8', env: { ...process.env, TZ: 'Asia/Gaza' } });
+assert.equal(gazaClockCheck.status, 0, gazaClockCheck.stderr || gazaClockCheck.stdout);
 console.log('Date and alert logic tests passed');
 
 assert.match(src, /موعدها \$\{formatDate\(m\.due\)\}/, 'spoken expected-birth answers use Arabic month names instead of raw ISO dates');
