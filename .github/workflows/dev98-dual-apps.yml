@@ -118,6 +118,7 @@ jobs:
           fs.writeFileSync(syncPath, sync);
           NODE
           test -s "icons/$APP_ICON"
+          if [ "$APP_VARIANT" = "loay" ]; then grep -q 'id="round"' icons/loay-palestine-rabbit.svg; grep -q '#ED101B' android-resources/drawable/mazraati_launcher_foreground.xml; fi
           npm run sync:web
           grep -q "$APP_NAME" www/index.html
           grep -q "$APP_ICON" www/index.html
