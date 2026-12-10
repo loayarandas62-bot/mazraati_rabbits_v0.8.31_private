@@ -468,14 +468,16 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 #financePanel #financeDate,
 #financePanel #purchaseRabbitBirth,
 #financeEditDialog #financeEditDate,
-#statsPanel input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+
 #financePanel #purchaseFields .two-cols:has(#purchaseRabbitBirth){grid-template-columns:minmax(0,1fr)}
 #financePanel #purchaseFields .two-cols:has(#purchaseRabbitBirth)>label:has(#purchaseRabbitBirth){grid-column:1/-1;width:100%;min-width:0}
-#statsPanel .two-cols:has(input[type="date"]){grid-template-columns:minmax(0,1fr)}
-#statsPanel .two-cols:has(input[type="date"])>label{grid-column:1/-1;width:100%;min-width:0}
 
-/* dev96: full-width date and weight fields on narrow phones, including maternal birth-history filters. */
-#statsPanel #femaleBirthFrom,#statsPanel #femaleBirthTo,#weightsPanel #farmWeightDate,#weightsPanel #farmWeightValue{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-#statsPanel .two-cols:has(#femaleBirthFrom),#statsPanel .two-cols:has(#femaleBirthTo),#weightsPanel .two-cols:has(#farmWeightDate){grid-template-columns:minmax(0,1fr)}
-#statsPanel .two-cols:has(#femaleBirthFrom)>label,#statsPanel .two-cols:has(#femaleBirthTo)>label,#weightsPanel .two-cols:has(#farmWeightDate)>label{grid-column:1/-1;width:100%;min-width:0}\n#statsPanel label:has(#femaleBirthFrom) .ar-date-field,#statsPanel label:has(#femaleBirthTo) .ar-date-field,#weightsPanel label:has(#farmWeightDate) .ar-date-field{display:flex;width:100%;min-width:0;box-sizing:border-box}\n#statsPanel label:has(#femaleBirthFrom) .ar-date-display,#statsPanel label:has(#femaleBirthTo) .ar-date-display,#weightsPanel label:has(#farmWeightDate) .ar-date-display{flex:1 1 auto;width:100%;min-width:0}\n
-#weightsPanel #farmWeightDate.ar-date-field,#statsPanel input.ar-date-field{width:100%;min-width:0}
+/* dev96: widen only the maternal birth-history date range on phones. */
+#statsPanel #femaleBirthFrom,
+#statsPanel #femaleBirthTo{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#statsPanel .two-cols:has(#femaleBirthFrom){grid-template-columns:minmax(0,1fr)}
+#statsPanel .two-cols:has(#femaleBirthFrom)>label{grid-column:1/-1;width:100%;min-width:0}
+#statsPanel label:has(#femaleBirthFrom) .ar-date-field,
+#statsPanel label:has(#femaleBirthTo) .ar-date-field{display:flex;width:100%;min-width:0;box-sizing:border-box}
+#statsPanel label:has(#femaleBirthFrom) .ar-date-display,
+#statsPanel label:has(#femaleBirthTo) .ar-date-display{flex:1 1 auto;width:100%;min-width:0}
