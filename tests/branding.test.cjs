@@ -19,7 +19,7 @@ test('dev98 partner build keeps the Mohammed identity and unique Android package
   assert.equal(manifest.background_color, '#dcdaf2');
   assert.equal(manifest.name, 'مزرعة محمد');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/mohammed-rabbit.svg'));
-  assert.match(sw, /v141-dev98-litter-icon/);
+  assert.match(sw, /v142-dev98-cage-exit/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /mohammed-rabbit\.svg/);
   assert.match(sw, /mohammed-rabbit\.svg/);
 });
