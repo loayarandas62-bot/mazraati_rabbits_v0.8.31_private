@@ -354,8 +354,8 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 });
 
 
-test('native Arabic speech starts immediately in Syrian and falls back to Egyptian without language-list delay', () => {
-  assert.match(app, /const languages=\['ar-SY','ar-EG'\]/);
+test('native Arabic speech prefers Palestinian and falls back without language-list delay', () => {
+  assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
   assert.match(app, /for\(const language of languages\)/);
   assert.doesNotMatch(app, /preferredNativeTtsLanguages/);
   assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
@@ -521,7 +521,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-SY', rate: 1.12, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 1.12, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -536,7 +536,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls.map(call=>call.lang), ['ar-SY']);
+  assert.deepEqual(calls.map(call=>call.lang), ['ar-PS']);
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
@@ -558,7 +558,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   await context.speak('تم تسجيل الولادة');
   assert.equal(spoken.length, 1);
   assert.equal(spoken[0].text, 'تم تسجيل الولادة');
-  assert.equal(spoken[0].lang, 'ar-EG');
+  assert.equal(spoken[0].lang, 'ar-PS');
 });
 
 test('Android speech plugin reuses healthy recognizer and recreates it after native errors', () => {
