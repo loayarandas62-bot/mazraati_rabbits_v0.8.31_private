@@ -494,3 +494,10 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 /* dev99: keep field captions visibly above their controls in every form */
 .field-title{display:block;width:100%;margin:0 0 2px;font-weight:800;line-height:1.5;text-align:right;color:inherit}
 label:has(>.field-title){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0}
+
+/* dev99: keep voice controls beside backup in the title bar */
+.topbar-actions .assistant-action{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;flex-direction:row;padding:0;gap:0;border-radius:13px;box-shadow:0 3px 10px #071a1230}
+.topbar-actions .assistant-icon{font-size:21px;line-height:1}
+.topbar-actions .assistant-label{display:none}
+.assistant-controls{grid-template-columns:minmax(0,1fr)}
+@media(max-width:390px){.topbar-actions .assistant-action{width:42px;height:42px;min-width:42px;min-height:42px;flex-basis:42px}}
