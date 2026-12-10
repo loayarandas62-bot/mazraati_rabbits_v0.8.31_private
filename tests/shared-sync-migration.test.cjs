@@ -41,6 +41,9 @@ test('writes validate every app collection and cap payload size', () => {
 test('operation IDs are persisted for idempotent retry protection', () => {
   assert.match(sql, /primary key \(farm_id, operation_id\)/i);
   assert.match(sql, /where o\.farm_id = p_farm_id and o\.operation_id = p_operation_id/i);
+  assert.match(sql, /payload_fingerprint text not null/i);
+  assert.match(sql, /md5\(p_state::text\)/i);
+  assert.match(sql, /prior_actor <> actor or prior_fingerprint <> md5\(p_state::text\)/i);
   assert.match(sql, /'duplicate', true/i);
 });
 
