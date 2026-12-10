@@ -418,8 +418,21 @@ $('rabbitForm').onsubmit=e=>{e.preventDefault();const rid=$('rabbitId').value;co
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
-$('seedDemoBtn').textContent=IS_DEMO_MODE?'العودة إلى مزرعتي الحقيقية':'فتح بيئة تجريبية (50 أرنباً)';
 $('seedDemoBtn').onclick=async()=>{
+ if(Object.values(db).some(items=>Array.isArray(items)&&items.length)){alert('توجد سجلات محفوظة بالفعل. لم تُمسح أو تُستبدل أي بيانات. صدّر نسخة احتياطية، ثم استخدم الاستيراد اليدوي إذا أردت دمج السجل بعد مراجعته.');return}
+ if(!confirm('تحميل سجل مزرعتك الحقيقي الذي زودتنا به؟ يتضمن الأمهات F1 وF2 وF3 والذكر M1 وسجلات البطون والتلقيح. لن تُضاف مصاريف أو مبيعات بتاريخ غير معروف.'))return;
+ try{
+  const response=await fetch('data/loay-real-herd-2026.json',{cache:'no-store'});
+  if(!response.ok)throw Error('تعذر الوصول إلى ملف سجل المزرعة');
+  const imported=normalizeImported(await response.json());
+  if(imported.rabbits.length!==28||imported.matings.length!==9||imported.litters.length!==7)throw Error('عدد سجل ملف المزرعة لا يطابق النسخة التي تمت مراجعتها');
+  makeBackup(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي');
+  db=imported;
+  if(save())alert('تم تحميل سجل مزرعتك. راجع أرقام المواليد التنظيمية وتواريخ الولادة قبل اعتماد السجل النهائي.');
+ }catch(error){console.error('real-herd-import-failed',error);alert('تعذر تحميل سجل المزرعة أو التحقق منه. لم تُستبدل بيانات التطبيق.');}
+};
+$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى مزرعتي الحقيقية':'فتح بيئة تجريبية (50 أرنباً)';
+$('demoHerdBtn').onclick=async()=>{
  if(IS_DEMO_MODE){
   if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
   try{localStorage.setItem(DATA_MODE_KEY,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.')}

@@ -61,7 +61,7 @@ test('test-data reset requires confirmation, backs up first, and clears only app
   assert.match(app, /نسخة أمان قبل إعادة ضبط بيانات التجربة/);
   assert.match(app, /if\(!confirm\(/);
   assert.match(app, /db=fresh\(\)/);
-  assert.match(app, /if\(save\(\)\)alert\('تمت إعادة ضبط بيانات التجربة بنجاح/);
+  assert.match(app, /if\(save\(\)\)alert\('تم مسح بيانات التجربة فقط/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /id="resetDataBtn"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /النسخ الاحتياطية المحفوظة/);
 });
