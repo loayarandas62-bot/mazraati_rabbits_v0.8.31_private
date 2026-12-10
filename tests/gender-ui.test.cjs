@@ -63,8 +63,8 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
 });
 
 
-test('converting an unsexed kit to a female increases females and decreases the unsexed-kit count', () => {
+test('converting a kit to a known sex keeps it counted as offspring while updating the sex total', () => {
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+  assert.match(app, /const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\)\)/);
 });
