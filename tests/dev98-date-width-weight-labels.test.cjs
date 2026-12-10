@@ -43,7 +43,7 @@ test('each active kit has quick cage and white weight inputs with a save action'
 });
 test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
   const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
-  const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml','utf8');
+  const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground_loay.xml','utf8');
   const workflow=fs.readFileSync('.github/workflows/dev98-dual-apps.yml','utf8');
   assert.match(icon,/#050505/);
   assert.match(icon,/#ed101b/);
