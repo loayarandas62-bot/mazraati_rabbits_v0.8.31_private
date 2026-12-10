@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.32-dev.101');
+  assert.equal(pkg.version, '0.8.32-dev.102');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v148-dev101-purple-isolated-demo-backups/);
+  assert.match(sw, /CACHE_NAME.*v149-dev102-palestinian-flag-globe-ai-isolated-data/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -228,11 +228,11 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
 });
 
 
-test('dev101 applies the purple palette to page, navigation, panels, finance, and production', () => {
+test('dev102 applies the purple palette to page, navigation, panels, finance, and production', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /dev101: unified purple and lavender palette/);
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v148-dev101-purple-isolated-demo-backups/);
+  assert.match(sw, /v149-dev102-palestinian-flag-globe-ai-isolated-data/);
 });
