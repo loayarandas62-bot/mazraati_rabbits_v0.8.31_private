@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev102-palestinian-voice-test-alignment
+      - fix/dev102-visual-voice-stability
     paths:
       - 'app.js'
       - 'api/voice.js'
@@ -22,7 +22,7 @@ on:
       - 'data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev102-android-apk.yml'
+      - '.github/workflows/dev101-android-apk.yml'
 
 permissions:
   contents: read
@@ -83,7 +83,7 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v148-dev102-purple-isolated-demo-backups' www/sw.js
+          grep -q 'v149-dev102-palestinian-flag-globe-ai-isolated-data' www/sw.js
           grep -q '0.8.32-dev.102' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
@@ -151,7 +151,7 @@ jobs:
           grep -q '0.8.32-dev.102' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
-          grep -q 'v148-dev102-purple-isolated-demo-backups' "$BASE/sw.js"
+          grep -q 'v149-dev102-palestinian-flag-globe-ai-isolated-data' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
