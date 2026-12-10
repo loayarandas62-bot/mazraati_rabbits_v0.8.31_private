@@ -6,7 +6,7 @@ name: Build and verify Mazraati Rabbits dev100 Loay grass green
 on:
   workflow_dispatch:
   push:
-    branches: [work/dev100-loay-grass-green]
+    branches: [work/dev100-loay-grass-green, docs/dev100-verified-status]
 
 permissions:
   contents: read
