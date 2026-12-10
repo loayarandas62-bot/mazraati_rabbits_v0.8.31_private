@@ -9,11 +9,11 @@ for (const file of files) {
   if (!fs.existsSync(source)) throw new Error(`Required web asset is missing: ${file}`);
   fs.copyFileSync(source, path.join(target, file));
 }
-const iconSource = path.join(root, 'icons', 'mohammed-rabbit.svg');
+const iconSource = path.join(root, 'icons', 'loay-palestine-rabbit.svg');
 const iconTarget = path.join(target, 'icons');
 fs.mkdirSync(iconTarget, { recursive: true });
-if (!fs.existsSync(iconSource)) throw new Error('Required app icon is missing: icons/mohammed-rabbit.svg');
-fs.copyFileSync(iconSource, path.join(iconTarget, 'mohammed-rabbit.svg'));
+if (!fs.existsSync(iconSource)) throw new Error('Required app icon is missing: icons/loay-palestine-rabbit.svg');
+fs.copyFileSync(iconSource, path.join(iconTarget, 'loay-palestine-rabbit.svg'));
 
 const demoSource = path.join(root, 'test-data', 'herd-50-demo.json');
 const demoTarget = path.join(target, 'test-data');
