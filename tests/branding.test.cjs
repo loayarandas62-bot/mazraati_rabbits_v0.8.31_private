@@ -8,11 +8,11 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
-test('dev98 partner build keeps the Mohammed identity and unique Android package', () => {
+test('dev99 partner build keeps the Mohammed identity and unique Android package', () => {
   assert.equal(pkg.version, '0.8.32-dev.99');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(capacitor.appName, 'مزرعة محمد');
-  assert.match(html, /0\.8\.32-dev\.98/);
+  assert.match(html, /0\\.8\\.32-dev\\.99/);
   assert.match(html, /مزرعة محمد/);
   assert.match(html, /icons\/mohammed-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#45418c');
