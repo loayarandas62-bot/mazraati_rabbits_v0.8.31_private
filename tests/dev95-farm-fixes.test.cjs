@@ -75,19 +75,20 @@ test('finance ledger computes net correctly, handles legacy sales, cents, period
   const sales = [{ id: 'S1', amount: 400.10, date: '2026-12-01' }];
   const expenses = [
     { id: 'E1', amount: 100.05, date: '2026-12-02', kind: 'expense' },
+    { id: 'P1', amount: 50, date: '2026-12-05', kind: 'purchase', rabbitId: 'M9' },
     { id: 'S2', amount: 50, date: '2026-12-03', kind: 'sale' },
     { id: 'S1', amount: 400.10, date: '2026-12-04', kind: 'expense' },
     { id: 'F1', amount: 900, date: '2026-12-11', kind: 'expense' }
   ];
   const all = context.financeTotals(sales, expenses);
   assert.equal(all.sales, 450.10);
-  assert.equal(all.expenses, 100.05);
-  assert.equal(all.net, 350.05);
+  assert.equal(all.expenses, 150.05, 'rabbit purchases are included in expenses');
+  assert.equal(all.net, 300.05);
   assert.equal(all.duplicateCount, 1);
-  const period = context.financeTotals(sales, expenses, '2026-12-02', '2026-12-03');
+  const period = context.financeTotals(sales, expenses, '2026-12-02', '2026-12-05');
   assert.equal(period.sales, 50);
-  assert.equal(period.expenses, 100.05);
-  assert.equal(period.net, -50.05);
+  assert.equal(period.expenses, 150.05);
+  assert.equal(period.net, -100.05);
 });
 
 test('production comparison merges litter records with legacy birth history without double counting', () => {
