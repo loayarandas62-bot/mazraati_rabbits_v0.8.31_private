@@ -1,6 +1,6 @@
 {
-  "appId": "com.mazraati.rabbits.mohammed",
-  "appName": "مزرعة محمد",
+  "appId": "com.mazraati.rabbits.v2",
+  "appName": "مزرعة لؤي",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
