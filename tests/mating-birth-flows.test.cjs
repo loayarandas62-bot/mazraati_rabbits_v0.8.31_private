@@ -121,7 +121,7 @@ test('recording a birth creates individual kits linked to the litter and both pa
 
 test('birth screen lists pending matings and displays litter and parent links', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(render, /db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
+  assert.match(render, /db\.matings\.filter\(m=>isActiveFemaleMating\(m\)&&m\.female===selectedFemale\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /r\.parentIds\?\.mother/);
   assert.match(render, /r\.parentIds\?\.father/);
@@ -183,7 +183,7 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
   assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
-  assert.match(app,/db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
+  assert.match(app,/db\.matings\.filter\(m=>isActiveFemaleMating\(m\)&&m\.female===selectedFemale\)/);
 });
 test('latest serial display uses the highest global number across all rabbit types', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');

@@ -26,10 +26,10 @@ test('rabbit transaction and birth-date fields are widened without widening unre
   assert.match(css,/#financePanel \.finance-date-field,\s*#financePanel \.purchase-birth-field,\s*#rabbitDialog \.rabbit-birth-field\{width:100%;min-width:0\}/);
 });
 
-test('litter management shows original births separately from remaining active kits',()=>{
+test('litter management separates original births, unsexed kits, identified kits, and exits',()=>{
   const app=fs.readFileSync('app.js','utf8');
-  assert.match(app,/إجمالي المواليد:.*المتبقي حالياً:.*الخارج\/المؤرشف:/);
-  assert.match(app,/Number\(l\.count\|\|0\)-exited/);
+  assert.match(app,/إجمالي المواليد:.*غير محدد الجنس:.*تم تحديد الجنس:.*الخارج\/المؤرشف:/);
+  assert.match(app,/Number\(l\.count\|\|0\)-exited-identified/);
 });
 test('each active kit has quick cage and white weight inputs with a save action',()=>{
   const app=fs.readFileSync('app.js','utf8');
@@ -60,7 +60,6 @@ test('quick kit cage saves do not duplicate previous weight unless a new value i
   assert.match(app,/if\(weight!==null\)\{r\.weights\|\|=\[\]/);
 });
 
-
 test('mother history date text is committed before filtering the selected date range',()=>{
   const app=fs.readFileSync('app.js','utf8');
   assert.match(app,/for\(const fieldId of \['femaleBirthFrom','femaleBirthTo'\]\)/);
@@ -77,6 +76,7 @@ test('a kit can leave the litter count without archiving or deleting its rabbit 
   const app=fs.readFileSync('app.js','utf8');
   assert.match(app,/r\.litterExited=true;r\.litterExitDate=today\(\);r\.litterExitCage=nextCage/);
   assert.match(app,/r\.archived\|\|r\.litterExited/);
+  assert.match(app,/const young=db\.rabbits\.filter\(isUnsexedKitRecord\)/);
   assert.match(app,/data-kit-exit/);
   assert.match(app,/سيبقى الأرنب في المزرعة وسجله محفوظاً/);
 });

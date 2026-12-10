@@ -302,7 +302,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
-  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.createContext(context);vm.runInContext(voiceTestHelpers+';const isUnsexedKitRecord=r=>Boolean(r&&r.isOffspring&&r.sex===\'غير محدد\'&&!r.archived&&!r.litterExited);'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
   assert.doesNotMatch(answers.at(-1), /سمعتك/);
@@ -792,6 +792,7 @@ test('voice assistant lists each active female with her linked active offspring 
   const context={
     db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
+    isUnsexedKitRecord:r=>Boolean(r.isOffspring&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited),
     femaleBirthHistory:(female)=>female.birthHistory||[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
@@ -929,6 +930,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     db:{rabbits,matings:[]},
     activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
+    isUnsexedKitRecord:r=>Boolean(r.isOffspring&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited),
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
@@ -938,7 +940,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
   vm.createContext(context);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الخلفة؟');
-  assert.equal(answers.at(-1),'عدد الخلفة: 2');
+  assert.equal(answers.at(-1),'عدد الخلفة غير محددة الجنس: 2');
   context.answer('كم عدد الأرانب؟');
   assert.equal(answers.at(-1),'عدد الأرانب: 4');
 });
