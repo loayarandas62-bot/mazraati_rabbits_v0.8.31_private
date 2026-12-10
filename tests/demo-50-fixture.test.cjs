@@ -6,8 +6,8 @@ test('the isolated 50-rabbit demo has unique numbered IDs, cages and linked farm
   const data=JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
   assert.equal(data.rabbits.length,50);
   assert.equal(new Set(data.rabbits.map(r=>r.id)).size,50);
-  assert.ok(data.rabbits.every(r=>/^[MFB]\\d{3}$/.test(r.id)));
-  assert.ok(data.rabbits.every(r=>/^C\\d+$/.test(r.cage)));
+  assert.ok(data.rabbits.every(r=>/^[MFB]\d{3}$/.test(r.id)));
+  assert.ok(data.rabbits.every(r=>/^C\d+$/.test(r.cage)));
   assert.equal(data.matings.length,11);
   assert.equal(data.litters.length,6);
   assert.equal(data.expenses.length,8);
