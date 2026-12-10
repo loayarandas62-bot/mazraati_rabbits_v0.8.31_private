@@ -38,8 +38,8 @@ test('each active kit has quick cage and white weight inputs with a save action'
   assert.match(css,/\.kit-management-card \.kit-quick-fields input\{[^}]*background:#fff!important/);
   assert.match(app,/data-kit-save/);
   assert.match(app,/function saveQuickKitDetails/);
-  assert.match(app,/r\.cageHistory\.push\(\{from:oldCage,to:nextCage,date:today\}\)/);
-  assert.match(app,/r\.weights\.push\(\{value:weight,date:today\}\)/);
+  assert.match(app,/r\.cageHistory\.push\(\{from:oldCage,to:nextCage,date:today\(\)\}\)/);
+  assert.match(app,/r\.weights\.push\(\{value:weight,date:today\(\)\}\)/);
 });
 test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
   const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
