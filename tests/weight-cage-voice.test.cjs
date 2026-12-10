@@ -25,7 +25,7 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
 test('weighing form shows cage number as a dropdown beside rabbit selector', () => {
   assert.ok(html.includes('class="two-cols weight-rabbit-row"'));
   assert.ok(html.includes('id="farmWeightRabbit"'));
-  assert.ok(html.includes('<label>رقم القفص<select id="farmWeightCage" required>'));
+  assert.ok(html.includes('<label>القفص<select id="farmWeightCage" required>'));
   assert.ok(!html.includes('id="farmWeightCage" type="text"'));
   assert.ok(html.includes('<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن فقط" required></label>'));
   assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
@@ -43,7 +43,7 @@ test('cage dropdown contains normalized current and historical cage IDs', () => 
   ]);
   assert.deepEqual(Array.from(ids),['C1','C2','C3','C4']);
   assert.ok(app.includes('const cages=knownCageIds(db.rabbits)'));
-  assert.ok(app.includes('اختر رقم القفص'));
+  assert.ok(app.includes('اختر القفص'));
 });
 
 test('selecting a rabbit loads its current cage and saving a cage move records history with the weight', () => {
