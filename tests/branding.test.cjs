@@ -16,7 +16,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.match(html, /مزرعة لؤي/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#39246f');
-  assert.equal(manifest.background_color, '#39246f');
+  assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
   assert.match(sw, /v149-dev102-palestinian-flag-globe-ai-isolated-data/);
