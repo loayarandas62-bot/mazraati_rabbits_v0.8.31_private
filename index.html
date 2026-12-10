@@ -147,7 +147,7 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
-        <div class="two-cols weight-rabbit-row"><label>الأرنب<select id="farmWeightRabbit" required></select></label><label>رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
+        <div class="two-cols weight-rabbit-row"><label>الأرنب<select id="farmWeightRabbit" required></select></label><label>رقم القفص<select id="farmWeightCage" required><option value="">اختر رقم القفص</option></select></label></div>
         <div class="two-cols"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
