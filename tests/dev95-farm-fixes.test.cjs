@@ -50,7 +50,9 @@ test('only maternal birth-history date filters are widened; weight fields are no
   assert.match(css, /#statsPanel #femaleBirthFrom/);
   assert.match(css, /#statsPanel #femaleBirthTo/);
   assert.match(css, /#weightsPanel #farmWeightDate\{min-width:0;width:100%;text-align:right\}/);
-  const dev96Styles = css.slice(css.indexOf('/* dev96:'));
+  const dev96Marker = css.indexOf('/* dev96:');
+  assert.notEqual(dev96Marker, -1, 'dev96 CSS section marker must exist');
+  const dev96Styles = css.slice(dev96Marker);
   assert.doesNotMatch(dev96Styles, /#weightsPanel|farmWeightDate|farmWeightValue/);
   assert.doesNotMatch(css, /#statsPanel input\[type="date"\]/);
 });
