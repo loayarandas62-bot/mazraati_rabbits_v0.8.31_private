@@ -63,7 +63,7 @@ test('test-data reset requires confirmation, backs up first, and clears only app
   assert.match(app, /db=fresh\(\)/);
   assert.match(app, /if\(save\(\)\)alert\('تم مسح بيانات التجربة فقط/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /id="resetDataBtn"/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /النسخ الاحتياطية المحفوظة/);
+  assert.match(fs.readFileSync('index.html', 'utf8'), /بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة/);
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
