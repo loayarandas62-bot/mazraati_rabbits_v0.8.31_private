@@ -206,6 +206,6 @@ test('dev94 partner branch has a separate Android identity and partner APK build
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.mohammed/);
-  assert.match(partnerWorkflow, /0\.8\.32-dev\.95-mohammed/);
+  assert.match(partnerWorkflow, /0\.8\.32-dev\.96-mohammed/);
   assert.match(partnerWorkflow, /mazraati-rabbits-dev96-mohammed-fixes-apk/);
 });
