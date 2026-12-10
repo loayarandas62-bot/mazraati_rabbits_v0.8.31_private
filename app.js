@@ -1176,7 +1176,7 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer('جاوبني بنعم للتنفيذ أو لا للإلغاء.');return;
  }
 
- const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=activePendingMatings();
+ const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done&&active.some(r=>r.id===m.female&&r.sex==='أنثى'));
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
   const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
