@@ -66,5 +66,5 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
 test('converting a kit to a known sex keeps it counted as offspring while updating the sex total', () => {
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isOffspringRecord\)\.length/);
-  assert.match(app, /const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\)\)/);
+  assert.ok(app.includes("const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(r.previousIds||[]).some(id=>/^B\\d+$/.test(String(id||'')))));"));
 });
