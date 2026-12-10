@@ -87,7 +87,7 @@
         <h3>إضافة تذكير شخصي</h3>
         <form id="reminderForm">
           <label>عنوان التذكير<input id="reminderTitle" required placeholder="مثلاً: متابعة الأرنب رقم 12"></label>
-          <label>التاريخ والوقت<input id="reminderAt" type="datetime-local" lang="ar-EG" required></label>
+          <label><span class="field-title">التاريخ والوقت</span><input id="reminderAt" type="datetime-local" lang="ar-EG" required></label>
           <button class="primary" type="submit">إضافة التذكير</button>
         </form>
       </div>
@@ -147,7 +147,7 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
-        <div class="two-cols weight-rabbit-row"><label>رقم الأرنب<select id="farmWeightRabbit" required></select></label><label><span class="field-title">رقم القفص</span><input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
+        <div class="two-cols weight-rabbit-row"><label><span class="field-title">رقم الأرنب</span><select id="farmWeightRabbit" required></select></label><label><span class="field-title">رقم القفص</span><input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
         <div class="two-cols"><label><span class="field-title">الوزن</span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required></label><label><span class="field-title">تاريخ الوزن</span><input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
