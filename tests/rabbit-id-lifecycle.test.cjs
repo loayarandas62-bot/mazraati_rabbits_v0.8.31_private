@@ -24,7 +24,7 @@ test('voice-created rabbits receive assignment timestamps for the latest-used se
 test('offspring history remains linked while only unsexed active kits count as small kits', () => {
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
-  const context = { db: { rabbits: [] } };
+  const context = { db: { rabbits: [] }, validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value), today:()=> '2026-12-10' };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;this.isUnsexedKitRecord=isUnsexedKitRecord;this.isActiveFemaleRabbit=isActiveFemaleRabbit;this.isActiveFemaleMating=isActiveFemaleMating;this.isUpcomingBirthMating=isUpcomingBirthMating;', context);
   const {isKitRecord,isOffspringRecord,isUnsexedKitRecord,isActiveFemaleRabbit,isActiveFemaleMating,isUpcomingBirthMating}=context;
   assert.equal(isKitRecord({id:'B5'}), true);
