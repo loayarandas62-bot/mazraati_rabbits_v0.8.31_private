@@ -1,6 +1,17 @@
 name: dev97 partner regression tests
 
 on:
+  push:
+    branches:
+      - fix/dev97-mohammed-six-notes-tests
+    paths:
+      - '.github/workflows/dev97-tests.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
   pull_request:
     branches:
       - fix/dev96-mohammed-archive-duecount-date-fields
