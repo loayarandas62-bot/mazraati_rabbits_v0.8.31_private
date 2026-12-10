@@ -727,11 +727,11 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Start Syrian TTS immediately; if the device lacks it, retry Egyptian without a language-list round trip.
+   // Prefer Palestinian Arabic for spoken replies; fall back immediately if the device lacks that locale.
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=['ar-SY','ar-EG'];
+   const languages=['ar-PS','ar-SY','ar-EG'];
    for(const language of languages){
     voiceOutputActive=true;
     try{
@@ -756,8 +756,8 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-EG';utterance.rate=1.12;
+  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
   if(arabicVoice)utterance.voice=arabicVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
