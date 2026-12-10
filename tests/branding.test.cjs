@@ -8,29 +8,31 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
-test('dev94 partner build keeps the Mohammed identity and unique Android package', () => {
-  assert.equal(pkg.version, '0.8.32-dev.94');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
-  assert.equal(capacitor.appName, 'مزرعة محمد');
-  assert.match(html, /0\.8\.32-dev\.94/);
-  assert.match(html, /مزرعة محمد/);
-  assert.match(html, /icons\/mohammed-rabbit\.svg/);
-  assert.equal(manifest.theme_color, '#45418c');
-  assert.equal(manifest.background_color, '#dcdaf2');
-  assert.equal(manifest.name, 'مزرعة محمد');
-  assert.ok(manifest.icons.some(icon => icon.src === './icons/mohammed-rabbit.svg'));
-  assert.match(sw, /v139-dev94-mohammed/);
-  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /mohammed-rabbit\.svg/);
-  assert.match(sw, /mohammed-rabbit\.svg/);
+test('dev100 Loay build keeps the Palestinian identity and independent Android package', () => {
+  assert.equal(pkg.version, '0.8.32-dev.100');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
+  assert.equal(capacitor.appName, 'مزرعة لؤي');
+  assert.match(html, /0\.8\.32-dev\.100/);
+  assert.match(html, /مزرعة لؤي/);
+  assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
+  assert.equal(manifest.theme_color, '#16834b');
+  assert.equal(manifest.background_color, '#cfe2c2');
+  assert.equal(manifest.name, 'مزرعة لؤي');
+  assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
+  assert.match(sw, /v145-dev100-grass-green/);
+  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
+  assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
 
-test('partner web and Android launcher artwork is the Mohammed rabbit icon', () => {
-  const svg = fs.readFileSync('icons/mohammed-rabbit.svg', 'utf8');
+test('web and Android launcher artwork uses the Palestinian rabbit identity', () => {
+  const svg = fs.readFileSync('icons/loay-palestine-rabbit.svg', 'utf8');
   const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
   assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
-  assert.match(svg, /#49358F/);
-  assert.match(svg, /مزرعة محمد/);
-  assert.doesNotMatch(svg, /#d82935|#16834b/i);
-  assert.match(native, /#49358F/);
-  assert.match(native, /#16A6A1/);
+  assert.match(svg, /#d82935|#D82935/i);
+  assert.match(svg, /#16834b/i);
+  assert.match(svg, /مزرعة لؤي/);
+  assert.match(native, /#111111/);
+  assert.match(native, /#FFFFFF/);
+  assert.match(native, /#16834B/);
+  assert.match(native, /#D82935/);
 });
