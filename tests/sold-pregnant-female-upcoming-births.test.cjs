@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
-const helper=app.match(/^function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits\)\{[\s\S]*?^\}/m)?.[0];
+const helper=app.match(/^function activePendingMatings.*$/m)?.[0];
 assert.ok(helper,'active pending mating filter exists');
 const context={db:{matings:[],rabbits:[]}};
 vm.createContext(context);
@@ -16,9 +16,12 @@ test('selling or archiving a pregnant female removes her from upcoming births wi
  assert.deepEqual(Array.from(context.filter(matings,rabbits),m=>m.id),[]);
  assert.equal(matings.length,4,'mating history remains preserved');
 });
-test('dashboard statistics, birth selection, alerts, and due alarms use active pregnant females only',()=>{
+test('dashboard statistics, birth selection, alerts, alarms, and voice use active pregnant females only',()=>{
  assert.match(app,/const a=activeRabbits\(\),pending=activePendingMatings\(\),pregnant=/);
  assert.match(app,/const eligible=activePendingMatings\(\)\.filter/);
  assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen\)/);
- assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen&&validDate\(m\.due\)/);\n assert.match(app,/const currentMatings=activePendingMatings\(\)/);\n assert.match(app,/pending\.filter\(m=>m\.outcome!==\'لم يحدث حمل\'&&m\.due>=today\(\)\)\.length/);\n assert.match(app,/pending=activePendingMatings\(\)/);
+ assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen&&validDate\(m\.due\)/);
+ assert.match(app,/const currentMatings=activePendingMatings\(\)/);
+ assert.match(app,/pending\.filter\(m=>m\.outcome!==\'لم يحدث حمل\'&&m\.due>=today\(\)\)\.length/);
+ assert.match(app,/pending=db\.matings\.filter\(m=>!m\.done&&active\.some/);
 });
