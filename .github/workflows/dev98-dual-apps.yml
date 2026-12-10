@@ -215,3 +215,5 @@ jobs:
           name: mazraati-rabbits-dev98-${{ matrix.variant }}-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+# Fresh CI trigger: workflow activated for dev98 verification.
