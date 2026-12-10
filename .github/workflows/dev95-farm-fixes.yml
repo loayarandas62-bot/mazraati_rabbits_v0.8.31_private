@@ -3,9 +3,9 @@ name: Build and verify Mazraati Rabbits dev97 Mohammed farm fixes
 on:
   workflow_dispatch:
   pull_request:
-    branches: [fix/dev95-mohammed-farm-count-kit-due-dates]
-  push:
     branches: [fix/dev96-mohammed-archive-duecount-date-fields]
+  push:
+    branches: [fix/dev97-weight-cage-selector]
 
 permissions:
   contents: read
