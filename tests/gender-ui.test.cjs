@@ -21,10 +21,10 @@ test('gender summary and mating selectors remain visible and correctly filtered'
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
-  assert.match(css, /\.summary:nth-child\(2\) span\{color:#a94736\}/);
-  assert.match(css, /\.summary:nth-child\(3\) span\{color:#805b0e\}/);
+  assert.match(css, /\.summary-female\\{background:linear-gradient\\(135deg,#a83c70,#d45d8e\\)!important\\}/);
+  assert.match(css, /\.summary-male\\{background:linear-gradient\\(135deg,#6550a2,#8974c8\\)!important\\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v138-dev94`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v139-dev94-mohammed`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -51,15 +51,15 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
 });
 
 test('Android dashboard colors are explicitly enforced and dialog fallback is available', () => {
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-total\{background:#1769aa!important;background-image:linear-gradient/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-female\{background:#c12b75!important;background-image:linear-gradient/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-male\{background:#6741b8!important;background-image:linear-gradient/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-due\{background:#b86a12!important;background-image:linear-gradient/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-total\{background:#176b79!important;background-image:linear-gradient/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-female\{background:#a83c70!important;background-image:linear-gradient/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-male\{background:#6550a2!important;background-image:linear-gradient/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-due\{background:#a56a22!important;background-image:linear-gradient/);
   assert.match(app, /function showAppDialog\(dialog\)/);
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.32-dev.94-finance-bg-fix'));
+  assert.ok(html.includes('styles.css?v=0.8.32-dev.94-mohammed-partner'));
 });
 
 
