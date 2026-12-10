@@ -483,3 +483,10 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 .kit-management-card .kit-quick-fields{margin-top:10px;align-items:end}
 .kit-management-card .kit-quick-fields input{width:100%;min-width:0;background:#fff!important;color:#202020!important;border:1px solid #b9c3d3!important;border-radius:10px;padding:11px 12px;}
 .kit-management-card .kit-quick-fields label{min-width:0}
+
+/* dev98 follow-up: make mother date fields and per-kit cage controls fill narrow screens. */
+#statsPanel .female-birth-range{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+#statsPanel .female-birth-range>label{width:100%;min-width:0}
+#statsPanel .female-birth-range .ar-date-field{display:flex;width:100%;max-width:none;min-width:0;box-sizing:border-box}
+#statsPanel .female-birth-range .ar-date-display{width:100%;min-width:0;flex:1 1 auto}
+.kit-management-card .kit-quick-fields{grid-template-columns:minmax(0,1fr)}
