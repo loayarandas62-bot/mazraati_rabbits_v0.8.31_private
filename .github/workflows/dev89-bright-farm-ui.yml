@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev94 Mohammed partner
 on:
   workflow_dispatch:
   pull_request:
-    branches: [release/dev89-next]
+    branches: [release/dev89-next, ui/loay-dev93-radical-palette]
   push:
     branches: [ui/loay-dev93-radical-palette, partner/dev94-mohammed-shared-herd]
 
