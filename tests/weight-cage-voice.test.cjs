@@ -27,6 +27,7 @@ test('weighing form shows cage number as a dropdown beside rabbit selector', () 
   assert.ok(html.includes('id="farmWeightRabbit"'));
   assert.ok(html.includes('<label>رقم القفص<select id="farmWeightCage" required>'));
   assert.ok(!html.includes('id="farmWeightCage" type="text"'));
+  assert.ok(html.includes('<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن فقط" required></label>'));
   assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
 });
 
