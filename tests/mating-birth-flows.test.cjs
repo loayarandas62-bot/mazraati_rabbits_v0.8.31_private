@@ -183,7 +183,7 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
   assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
-  assert.match(app,/db\.matings\.filter\(m=>!m\.done&&m\.female===selectedFemale\)/);
+  assert.match(app,/activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
 });
 test('latest serial display uses the highest global number across all rabbit types', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
