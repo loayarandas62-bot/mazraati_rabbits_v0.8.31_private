@@ -69,3 +69,10 @@ test('legacy birth-history entries without litter IDs are matched by the origina
   assert.match(app, /!x\.litterId&&x\.date===oldDate&&Number\(x\.count\)===Number\(oldCount\)/);
   assert.match(app, /const oldDate=l\.date,oldCount=l\.count/);
 });
+
+test('purchased rabbit age is calculated from birth and purchase dates', () => {
+  assert.match(html, /id="purchaseRabbitAge"[^>]*readonly/);
+  assert.match(app, /function ageAtDate\(b,reference\)/);
+  assert.match(app, /updatePurchaseRabbitAge/);
+  assert.match(app, /ageAtDate\(birth,purchase\)/);
+});
