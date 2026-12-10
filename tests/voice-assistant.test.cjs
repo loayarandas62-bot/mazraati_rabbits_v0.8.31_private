@@ -32,6 +32,13 @@ test('voice greetings are short and do not introduce the assistant as a veterina
   assert.doesNotMatch(app, /أنا مستشارك البيطري لمزرعتك/);
 });
 
+test('dev99 places microphone and speaker controls in the top title bar beside backup',()=>{
+  const topbar=html.slice(html.indexOf('<div class="topbar-actions">'),html.indexOf('</div>',html.indexOf('<div class="topbar-actions">')));
+  assert.ok(topbar.includes('id="backupBtn"'));
+  assert.ok(topbar.includes('id="voiceBtn"'));
+  assert.ok(topbar.includes('id="speakerBtn"'));
+  assert.doesNotMatch(html.slice(html.indexOf('<section class="assistant-controls"'),html.indexOf('</section>',html.indexOf('<section class="assistant-controls"'))),/id="voiceBtn"|id="speakerBtn"/);
+});
 test('voice input gives microphone status and handles unavailable or failed recognition', () => {
   assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
   assert.match(app, /rec\.onerror=/);
