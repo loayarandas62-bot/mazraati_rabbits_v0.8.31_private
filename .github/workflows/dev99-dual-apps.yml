@@ -221,5 +221,6 @@ jobs:
           if-no-files-found: error
 
 # Fresh CI trigger: workflow activated for dev99 verification.
+# Rebuild after aligning all legacy cache-version assertions with dev99 grass-green cache.
 
 # Trigger CI after aligning quick-kit history assertions with today() calls.
