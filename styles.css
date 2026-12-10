@@ -517,3 +517,10 @@ html{background:#d5c8e9!important}
 main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border-radius:24px}
 .panel{background:linear-gradient(145deg,#ddd3ef 0%,#d2e2ed 100%)!important;border-color:#b9acd8!important}
 .form-card{background:linear-gradient(145deg,#e9e0f4 0%,#dce9ef 100%)!important;border-color:#c4b8df!important}
+
+/* Keep the whole dashboard visibly tinted, including cards and forms. */
+.summary{background:linear-gradient(145deg,#e9e2f5 0%,#dce9f1 100%)!important;border-color:#c9c0df!important}
+.rabbit-card{background:linear-gradient(110deg,#eee8f7 0%,#e2edf2 100%)!important;border-color:#c9d3e3!important}
+.form-card{background:linear-gradient(145deg,#eee8f7 0%,#e1edf2 100%)!important;border-color:#c9c0df!important}
+.empty,.search{background:#e7e4f2!important;border-color:#c9c7df!important}
+input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!important}
