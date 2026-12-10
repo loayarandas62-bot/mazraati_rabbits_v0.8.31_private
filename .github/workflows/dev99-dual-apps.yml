@@ -25,7 +25,7 @@ permissions:
 
 concurrency:
   group: mazraati-dev99-dual-apps-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
