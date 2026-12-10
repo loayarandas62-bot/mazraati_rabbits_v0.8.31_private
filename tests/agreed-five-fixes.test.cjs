@@ -9,9 +9,9 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
 
 test('dark screen background is explicit and not near white', () => {
-  assert.match(css, /background:#e8f4ed/);
-  assert.match(css, /linear-gradient\(180deg,#e8f4ed 0,#d9eee2 240px,#e8f4ed 100%\)/);
-  assert.match(html, /theme-color" content="#cfe2c2"/);
+  assert.match(css, /background:\s*linear-gradient\(180deg,var\(--forest-950\),#1b382a 48%,#14291f\)/);
+  assert.match(css, /--forest-950/);
+  assert.match(html, /theme-color" content="#10251d"/);
 });
 
 test('Android safe areas reserve space above and below the app content', () => {
