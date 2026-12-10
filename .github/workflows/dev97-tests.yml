@@ -1,0 +1,47 @@
+name: dev97 partner regression tests
+
+on:
+  push:
+    branches:
+      - fix/dev97-mohammed-six-notes-tests
+    paths:
+      - '.github/workflows/dev97-tests.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    branches:
+      - fix/dev96-mohammed-archive-duecount-date-fields
+    paths:
+      - '.github/workflows/dev97-tests.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev97-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax checks and full regression suite
+        run: npm run check
