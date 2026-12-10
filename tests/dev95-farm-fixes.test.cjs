@@ -9,8 +9,8 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const pkg = require('../package.json');
 
-test('dev95 keeps total rabbits unique and counts only unsexed offspring in the litter card', () => {
-  assert.equal(pkg.version, '0.8.32-dev.95');
+test('dev96 keeps total rabbits unique and counts only unsexed offspring in the litter card', () => {
+  assert.equal(pkg.version, '0.8.32-dev.96');
   assert.match(app, /\$\('totalCount'\)\.textContent=active\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isUnsexedOffspringRecord\)\.length/);
   assert.match(app, /const isUnsexedOffspringRecord=r=>Boolean\(isOffspringRecord\(r\)&&r\.sex==='غير محدد'\)/);
@@ -35,7 +35,8 @@ test('date controls in finance and production are widened without changing non-d
   assert.match(css, /#statsPanel \.two-cols:has\(input\[type="date"\]\)/);
 });
 
-test('dev95 cache is advanced and sync remains unimplemented', () => {
-  assert.match(sw, /v140-dev95-mohammed/);
+test('dev96 cache is advanced and sync remains unimplemented', () => {
+  assert.match(sw, /v140-dev96-mohammed/);
   assert.doesNotMatch(app, /supabase\.from\(|sharedFarmSync/);
 });
+\n\ntest('dev96: archived or sold does are excluded from upcoming births immediately, while active does remain counted', () => {\n  const start=app.indexOf('const isArchivedRabbitRecord=');\n  const end=app.indexOf('const latestAssignedRabbitId=',start);\n  const context={db:{rabbits:[\n    {id:'F1',sex:'أنثى',archived:true,archiveReason:'تم بيعه'},\n    {id:'F2',sex:'أنثى',archived:false},\n    {id:'F3',sex:'أنثى',status:'تم بيعه'}\n  ]}};\n  require('node:vm').runInNewContext(app.slice(start,end)+';this.isActiveFemaleMating=isActiveFemaleMating;',context);\n  const active=context.isActiveFemaleMating;\n  const matings=[{female:'F1'},{female:'F2'},{female:'F3'}];\n  assert.deepEqual(matings.filter(active).map(m=>m.female),['F2']);\n  context.db.rabbits[1].archived=true;context.db.rabbits[1].archiveDate='2026-12-10';\n  assert.equal(matings.filter(active).length,0);\n});\n\ntest('dev96 widens maternal birth date filters and both weight-entry fields', () => {\n  assert.match(html,/id="femaleBirthFrom" type="date"/);\n  assert.match(html,/id="femaleBirthTo" type="date"/);\n  assert.match(css,/#statsPanel #femaleBirthFrom/);\n  assert.match(css,/#statsPanel #femaleBirthTo/);\n  assert.match(css,/#weightsPanel #farmWeightDate/);\n  assert.match(css,/#weightsPanel #farmWeightValue/);\n});\n
