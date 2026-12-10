@@ -11,7 +11,7 @@ const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const pkg = require('../package.json');
 
 test('dev96 counts unique active rabbits and only unsexed offspring in the kit list', () => {
-  assert.equal(pkg.version, '0.8.32-dev.96');
+  assert.equal(pkg.version, '0.8.32-dev.97');
   assert.match(app, /\$\('totalCount'\)\.textContent=active\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isUnsexedOffspringRecord\)\.length/);
   assert.match(app, /const isUnsexedOffspringRecord=r=>Boolean\(isOffspringRecord\(r\)&&r\.sex==='غير محدد'\)/);
