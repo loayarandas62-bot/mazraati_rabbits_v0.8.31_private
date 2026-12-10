@@ -302,7 +302,7 @@ test('spoken female-count question is answered directly and not sent to the gene
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
-  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
+  vm.createContext(context);vm.runInContext(voiceTestHelpers+';const isUnsexedKitRecord=r=>Boolean(r&&r.isOffspring&&r.sex===\'غير محدد\'&&!r.archived&&!r.litterExited);'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الإناث الموجودات في التطبيق؟');
   assert.match(answers.at(-1), /عدد الإناث النشطات 1/);
   assert.doesNotMatch(answers.at(-1), /سمعتك/);
