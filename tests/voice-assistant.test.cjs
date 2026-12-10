@@ -791,7 +791,7 @@ test('voice assistant lists each active female with her linked active offspring 
   ];
   const context={
     db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
-    isOffspringRecord:r=>Boolean(r.isOffspring),
+    isOffspringRecord:r=>Boolean(r.isOffspring),\n    isUnsexedKitRecord:r=>Boolean(r.isOffspring&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited),
     femaleBirthHistory:(female)=>female.birthHistory||[],
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
@@ -938,7 +938,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
   vm.createContext(context);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceQuestion',context);
   context.answer('كم عدد الخلفة؟');
-  assert.equal(answers.at(-1),'عدد الخلفة: 2');
+  assert.equal(answers.at(-1),'عدد الخلفة غير محددة الجنس: 2');
   context.answer('كم عدد الأرانب؟');
   assert.equal(answers.at(-1),'عدد الأرانب: 4');
 });
