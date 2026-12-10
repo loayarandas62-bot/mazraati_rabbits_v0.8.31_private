@@ -63,6 +63,10 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
 });
 
 test('identifying a kit gender removes it from unsexed-kit count and increments its sex total', () => {
+  assert.ok(app.includes("r.previousIds=[...(r.previousIds||[]),r.id]"));
+  assert.ok(app.includes('replaceRabbitId(r.id,nextId);r.id=nextId'));
+  assert.ok(app.includes("(r.previousIds||[]).some(id=>/^B\\d+$/.test(String(id||'')))"));
+  assert.ok(app.includes("const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B'"));
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.ok(app.includes("const isUnsexedKitRecord=r=>Boolean(r&&isOffspringRecord(r)&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited);"));
