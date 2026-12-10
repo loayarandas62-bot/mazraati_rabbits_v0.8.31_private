@@ -207,5 +207,5 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
-  assert.match(partnerWorkflow, /mazraati-rabbits-dev100-loay-palestinian-apk/);
+  assert.match(partnerWorkflow, /mazraati-rabbits-dev100-grass-green-loay-palestinian-apk/);
 });
