@@ -27,7 +27,7 @@ test('weight tracking has its own navigation panel and stores measurements on th
   assert.match(html, /id="weightsPanel"/);
   assert.match(html, /id="farmWeightForm"/);
   const handler = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
-  assert.match(handler, /r\.weights\.push\(\{value,date\}\)/);
+  assert.match(handler, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.doesNotMatch(handler, /db\.matings/);
   assert.match(app, /function renderWeights\(\)/);
 });
