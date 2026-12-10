@@ -464,19 +464,6 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 .panel{background:linear-gradient(135deg,#e3e0f7 0%,#dcecf0 100%)!important;border-color:#bfc4e4!important}
 
 
-/* dev100: consistent grass-green reading surfaces; dark text on every pale surface. */
-:root{color-scheme:light;--navy:#244b32;--teal:#28764a;--green:#347c3d;--line:#b6d0ae;--muted:#49634d;--shadow:0 8px 22px #21452c20;color:#203b27;background:#cfe2c2}
-html{background:#cfe2c2!important}
-body{background:linear-gradient(145deg,#d7e8cb 0%,#bfd9ae 52%,#d9e9cf 100%)!important;color:#203b27!important}
-main{background:transparent!important}
-.panel,.form-card,.summary,.rabbit-card,.search,.empty,.dialog-form,dialog,.reset-card{background:#e2eedb!important;color:#203b27!important;border-color:#afcba6!important}
-.summary span,.summary strong,.rabbit-card h3,.section-head h2,.dialog-head h2,label,.detail-row,.detail-row b,.weight-row{color:#244b32!important}
-input,select,textarea,.search input{background:#d5e7cc!important;color:#203b27!important;border-color:#a9c69f!important}
-input::placeholder,textarea::placeholder,.search input::placeholder{color:#536c57!important;opacity:1}
-.tab:not(.active){background:#d6e7cd!important;color:#294d32!important;border-color:#b2cba9!important}
-.empty{color:#405c44!important}
-
-
 /* dev100 correction: change the page background only; keep the established indigo/lagoon/coral interface colors. */
 html{background:#dcdaf2!important}
 body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}
