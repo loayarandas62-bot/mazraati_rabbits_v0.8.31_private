@@ -25,3 +25,31 @@ test('rabbit transaction and birth-date fields are widened without widening unre
   assert.match(css,/#purchaseFields \.purchase-birth-field\{grid-column:1\/-1\}/);
   assert.match(css,/#financePanel \.finance-date-field,\s*#financePanel \.purchase-birth-field,\s*#rabbitDialog \.rabbit-birth-field\{width:100%;min-width:0\}/);
 });
+
+test('litter management shows original births separately from remaining active kits',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/إجمالي المواليد:.*المتبقي حالياً:.*الخارج\/المؤرشف:/);
+  assert.match(app,/Number\(l\.count\|\|0\)-exited/);
+});
+test('each active kit has quick cage and white weight inputs with a save action',()=>{
+  const app=fs.readFileSync('app.js','utf8');
+  assert.match(app,/data-kit-cage/);
+  assert.match(app,/data-kit-weight/);
+  assert.match(app,/background:#fff!important/);
+  assert.match(app,/data-kit-save/);
+  assert.match(app,/function saveQuickKitDetails/);
+  assert.match(app,/r\.cageHistory\.push\(\{from:oldCage,to:nextCage,date:today\}\)/);
+  assert.match(app,/r\.weights\.push\(\{value:weight,date:today\}\)/);
+});
+test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
+  const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
+  const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml','utf8');
+  const workflow=fs.readFileSync('.github/workflows/dev98-dual-apps.yml','utf8');
+  assert.match(icon,/#050505/);
+  assert.match(icon,/#ed101b/);
+  assert.match(icon,/#079b39/);
+  assert.match(icon,/fill="#fff"/);
+  assert.match(android,/#ED101B/);
+  assert.match(android,/#079B39/);
+  assert.doesNotMatch(workflow,/git fetch origin ui\/loay-dev93-radical-palette/);
+});
