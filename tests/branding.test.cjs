@@ -12,7 +12,7 @@ test('dev95 partner build keeps the Mohammed identity and unique Android package
   assert.equal(pkg.version, '0.8.32-dev.96');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(capacitor.appName, 'مزرعة محمد');
-  assert.match(html, /0\.8\.32-dev\.95/);
+  assert.match(html, /0\.8\.32-dev\.96/);
   assert.match(html, /مزرعة محمد/);
   assert.match(html, /icons\/mohammed-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#45418c');
