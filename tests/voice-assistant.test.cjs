@@ -154,9 +154,9 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   assert.match(fallbackApi, /عربية سليمة وواضحة وطبيعية/);
   assert.match(fallbackApi, /لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(fallbackApi, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
-  assert.ok(app.includes("const languages=['ar-SY','ar-EG']"));
-  assert.ok(app.includes("const arabicVoice=['ar-SY','ar-EG']"));
-  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-EG'/);
+  assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
+  assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
+  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
   assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
   assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
@@ -1153,8 +1153,8 @@ test('microphone does not automatically reopen after an answer; next turn requir
   assert.match(app,/function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
-  assert.match(app,/const languages=\['ar-SY','ar-EG'\]/);
-  assert.match(app,/const arabicVoice=\['ar-SY','ar-EG'\]/);
+  assert.match(app,/const languages=\['ar-PS','ar-SY','ar-EG'\]/);
+  assert.match(app,/const arabicVoice=\['ar-PS','ar-SY','ar-EG'\]/);
 });
 
 
