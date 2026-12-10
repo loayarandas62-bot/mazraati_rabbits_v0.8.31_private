@@ -29,7 +29,7 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 test('main screen uses the final forest-green palette and responsive dashboard styling', () => {
   const finalBodyRule = css.slice(css.lastIndexOf('body{'));
   assert.match(css, /--forest-950:#10251d/);
-  assert.match(finalBodyRule, /linear-gradient\\(180deg,var\\(--forest-950\\),#1b382a 48%,#14291f\\)!important/);
+  assert.match(finalBodyRule, /linear-gradient\(180deg,var\(--forest-950\),#1b382a 48%,#14291f\)!important/);
   assert.match(finalBodyRule, /color:#edf5ee!important/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
