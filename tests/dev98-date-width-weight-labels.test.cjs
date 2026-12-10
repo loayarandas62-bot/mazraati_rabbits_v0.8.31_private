@@ -5,7 +5,7 @@ const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('styles.css','utf8');
 
 test('dev99 weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
-  assert.match(html,/<label><span class="field-title">رقم الأرنب<\\/span><select id="farmWeightRabbit"/);
+  assert.match(html,/<label><span class="field-title">رقم الأرنب<\/span><select id="farmWeightRabbit"/);
   assert.match(html,/<label><span class="field-title">رقم القفص<\/span><input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
   assert.match(html,/<label><span class="field-title">الوزن<\/span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
   assert.match(html,/<label><span class="field-title">تاريخ الوزن<\/span><input id="farmWeightDate" type="date"/);
