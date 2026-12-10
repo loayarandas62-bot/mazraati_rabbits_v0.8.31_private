@@ -1,17 +1,17 @@
-name: Build and verify Mazraati Rabbits dev95 Mohammed farm fixes
+name: Build and verify Mazraati Rabbits dev96 Mohammed farm fixes
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [baseline/dev94-common-source]
-  push:
     branches: [fix/dev95-mohammed-farm-count-kit-due-dates]
+  push:
+    branches: [fix/dev96-mohammed-archive-duecount-date-fields]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev95-mohammed-farm-fixes-build-${{ github.ref }}
+  group: mazraati-dev96-mohammed-farm-fixes-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,14 +30,14 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Verify dev95 source and signing key
+      - name: Verify dev96 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.95'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.96'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
           test -s signing/mazraati-debug.keystore
-          grep -q '0.8.32-dev.95' index.html
-          grep -q 'v140-dev95-mohammed' sw.js
+          grep -q '0.8.32-dev.96' index.html
+          grep -q 'v141-dev96-mohammed' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
           grep -q 'id="speakerBtn"' index.html
@@ -74,7 +74,7 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
-      - name: Configure stable signing and dev95 version
+      - name: Configure stable signing and dev96 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -96,8 +96,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 95",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.95-mohammed"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 96",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.96-mohammed"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -116,7 +116,7 @@ jobs:
           mkdir -p /tmp/dev94-apk
           unzip -q "$APK" -d /tmp/dev94-apk
           BASE=/tmp/dev94-apk/assets/public
-          grep -q '0.8.32-dev.95' "$BASE/index.html"
+          grep -q '0.8.32-dev.96' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'function resolveVoiceRabbitContext' "$BASE/app.js"
@@ -129,6 +129,6 @@ jobs:
           grep -q 'SHA256:' /tmp/dev94-apk-certificate.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev95-mohammed-fixes-apk
+          name: mazraati-rabbits-dev96-mohammed-fixes-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
