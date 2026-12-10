@@ -147,8 +147,8 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
-        <div class="two-cols weight-rabbit-row"><label>الأرنب<select id="farmWeightRabbit" required></select></label><label>رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
-        <div class="two-cols"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
+        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
@@ -207,7 +207,7 @@
   <dialog id="rabbitDialog">
     <form id="rabbitForm" method="dialog" class="dialog-form">
       <div class="dialog-head"><h2 id="dialogTitle">إضافة أرنب</h2><button type="button" id="closeDialog" class="close">×</button></div>
-      <input type="hidden" id="rabbitId"><label>المعرّف الحالي<input id="rabbitDisplayId" readonly></label>
+      <input type="hidden" id="rabbitId"><div class="two-cols rabbit-id-cage-row"><label>رقم الأرنب<input id="rabbitDisplayId" readonly></label><label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label></div>
       <input type="hidden" id="rabbitName">
       <div class="two-cols">
         <label>الجنس<select id="rabbitSex"><option value="غير محدد">غير محدد</option><option value="أنثى">أنثى</option><option value="ذكر">ذكر</option></select></label>
@@ -215,7 +215,6 @@
       </div>
       <div class="two-cols">
         <label>السلالة<input id="rabbitBreed" placeholder="اختياري"></label>
-        <label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label>
         <datalist id="cageOptions"><option value="C1"></option><option value="C2"></option><option value="C3"></option></datalist>
       </div>
       <label>تاريخ الميلاد<input id="rabbitBirth" type="date" lang="ar-EG"></label>
