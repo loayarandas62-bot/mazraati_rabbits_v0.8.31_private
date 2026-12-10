@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev100 Loay grass green
-# Final dev100 check: active-birth filtering and the final green root override.
+# Final dev100 check: active-birth filtering and final green background assertions.
 # Source verification includes active pregnant-female filtering.
 
 on:
