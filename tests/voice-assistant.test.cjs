@@ -930,6 +930,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     db:{rabbits,matings:[]},
     activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
+    isUnsexedKitRecord:r=>Boolean(r.isOffspring&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited),
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
