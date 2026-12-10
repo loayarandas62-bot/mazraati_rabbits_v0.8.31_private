@@ -5,14 +5,14 @@ const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('styles.css','utf8');
 
 test('dev99 weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
-  assert.match(html,/<label>رقم الأرنب<select id="farmWeightRabbit"/);
+  assert.match(html,/<label><span class="field-title">رقم الأرنب<\\/span><select id="farmWeightRabbit"/);
   assert.match(html,/<label><span class="field-title">رقم القفص<\/span><input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
   assert.match(html,/<label><span class="field-title">الوزن<\/span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
   assert.match(html,/<label><span class="field-title">تاريخ الوزن<\/span><input id="farmWeightDate" type="date"/);
 });
 
 test('dev99 shows a caption above every requested date field',()=>{
-  for(const id of ['matingDate','birthDate','financeFrom','financeTo','financeDate','purchaseRabbitBirth','farmWeightDate','statsFrom','statsTo','femaleBirthFrom','femaleBirthTo','rabbitBirth','dateEditInput','financeEditDate']){
+  for(const id of ['matingDate','birthDate','reminderAt','financeFrom','financeTo','financeDate','purchaseRabbitBirth','farmWeightDate','statsFrom','statsTo','femaleBirthFrom','femaleBirthTo','rabbitBirth','dateEditInput','financeEditDate']){
     const at=html.indexOf('id="'+id+'"');
     const start=html.lastIndexOf('<label',at);
     const end=html.indexOf('</label>',at);
