@@ -1375,52 +1375,36 @@ async function handleVoiceButton(event){
    if(permission?.speechRecognition!=='granted')permission=await voiceCallWithTimeout(()=>native.requestPermissions(),10000,'VOICE_PERMISSION_TIMEOUT');
    if(permission?.speechRecognition!=='granted')throw new Error('يلزم السماح للتطبيق باستخدام الميكروفون والتعرف على الكلام.');
    const speechLanguage=await preferredArabicSpeechLanguage();
-   label.textContent='أسمعك الآن… احكي براحتك، واضغط المايك مرة ثانية لما تخلص.';button.dataset.active='true';
-   // Collect completed speech segments until the user taps the mic to submit the whole turn.
+   label.textContent='أسمعك الآن… احكي براحتك، وسأجهّز الجواب تلقائياً بعد انتهاء كلامك.';button.dataset.active='true';
+   // One spoken turn: submit automatically as soon as Android recognition returns the completed phrase.
    const candidates=[speechLanguage,'ar-EG'];
-   const transcripts=[];
-   let candidateIndex=0,emptySegments=0,lastSpeechAt=Date.now();
-   const idleLimit=25000;
-   if(button.dataset.voiceStopRequested==='true')throw new Error('لم ألتقط كلاماً؛ أعد الضغط وتحدث براحتك.');
-   while(button.dataset.voiceListening==='true'&&button.dataset.voiceStopRequested!=='true'){
+   let transcript='',lastError=null;
+   for(let attempt=0;attempt<candidates.length;attempt++){
     let timer;
     try{
      const result=await Promise.race([
-      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[attempt],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),30000)})
      ]);
-     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
+     if(button.dataset.voiceCancelled==='true')return;
      const matches=Array.isArray(result?.matches)?result.matches:[];
-     const segment=matches.find(value=>typeof value==='string'&&value.trim())?.trim()||'';
-     if(segment){
-      transcripts.push(segment);
-      lastSpeechAt=Date.now();
-      emptySegments=0;
-      candidateIndex=0;
-      label.textContent='سمعتك، كمل كلامك براحتك… اضغط المايك لما تخلص.';
-     }else emptySegments++;
+     transcript=matches.find(value=>typeof value==='string'&&value.trim())?.trim()||'';
+     if(transcript)break;
+     lastError=new Error('لم ألتقط كلاماً واضحاً.');
     }catch(error){
-     if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
-     if(button.dataset.voiceStopRequested==='true')break;
+     lastError=error;
      const message=String(error?.message||error).toLowerCase();
-     const retryable=message.includes('no match')||message.includes('speech timeout')||message.includes('no speech')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||message.includes('unsupported')||message.includes('language')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
+     const retryable=message.includes('no match')||message.includes('no speech')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again')||message.includes('server disconnected')||message.includes('network')||message.includes('language')||Number(error?.code)===2||Number(error?.code)===7||Number(error?.code)===11;
      if(error?.message==='VOICE_RECOGNITION_TIMEOUT'){
       try{const stopping=native.stop();Promise.resolve(stopping).catch(stopError=>console.warn('speech-stop-after-timeout',stopError))}catch(stopError){console.warn('speech-stop-after-timeout',stopError)}
-      if(transcripts.length)break;
       throw error;
      }
-     if(!retryable){if(transcripts.length)break;throw error;}
-     if((message.includes('unsupported')||message.includes('language')||message.includes('no match')||message.includes('no-speech')||message.includes('no speech')||message.includes("didn't understand")||message.includes('did not understand')||message.includes('try again'))&&candidateIndex<candidates.length-1)candidateIndex++;
-     emptySegments++;
+     if(!retryable||attempt===candidates.length-1)throw error;
+     console.warn('speech-transient-error-retrying',message);
     }finally{if(timer)clearTimeout(timer)}
-    if(button.dataset.voiceStopRequested==='true')break;
-    if(Date.now()-lastSpeechAt>=idleLimit){if(transcripts.length)break;if(emptySegments>=3)throw new Error('لم ألتقط كلاماً واضحاً. اضغط الميكروفون وحاول مرة ثانية.');}
-    if(emptySegments>=3&&!transcripts.length)throw new Error('لم ألتقط كلاماً واضحاً بعد عدة محاولات. جرّب مرة ثانية بهدوء.');
-    await new Promise(resolve=>setTimeout(resolve,220));
    }
-   if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
-   const transcript=transcripts.join(' ').trim();
-   if(!transcript)throw new Error('لم ألتقط كلاماً واضحاً. اضغط الميكروفون وتحدث مرة ثانية.');
+   if(button.dataset.voiceCancelled==='true')return;
+   if(!transcript)throw lastError||new Error('لم ألتقط كلاماً واضحاً. أعد المحاولة.');
    button.dataset.voiceListening='false';button.dataset.voiceStarting='false';button.dataset.active='false';
    label.textContent='وصل كلامك، بجهّز الجواب…';
    acceptVoiceTranscript(transcript);
