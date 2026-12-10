@@ -31,14 +31,14 @@ jobs:
       - name: Verify dev100 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.94'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.100'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
           test -s signing/mazraati-debug.keystore
           grep -q '0.8.32-dev.100-grass' index.html
           grep -q 'function activePendingMatings' app.js
           grep -q 'activePendingMatings().filter(m=>!m.seen)' app.js
           grep -q 'sold-pregnant-female-upcoming-births' <(find tests -maxdepth 1 -type f -printf '%f\\n')
-          grep -q '0.8.32-dev.94' index.html
+          grep -q '0.8.32-dev.100' index.html
           grep -q 'v145-dev100-grass-green' sw.js
           grep -q 'function resolveVoiceRabbitContext' app.js
           grep -q 'id="voiceBtn"' index.html
@@ -98,8 +98,8 @@ jobs:
           """
           if marker not in s: raise SystemExit("Android Gradle android block not found")
           s=s.replace(marker,config,1)
-          s,n1=re.subn(r"versionCode\s+\d+","versionCode 94",s,count=1)
-          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.94-partner"',s,count=1)
+          s,n1=re.subn(r"versionCode\s+\d+","versionCode 100",s,count=1)
+          s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.100-grass-green"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
@@ -118,7 +118,7 @@ jobs:
           mkdir -p /tmp/dev100-apk
           unzip -q "$APK" -d /tmp/dev100-apk
           BASE=/tmp/dev100-apk/assets/public
-          grep -q '0.8.32-dev.94' "$BASE/index.html"
+          grep -q '0.8.32-dev.100' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'function resolveVoiceRabbitContext' "$BASE/app.js"
