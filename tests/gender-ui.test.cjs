@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#a83c70,#d45d8e\)!important\}/);
   assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#6550a2,#8974c8\)!important\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v142-dev98-cage-exit`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v143-dev99-field-labels`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -59,10 +59,14 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.32-dev.98-cage-exit'));
+  assert.ok(html.includes('styles.css?v=0.8.32-dev.99-cage-exit'));
 });
 
 test('identifying a kit gender removes it from unsexed-kit count and increments its sex total', () => {
+  assert.ok(app.includes("r.previousIds=[...(r.previousIds||[]),r.id]"));
+  assert.ok(app.includes('replaceRabbitId(r.id,nextId);r.id=nextId'));
+  assert.ok(app.includes("(r.previousIds||[]).some(id=>/^B\\d+$/.test(String(id||'')))"));
+  assert.ok(app.includes("const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B'"));
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.ok(app.includes("const isUnsexedKitRecord=r=>Boolean(r&&isOffspringRecord(r)&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited);"));

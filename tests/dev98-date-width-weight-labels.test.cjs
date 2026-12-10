@@ -4,13 +4,24 @@ const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('styles.css','utf8');
 
-test('weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
-  assert.match(html,/<label>رقم الأرنب<select id="farmWeightRabbit"/);
-  assert.match(html,/<label>رقم القفص<input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
-  assert.match(html,/<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
-  assert.match(html,/<label>تاريخ الوزن<input id="farmWeightDate" type="date"/);
+test('dev99 weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
+  assert.match(html,/<label><span class="field-title">رقم الأرنب<\/span><select id="farmWeightRabbit"/);
+  assert.match(html,/<label><span class="field-title">رقم القفص<\/span><input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
+  assert.match(html,/<label><span class="field-title">الوزن<\/span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
+  assert.match(html,/<label><span class="field-title">تاريخ الوزن<\/span><input id="farmWeightDate" type="date"/);
 });
 
+test('dev99 shows a caption above every requested date field',()=>{
+  for(const id of ['matingDate','birthDate','reminderAt','financeFrom','financeTo','financeDate','purchaseRabbitBirth','farmWeightDate','statsFrom','statsTo','femaleBirthFrom','femaleBirthTo','rabbitBirth','dateEditInput','financeEditDate']){
+    const at=html.indexOf('id="'+id+'"');
+    const start=html.lastIndexOf('<label',at);
+    const end=html.indexOf('</label>',at);
+    assert.ok(at>=0&&start>=0&&end>at&&html.slice(start,end).includes('class="field-title"'),id);
+  }
+  const app=fs.readFileSync('app.js','utf8');
+  assert.ok(app.includes('<span class="field-title">تاريخ النقل</span><input id="cageDate"'));
+  assert.ok(app.includes('<span class="field-title">تاريخ الفطام الفعلي</span><input id="weanDate"'));
+});
 test('mother birth-history from/to fields use a wider mobile layout',()=>{
   assert.match(html,/class="two-cols female-birth-range"/);
   assert.match(html,/id="femaleBirthFrom"/);
@@ -18,10 +29,10 @@ test('mother birth-history from/to fields use a wider mobile layout',()=>{
   assert.match(css,/@media\(max-width:520px\)\{\s*#statsPanel \.female-birth-range\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
 
-test('rabbit transaction and birth-date fields are widened without widening unrelated controls',()=>{
-  assert.match(html,/class="finance-date-field"[^>]*>التاريخ<input id="financeDate"/);
-  assert.match(html,/class="purchase-birth-field"[^>]*>تاريخ الميلاد<input id="purchaseRabbitBirth"/);
-  assert.match(html,/class="rabbit-birth-field"[^>]*>تاريخ الميلاد<input id="rabbitBirth"/);
+test('dev99 transaction and birth-date fields are widened without widening unrelated controls',()=>{
+  assert.match(html,/class="finance-date-field"[^>]*><span class="field-title">التاريخ<\/span><input id="financeDate"/);
+  assert.match(html,/class="purchase-birth-field"[^>]*><span class="field-title">تاريخ الميلاد<\/span><input id="purchaseRabbitBirth"/);
+  assert.match(html,/class="rabbit-birth-field"[^>]*><span class="field-title">تاريخ الميلاد<\/span><input id="rabbitBirth"/);
   assert.match(css,/#purchaseFields \.purchase-birth-field\{grid-column:1\/-1\}/);
   assert.match(css,/#financePanel \.finance-date-field,\s*#financePanel \.purchase-birth-field,\s*#rabbitDialog \.rabbit-birth-field\{width:100%;min-width:0\}/);
 });
@@ -44,7 +55,7 @@ test('each active kit has quick cage and white weight inputs with a save action'
 test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
   const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
   const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground_loay.xml','utf8');
-  const workflow=fs.readFileSync('.github/workflows/dev98-dual-apps.yml','utf8');
+  const workflow=fs.readFileSync('.github/workflows/dev99-dual-apps.yml','utf8');
   assert.match(icon,/#050505/);
   assert.match(icon,/#ed101b/);
   assert.match(icon,/#079b39/);

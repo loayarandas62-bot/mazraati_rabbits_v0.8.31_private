@@ -32,6 +32,13 @@ test('voice greetings are short and do not introduce the assistant as a veterina
   assert.doesNotMatch(app, /أنا مستشارك البيطري لمزرعتك/);
 });
 
+test('dev99 places microphone and speaker controls in the top title bar beside backup',()=>{
+  const topbar=html.slice(html.indexOf('<div class="topbar-actions">'),html.indexOf('</div>',html.indexOf('<div class="topbar-actions">')));
+  assert.ok(topbar.includes('id="backupBtn"'));
+  assert.ok(topbar.includes('id="voiceBtn"'));
+  assert.ok(topbar.includes('id="speakerBtn"'));
+  assert.doesNotMatch(html.slice(html.indexOf('<section class="assistant-controls"'),html.indexOf('</section>',html.indexOf('<section class="assistant-controls"'))),/id="voiceBtn"|id="speakerBtn"/);
+});
 test('voice input gives microphone status and handles unavailable or failed recognition', () => {
   assert.match(app, /window\.SpeechRecognition\|\|window\.webkitSpeechRecognition/);
   assert.match(app, /rec\.onerror=/);
@@ -40,7 +47,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v142-dev98-cage-exit`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v144-dev99-grass-green`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +116,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.98-date-fields'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.99-date-fields'));
 });
 
 

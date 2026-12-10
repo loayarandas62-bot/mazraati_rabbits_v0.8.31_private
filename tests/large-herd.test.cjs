@@ -93,7 +93,7 @@ test('validates the 50-rabbit in-app demo fixture and all parent, mating, litter
   assert.ok(validated.sales.every(s=>s.rabbitIds.length===1));
   assert.equal(new Set(validated.rabbits.map(r => r.cageBeforeArchive||r.cage)).size, 10);
   const kits=validated.rabbits.filter(r=>r.litterId);
-  assert.deepEqual(kits.map(r=>r.id),Array.from({length:30},(_,i)=>`B${i+1}`));
+  assert.deepEqual(kits.map(r=>r.id),Array.from({length:30},(_,i)=>`B${String(i+1).padStart(3,'0')}`));
   assert.ok(kits.every(r=>r.sex==='غير محدد'));
   assert.equal(validated.rabbits.filter(r=>r.archived).length,9);
   for(const sale of validated.sales) for(const id of sale.rabbitIds) assert.equal(validated.rabbits.find(r=>r.id===id).archiveSaleId,sale.id);

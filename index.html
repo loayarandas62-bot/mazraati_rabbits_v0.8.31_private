@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة محمد">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/mohammed-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.98-cage-exit">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.99-grass-green">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -15,12 +15,12 @@
   <header class="topbar">
     <div class="brand-copy"><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1><p class="brand-subtitle">مزرعة محمد</p></div>
     <div class="brand-rabbit"><img src="icons/mohammed-rabbit.svg" alt="أيقونة مزرعة محمد"></div>
-    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
+    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button><button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">
     <button id="vetConsultBtn" class="assistant-action ai-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🤖</span><span class="assistant-label">المساعد الذكي</span></button>
-    <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
-    <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
+    
+    
   </section>
   <main>
     <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
@@ -62,14 +62,14 @@
             <label>الأم<select id="matingFemale" required></select></label>
             <label>الذكر<select id="matingMale" required></select></label>
           </div>
-          <label>تاريخ التزاوج<input id="matingDate" type="date" lang="ar-EG" required></label>
+          <label><span class="field-title">تاريخ التزاوج</span><input id="matingDate" type="date" lang="ar-EG" required></label>
           <button class="primary" type="submit">حفظ التزاوج وحساب الموعد</button>
         </form>
         <div class="breeding-separator" aria-hidden="true"></div>
         <form id="birthForm" class="breeding-subform">
           <select id="birthMating" required hidden></select>
           <div class="two-cols">
-            <label>تسجيل الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
+            <label><span class="field-title">تسجيل الولادة</span><input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
           </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
@@ -87,7 +87,7 @@
         <h3>إضافة تذكير شخصي</h3>
         <form id="reminderForm">
           <label>عنوان التذكير<input id="reminderTitle" required placeholder="مثلاً: متابعة الأرنب رقم 12"></label>
-          <label>التاريخ والوقت<input id="reminderAt" type="datetime-local" lang="ar-EG" required></label>
+          <label><span class="field-title">التاريخ والوقت</span><input id="reminderAt" type="datetime-local" lang="ar-EG" required></label>
           <button class="primary" type="submit">إضافة التذكير</button>
         </form>
       </div>
@@ -112,7 +112,7 @@
       </div>
       <div class="form-card">
         <h3>حساب فترة محددة</h3><p class="muted">اختر تاريخ البداية والنهاية؛ تُحسب الحركات الواقعة داخل التاريخين فقط، والفترة التي لا تحتوي حركات نتيجتها صفر.</p>
-        <div class="two-cols"><label>من تاريخ<input id="financeFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ<input id="financeTo" type="date" lang="ar-EG"></label></div>
+        <div class="two-cols"><label><span class="field-title">من تاريخ</span><input id="financeFrom" type="date" lang="ar-EG"></label><label><span class="field-title">إلى تاريخ</span><input id="financeTo" type="date" lang="ar-EG"></label></div>
         <button id="financeApply" class="primary" type="button">احسب الفترة</button>
       </div>
       <div class="summary-grid finance-summary">
@@ -124,7 +124,7 @@
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
-        <label class="finance-date-field">التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
+        <label class="finance-date-field"><span class="field-title">التاريخ</span><input id="financeDate" type="date" lang="ar-EG" required></label>
         <div id="saleFields" class="form-card">
           <h3>الأرانب المباعة</h3>
           <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M1، F2، B12" autocomplete="off" required></label>
@@ -135,7 +135,7 @@
           <label>الجنس<select id="purchaseRabbitSex"><option value="غير محدد">صغير / الجنس غير معروف</option><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></label>
           <label>رقم الأرنب (تلقائي)<input id="purchaseRabbitIdPreview" value="يُحدد تلقائياً" readonly></label>
           <small>يُنشأ الرقم التالي تلقائياً، ولا تحتاج إلى كتابته أو تخمينه.</small>
-          <div class="two-cols"><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري"></label><label class="purchase-birth-field">تاريخ الميلاد<input id="purchaseRabbitBirth" type="date" lang="ar-EG"></label></div>
+          <div class="two-cols"><label><span class="field-title">رقم القفص</span><input id="purchaseRabbitCage" placeholder="اختياري"></label><label class="purchase-birth-field"><span class="field-title">تاريخ الميلاد</span><input id="purchaseRabbitBirth" type="date" lang="ar-EG"></label></div>
           <label>السلالة<input id="purchaseRabbitBreed" placeholder="اختياري"></label>
         </div>
         <label>ملاحظات<textarea id="financeNotes" rows="2"></textarea></label>
@@ -147,8 +147,8 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
-        <div class="two-cols weight-rabbit-row"><label>رقم الأرنب<select id="farmWeightRabbit" required></select></label><label>رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
-        <div class="two-cols"><label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required></label><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <div class="two-cols weight-rabbit-row"><label><span class="field-title">رقم الأرنب</span><select id="farmWeightRabbit" required></select></label><label><span class="field-title">رقم القفص</span><input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div>
+        <div class="two-cols"><label><span class="field-title">الوزن</span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required></label><label><span class="field-title">تاريخ الوزن</span><input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
@@ -165,15 +165,15 @@
       <div id="statsSummary" class="summary-grid"></div>
       <h3>الإنتاج خلال فترة</h3>
       <div class="form-card">
-        <label>من تاريخ<input id="statsFrom" type="date" lang="ar-EG"></label>
-        <label>إلى تاريخ<input id="statsTo" type="date" lang="ar-EG"></label>
+        <label><span class="field-title">من تاريخ</span><input id="statsFrom" type="date" lang="ar-EG"></label>
+        <label><span class="field-title">إلى تاريخ</span><input id="statsTo" type="date" lang="ar-EG"></label>
         <button id="statsApply" class="primary" type="button">حساب الفترة</button>
         <div id="periodStats" class="notice">اختر الفترة لعرض عدد الولادات والصغار.</div>
       </div>
       <h3>بحث سجل ولادات أنثى</h3>
       <div class="form-card">
         <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F1"></label>
-        <div class="two-cols female-birth-range"><label>من تاريخ (اختياري)<input id="femaleBirthFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ (اختياري)<input id="femaleBirthTo" type="date" lang="ar-EG"></label></div>
+        <div class="two-cols female-birth-range"><label><span class="field-title">من تاريخ (اختياري)</span><input id="femaleBirthFrom" type="date" lang="ar-EG"></label><label><span class="field-title">إلى تاريخ (اختياري)</span><input id="femaleBirthTo" type="date" lang="ar-EG"></label></div>
         <button id="femaleBirthSearchBtn" class="primary" type="button">بحث سجل الأنثى</button>
         <div id="femaleBirthSearchResult" aria-live="polite"></div>
       </div>
@@ -215,10 +215,10 @@
       </div>
       <div class="two-cols">
         <label>السلالة<input id="rabbitBreed" placeholder="اختياري"></label>
-        <label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label>
+        <label><span class="field-title">رقم القفص</span><input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label>
         <datalist id="cageOptions"><option value="C1"></option><option value="C2"></option><option value="C3"></option></datalist>
       </div>
-      <label class="rabbit-birth-field">تاريخ الميلاد<input id="rabbitBirth" type="date" lang="ar-EG"></label>
+      <label class="rabbit-birth-field"><span class="field-title">تاريخ الميلاد</span><input id="rabbitBirth" type="date" lang="ar-EG"></label>
       <label>ملاحظات<textarea id="rabbitNotes" rows="2"></textarea></label>
       <button class="primary full" type="submit">حفظ السجل</button>
     </form>
@@ -228,7 +228,7 @@
   <dialog id="dateEditDialog">
     <form id="dateEditForm" class="dialog-form">
       <div class="dialog-head"><h2 id="dateEditTitle">تعديل التاريخ</h2><button id="closeDateEdit" class="close" type="button" aria-label="إغلاق">×</button></div>
-      <label><span id="dateEditLabelText">التاريخ</span><input id="dateEditInput" type="date" lang="ar-EG" required></label>
+      <label><span id="dateEditLabelText" class="field-title">التاريخ</span><input id="dateEditInput" type="date" lang="ar-EG" required></label>
       <button class="primary full" type="submit">حفظ التاريخ</button>
     </form>
   </dialog>
@@ -237,7 +237,7 @@
       <div class="dialog-head"><h2>تعديل الحركة المالية</h2><button id="closeFinanceEdit" class="close" type="button" aria-label="إغلاق">×</button></div>
       <input id="financeEditId" type="hidden"><input id="financeEditKind" type="hidden">
       <label>المبلغ<input id="financeEditAmount" type="number" min="0.01" step="0.01" required></label>
-      <label>التاريخ<input id="financeEditDate" type="date" lang="ar-EG" required></label>
+      <label><span class="field-title">التاريخ</span><input id="financeEditDate" type="date" lang="ar-EG" required></label>
       <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M1، F2" autocomplete="off"></label>
       <label>ملاحظات<textarea id="financeEditNotes" rows="2"></textarea></label>
       <button class="primary full" type="submit">حفظ التعديل</button>
@@ -246,6 +246,6 @@
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
   <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
-  <script src="app.js?v=0.8.32-dev.98-date-fields"></script>
+  <script src="app.js?v=0.8.32-dev.99-date-fields"></script>
 </body>
 </html>
