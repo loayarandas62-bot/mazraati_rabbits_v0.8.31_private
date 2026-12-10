@@ -65,7 +65,7 @@ test('finance date and purchased-rabbit birth date fields remain widened in fina
 
 test('one sale transaction accepts multiple unique active rabbits and archives every selected rabbit', () => {
   assert.match(html, /id="saleRabbitIds"[^>]*placeholder="M1، F2، B12"/);
-  assert.match(app, /split\(\/[，,؛;\\s\]\+/);
+  assert.ok(app.includes('split(/[,،;؛\\s]+/)'), 'sale input accepts Arabic and Western separators');
   assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
   assert.match(app, /const selected=ids\.map\(findRabbitByInputId\)/);
   assert.match(app, /selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
