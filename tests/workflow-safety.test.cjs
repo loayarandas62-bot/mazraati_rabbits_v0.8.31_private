@@ -40,7 +40,7 @@ test('dev100 uses the grass-green cache namespace and current package identity',
   assert.equal(pkg.version, '0.8.32-dev.100');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v145-dev100-grass-green/);
+  assert.match(sw, /CACHE_NAME.*v146-dev100-isolated-demo/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -208,4 +208,14 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
   assert.match(partnerWorkflow, /mazraati-rabbits-dev100-grass-green-loay-palestinian-apk/);
+});
+
+test('demo herd is isolated from the real farm storage and reset is demo-only', () => {
+  assert.match(app, /const REAL_DATA_KEY='mazraati_rabbits_v1'/);
+  assert.match(app, /const DEMO_DATA_KEY='mazraati_rabbits_demo_v1'/);
+  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+  assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'demo'\)/);
+  assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'real'\)/);
+  assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('حماية البيانات/);
+  assert.match(app, /test-data\/herd-50-demo\.json/);
 });

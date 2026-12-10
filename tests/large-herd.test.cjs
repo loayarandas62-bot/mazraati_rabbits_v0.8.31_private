@@ -104,3 +104,14 @@ test('validates the 50-rabbit in-app demo fixture and all parent, mating, litter
   }
   for (const mating of validated.matings.filter(m => !m.done)) { const [y,mo,day]=mating.date.split('-').map(Number); const due=new Date(Date.UTC(y,mo-1,day+30)); assert.equal(mating.due, `${due.getUTCFullYear()}-${String(due.getUTCMonth()+1).padStart(2,'0')}-${String(due.getUTCDate()).padStart(2,'0')}`); }
 });
+
+test('50-rabbit demo data keeps all records in an independent test fixture', () => {
+  const demo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test-data', 'herd-50-demo.json'), 'utf8'));
+  assert.equal(demo.rabbits.length, 50);
+  assert.equal(new Set(demo.rabbits.map(r => r.id)).size, 50);
+  assert.equal(demo.matings.length, 11);
+  assert.equal(demo.litters.length, 6);
+  assert.equal(demo.expenses.length, 8);
+  assert.equal(demo.sales.length, 9);
+  assert.ok(demo.rabbits.every(r => String(r.notes || '').includes('تجريبية')));
+});

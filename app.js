@@ -1,6 +1,10 @@
 // Re-run build after birth-date test correction.
 // Rabbit birth date inputs are normalized before validation and persistence.
-const KEY='mazraati_rabbits_v1';
+const REAL_DATA_KEY='mazraati_rabbits_v1';
+const DEMO_DATA_KEY='mazraati_rabbits_demo_v1';
+const DATA_MODE_KEY='mazraati_rabbits_data_mode_v1';
+const IS_DEMO_MODE=(()=>{try{return localStorage.getItem(DATA_MODE_KEY)==='demo'}catch{return false}})();
+const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
 const BACKUP_KEY='mazraati_rabbits_backups_v1';
 const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
@@ -414,18 +418,29 @@ $('rabbitForm').onsubmit=e=>{e.preventDefault();const rid=$('rabbitId').value;co
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
+$('seedDemoBtn').textContent=IS_DEMO_MODE?'العودة إلى مزرعتي الحقيقية':'فتح بيئة تجريبية (50 أرنباً)';
 $('seedDemoBtn').onclick=async()=>{
- if(Object.values(db).some(items=>Array.isArray(items)&&items.length)){alert('توجد سجلات محفوظة بالفعل. لم تُمسح أو تُستبدل أي بيانات. صدّر نسخة احتياطية، ثم استخدم الاستيراد اليدوي إذا أردت دمج السجل بعد مراجعته.');return}
- if(!confirm('تحميل سجل مزرعتك الحقيقي الذي زودتنا به؟ يتضمن الأمهات F1 وF2 وF3 والذكر M1 وسجلات البطون والتلقيح. لن تُضاف مصاريف أو مبيعات بتاريخ غير معروف.'))return;
+ if(IS_DEMO_MODE){
+  if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
+  try{localStorage.setItem(DATA_MODE_KEY,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.')}
+  return;
+ }
+ if(!confirm('سيتم فتح بيئة تجريبية مستقلة تحتوي 50 أرنباً. بيانات مزرعتك الحقيقية ستبقى محفوظة كما هي ولن تختلط ببيانات التجربة. هل تريد المتابعة؟'))return;
  try{
-  const response=await fetch('data/loay-real-herd-2026.json',{cache:'no-store'});
-  if(!response.ok)throw Error('تعذر الوصول إلى ملف سجل المزرعة');
-  const imported=normalizeImported(await response.json());
-  if(imported.rabbits.length!==28||imported.matings.length!==9||imported.litters.length!==7)throw Error('عدد سجلات ملف المزرعة لا يطابق النسخة التي تمت مراجعتها');
-  makeBackup(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي');
-  db=imported;
-  if(save())alert('تم تحميل سجل مزرعتك. راجع أرقام المواليد التنظيمية وتواريخ الولادة قبل اعتماد السجل النهائي.');
- }catch(error){console.error('real-herd-import-failed',error);alert('تعذر تحميل سجل المزرعة أو التحقق منه. لم تُستبدل بيانات التطبيق.');}
+  let imported;
+  const savedDemo=localStorage.getItem(DEMO_DATA_KEY);
+  if(savedDemo){
+   imported=normalizeImported(JSON.parse(savedDemo));
+  }else{
+   const response=await fetch('test-data/herd-50-demo.json',{cache:'no-store'});
+   if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة');
+   imported=normalizeImported(await response.json());
+  }
+  if(imported.rabbits.length!==50||imported.matings.length!==11||imported.litters.length!==6||imported.expenses.length!==8||imported.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة');
+  localStorage.setItem(DEMO_DATA_KEY,JSON.stringify(imported));
+  localStorage.setItem(DATA_MODE_KEY,'demo');
+  location.reload();
+ }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها. بيانات مزرعتك الحقيقية لم تتغير.');}
 };
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
@@ -598,11 +613,13 @@ $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle')
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
 $('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=calculateFinancePeriod;$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
+if(!IS_DEMO_MODE){$('resetDataBtn').disabled=true;$('resetDataBtn').textContent='المسح متاح داخل بيئة التجربة فقط'}
 $('resetDataBtn').onclick=()=>{
- if(!confirm('تنبيه: سيتم مسح جميع سجلات التجربة من التطبيق. ستبقى النسخ الاحتياطية محفوظة ويمكن استعادة البيانات منها. هل تريد المتابعة؟'))return;
- try{makeBackup(db,'نسخة أمان قبل إعادة ضبط بيانات التجربة')}catch(err){alert('لم يتم المسح لأن إنشاء نسخة الأمان فشل. بياناتك الحالية لم تتغير. صدّر نسخة JSON أو حرّر مساحة ثم حاول مجدداً.');return}
+ if(!IS_DEMO_MODE){alert('حماية البيانات: لا يمكن مسح بيانات مزرعتك الحقيقية من هذا الزر. افتح بيئة التجربة أولاً لمسح بياناتها فقط.');return}
+ if(!confirm('سيتم مسح بيانات بيئة التجربة فقط. ستبقى بيانات مزرعتك الحقيقية والنسخ الاحتياطية دون تغيير. هل تريد المتابعة؟'))return;
+ try{makeBackup(db,'نسخة أمان قبل إعادة ضبط بيانات التجربة المنفصلة')}catch(err){alert('لم يتم المسح لأن إنشاء نسخة الأمان فشل. بيانات التجربة لم تتغير.');return}
  db=fresh();
- if(save())alert('تمت إعادة ضبط بيانات التجربة بنجاح. التطبيق جاهز لإدخال بيانات جديدة.');
+ if(save())alert('تم مسح بيانات التجربة فقط. بيانات مزرعتك الحقيقية محفوظة في مساحتها المنفصلة.');
 };
 $('importBackupBtn').onclick=()=>$('restoreInput').click();
 async function readBackupFile(file){

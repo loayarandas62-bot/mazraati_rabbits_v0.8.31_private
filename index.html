@@ -47,7 +47,7 @@
     </nav>
 
     <section id="rabbitsPanel" class="panel">
-      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل سجل مزرعتي الحقيقي</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
+      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">فتح بيئة تجريبية (50 أرنباً)</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
       <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M15 أو رقم القفص مثل C5" autocomplete="off"></label>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
@@ -186,7 +186,7 @@
     <section id="backupsPanel" class="panel hidden">
       <div class="section-head"><div><h2>النسخ الاحتياطي والاستعادة</h2><p>يحفظ التطبيق آخر 10 نسخ محلية تلقائياً بعد كل تغيير</p></div></div>
       <div class="form-card"><p class="muted">النسخ التلقائية محفوظة على هذا الجهاز فقط. احتفظ أيضاً بملف JSON خارجي، لأن حذف بيانات التطبيق أو الجهاز قد يحذف النسخ المحلية.</p><button id="manualBackupBtn" class="primary" type="button">⬇ تصدير نسخة JSON</button><button id="importBackupBtn" class="small-btn" type="button">استعادة من ملف JSON</button></div>
-      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح سجلات الأرانب والتزاوج والولادات والتنبيهات والمبيعات والمصاريف من التطبيق دفعة واحدة. لا يحذف التطبيق أو إعداداته أو النسخ الاحتياطية المحفوظة.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح جميع بيانات التجربة</button></div>
+      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح بيانات بيئة التجربة فقط. بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة ولا تتأثر بهذا الزر.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح بيانات التجربة فقط</button></div>
       <h3>النسخ المحلية السابقة</h3><div id="backupList" class="rabbit-list"></div>
     </section>
 
