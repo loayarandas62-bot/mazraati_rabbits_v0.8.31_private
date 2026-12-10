@@ -20,5 +20,5 @@ test('dashboard statistics, birth selection, alerts, and due alarms use active p
  assert.match(app,/const a=activeRabbits\(\),pending=activePendingMatings\(\),pregnant=/);
  assert.match(app,/const eligible=activePendingMatings\(\)\.filter/);
  assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen\)/);
- assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen&&validDate\(m\.due\)/);
+ assert.match(app,/activePendingMatings\(\)\.filter\(m=>!m\.seen&&validDate\(m\.due\)/);\n assert.match(app,/const currentMatings=activePendingMatings\(\)/);\n assert.match(app,/pending\.filter\(m=>m\.outcome!==\'لم يحدث حمل\'&&m\.due>=today\(\)\)\.length/);\n assert.match(app,/pending=activePendingMatings\(\)/);
 });
