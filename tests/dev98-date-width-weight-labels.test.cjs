@@ -4,11 +4,11 @@ const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('styles.css','utf8');
 
-test('weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
+test('dev99 weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
   assert.match(html,/<label>رقم الأرنب<select id="farmWeightRabbit"/);
   assert.match(html,/<label><span class="field-title">رقم القفص<\/span><input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
-  assert.match(html,/<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
-  assert.match(html,/<label>تاريخ الوزن<input id="farmWeightDate" type="date"/);
+  assert.match(html,/<label><span class="field-title">الوزن<\/span><input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
+  assert.match(html,/<label><span class="field-title">تاريخ الوزن<\/span><input id="farmWeightDate" type="date"/);
 });
 
 test('mother birth-history from/to fields use a wider mobile layout',()=>{
@@ -18,10 +18,10 @@ test('mother birth-history from/to fields use a wider mobile layout',()=>{
   assert.match(css,/@media\(max-width:520px\)\{\s*#statsPanel \.female-birth-range\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
 
-test('rabbit transaction and birth-date fields are widened without widening unrelated controls',()=>{
+test('dev99 transaction and birth-date fields are widened without widening unrelated controls',()=>{
   assert.match(html,/class="finance-date-field"[^>]*><span class="field-title">التاريخ<\/span><input id="financeDate"/);
-  assert.match(html,/class="purchase-birth-field"[^>]*>تاريخ الميلاد<input id="purchaseRabbitBirth"/);
-  assert.match(html,/class="rabbit-birth-field"[^>]*>تاريخ الميلاد<input id="rabbitBirth"/);
+  assert.match(html,/class="purchase-birth-field"[^>]*><span class="field-title">تاريخ الميلاد<\/span><input id="purchaseRabbitBirth"/);
+  assert.match(html,/class="rabbit-birth-field"[^>]*><span class="field-title">تاريخ الميلاد<\/span><input id="rabbitBirth"/);
   assert.match(css,/#purchaseFields \.purchase-birth-field\{grid-column:1\/-1\}/);
   assert.match(css,/#financePanel \.finance-date-field,\s*#financePanel \.purchase-birth-field,\s*#rabbitDialog \.rabbit-birth-field\{width:100%;min-width:0\}/);
 });
