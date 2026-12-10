@@ -49,7 +49,9 @@ test('only maternal birth-history date filters are widened; weight fields are no
   assert.match(html, /id="femaleBirthTo" type="date"/);
   assert.match(css, /#statsPanel #femaleBirthFrom/);
   assert.match(css, /#statsPanel #femaleBirthTo/);
-  const dev96Block = css.slice(css.indexOf('/* dev96: widen only the maternal birth-history date range'), css.length);
+  const dev96Marker = css.indexOf('/* dev96: widen only the maternal birth-history date range');
+  assert.notEqual(dev96Marker, -1, 'dev96 CSS section marker must exist');
+  const dev96Block = css.slice(dev96Marker);
   assert.doesNotMatch(dev96Block, /weightsPanel|farmWeight/);
   assert.doesNotMatch(css, /#statsPanel input\[type="date"\]/);
 });
@@ -59,6 +61,38 @@ test('finance date and purchased-rabbit birth date fields remain widened in fina
   assert.match(css, /#financePanel #purchaseRabbitBirth/);
   assert.match(css, /#financeEditDialog #financeEditDate/);
   assert.match(html, /id="purchaseRabbitBirth" type="date"/);
+});
+
+test('one sale transaction accepts multiple unique active rabbits and archives every selected rabbit', () => {
+  assert.match(html, /id="saleRabbitIds"[^>]*placeholder="M1، F2، B12"/);
+  assert.ok(app.includes('split(/[,،;؛\\s]+/)'), 'sale input accepts Arabic and Western separators');
+  assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
+  assert.match(app, /const selected=ids\.map\(findRabbitByInputId\)/);
+  assert.match(app, /selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
+  assert.match(app, /item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
+  assert.match(app, /selected\.forEach\(r=>\{r\.archived=true;[\s\S]*?r\.archiveSaleId=item\.id/);
+});
+
+test('maternal birth-history search is independent from the farm-wide period search', () => {
+  const period = app.slice(app.indexOf('function calculatePeriod()'), app.indexOf('function femaleBirthHistory('));
+  const maternal = app.slice(app.indexOf('function searchFemaleBirthHistory()'), app.indexOf('function calculateFinancePeriod()'));
+  assert.match(period, /statsFrom/);
+  assert.match(period, /db\.litters\.filter/);
+  assert.doesNotMatch(period, /femaleBirthSearchId|femaleBirthFrom|femaleBirthTo/);
+  assert.match(maternal, /femaleBirthSearchId/);
+  assert.match(maternal, /femaleBirthFrom/);
+  assert.match(maternal, /femaleBirthTo/);
+  assert.match(maternal, /femaleBirthSearchResult/);
+  assert.doesNotMatch(maternal, /statsFrom|statsTo|periodStats/);
+});
+
+test('rabbit birth-date and computed-age fields are present in production and purchase entry without changing weight fields', () => {
+  assert.match(html, /id="rabbitBirth" type="date"/);
+  assert.match(html, /id="purchaseRabbitBirth" type="date"/);
+  assert.match(app, /العمر \$\{age\(r\.birth\)\}/);
+  assert.match(app, /العمر:<\/b> \$\{age\(r\.birth\)\}/);
+  assert.match(css, /#financePanel #purchaseRabbitBirth/);
+  assert.doesNotMatch(css.slice(css.indexOf('/* dev96: widen only the maternal birth-history date range')), /farmWeightDate|farmWeightValue/);
 });
 
 test('finance ledger computes net correctly, handles legacy sales, cents, periods and duplicates', () => {
@@ -73,19 +107,20 @@ test('finance ledger computes net correctly, handles legacy sales, cents, period
   const sales = [{ id: 'S1', amount: 400.10, date: '2026-12-01' }];
   const expenses = [
     { id: 'E1', amount: 100.05, date: '2026-12-02', kind: 'expense' },
+    { id: 'P1', amount: 50, date: '2026-12-05', kind: 'purchase', rabbitId: 'M9' },
     { id: 'S2', amount: 50, date: '2026-12-03', kind: 'sale' },
     { id: 'S1', amount: 400.10, date: '2026-12-04', kind: 'expense' },
     { id: 'F1', amount: 900, date: '2026-12-11', kind: 'expense' }
   ];
   const all = context.financeTotals(sales, expenses);
   assert.equal(all.sales, 450.10);
-  assert.equal(all.expenses, 100.05);
-  assert.equal(all.net, 350.05);
+  assert.equal(all.expenses, 150.05, 'rabbit purchases are included in expenses');
+  assert.equal(all.net, 300.05);
   assert.equal(all.duplicateCount, 1);
-  const period = context.financeTotals(sales, expenses, '2026-12-02', '2026-12-03');
+  const period = context.financeTotals(sales, expenses, '2026-12-02', '2026-12-05');
   assert.equal(period.sales, 50);
-  assert.equal(period.expenses, 100.05);
-  assert.equal(period.net, -50.05);
+  assert.equal(period.expenses, 150.05);
+  assert.equal(period.net, -100.05);
 });
 
 test('production comparison merges litter records with legacy birth history without double counting', () => {
