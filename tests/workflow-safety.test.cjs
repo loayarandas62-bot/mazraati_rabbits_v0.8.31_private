@@ -40,7 +40,7 @@ test('dev100 uses the grass-green cache namespace and current package identity',
   assert.equal(pkg.version, '0.8.32-dev.100');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v146-dev100-isolated-demo/);
+  assert.match(sw, /CACHE_NAME.*v147-dev100-isolated-demo-backups/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -67,7 +67,7 @@ test('test-data reset requires confirmation, backs up first, and clears only app
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
-  assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
+  assert.match(app, /const CORRUPT_KEY=IS_DEMO_MODE\?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'/);
   assert.match(app, /storageLoadError=err/);
   assert.match(app, /localStorage\.setItem\(CORRUPT_KEY,raw\)/);
   assert.match(app, /if\(storageLoadError\)\{alert\(/);
