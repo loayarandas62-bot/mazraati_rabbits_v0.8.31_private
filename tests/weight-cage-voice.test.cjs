@@ -62,5 +62,5 @@ test('voice replies use Syrian Arabic guidance and grounded parentage counts', (
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v138-dev94`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v139-dev94-mohammed`/);
 });
