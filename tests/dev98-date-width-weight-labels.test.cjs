@@ -35,7 +35,7 @@ test('each active kit has quick cage and white weight inputs with a save action'
   const app=fs.readFileSync('app.js','utf8');
   assert.match(app,/data-kit-cage/);
   assert.match(app,/data-kit-weight/);
-  assert.match(app,/background:#fff!important/);
+  assert.match(css,/\.kit-management-card \.kit-quick-fields input\{[^}]*background:#fff!important/);
   assert.match(app,/data-kit-save/);
   assert.match(app,/function saveQuickKitDetails/);
   assert.match(app,/r\.cageHistory\.push\(\{from:oldCage,to:nextCage,date:today\}\)/);
