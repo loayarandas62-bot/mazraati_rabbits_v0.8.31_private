@@ -3,7 +3,7 @@ name: Build unified dev98 for Loay and Mohammed
 on:
   workflow_dispatch:
   push:
-    branches: [fix/loay-dev98-date-fields-weight-labels]
+    branches: [fix/loay-dev98-date-fields-weight-labels, fix/loay-dev98-unsexed-kits-count]
     paths:
       - '.github/workflows/dev98-dual-apps.yml'
       - 'app.js'
