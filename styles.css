@@ -462,3 +462,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #35aeb0;border-color:#
 html{background:#dcdaf2!important}
 body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}
 .panel{background:linear-gradient(135deg,#e3e0f7 0%,#dcecf0 100%)!important;border-color:#bfc4e4!important}
+
+
+/* dev95: widen finance and production date controls only, including purchased-rabbit birth date. */
+#financePanel #financeDate,
+#financePanel #purchaseRabbitBirth,
+#financeEditDialog #financeEditDate,
+#statsPanel input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#financePanel #purchaseFields .two-cols:has(#purchaseRabbitBirth){grid-template-columns:minmax(0,1fr)}
+#financePanel #purchaseFields .two-cols:has(#purchaseRabbitBirth)>label:has(#purchaseRabbitBirth){grid-column:1/-1;width:100%;min-width:0}
+#statsPanel .two-cols:has(input[type="date"]){grid-template-columns:minmax(0,1fr)}
+#statsPanel .two-cols:has(input[type="date"])>label{grid-column:1/-1;width:100%;min-width:0}
