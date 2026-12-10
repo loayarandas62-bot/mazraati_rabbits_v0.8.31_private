@@ -52,6 +52,13 @@ test('selecting a rabbit loads its current cage and saving a cage move records h
   assert.doesNotMatch(app, /r\.weights\.push\(\{value,date,cage/);
 });
 
+test('weight form preserves selected rabbit and cage after rerendering', () => {
+  assert.match(app, /const selectedRabbit=\$\('farmWeightRabbit'\)\.value/);
+  assert.match(app, /if\(active\.some\(r=>r\.id===selectedRabbit\)\)\$\('farmWeightRabbit'\)\.value=selectedRabbit/);
+  assert.match(app, /const selectedCage=\$\('farmWeightCage'\)\.value/);
+  assert.match(app, /if\(cages\.includes\(selectedCage\)\)\$\('farmWeightCage'\)\.value=selectedCage/);
+});
+
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {
   assert.match(app, /let voiceResponsePending=false/);
   assert.match(app, /voiceResponsePending=true;try\{answerVoiceQuestion\(clean\)\}/);
