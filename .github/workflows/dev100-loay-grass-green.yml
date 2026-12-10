@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev100 background correction
-# Verification branch: background-only correction, active-birth filtering, and current app identity. Tests aligned with the page-only background.
+# Verification branch: background-only correction, active-birth filtering, and current app identity. Background checks now target the final body rule; tests aligned with page-only background.
 # Source verification includes active pregnant-female filtering.
 # Rebuild after aligning demo-cache and backup-isolation safety assertions.
 
