@@ -104,7 +104,7 @@ jobs:
           s,n1=re.subn(r"versionCode\s+\d+","versionCode 100",s,count=1)
           s,n2=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.32-dev.100-grass-green"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit("Could not set Android version")
-          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"',s): raise SystemExit("Unexpected Android applicationId")
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"',s): raise SystemExit("Unexpected Android applicationId")
           p.write_text(s)
           PY
       - name: Build APK
