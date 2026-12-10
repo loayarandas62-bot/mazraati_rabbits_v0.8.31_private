@@ -104,13 +104,13 @@ begin
   if p_operation_id is null or p_expected_revision is null
      or p_state is null or jsonb_typeof(p_state) <> 'object'
      or pg_column_size(p_state) > 1048576
-     or jsonb_typeof(p_state->'rabbits') <> 'array'
-     or jsonb_typeof(p_state->'matings') <> 'array'
-     or jsonb_typeof(p_state->'litters') <> 'array'
-     or jsonb_typeof(p_state->'reminders') <> 'array'
-     or jsonb_typeof(p_state->'alerts') <> 'array'
-     or jsonb_typeof(p_state->'expenses') <> 'array'
-     or jsonb_typeof(p_state->'sales') <> 'array' then
+     or jsonb_typeof(p_state->'rabbits') is distinct from 'array'
+     or jsonb_typeof(p_state->'matings') is distinct from 'array'
+     or jsonb_typeof(p_state->'litters') is distinct from 'array'
+     or jsonb_typeof(p_state->'reminders') is distinct from 'array'
+     or jsonb_typeof(p_state->'alerts') is distinct from 'array'
+     or jsonb_typeof(p_state->'expenses') is distinct from 'array'
+     or jsonb_typeof(p_state->'sales') is distinct from 'array' then
     raise exception 'invalid sync payload' using errcode = '22023';
   end if;
 
