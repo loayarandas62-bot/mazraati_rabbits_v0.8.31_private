@@ -219,3 +219,10 @@ test('demo herd is isolated from the real farm storage and reset is demo-only', 
   assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('حماية البيانات/);
   assert.match(app, /test-data\/herd-50-demo\.json/);
 });
+
+test('demo backups and corrupt recovery are isolated from real farm backups', () => {
+  assert.match(app, /mazraati_rabbits_demo_backups_v1/);
+  assert.match(app, /mazraati_rabbits_demo_corrupt_recovery_v1/);
+  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_backups_v1['"]:['"]mazraati_rabbits_backups_v1['"]/);
+  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_corrupt_recovery_v1['"]:['"]mazraati_rabbits_corrupt_recovery_v1['"]/);
+});

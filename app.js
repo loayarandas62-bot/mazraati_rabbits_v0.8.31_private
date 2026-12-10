@@ -5,8 +5,10 @@ const DEMO_DATA_KEY='mazraati_rabbits_demo_v1';
 const DATA_MODE_KEY='mazraati_rabbits_data_mode_v1';
 const IS_DEMO_MODE=(()=>{try{return localStorage.getItem(DATA_MODE_KEY)==='demo'}catch{return false}})();
 const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
-const BACKUP_KEY='mazraati_rabbits_backups_v1';
-const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
+// Keep backups and corrupt-data recovery isolated per data mode.
+// The real farm retains its existing keys so previously saved backups remain available.
+const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
+const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Android WebView compatibility: use the native dialog API when available,

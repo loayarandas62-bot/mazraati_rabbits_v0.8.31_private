@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v146-dev100-isolated-demo`;
+const CACHE_NAME = `${CACHE_PREFIX}v147-dev100-isolated-demo-backups`;
 // dev100 grass-green app shell: reinstall the changed app shell and icon.
 const APP_SHELL = [
   './',
