@@ -1,18 +1,18 @@
-name: Build and verify Mazraati Rabbits dev100 Loay grass green
-# Final dev100 check: active-birth filtering, green background, and corrected app identity; retry after stalled runner.
+name: Build and verify Mazraati Rabbits dev100 background correction
+# Verification branch: background-only correction, active-birth filtering, and current app identity.
 # Source verification includes active pregnant-female filtering.
 # Rebuild after aligning demo-cache and backup-isolation safety assertions.
 
 on:
   workflow_dispatch:
   push:
-    branches: [work/dev100-loay-grass-green, docs/dev100-verified-status]
+    branches: [work/dev100-loay-grass-green, docs/dev100-verified-status, fix/dev100-background-only-voice-stable]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev100-grass-green-build-${{ github.ref }}
+  group: mazraati-dev100-background-correction-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
