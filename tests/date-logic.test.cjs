@@ -113,7 +113,9 @@ const oneYearAgo = new Date(Date.UTC(todayDate.getUTCFullYear()-1, todayDate.get
 assert.match(age(iso(oneYearAgo)), /1 سنة/);
 const twoMonthsAgo = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth()-2, todayDate.getUTCDate()));
 assert.match(age(iso(twoMonthsAgo)), /2 شهر/);
-assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /filter\(m=>isActiveFemaleMating\(m\)&&!m\.done&&!m\.seen\)/, 'birth alert stays visible until acknowledged');
+const activeFemaleMatingsLine = src.match(/^const activeFemaleMatings=.*$/m)?.[0] || '';
+assert.match(activeFemaleMatingsLine, /!m\.done/, 'completed matings are excluded before alerts are rendered');
+assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /activeFemaleMatings\(\)\.filter\(m=>!m\.seen\)/, 'unacknowledged active birth alerts stay visible');
 assert.match(src, /تاريخ الفطام يجب أن يكون صحيحاً بين تاريخ الميلاد واليوم/);
 assert.match(src, /تاريخ نقل صحيحاً ليس في المستقبل/);
 
