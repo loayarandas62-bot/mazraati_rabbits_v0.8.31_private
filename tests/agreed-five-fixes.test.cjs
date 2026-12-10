@@ -10,7 +10,7 @@ const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
 
 test('dev100 changes only the page background and preserves the existing interface palette', () => {
   const finalBodyRule = css.slice(css.lastIndexOf('body{')).split('}')[0] + '}';
-  assert.match(finalBodyRule, /background:\s*linear-gradient\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%\)!important/);
+  assert.ok(finalBodyRule.includes('background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important'));
   assert.doesNotMatch(finalBodyRule, /color:/);
   assert.match(html, /theme-color" content="#10251d"/);
 });
