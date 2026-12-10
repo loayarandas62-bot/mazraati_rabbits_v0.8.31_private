@@ -501,3 +501,16 @@ label:has(>.field-title){display:grid;grid-template-columns:minmax(0,1fr);align-
 .topbar-actions .assistant-label{display:none}
 .assistant-controls{grid-template-columns:minmax(0,1fr)}
 @media(max-width:390px){.topbar-actions .assistant-action{width:42px;height:42px;min-width:42px;min-height:42px;flex-basis:42px}}
+
+/* dev99: soft grass-green reading palette for both farm builds. */
+:root{--navy:#20533c;--teal:#287a50;--green:#2f7d32;--line:#bfd5b8;--muted:#536c57;--shadow:0 8px 22px #21452c18}
+html{background:#d5e7c8!important}
+body{background:linear-gradient(145deg,#dcebd0 0%,#c7dfb8 48%,#e0ecd4 100%)!important;color:#203d2b!important}
+main{background:transparent!important}
+.panel{background:linear-gradient(135deg,#e9f2e2,#dcebd3)!important;border-color:#b8d2b2!important}
+.form-card{background:linear-gradient(145deg,#eaf3e4,#dfeedd)!important;border-color:#c2d8bb!important}
+.summary{background:linear-gradient(145deg,#edf5e8,#dfeeda)!important;border-color:#bdd5b5!important}
+.rabbit-card{background:linear-gradient(110deg,#edf5e8,#e2efdc)!important;border-color:#c2d7ba!important}
+.search{background:#e7f0e0!important;border-color:#bfd4b6!important}
+.empty{background:#e5efde!important;border-color:#bfd3b7!important;color:#3e5a43!important}
+.tabs .tab:not(.active){background:#e7f0e0!important;color:#31543a!important;border-color:#bfd4b6!important}
