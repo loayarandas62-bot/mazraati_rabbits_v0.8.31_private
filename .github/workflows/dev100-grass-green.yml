@@ -1,4 +1,5 @@
 name: Build and verify Mazraati Rabbits dev100 grass green
+# Source verification includes active pregnant-female filtering.
 
 on:
   workflow_dispatch:
