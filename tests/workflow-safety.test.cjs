@@ -226,3 +226,13 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
   assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_backups_v1['"]:['"]mazraati_rabbits_backups_v1['"]/);
   assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_corrupt_recovery_v1['"]:['"]mazraati_rabbits_corrupt_recovery_v1['"]/);
 });
+
+
+test('dev101 applies the purple palette to page, navigation, panels, finance, and production', () => {
+  const css = fs.readFileSync('styles.css', 'utf8');
+  assert.match(css, /dev101: unified purple and lavender palette/);
+  assert.match(css, /--purple:#7651bd/);
+  assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
+  assert.match(css, /#39246f!important/);
+  assert.match(css, /v148-dev101-purple-isolated-demo-backups/);
+});
