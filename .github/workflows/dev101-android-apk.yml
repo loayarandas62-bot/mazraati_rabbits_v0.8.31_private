@@ -1,10 +1,10 @@
-name: Build and verify Mazraati Rabbits dev101 APK
+name: Build and verify Mazraati Rabbits dev102 APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev101-palestinian-voice-test-alignment
+      - fix/dev102-palestinian-voice-test-alignment
     paths:
       - 'app.js'
       - 'api/voice.js'
@@ -22,13 +22,13 @@ on:
       - 'data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev101-android-apk.yml'
+      - '.github/workflows/dev102-android-apk.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev101-android-apk
+  group: mazraati-dev102-android-apk
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - name: Check out dev101 source
+      - name: Check out dev102 source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -55,10 +55,10 @@ jobs:
         with:
           packages: platform-tools build-tools;35.0.0
 
-      - name: Verify dev101 source and signing key
+      - name: Verify dev102 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.101'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.102'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
           test -s index.html
@@ -83,8 +83,8 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v148-dev101-purple-isolated-demo-backups' www/sw.js
-          grep -q '0.8.32-dev.101' www/index.html
+          grep -q 'v148-dev102-purple-isolated-demo-backups' www/sw.js
+          grep -q '0.8.32-dev.102' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
@@ -100,7 +100,7 @@ jobs:
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npx cap sync android
 
-      - name: Configure the existing stable signing key and dev101 version
+      - name: Configure the existing stable signing key and dev102 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -123,8 +123,8 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 101", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.101"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 102", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.102"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
@@ -132,7 +132,7 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Build dev101 Android APK
+      - name: Build dev102 Android APK
         working-directory: android
         timeout-minutes: 25
         run: |
@@ -145,29 +145,29 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p /tmp/mazraati-dev101-apk
-          unzip -q "$APK" -d /tmp/mazraati-dev101-apk
-          BASE=/tmp/mazraati-dev101-apk/assets/public
-          grep -q '0.8.32-dev.101' "$BASE/index.html"
+          mkdir -p /tmp/mazraati-dev102-apk
+          unzip -q "$APK" -d /tmp/mazraati-dev102-apk
+          BASE=/tmp/mazraati-dev102-apk/assets/public
+          grep -q '0.8.32-dev.102' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
-          grep -q 'v148-dev101-purple-isolated-demo-backups' "$BASE/sw.js"
+          grep -q 'v148-dev102-purple-isolated-demo-backups' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
           grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
-          test -s /tmp/mazraati-dev101-apk/classes.dex
+          test -s /tmp/mazraati-dev102-apk/classes.dex
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev101-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev101-cert.txt
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev102-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev102-cert.txt
 
-      - name: Upload dev101 APK
+      - name: Upload dev102 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.101-apk
+          name: mazraati-rabbits-0.8.32-dev.102-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
