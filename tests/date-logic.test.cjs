@@ -145,6 +145,7 @@ const gazaClockCheck = spawnSync(process.execPath, ['-e', `
   const src = fs.readFileSync('app.js', 'utf8');
   const todayLine = src.match(/^const today=.*;$/m)[0];
   const validDateLine = src.match(/^const validDate=.*;$/m)[0];
+  const normalizeLine = src.match(/^const normalizeDateInput=.*;$/m)[0];
   const matingLine = src.match(/^const matingValidation=.*;$/m)[0];
   const financeLine = src.match(/^const validFinanceDate=.*;$/m)[0];
   const NativeDate = Date;
@@ -154,7 +155,7 @@ const gazaClockCheck = spawnSync(process.execPath, ['-e', `
     static now() { return instant; }
   }
   const context = { Date: FixedDate };
-  vm.runInNewContext(todayLine + '\\n' + validDateLine + '\\n' + financeLine + '\\n' + matingLine + '\\nthis.api={today,validDate,validFinanceDate,matingValidation};', context);
+  vm.runInNewContext(todayLine + '\\n' + normalizeLine + '\\n' + validDateLine + '\\n' + financeLine + '\\n' + matingLine + '\\nthis.api={today,validDate,validFinanceDate,matingValidation};', context);
   const api = context.api;
   const rabbits = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'}];
   assert.equal(api.today(), '2026-12-11');
