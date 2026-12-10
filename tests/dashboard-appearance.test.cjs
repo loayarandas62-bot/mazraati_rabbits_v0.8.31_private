@@ -26,14 +26,13 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
   }
 });
 
-test('main screen uses the final forest-green palette and responsive dashboard styling', () => {
+test('main screen changes only the page background and preserves the established interface palette', () => {
   const finalBodyRule = css.slice(css.lastIndexOf('body{'));
-  assert.match(css, /--forest-950:#10251d/);
-  assert.match(finalBodyRule, /linear-gradient\(180deg,var\(--forest-950\),#1b382a 48%,#14291f\)!important/);
-  assert.match(finalBodyRule, /color:#edf5ee!important/);
+  assert.match(finalBodyRule, /linear-gradient\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important/);
+  assert.doesNotMatch(finalBodyRule, /color:/);
+  assert.match(css, /--navy:#29265f/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
-  assert.doesNotMatch(finalBodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
 });
 
 test('dashboard summary cards expose accessible labels and keyboard focus', () => {
