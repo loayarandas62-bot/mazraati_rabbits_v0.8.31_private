@@ -190,7 +190,8 @@ const latestUsedSerial=()=>Math.max(db.rabbits.length,...allRabbitIdentifiers().
 const nextSequentialId=prefix=>{let n=latestUsedSerial()+1,id='';do{id=prefix+String(n++)}while(idWasUsed(id));return id};
 const nextKitId=()=>{let n=latestUsedSerial()+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
- const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(r.previousIds||[]).some(id=>/^B\d+$/.test(String(id||'')))));\n const isUnsexedKitRecord=r=>Boolean(r&&isOffspringRecord(r)&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited);\n const isActiveFemaleRabbit=(id,rabbits=db.rabbits)=>rabbits.some(r=>r.id===id&&!r.archived&&r.sex==='أنثى');\n const isActiveFemaleMating=(m,rabbits=db.rabbits)=>Boolean(m&&!m.done&&m.outcome!=='لم يحدث حمل'&&isActiveFemaleRabbit(m.female,rabbits));\n const isUpcomingBirthMating=(m,rabbits=db.rabbits)=>Boolean(isActiveFemaleMating(m,rabbits)&&validDate(m.due)&&m.due>=today());
+ const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(r.previousIds||[]).some(id=>/^B\d+$/.test(String(id||'')))));
+ const isUnsexedKitRecord=r=>Boolean(r&&isOffspringRecord(r)&&r.sex==='غير محدد'&&!r.archived&&!r.litterExited);\n const isActiveFemaleRabbit=(id,rabbits=db.rabbits)=>rabbits.some(r=>r.id===id&&!r.archived&&r.sex==='أنثى');\n const isActiveFemaleMating=(m,rabbits=db.rabbits)=>Boolean(m&&!m.done&&m.outcome!=='لم يحدث حمل'&&isActiveFemaleRabbit(m.female,rabbits));\n const isUpcomingBirthMating=(m,rabbits=db.rabbits)=>Boolean(isActiveFemaleMating(m,rabbits)&&validDate(m.due)&&m.due>=today());
 const latestAssignedRabbitId=rabbits=>{
  const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\d+)$/i.exec(String(id||''))).filter(Boolean);
  const serial=Math.max(rabbits.length,...serials.map(m=>Number(m[2])),0);
