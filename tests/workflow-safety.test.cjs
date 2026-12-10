@@ -40,13 +40,13 @@ test('dev87 uses cache namespace v133 and a separate Android package identity', 
   assert.equal(pkg.version, '0.8.32-dev.94');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v138-dev94/);
+  assert.match(sw, /CACHE_NAME.*v139-dev94-mohammed/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
-  assert.equal(capacitor.appName, 'مزرعة لؤي');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammed');
+  assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
