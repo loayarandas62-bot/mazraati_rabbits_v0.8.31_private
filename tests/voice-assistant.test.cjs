@@ -998,8 +998,12 @@ test('veterinary button routes every question to veterinary AI before local coun
 test('speaker replay cancels an unfinished veterinary question instead of leaking vet mode', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)[\s\S]*?if\(typeof veterinaryConsultationPending!=='undefined'\)veterinaryConsultationPending=false;/);
 });
-test('manual replay from speaker does not unexpectedly restart microphone listening', () => {
-  assert.match(app, /voiceConversationActive=false;voiceConversationRestartPending=false;\s*void stopVoiceInputBeforePlayback\(\)\.then\(\(\)=>speakVoiceAnswer\(lastVoiceAnswer\)\)/);
+test('manual replay from speaker starts browser playback directly inside the tap when microphone is idle', () => {
+  const start = app.indexOf("$('speakerBtn')?.addEventListener");
+  const end = app.indexOf('if(cageMigrationBackup', start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /voiceConversationActive=false;voiceConversationRestartPending=false/);
+  assert.match(handler, /else\\{\\s*void speakVoiceAnswer\\(lastVoiceAnswer\\);\\s*\\}/);
 });
 test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)/);
