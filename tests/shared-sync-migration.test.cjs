@@ -33,7 +33,7 @@ test('RPCs enforce membership and optimistic revision checks', () => {
 
 test('writes validate every app collection and cap payload size', () => {
   for (const key of ['rabbits', 'matings', 'litters', 'reminders', 'alerts', 'expenses', 'sales']) {
-    assert.match(sql, new RegExp("jsonb_typeof\\(p_state->'" + key + "'\\) <> 'array'"));
+    assert.match(sql, new RegExp("jsonb_typeof\\(p_state->'" + key + "'\\) is distinct from 'array'"));
   }
   assert.match(sql, /pg_column_size\(p_state\) > 1048576/i);
 });
