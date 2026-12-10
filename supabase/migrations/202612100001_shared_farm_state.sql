@@ -31,6 +31,7 @@ create table if not exists public.farm_sync_operations (
   farm_id uuid not null references public.farms(id) on delete cascade,
   operation_id uuid not null,
   actor_id uuid not null references auth.users(id),
+  payload_fingerprint text not null,
   resulting_revision bigint not null,
   created_at timestamptz not null default now(),
   primary key (farm_id, operation_id)
@@ -93,6 +94,8 @@ declare
   actor uuid := auth.uid();
   new_revision bigint;
   prior_revision bigint;
+  prior_actor uuid;
+  prior_fingerprint text;
 begin
   if actor is null or not exists (
     select 1 from public.farm_members m
@@ -120,11 +123,16 @@ begin
   );
 
   -- Idempotent retry: the same operation ID never applies twice.
-  select o.resulting_revision into prior_revision
+  select o.resulting_revision, o.actor_id, o.payload_fingerprint
+    into prior_revision, prior_actor, prior_fingerprint
   from public.farm_sync_operations o
   where o.farm_id = p_farm_id and o.operation_id = p_operation_id;
 
-  if prior_revision is not null then
+  if found then
+    if prior_actor <> actor or prior_fingerprint <> md5(p_state::text) then
+      raise exception 'operation ID reused with different actor or payload'
+        using errcode = '22023';
+    end if;
     return jsonb_build_object(
       'ok', true, 'duplicate', true, 'revision', prior_revision
     );
@@ -147,8 +155,8 @@ begin
   end if;
 
   insert into public.farm_sync_operations
-    (farm_id, operation_id, actor_id, resulting_revision)
-  values (p_farm_id, p_operation_id, actor, new_revision);
+    (farm_id, operation_id, actor_id, payload_fingerprint, resulting_revision)
+  values (p_farm_id, p_operation_id, actor, md5(p_state::text), new_revision);
 
   return jsonb_build_object(
     'ok', true, 'duplicate', false, 'revision', new_revision
