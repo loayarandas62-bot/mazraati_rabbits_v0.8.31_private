@@ -22,7 +22,7 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
   assert.equal(sandbox.normalizeCageId('c0004'),'C4');
 });
 
-test('weighing form keeps rabbit selector compact beside the cage field', () => {
+test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\s\S]*id="farmWeightRabbit"[\s\S]*id="farmWeightCage"/);
   assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
   assert.match(html, /id="farmWeightCage"[^>]*required/);
