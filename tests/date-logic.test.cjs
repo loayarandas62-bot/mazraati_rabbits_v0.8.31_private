@@ -113,12 +113,12 @@ const oneYearAgo = new Date(Date.UTC(todayDate.getUTCFullYear()-1, todayDate.get
 assert.match(age(iso(oneYearAgo)), /1 سنة/);
 const twoMonthsAgo = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth()-2, todayDate.getUTCDate()));
 assert.match(age(iso(twoMonthsAgo)), /2 شهر/);
-assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /filter\(m=>!m\.done&&!m\.seen\)/, 'birth alert stays visible until acknowledged');
+assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /filter\(m=>isActiveFemaleMating\(m\)&&!m\.seen\)/, 'birth alert stays visible until acknowledged');
 assert.match(src, /تاريخ الفطام يجب أن يكون صحيحاً بين تاريخ الميلاد واليوم/);
 assert.match(src, /تاريخ نقل صحيحاً ليس في المستقبل/);
 
 assert.match(src.match(/function renderAlerts\(\).*$/m)?.[0] || '', /reminders\.filter\(r=>!r\.seen\)/, 'acknowledged personal reminders are hidden');
-assert.match(src, /function checkDueAlarms\(\)/, 'due reminders and births are checked automatically');
+assert.match(src.match(/function checkDueAlarms\(\).*$/m)?.[0] || '', /isActiveFemaleMating\(m\)/, 'archived mothers are excluded from birth alarms');
 assert.match(src.match(/^function checkDueAlarms\(\).*$/m)?.[0] || '', /filter\(m=>!m\.done&&!m\.seen&&validDate\(m\.due\)/, 'acknowledged birth alerts stop sounding');
 assert.match(src, /setInterval\(checkDueAlarms,15000\)/, 'alarm checks run while the app is open');
 assert.match(src, /function playAlarm\(\)/, 'audible in-app alarm exists');
