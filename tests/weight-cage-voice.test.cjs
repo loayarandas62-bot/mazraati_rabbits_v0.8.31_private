@@ -22,17 +22,33 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
   assert.equal(sandbox.normalizeCageId('c0004'),'C4');
 });
 
-test('weighing form keeps rabbit selector compact beside the cage field', () => {
-  assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\s\S]*id="farmWeightRabbit"[\s\S]*id="farmWeightCage"/);
-  assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
-  assert.match(html, /id="farmWeightCage"[^>]*required/);
+test('weighing form shows cage number as a dropdown beside rabbit selector', () => {
+  assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\\s\\S]*id="farmWeightRabbit"[\\s\\S]*id="farmWeightCage"/);
+  assert.match(css, /\\.weight-rabbit-row\\{grid-template-columns:minmax\\(0,\\.85fr\\) minmax\\(0,1\\.15fr\\)/);
+  assert.match(html, /<label>رقم القفص<select id="farmWeightCage" required>/);
+  assert.doesNotMatch(html, /id="farmWeightCage"[^>]*type="text"/);
 });
 
-test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
-  assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
-  assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
-  assert.match(app, /r\.weights\.push\(\{value,date\}\)/);
-  assert.doesNotMatch(app, /r\.weights\.push\(\{value,date,cage/);
+test('cage dropdown contains normalized current and historical cage IDs', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('function normalizeCageId('),end=app.indexOf('let cageMigrationBackup=',start);
+  const sandbox={};
+  vm.runInNewContext(app.slice(start,end)+';this.knownCageIds=knownCageIds;',sandbox);
+  const ids=sandbox.knownCageIds([
+    {cage:'C001',cageHistory:[{from:'C002',to:'C003'}]},
+    {cage:'C2',cageBeforeArchive:'C004'},
+    {cage:'C1'}
+  ]);
+  assert.deepEqual(Array.from(ids),['C1','C2','C3','C4']);
+  assert.match(app, /const cages=knownCageIds\\(db\\.rabbits\\)/);
+  assert.match(app, /<option value="">اختر رقم القفص<\\/option>/);
+});
+
+test('selecting a rabbit loads its current cage and saving a cage move records history with the weight', () => {
+  assert.match(app, /\\$\\('farmWeightRabbit'\\)\\.onchange=\\(\\)=>\\{const r=db\\.rabbits\\.find\\(x=>x\\.id===\\$\\('farmWeightRabbit'\\)\\.value&&!x\\.archived\\);\\$\\('farmWeightCage'\\)\\.value=r\\?String\\(r\\.cage\\|\\|''\\):'';\\}/);
+  assert.match(app, /r\\.cageHistory\\.push\\(\\{from:oldCage,to:cage,date\\}\\);r\\.cage=cage/);
+  assert.match(app, /r\\.weights\\.push\\(\\{value,date\\}\\)/);
+  assert.doesNotMatch(app, /r\\.weights\\.push\\(\\{value,date,cage/);
 });
 
 test('weight form preserves the selected rabbit after rerendering', () => {
