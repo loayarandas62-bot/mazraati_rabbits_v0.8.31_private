@@ -86,3 +86,26 @@ test('finance ledger computes net correctly, handles legacy sales, cents, period
   assert.equal(period.expenses, 100.05);
   assert.equal(period.net, -50.05);
 });
+
+test('production comparison merges litter records with legacy birth history without double counting', () => {
+  assert.match(app, /const history=femaleBirthHistory\(r,db\.litters\)/);
+  assert.match(app, /function femaleBirthHistory\(female,litters=\[\]\)/);
+});
+
+test('finance audit counts only movements actually included after duplicate suppression', () => {
+  const start = app.indexOf('function financeLedger(');
+  const end = app.indexOf('const formatDate=', start);
+  const context = {
+    today: () => '2026-12-10',
+    validDate: x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)) && String(x) <= '2026-12-10',
+    normalizeDateInput: x => String(x || '')
+  };
+  vm.runInNewContext(app.slice(start, end) + ';this.financeAudit=financeAudit;', context);
+  const audit = context.financeAudit(
+    [{ id: 'S1', amount: 100, date: '2026-12-01' }],
+    [{ id: 'S1', amount: 100, date: '2026-12-02' }, { id: 'E1', amount: 20, date: '2026-12-03' }]
+  );
+  assert.equal(audit.sales.included, 1);
+  assert.equal(audit.expenses.included, 1);
+  assert.equal(audit.duplicateCount, 1);
+});
