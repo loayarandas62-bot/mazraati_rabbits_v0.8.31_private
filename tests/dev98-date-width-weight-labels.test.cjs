@@ -6,7 +6,7 @@ const css=fs.readFileSync('styles.css','utf8');
 
 test('weight entry clearly labels rabbit ID, cage number, and numeric weight',()=>{
   assert.match(html,/<label>رقم الأرنب<select id="farmWeightRabbit"/);
-  assert.match(html,/<label>رقم القفص<input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
+  assert.match(html,/<label><span class="field-title">رقم القفص<\/span><input id="farmWeightCage" type="text"[^>]*placeholder="الحالي أو الجديد"/);
   assert.match(html,/<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن" required><\/label>/);
   assert.match(html,/<label>تاريخ الوزن<input id="farmWeightDate" type="date"/);
 });
@@ -19,7 +19,7 @@ test('mother birth-history from/to fields use a wider mobile layout',()=>{
 });
 
 test('rabbit transaction and birth-date fields are widened without widening unrelated controls',()=>{
-  assert.match(html,/class="finance-date-field"[^>]*>التاريخ<input id="financeDate"/);
+  assert.match(html,/class="finance-date-field"[^>]*><span class="field-title">التاريخ<\/span><input id="financeDate"/);
   assert.match(html,/class="purchase-birth-field"[^>]*>تاريخ الميلاد<input id="purchaseRabbitBirth"/);
   assert.match(html,/class="rabbit-birth-field"[^>]*>تاريخ الميلاد<input id="rabbitBirth"/);
   assert.match(css,/#purchaseFields \.purchase-birth-field\{grid-column:1\/-1\}/);
@@ -44,7 +44,7 @@ test('each active kit has quick cage and white weight inputs with a save action'
 test('Loay app uses the Palestinian flag and side-profile rabbit launcher artwork',()=>{
   const icon=fs.readFileSync('icons/loay-palestine-rabbit.svg','utf8');
   const android=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground_loay.xml','utf8');
-  const workflow=fs.readFileSync('.github/workflows/dev98-dual-apps.yml','utf8');
+  const workflow=fs.readFileSync('.github/workflows/dev99-dual-apps.yml','utf8');
   assert.match(icon,/#050505/);
   assert.match(icon,/#ed101b/);
   assert.match(icon,/#079b39/);
