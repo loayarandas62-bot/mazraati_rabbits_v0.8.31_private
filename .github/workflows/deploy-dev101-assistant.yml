@@ -1,0 +1,82 @@
+name: Deploy and verify dev101 general assistant
+
+on:
+  push:
+    branches:
+      - fix/dev101-palestinian-voice-test-alignment
+    paths:
+      - 'cloudflare-worker.mjs'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-dev101-assistant.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-gemini-dev101-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify deployment configuration and secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$GEMINI_API_KEY"
+          test -s cloudflare-worker.mjs
+          grep -q 'GEMINI_MODEL = "gemini-3.5-flash-lite"' wrangler.toml
+          grep -q 'تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة' cloudflare-worker.mjs
+          grep -q 'قريبة من لهجة المستخدم الفلسطينية الغزّية' cloudflare-worker.mjs
+          node --check cloudflare-worker.mjs
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+      - name: Deploy current dev101 assistant and configure Gemini
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai --compatibility-date 2026-12-03
+          printf '%s' "$GEMINI_API_KEY" | wrangler secret put GEMINI_API_KEY --name mazraati-gemini-ai
+      - name: Verify live general and veterinary answers
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$WORKER_URL/health" | grep -q '"ok":true'
+          general="$(curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"message":"ما عاصمة اليابان؟ أجب بالعربية بكلمة أو كلمتين.","context":{}}' "$WORKER_URL/api/voice")"
+          echo "$general" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (typeof data.answer !== "string" || !/طوكيو|Tokyo/i.test(data.answer)) {
+                throw new Error("General-knowledge live test did not return Tokyo");
+              }
+            });
+          '
+          veterinary="$(curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"message":"أرنب توقف عن الأكل. ما علامة الخطر والإجراء الأولي الآمن؟","context":{"consultationMode":"veterinary"}}' "$WORKER_URL/api/voice")"
+          echo "$veterinary" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (typeof data.answer !== "string" || !data.answer.trim()) {
+                throw new Error("Veterinary live test returned no answer");
+              }
+            });
+          '
+          echo "Live general-knowledge and veterinary checks passed."
