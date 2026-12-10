@@ -192,7 +192,8 @@ const nextKitId=()=>{let n=latestUsedSerial()+1,id='';do{id='B'+n++}while(idWasU
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const isUnsexedOffspringRecord=r=>Boolean(isOffspringRecord(r)&&r.sex==='غير محدد');
-const isArchivedRabbitRecord=r=>Boolean(r&&(r.archived===true||Boolean(r.archivedAt)||Boolean(r.archiveDate)||['تم بيعه','نافق','تم إرجاعه للمورّد'].includes(r.status)||['تم بيعه','نافق','تم إرجاعه للمورّد'].includes(r.archiveReason)));\nconst isActiveFemaleMating=m=>{const female=db.rabbits.find(r=>r.id===m?.female||(r.previousIds||[]).includes(m?.female));return Boolean(female&&female.sex==='أنثى'&&!isArchivedRabbitRecord(female))};
+const isArchivedRabbitRecord=r=>Boolean(r&&(r.archived===true||Boolean(r.archivedAt)||Boolean(r.archiveDate)||['تم بيعه','نافق','تم إرجاعه للمورّد'].includes(r.status)||['تم بيعه','نافق','تم إرجاعه للمورّد'].includes(r.archiveReason)));
+const isActiveFemaleMating=m=>{const female=db.rabbits.find(r=>r.id===m?.female||(r.previousIds||[]).includes(m?.female));return Boolean(female&&female.sex==='أنثى'&&!isArchivedRabbitRecord(female))};
 const latestAssignedRabbitId=rabbits=>{
  const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\d+)$/i.exec(String(id||''))).filter(Boolean);
  const serial=Math.max(rabbits.length,...serials.map(m=>Number(m[2])),0);
