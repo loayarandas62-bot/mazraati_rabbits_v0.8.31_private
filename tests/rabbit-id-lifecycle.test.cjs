@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
+// Regression coverage for sexed kits and archived-mother birth alerts.
 
 test('temporary B identifiers are sequential and normalize padded adult IDs for lookup', () => {
   const start = app.indexOf('const idWasUsed=');
