@@ -28,9 +28,9 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 
 test('main screen background is deliberately non-white and uses responsive dashboard styling', () => {
   const finalBodyRule = css.slice(css.lastIndexOf('body{'));
-  assert.match(css, /--forest-950:#10251d/);
-  assert.match(finalBodyRule, /linear-gradient\(180deg,var\(--forest-950\),#1b382a 48%,#14291f\)/);
-  assert.match(finalBodyRule, /color:#edf5ee/);
+  assert.match(css, /--navy:#244b32/);
+  assert.match(finalBodyRule, /linear-gradient\(145deg,#d7e8cb 0%,#bfd9ae 52%,#d9e9cf 100%\)/);
+  assert.match(finalBodyRule, /color:#203b27!important/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
   assert.doesNotMatch(finalBodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
