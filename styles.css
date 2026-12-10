@@ -474,8 +474,31 @@ body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!impo
 .weight-field-stack label{min-width:0}
 
 
-/* dev100 note: readable dark-green text on green-tinted finance and production cards. */
-#financePanel .form-card h3,#statsPanel .form-card h3{color:#174b35!important}
-#financePanel .form-card p,#statsPanel .form-card p,#financePanel .form-card small,#statsPanel .form-card small,#financePanel .form-card .muted,#statsPanel .form-card .muted{color:#285440!important}
-#financePanel .form-card label,#statsPanel .form-card label{color:#174b35!important}
-#financePanel .notice,#statsPanel .notice{color:#174b35!important}
+
+
+/* dev101: unified purple and lavender palette across the whole interface. */
+:root{--navy:#39246f;--teal:#7651bd;--green:#7651bd;--purple:#7651bd;--line:#d8ccef;--muted:#71658d;--shadow:0 9px 24px #39246f1c}
+html{background:#e8e0f6!important}
+body{background:radial-gradient(ellipse at 8% 5%,#f7e8ff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#dcd5fa 0,transparent 34%),linear-gradient(155deg,#e8e0f6 0%,#eee8fa 55%,#f8eaf0 100%)!important;color:#302052}
+.topbar{background:linear-gradient(125deg,#39246f 0%,#6842a5 52%,#9270cf 100%);box-shadow:0 12px 30px #39246f38}
+.tabs .tab{background:linear-gradient(145deg,#fff,#f3edfc);color:#493477;border-color:#d8ccef}
+.tabs .tab.active{background:linear-gradient(120deg,#56358f,#8763c6);color:#fff}
+.panel{background:linear-gradient(145deg,#f8f5ff,#eee8fa)!important;border-color:#d2c5eb!important;color:#302052}
+.section-head h2,.panel h3,.dialog-head h2{color:#493477}
+.form-card{background:linear-gradient(145deg,#f4effd,#e9e1f8);border-color:#d5c7ee}
+label{color:#493477}
+input,select,textarea{border-color:#d2c4eb;color:#302052}
+input:focus,select:focus,textarea:focus{outline:2px solid #9270cf;border-color:#7651bd;box-shadow:0 0 0 3px #7651bd20}
+.search{background:#f3edfc;border-color:#d6c9ed}
+.search span{color:#7651bd}
+.rabbit-card{background:linear-gradient(115deg,#fff,#f2edfc);border-color:#ddd2ef}
+.rabbit-card h3{color:#493477}
+.secondary,.small-btn{background:#eee7fa;color:#56358f;border-color:#cdbde9}
+.primary{background:linear-gradient(120deg,#7651bd,#9a79d2);box-shadow:0 6px 15px #7651bd30}
+.empty{background:#f2edfc;color:#71658d;border-color:#d4c8eb}
+/* Finance and production panels use lavender cards with readable deep-purple text. */
+#financePanel .form-card,#statsPanel .form-card{background:linear-gradient(145deg,#f1eafb,#e7def6);border-color:#cfc0e9}
+#financePanel .form-card h3,#statsPanel .form-card h3{color:#39246f!important}
+#financePanel .form-card p,#statsPanel .form-card p,#financePanel .form-card small,#statsPanel .form-card small,#financePanel .form-card .muted,#statsPanel .form-card .muted{color:#59447f!important}
+#financePanel .form-card label,#statsPanel .form-card label,#financePanel .notice,#statsPanel .notice{color:#493477!important}
+@media(max-width:390px){.panel{border-radius:20px}}
