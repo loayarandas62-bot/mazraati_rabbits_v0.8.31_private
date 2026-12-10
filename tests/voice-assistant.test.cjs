@@ -1003,7 +1003,7 @@ test('manual replay from speaker starts browser playback directly inside the tap
   const end = app.indexOf('if(cageMigrationBackup', start);
   const handler = app.slice(start, end);
   assert.match(handler, /voiceConversationActive=false;voiceConversationRestartPending=false/);
-  assert.match(handler, /else\\{\\s*void speakVoiceAnswer\\(lastVoiceAnswer\\);\\s*\\}/);
+  assert.match(handler, /else\{\s*void speakVoiceAnswer\(lastVoiceAnswer\);\s*\}/);
 });
 test('speaker playback cancels an active microphone session first', () => {
   assert.match(app, /async function stopVoiceInputBeforePlayback\(\)/);
