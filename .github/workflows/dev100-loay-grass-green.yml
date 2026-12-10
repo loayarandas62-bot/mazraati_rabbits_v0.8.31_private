@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev100-background-correction-${{ github.ref }}
+  group: mazraati-dev100-arabic-voice-rebuild-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
