@@ -11,8 +11,8 @@ test('new farm dashboard keeps the requested Arabic RTL identity and assistant c
   assert.ok(html.includes('<title>مزرعتي للأرانب</title>'));
   assert.match(html, /class="topbar"/);
   assert.match(html, /class="brand-rabbit"/);
-  assert.match(html, /مزرعة محمد/);
-  assert.ok(html.includes('icons/mohammed-rabbit.svg'));
+  assert.match(html, /مزرعة لؤي/);
+  assert.ok(html.includes('icons/loay-palestine-rabbit.svg'));
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(html, /id="voiceBtn"/);
   assert.match(html, /id="speakerBtn"/);
@@ -30,9 +30,9 @@ test('main screen background is deliberately non-white and uses responsive dashb
   const rootRule = css.match(/:root\{[^}]+\}/)?.[0] || '';
   const bodyRules = css.match(/body\{[^}]+\}/g) || [];
   const bodyRule = bodyRules.at(-1) || '';
-  assert.match(rootRule, /background:#e9e9fb/);
-  assert.ok(css.includes('body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}'));
-  assert.match(bodyRule, /linear-gradient\(135deg,#dcdaf2/);
+  assert.match(rootRule, /background:#cfe2c2/);
+  assert.ok(css.includes('body{background:linear-gradient(145deg,#d7e8cb 0%,#bfd9ae 52%,#d9e9cf 100%)!important;color:#203b27!important}'));
+  assert.match(bodyRule, /linear-gradient\(145deg,#d7e8cb/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
   assert.doesNotMatch(bodyRule, /background:\s*(?:#fff|white)(?:;|$)/i);
