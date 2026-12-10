@@ -69,6 +69,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.rando
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
 function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
+function knownCageIds(rabbits=[]){const ids=new Set();for(const r of Array.isArray(rabbits)?rabbits:[]){const history=Array.isArray(r?.cageHistory)?r.cageHistory:[];for(const value of [r?.cage,r?.cageBeforeArchive,...history.flatMap(h=>[h?.from,h?.to])]){const id=normalizeCageId(value);if(id)ids.add(id)}}return [...ids].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let storageLoadError=null;
@@ -249,8 +250,12 @@ function render(){const active=activeRabbits();$('totalCount').textContent=activ
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
+  const selectedCage=$('farmWeightCage').value;
   $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
+  const cages=knownCageIds(db.rabbits);
+  $('farmWeightCage').innerHTML='<option value="">اختر القفص</option>'+cages.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cages.includes(selectedCage))$('farmWeightCage').value=selectedCage;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const all=db.rabbits;
   const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;

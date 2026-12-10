@@ -22,22 +22,42 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
   assert.equal(sandbox.normalizeCageId('c0004'),'C4');
 });
 
-test('weighing form keeps rabbit selector compact beside the cage field', () => {
-  assert.match(html, /class="two-cols weight-rabbit-row"[^>]*>[\s\S]*id="farmWeightRabbit"[\s\S]*id="farmWeightCage"/);
+test('weighing form shows cage number as a dropdown beside rabbit selector', () => {
+  assert.ok(html.includes('class="two-cols weight-rabbit-row"'));
+  assert.ok(html.includes('id="farmWeightRabbit"'));
+  assert.ok(html.includes('<label>القفص<select id="farmWeightCage" required>'));
+  assert.ok(!html.includes('id="farmWeightCage" type="text"'));
+  assert.ok(html.includes('<label>الوزن<input id="farmWeightValue" type="number" min="1" step="1" inputmode="numeric" placeholder="أدخل الوزن فقط" required></label>'));
   assert.match(css, /\.weight-rabbit-row\{grid-template-columns:minmax\(0,\.85fr\) minmax\(0,1\.15fr\)/);
-  assert.match(html, /id="farmWeightCage"[^>]*required/);
 });
 
-test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
+test('cage dropdown contains normalized current and historical cage IDs', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('function normalizeCageId('),end=app.indexOf('let cageMigrationBackup=',start);
+  const sandbox={};
+  vm.runInNewContext(app.slice(start,end)+';this.knownCageIds=knownCageIds;',sandbox);
+  const ids=sandbox.knownCageIds([
+    {cage:'C001',cageHistory:[{from:'C002',to:'C003'}]},
+    {cage:'C2',cageBeforeArchive:'C004'},
+    {cage:'C1'}
+  ]);
+  assert.deepEqual(Array.from(ids),['C1','C2','C3','C4']);
+  assert.ok(app.includes('const cages=knownCageIds(db.rabbits)'));
+  assert.ok(app.includes('اختر القفص'));
+});
+
+test('selecting a rabbit loads its current cage and saving a cage move records history with the weight', () => {
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
   assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date\}\)/);
   assert.doesNotMatch(app, /r\.weights\.push\(\{value,date,cage/);
 });
 
-test('weight form preserves the selected rabbit after rerendering', () => {
+test('weight form preserves selected rabbit and cage after rerendering', () => {
   assert.match(app, /const selectedRabbit=\$\('farmWeightRabbit'\)\.value/);
   assert.match(app, /if\(active\.some\(r=>r\.id===selectedRabbit\)\)\$\('farmWeightRabbit'\)\.value=selectedRabbit/);
+  assert.match(app, /const selectedCage=\$\('farmWeightCage'\)\.value/);
+  assert.match(app, /if\(cages\.includes\(selectedCage\)\)\$\('farmWeightCage'\)\.value=selectedCage/);
 });
 
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {
@@ -62,5 +82,5 @@ test('voice replies use Syrian Arabic guidance and grounded parentage counts', (
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v141-dev96-mohammed`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v142-dev97-mohammed`/);
 });
