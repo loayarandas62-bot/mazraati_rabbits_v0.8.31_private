@@ -45,7 +45,7 @@ test('weight entry and rabbit-ID lookup are centralized in the dedicated weight 
   const detailStart = app.indexOf('function detail(r){');
   const detailEnd = app.indexOf('function activateTab(', detailStart);
   const detail = app.slice(detailStart, detailEnd);
-  assert.match(farmWeight, /r\.weights\.push\(\{value,date\}\)/);
+  assert.match(farmWeight, /r\\.weights\\.push\\(\\{value,date,cage\\}\\)/);
   assert.match(html, /id="farmWeightSearch"/);
   assert.match(html, /id="farmWeightSearchResult"/);
   assert.match(app, /normalizeRabbitLookup\(\$\('farmWeightSearch'\)\?\.value\|\|''\)/);
