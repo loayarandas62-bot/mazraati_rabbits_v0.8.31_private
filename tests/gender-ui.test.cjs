@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#a83c70,#d45d8e\)!important\}/);
   assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#6550a2,#8974c8\)!important\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v139-dev94-mohammed`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v140-dev98-shared`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -59,7 +59,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.32-dev.94-mohammed-partner'));
+  assert.ok(html.includes('styles.css?v=0.8.32-dev.98-shared'));
 });
 
 
