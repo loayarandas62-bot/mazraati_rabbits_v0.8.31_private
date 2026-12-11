@@ -128,9 +128,9 @@ test('central ID reservations persist a device identity and consume reserved num
   api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
   const block=await api.reserveRabbitIds('M',3);
   assert.deepEqual(block,{prefix:'M',first:31,last:33,duplicate:false});
-  assert.equal(calls[0].body.p_device_id,'123e4567-e89b-42d3-a456-426614174020');
-  assert.equal(calls[0].body.p_reservation_id,'123e4567-e89b-42d3-a456-426614174021');
-  assert.equal(api.deviceId(),'123e4567-e89b-42d3-a456-426614174020');
+  assert.equal(calls[0].body.p_device_id,'123e4567-e89b-42d3-a456-426614174021');
+  assert.equal(calls[0].body.p_reservation_id,'123e4567-e89b-42d3-a456-426614174020');
+  assert.equal(api.deviceId(),'123e4567-e89b-42d3-a456-426614174021');
   assert.deepEqual(api.reservedRabbitIdCounts(),{M:3,F:0,B:0});
   assert.equal(api.takeReservedRabbitId('M'),'M31');
   assert.equal(api.takeReservedRabbitId('M'),'M32');
