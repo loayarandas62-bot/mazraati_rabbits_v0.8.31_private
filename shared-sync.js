@@ -72,6 +72,23 @@
    storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
    return prefix+number;
   }
+  function takeReservedRabbitIds(prefix,count=1){
+   if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
+   const farmId=config().farmId,blocks=read(ID_BLOCKS_KEY,{}),farmBlocks=blocks[farmId]||{},block=farmBlocks[prefix];
+   if(!block||!Number.isSafeInteger(block.next)||!Number.isSafeInteger(block.last)||block.last-block.next+1<count)throw Error('الأرقام المحجوزة من نوع '+prefix+' غير كافية؛ لم يُنشأ أي سجل');
+   const first=block.next,last=first+count-1;
+   farmBlocks[prefix]={...block,next:last+1};blocks[farmId]=farmBlocks;
+   storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
+   return Array.from({length:count},(_,i)=>prefix+(first+i));
+  }
+  async function allocateRabbitIds(prefix,count=1){
+   const available=reservedRabbitIdCounts()[prefix]||0;
+   if(available<count){
+    if(available>0)throw Error('تبقى '+available+' أرقام محجوزة من نوع '+prefix+'؛ استخدمها أولاً قبل حجز نطاق جديد');
+    await reserveRabbitIds(prefix,Math.max(50,count));
+   }
+   return takeReservedRabbitIds(prefix,count);
+  }
   function reservedRabbitIdCounts(){
    const farmBlocks=read(ID_BLOCKS_KEY,{})[config().farmId]||{};
    return Object.fromEntries(['M','F','B'].map(prefix=>{const b=farmBlocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
@@ -138,7 +155,7 @@
    if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
