@@ -67,3 +67,27 @@ test('write rejects an oversized payload before network transmission',async()=>{
  await assert.rejects(()=>api.putState(state,0,'123e4567-e89b-42d3-a456-426614174004'),/1 ميغابايت/);
  assert.equal(calls,0);
 });
+
+test('read-only inspection classifies equal snapshots without writing',async()=>{
+ const state={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:3,state})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.inspectSync(state);
+ assert.equal(result.status,'equal');assert.equal(result.revision,3);assert.equal(result.localCounts.rabbits,0);
+});
+test('read-only inspection distinguishes an empty local record from populated cloud data',async()=>{
+ const local={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={...local,rabbits:[{id:'F1'}]};
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:5,state:remote})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.inspectSync(local);
+ assert.equal(result.status,'local-empty');assert.equal(result.cloudCounts.rabbits,1);
+});
+test('read-only inspection reports differing populated snapshots instead of merging them',async()=>{
+ const local={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={...local,rabbits:[{id:'F2'}]};
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:6,state:remote})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.inspectSync(local);
+ assert.equal(result.status,'different');
+});
