@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.105-repairs">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.106-demo-switch">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -15,7 +15,7 @@
   <header class="topbar">
     <div class="brand-copy"><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1><p class="brand-subtitle">مزرعة لؤي</p></div>
     <div class="brand-rabbit"><img src="icons/loay-palestine-rabbit.svg" alt="أيقونة مزرعة لؤي"></div>
-    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
+    <div class="topbar-actions"><button id="dataModeToggleTop" class="data-mode-toggle" type="button" title="التبديل بين السجل الحقيقي والتجريبي">فتح السجل التجريبي</button><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">
     <button id="vetConsultBtn" class="assistant-action ai-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🌐</span><span class="assistant-label">المساعد الذكي</span></button>
@@ -259,8 +259,8 @@
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
   <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
-  <script src="data-mode.js?v=0.8.32-dev.105"></script>
-  <script src="shared-sync.js?v=0.8.32-dev.105-rabbit-identity"></script>
-  <script src="app.js?v=0.8.32-dev.105-repairs"></script>
+  <script src="data-mode.js?v=0.8.32-dev.106"></script>
+  <script src="shared-sync.js?v=0.8.32-dev.106-rabbit-identity"></script>
+  <script src="app.js?v=0.8.32-dev.106-demo-switch"></script>
 </body>
 </html>
