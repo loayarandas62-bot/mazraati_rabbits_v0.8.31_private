@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v163-dev106-visible-demo-switch`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v164-dev107-single-clear-data-switch`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,13 +91,14 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the farm import uses the reviewed real-herd fixture', () => {
+test('mating and birth selectors remain explicit and demo fixture loads into an isolated data mode', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
-  assert.match(app, /seedDemoBtn/);
-  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
+  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
+  assert.match(app, /imported\.rabbits\.length!==50\|\|imported\.matings\.length!==11\|\|imported\.litters\.length!==6/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
 });
 
 
@@ -109,7 +110,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.106-demo-switch'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.107-demo-switch'));
 });
 
 
