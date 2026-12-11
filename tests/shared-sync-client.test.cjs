@@ -44,3 +44,26 @@ test('sign out clears credentials and revision from local session storage',()=>{
  storage.setItem(MazraatiSharedSync.SESSION_KEY,'{}');storage.setItem(MazraatiSharedSync.REVISION_KEY,'3');api.clearSession();
  assert.equal(storage.getItem(MazraatiSharedSync.SESSION_KEY),null);assert.equal(storage.getItem(MazraatiSharedSync.REVISION_KEY),null);
 });
+
+test('write rejects malformed local state before any network request',async()=>{
+ let calls=0;const api=MazraatiSharedSync.create(storageMock(),async()=>{calls++;throw Error('network must not be called')});
+ api.saveConfig(valid);
+ const storage=storageMock();storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const authenticated=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
+ authenticated.saveConfig(valid);
+ await assert.rejects(()=>authenticated.putState({rabbits:[]},0,'123e4567-e89b-42d3-a456-426614174003'),/بنية سجل/);
+ assert.equal(calls,0);
+});
+test('read rejects a different farm identity and does not advance revision',async()=>{
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:'123e4567-e89b-42d3-a456-426614174099',revision:12,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ await assert.rejects(()=>api.getState(),/هوية المزرعة/);
+ assert.equal(api.revision(),0);
+});
+test('write rejects an oversized payload before network transmission',async()=>{
+ let calls=0;const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const state={rabbits:[{notes:'x'.repeat(1050000)}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ await assert.rejects(()=>api.putState(state,0,'123e4567-e89b-42d3-a456-426614174004'),/1 ميغابايت/);
+ assert.equal(calls,0);
+});
