@@ -63,7 +63,7 @@ test('read rejects a different farm identity and does not advance revision',asyn
 test('write rejects an oversized payload before network transmission',async()=>{
  let calls=0;const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
- const state={rabbits:[{notes:'x'.repeat(1050000)}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const state={rabbits:[{syncId:'123e4567-e89b-42d3-a456-426614174020',notes:'x'.repeat(1050000)}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
  await assert.rejects(()=>api.putState(state,0,'123e4567-e89b-42d3-a456-426614174004'),/1 ميغابايت/);
  assert.equal(calls,0);
 });
