@@ -91,3 +91,12 @@ test('read-only inspection reports differing populated snapshots instead of merg
  const result=await api.inspectSync(local);
  assert.equal(result.status,'different');
 });
+
+test('read-only inspection treats reordered JSON object keys as the same data',async()=>{
+ const local={rabbits:[{id:'F1',name:'A'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={rabbits:[{name:'A',id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:7,state:remote})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.inspectSync(local);
+ assert.equal(result.status,'equal');
+});
