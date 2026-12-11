@@ -65,3 +65,10 @@ test('voice rabbit addition and voice birth use reserved ID allocation',()=>{
  assert.match(app,/if\(await handleVoiceBirthCommand\(raw\)\)return/);
  assert.match(app,/if\(await handleVoiceRabbitCommand\(raw\)\)return/);
 });
+
+test('voice purchase uses reserved IDs and all legacy local ID generators are removed',()=>{
+ assert.match(app,/async function handleVoiceFinance\(transcript\)/);
+ assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/if\(await handleVoiceFinance\(raw\)\)return/);
+ assert.doesNotMatch(app,/nextKitId\(|nextSequentialId\(/);
+});
