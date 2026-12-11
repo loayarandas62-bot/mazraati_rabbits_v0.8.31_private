@@ -57,10 +57,19 @@
    storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
+  function canonicalState(state){
+   const parsed=JSON.parse(validateState(state));
+   const sort=value=>{
+    if(Array.isArray(value))return value.map(sort);
+    if(value&&typeof value==='object')return Object.keys(value).sort().reduce((out,key)=>(out[key]=sort(value[key]),out),{});
+    return value;
+   };
+   return JSON.stringify(sort(parsed));
+  }
   async function inspectSync(localState){
-   const localSerialized=validateState(localState);
+   const localSerialized=canonicalState(localState);
    const remote=await getState();
-   const remoteSerialized=validateState(remote.state);
+   const remoteSerialized=canonicalState(remote.state);
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    const counts=state=>Object.fromEntries(keys.map(key=>[key,state[key].length]));
    const localEmpty=keys.every(key=>localState[key].length===0);
