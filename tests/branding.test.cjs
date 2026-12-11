@@ -12,7 +12,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.equal(pkg.version, '0.8.32-dev.106');
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
-  assert.match(html, /0\.8\.32-dev\.105/);
+  assert.match(html, /0\.8\.32-dev\.106/);
   assert.match(html, /مزرعة لؤي/);
   assert.match(html, /icons\/loay-palestine-rabbit\.svg/);
   assert.equal(manifest.theme_color, '#39246f');
