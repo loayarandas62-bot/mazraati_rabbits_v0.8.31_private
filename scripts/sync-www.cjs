@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
-const files = ['index.html', 'styles.css', 'app.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
+const files = ['index.html', 'styles.css', 'app.js', 'data-mode.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
 for (const file of files) {
   const source = path.join(root, file);

@@ -6,6 +6,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
+const dataMode = fs.readFileSync('data-mode.js', 'utf8');
 
 test('speaker starts playback directly from the tap when microphone is idle', () => {
   const start = app.indexOf("$('speakerBtn')?.addEventListener");
@@ -26,9 +27,13 @@ test('page and visible panels use clearly tinted backgrounds instead of white', 
 });
 
 test('real and demo records remain isolated and service worker refreshes changed assets', () => {
-  assert.ok(app.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
-  assert.ok(app.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
+  assert.ok(dataMode.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
+  assert.ok(dataMode.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
+  assert.ok(app.includes('DATA_MODE.setMode(localStorage,\'demo\')'));
+  assert.ok(app.includes('DATA_MODE.setMode(localStorage,\'real\')'));
+  assert.ok(html.includes('id="dataModeStatus"'));
+  assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v150-dev102-speaker-gesture-visible-background'));
-  assert.ok(html.includes('0.8.32-dev.102-palestine'));
+  assert.ok(sw.includes('v151-dev103-isolated-data-mode'));
+  assert.ok(html.includes('0.8.32-dev.103-data-switch'));
 });

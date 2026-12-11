@@ -23,12 +23,13 @@ test('real herd fixture contains only the supplied farm records and expected cou
 test('real herd loader is clearly labelled and refuses to overwrite existing records', () => {
   assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
   assert.match(app, /data\/loay-real-herd-2026\.json/);
-  assert.match(app, /توجد سجلات محفوظة بالفعل/);
-  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي'\)/);
+  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
+  assert.match(app, /legacyTrial/);
+  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
   assert.doesNotMatch(app, /تحميل 50 أرنباً تجريبياً/);
 });
 
 test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v150-dev102-speaker-gesture-visible-background/);
+  assert.match(sw, /v151-dev103-isolated-data-mode/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });

@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.32-dev.102');
+  assert.equal(pkg.version, '0.8.32-dev.103');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v150-dev102-speaker-gesture-visible-background/);
+  assert.match(sw, /CACHE_NAME.*v151-dev103-isolated-data-mode/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -129,8 +129,10 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 test('real-herd import is validated, protected against replacement, and packaged offline', () => {
   assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
   assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
-  assert.match(app, /Object\.values\(db\)\.some/);
-  assert.match(app, /makeBackup\(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي'\)/);
+  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
+  assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.match(app, /legacyTrial/);
+  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
@@ -211,11 +213,11 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
 });
 
 test('demo herd is isolated from the real farm storage and reset is demo-only', () => {
-  assert.match(app, /const REAL_DATA_KEY='mazraati_rabbits_v1'/);
-  assert.match(app, /const DEMO_DATA_KEY='mazraati_rabbits_demo_v1'/);
+  assert.match(app, /const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY/);
+  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'demo'\)/);
-  assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'real'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
   assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('حماية البيانات/);
   assert.match(app, /test-data\/herd-50-demo\.json/);
 });
@@ -228,11 +230,11 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
 });
 
 
-test('dev102 applies the purple palette to page, navigation, panels, finance, and production', () => {
+test('dev103 applies the purple palette to page, navigation, panels, finance, and production', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /dev101: unified purple and lavender palette/);
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v150-dev102-speaker-gesture-visible-background/);
+  assert.match(sw, /v151-dev103-isolated-data-mode/);
 });

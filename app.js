@@ -1,9 +1,10 @@
 // Re-run build after birth-date test correction.
 // Rabbit birth date inputs are normalized before validation and persistence.
-const REAL_DATA_KEY='mazraati_rabbits_v1';
-const DEMO_DATA_KEY='mazraati_rabbits_demo_v1';
-const DATA_MODE_KEY='mazraati_rabbits_data_mode_v1';
-const IS_DEMO_MODE=(()=>{try{return localStorage.getItem(DATA_MODE_KEY)==='demo'}catch{return false}})();
+const DATA_MODE=window.MazraatiDataMode;
+const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
+const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
+const DATA_MODE_KEY=DATA_MODE.DATA_MODE_KEY;
+const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
 const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
 // Keep backups and corrupt-data recovery isolated per data mode.
 // The real farm retains its existing keys so previously saved backups remain available.
@@ -421,23 +422,39 @@ $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.tar
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
 $('seedDemoBtn').onclick=async()=>{
- if(Object.values(db).some(items=>Array.isArray(items)&&items.length)){alert('توجد سجلات محفوظة بالفعل. لم تُمسح أو تُستبدل أي بيانات. صدّر نسخة احتياطية، ثم استخدم الاستيراد اليدوي إذا أردت دمج السجل بعد مراجعته.');return}
- if(!confirm('تحميل سجل مزرعتك الحقيقي الذي زودتنا به؟ يتضمن الأمهات F1 وF2 وF3 والذكر M1 وسجلات البطون والتلقيح. لن تُضاف مصاريف أو مبيعات بتاريخ غير معروف.'))return;
+ if(!confirm('سيتم فحص السجل الحالي. إذا كان هو سجل التجربة القديم (50 أرنباً)، سينقله التطبيق كما هو إلى مساحة التجربة، ثم يضع سجل المزرعة الحقيقي في مساحة مستقلة. لن تُحذف بيانات التجربة. هل تريد المتابعة؟'))return;
  try{
   const response=await fetch('data/loay-real-herd-2026.json',{cache:'no-store'});
   if(!response.ok)throw Error('تعذر الوصول إلى ملف سجل المزرعة');
   const imported=normalizeImported(await response.json());
   if(imported.rabbits.length!==28||imported.matings.length!==9||imported.litters.length!==7)throw Error('عدد سجل ملف المزرعة لا يطابق النسخة التي تمت مراجعتها');
-  makeBackup(db,'نسخة أمان قبل تحميل سجل مزرعة لؤي');
-  db=imported;
-  if(save())alert('تم تحميل سجل مزرعتك. راجع أرقام المواليد التنظيمية وتواريخ الولادة قبل اعتماد السجل النهائي.');
- }catch(error){console.error('real-herd-import-failed',error);alert('تعذر تحميل سجل المزرعة أو التحقق منه. لم تُستبدل بيانات التطبيق.');}
+  const currentRaw=localStorage.getItem(REAL_DATA_KEY);
+  if(currentRaw){
+   const current=JSON.parse(currentRaw);
+   const legacyTrial=Array.isArray(current.rabbits)&&current.rabbits.length===50&&Array.isArray(current.matings)&&current.matings.length===11&&Array.isArray(current.litters)&&current.litters.length===6&&Array.isArray(current.expenses)&&current.expenses.length===8&&Array.isArray(current.sales)&&current.sales.length===9;
+   if(legacyTrial){
+    DATA_MODE.migrateLegacyDemo(localStorage,current,imported);
+    location.reload();
+    return;
+   }
+   if(IS_DEMO_MODE){
+    if(localStorage.getItem(REAL_DATA_KEY)){DATA_MODE.setMode(localStorage,'real');location.reload();return;}
+   }
+   alert('السجل الحالي لا يطابق سجل التجربة القديم، لذلك لم أستبدله. لم تُمس أي بيانات.');
+   return;
+  }
+  localStorage.setItem(REAL_DATA_KEY,JSON.stringify(imported));
+  if(localStorage.getItem(REAL_DATA_KEY)!==JSON.stringify(imported))throw Error('تعذر التحقق من حفظ السجل الحقيقي');
+  DATA_MODE.setMode(localStorage,'real');
+  location.reload();
+ }catch(error){console.error('real-herd-migration-failed',error);alert('تعذر فصل السجلين أو التحقق منهما. لم يُحذف أي سجل. '+(error.message||''));}
 };
-$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى مزرعتي الحقيقية':'فتح بيئة تجريبية (50 أرنباً)';
+$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('demoHerdBtn').onclick=async()=>{
  if(IS_DEMO_MODE){
   if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
-  try{localStorage.setItem(DATA_MODE_KEY,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.')}
+  try{DATA_MODE.setMode(localStorage,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.');console.error('data-mode-switch',error)}
   return;
  }
  if(!confirm('سيتم فتح بيئة تجريبية مستقلة تحتوي 50 أرنباً. بيانات مزرعتك الحقيقية ستبقى محفوظة كما هي ولن تختلط ببيانات التجربة. هل تريد المتابعة؟'))return;
@@ -453,7 +470,7 @@ $('demoHerdBtn').onclick=async()=>{
   }
   if(imported.rabbits.length!==50||imported.matings.length!==11||imported.litters.length!==6||imported.expenses.length!==8||imported.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة');
   localStorage.setItem(DEMO_DATA_KEY,JSON.stringify(imported));
-  localStorage.setItem(DATA_MODE_KEY,'demo');
+  DATA_MODE.setMode(localStorage,'demo');
   location.reload();
  }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها. بيانات مزرعتك الحقيقية لم تتغير.');}
 };
