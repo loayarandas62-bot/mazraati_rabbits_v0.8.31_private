@@ -943,7 +943,7 @@ function parseVoiceFinanceCommand(transcript){
  if(!item)item=kind==='sale'?'مبيعات':kind==='purchase'?'شراء أرنب':'مصروف';
  return {kind,item,amount};
 }
-function handleVoiceFinance(transcript){
+async function handleVoiceFinance(transcript){
  const parsed=parseVoiceFinanceCommand(transcript);
  if(!parsed)return false;
  if(parsed.error){speakVoiceAnswer(parsed.error);return true;}
@@ -970,7 +970,8 @@ function handleVoiceFinance(transcript){
   let cage=prompt('ما رقم قفص الأرنب المشترى؟ اتركه فارغاً إذا لم تحدده.');
   if(cage===null){speakVoiceAnswer('ألغيت الشراء.');return true;}
   cage=normalizeCageId(cage);
-  const id=sex==='غير محدد'?nextKitId():nextSequentialId(sex==='ذكر'?'M':'F');
+  const prefix=sex==='ذكر'?'M':sex==='أنثى'?'F':'B';let id;try{id=(await sharedSyncClient.allocateRabbitIds(prefix,1))[0]}catch(error){speakVoiceAnswer('تعذر حجز رقم آمن للأرنب المشترى؛ لم أسجل الشراء. '+(error.message||''));return true}
+  if(idWasUsed(id)){speakVoiceAnswer('الرقم المحجوز مستخدم في السجل؛ لم أسجل الشراء.');return true}
   const record={id:uid(),item:'شراء أرنب: '+id,amount:parsed.amount,date:today(),notes:'أُدخل بالصوت',kind:'purchase',rabbitIds:[id],rabbitId:id};
   if(!confirmVoiceAction(transcript,'تأكيد شراء الأرنب '+id+' ('+sex+') بمبلغ '+parsed.amount+'؟'))return true;
   db.rabbits.push({id,syncId:MazraatiSharedSync.createRabbitSyncId(),name:id,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف عبر شراء صوتي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),idAssignedAt:new Date().toISOString(),purchaseDate:record.date,purchaseFinanceId:record.id});
@@ -1272,7 +1273,7 @@ async function answerVoiceQuestion(transcript){
  if(await handleVoiceRabbitCommand(raw))return;
  if(answerVoiceFinancePeriod(t))return;
  if(answerVoiceFinanceLifetime(raw))return;
- if(handleVoiceFinance(raw))return;
+ if(await handleVoiceFinance(raw))return;
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
   if(!term||term===t){speakVoiceAnswer('احكي اسم الأرنب أو رقم القفص بعد كلمة ابحث عن.');return}
