@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+require('../shared-sync.js');
+function storageMock(){const map=new Map();return {getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}}
+const valid={url:'https://example.supabase.co',anonKey:'a'.repeat(40),farmId:'123e4567-e89b-42d3-a456-426614174000'};
+test('shared sync config validates HTTPS, public key and farm UUID',()=>{
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network should not be called')});
+ assert.throws(()=>api.saveConfig({...valid,url:'http://example.supabase.co'}),/https/);
+ assert.throws(()=>api.saveConfig({...valid,farmId:'not-a-uuid'}),/معرّف/);
+ assert.equal(api.saveConfig(valid),true);
+});
+test('sign in stores refreshable session but never stores the password',async()=>{
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async(url,opts)=>({ok:true,status:200,json:async()=>({access_token:'access',refresh_token:'refresh',expires_in:3600,user:{id:'user-1',email:'loay@example.com'}})}));
+ api.saveConfig(valid);const user=await api.signIn('loay@example.com','secret-password');
+ assert.equal(user.userId,'user-1');
+ assert.equal(JSON.parse(storage.getItem(MazraatiSharedSync.SESSION_KEY)).refresh_token,'refresh');
+ assert.equal([...['mazraati_shared_sync_config_v1','mazraati_shared_sync_session_v1']].some(k=>storage.getItem(k)?.includes('secret-password')),false);
+});
+test('shared read stores server revision and writes use optimistic revision plus operation UUID',async()=>{
+ const storage=storageMock(),calls=[];
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{calls.push({url,body:opts.body});return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:4,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}:{ok:true,duplicate:false,revision:5}}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token',refresh_token:'refresh'}));
+ const snapshot=await api.getState();assert.equal(snapshot.revision,4);assert.equal(api.revision(),4);
+ const operation='123e4567-e89b-42d3-a456-426614174001';
+ const result=await api.putState(snapshot.state,4,operation);assert.equal(result.revision,5);assert.equal(api.revision(),5);
+ assert.equal(JSON.parse(calls[1].body).p_expected_revision,4);assert.equal(JSON.parse(calls[1].body).p_operation_id,operation);
+});
+test('expired access token refreshes once and retries authenticated RPC',async()=>{
+ const storage=storageMock(),seen=[];
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{seen.push(url);if(url.includes('rpc/'))return seen.filter(x=>x.includes('rpc/')).length===1?{ok:false,status:401,json:async()=>({message:'expired'})}:{ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:0,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}})};return {ok:true,status:200,json:async()=>({access_token:'new-access',refresh_token:'new-refresh',expires_in:3600})}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'old',refresh_token:'refresh'}));
+ const value=await api.getState();assert.equal(value.revision,0);assert.equal(seen.filter(x=>x.includes('rpc/')).length,2);
+});
