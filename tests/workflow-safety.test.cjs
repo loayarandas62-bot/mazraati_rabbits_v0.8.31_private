@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.equal(pkg.version, '0.8.32-dev.104');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v159-dev104-local-and-shared-id-allocation/);
+  assert.match(sw, /CACHE_NAME.*v160-dev104-retry-safe-reservations/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -236,5 +236,5 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v159-dev104-local-and-shared-id-allocation/);
+  assert.match(sw, /v160-dev104-retry-safe-reservations/);
 });
