@@ -226,7 +226,7 @@ test('spoken birth handler validates mother and mating without automatic command
   assert.match(app, /لن أكرر السجل/);
 });
 
-test('spoken birth saves only after explicit confirmation and links kits to the uniquely matching mother and mating', () => {
+test('spoken birth saves only after explicit confirmation and links kits to the uniquely matching mother and mating', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
@@ -238,12 +238,12 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     db:{rabbits:[mother,{id:'rabbit-20',name:'M020',sex:'ذكر',cage:'C002'}],matings:[mating],litters:[]},
     today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
-    nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,
+    sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(i+1))},
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
-  assert.equal(context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
+  assert.equal(await context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
   assert.equal(context.db.litters[0].mother,'rabbit-15');
@@ -594,22 +594,22 @@ test('unknown voice questions are routed to the configured Gemini assistant', ()
 });
 
 
-test('voice sale and purchase commands create linked records only after confirmation', () => {
+test('voice sale and purchase commands create linked records only after confirmation', async () => {
   const vm=require('node:vm'),answers=[],confirmations=[];
   const male={id:'M015',name:'M015',sex:'ذكر',status:'سليم',cage:'C1'};
   const female={id:'F004',name:'F004',sex:'أنثى',status:'سليم',cage:'C2'};
   const db={rabbits:[male,female],sales:[],expenses:[]};
-  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',MazraatiSharedSync:{createRabbitSyncId:()=> 'sync-new-rabbit'},save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(prefix==='M'?16:16)+i)},MazraatiSharedSync:{createRabbitSyncId:()=> 'sync-new-rabbit'},save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
   vm.createContext(context);
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceFinance;this.parse=parseVoiceFinanceCommand;',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('اشتريت أرنب ذكر بمبلغ 100'))),{kind:'purchase',item:'شراء أرنب',amount:100});
-  assert.equal(context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
+  assert.equal(await context.handle('سجل بيع الأرنب M015 بمبلغ 400'),true);
   assert.equal(db.sales.length,1);assert.deepEqual(JSON.parse(JSON.stringify(db.sales[0].rabbitIds)),['M015']);assert.equal(male.archived,true);assert.equal(male.archiveSaleId,'FIN1');
-  assert.equal(context.handle('اشتريت أرنب ذكر بمبلغ 100'),true);
-  assert.equal(db.rabbits.at(-1).id,'M016');assert.equal(db.rabbits.at(-1).purchaseFinanceId,'FIN1');assert.equal(db.expenses.length,1);
+  assert.equal(await context.handle('اشتريت أرنب ذكر بمبلغ 100'),true);
+  assert.equal(db.rabbits.at(-1).id,'M16');assert.equal(db.rabbits.at(-1).purchaseFinanceId,'FIN1');assert.equal(db.expenses.length,1);
   assert.equal(confirmations.length,2);
 });
 
