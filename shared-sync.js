@@ -52,12 +52,22 @@
    const c=config(),blocks=read(ID_BLOCKS_KEY,{}),farmBlocks=blocks[c.farmId]||{};
    const current=farmBlocks[prefix];
    if(current&&Number.isSafeInteger(current.next)&&Number.isSafeInteger(current.last)&&current.next<=current.last)throw Error('يوجد نطاق أرقام '+prefix+' غير مستخدم بعد؛ استهلكه قبل حجز نطاق جديد');
-   const reservationId=secureUuid(),id=deviceId();
+   const id=deviceId(),pendingMap=blocks.__pending&&typeof blocks.__pending==='object'?blocks.__pending:{},pendingKey=c.farmId+':'+prefix;
+   let pending=pendingMap[pendingKey];
+   if(pending&&(pending.deviceId!==id||pending.count!==count))throw Error('يوجد طلب حجز سابق غير محسوم؛ أعد المحاولة بنفس نوع وعدد الأرقام أولاً');
+   if(!pending){
+    pending={reservationId:secureUuid(),deviceId:id,count};
+    pendingMap[pendingKey]=pending;blocks.__pending=pendingMap;
+    storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
+   }
+   const reservationId=pending.reservationId;
    const body=await api('/rest/v1/rpc/mazraati_reserve_rabbit_ids',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_prefix:prefix,p_count:count,p_device_id:id,p_reservation_id:reservationId})});
    const first=Number(body?.first_number),last=Number(body?.last_number);
    if(body?.ok!==true||body.prefix!==prefix||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last-first+1!==count)throw Error('استجابة حجز الأرقام غير صالحة؛ لم يُحفظ النطاق');
    farmBlocks[prefix]={next:first,last,reservationId};
    blocks[c.farmId]=farmBlocks;
+   delete pendingMap[pendingKey];
+   if(Object.keys(pendingMap).length)blocks.__pending=pendingMap;else delete blocks.__pending;
    storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
    return {prefix,first,last,duplicate:body.duplicate===true};
   }
