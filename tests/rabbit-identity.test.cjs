@@ -26,7 +26,7 @@ test('manual rabbit creation allocates a reserved ID and never falls back to a l
  const end=app.indexOf("$('rabbitList').onclick",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
- assert.match(handler,/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(handler,/await allocateRabbitIds\(prefix,1\)/);
  assert.match(handler,/تعذر حجز رقم أرنب آمن/);
 });
 
@@ -35,14 +35,14 @@ test('registered birth allocates the complete reserved kit batch before writing 
  const end=app.indexOf("function parseFinanceRabbitIds",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
- assert.match(handler,/await sharedSyncClient\.allocateRabbitIds\('B',count\)/);
+ assert.match(handler,/await allocateRabbitIds\('B',count\)/);
  assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push(litter)"));
  assert.match(handler,/const kitId=kitIds\[i-1\]/);
 });
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
- assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(desiredPrefix,1\)/);
- assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
 test('adding kits to an existing litter allocates all missing IDs before changing its count',()=>{
@@ -54,15 +54,15 @@ test('adding kits to an existing litter allocates all missing IDs before changin
 test('voice rabbit addition and voice birth use reserved ID allocation',()=>{
  assert.match(app,/async function handleVoiceRabbitCommand\(transcript\)/);
  assert.match(app,/async function handleVoiceBirthCommand\(transcript\)/);
- assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(sex==='ذكر'\?'M':'F',1\)/);
- assert.match(app,/await sharedSyncClient\.allocateRabbitIds\('B',parsed\.count\)/);
+ assert.match(app,/await allocateRabbitIds\(sex==='ذكر'\?'M':'F',1\)/);
+ assert.match(app,/await allocateRabbitIds\('B',parsed\.count\)/);
  assert.match(app,/if\(parseVoiceBirthCommand\(raw\)\)\{void handleVoiceBirthCommand\(raw\);return;\}/);
  assert.match(app,/if\(parseVoiceRabbitCommand\(raw\)\)\{void handleVoiceRabbitCommand\(raw\);return;\}/);
 });
 
 test('voice purchase uses reserved IDs and all legacy local ID generators are removed',()=>{
  assert.match(app,/async function handleVoiceFinance\(transcript\)/);
- assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/await allocateRabbitIds\(prefix,1\)/);
  assert.match(app,/if\(parseVoiceFinanceCommand\(raw\)\)\{void handleVoiceFinance\(raw\);return;\}/);
  assert.doesNotMatch(app,/nextKitId\(|nextSequentialId\(/);
 });
