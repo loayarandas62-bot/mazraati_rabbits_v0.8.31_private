@@ -56,3 +56,12 @@ test('adding kits to an existing litter allocates all missing IDs before changin
  assert.match(handler,/allocateRabbitIds\('B',count-kits\.length\)/);
  assert.ok(handler.indexOf("allocateRabbitIds('B',count-kits.length)")<handler.indexOf("l.count=count"));
 });
+
+test('voice rabbit addition and voice birth use reserved ID allocation',()=>{
+ assert.match(app,/async function handleVoiceRabbitCommand\(transcript\)/);
+ assert.match(app,/async function handleVoiceBirthCommand\(transcript\)/);
+ assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(sex==='ذكر'\?'M':'F',1\)/);
+ assert.match(app,/await sharedSyncClient\.allocateRabbitIds\('B',parsed\.count\)/);
+ assert.match(app,/if\(await handleVoiceBirthCommand\(raw\)\)return/);
+ assert.match(app,/if\(await handleVoiceRabbitCommand\(raw\)\)return/);
+});
