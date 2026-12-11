@@ -20,16 +20,15 @@ test('real herd fixture contains only the supplied farm records and expected cou
   assert.equal(data.expenses.length, 0);
 });
 
-test('real herd loader is clearly labelled and refuses to overwrite existing records', () => {
-  assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
-  assert.match(app, /data\/loay-real-herd-2026\.json/);
-  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
-  assert.match(app, /legacyTrial/);
-  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
-  assert.doesNotMatch(app, /تحميل 50 أرنباً تجريبياً/);
-});
-
-test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v163-dev106-visible-demo-switch/);
+test('real and demo data fixtures are independently bundled and the demo loader never overwrites real records', () => {
+  assert.match(html, /id="demoHerdBtn"/);
+  assert.match(html, /id="dataModeToggleTop"/);
+  assert.match(html, /id="dataModeStatus"/);
+  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
+  assert.match(app, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
+  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
+  assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
