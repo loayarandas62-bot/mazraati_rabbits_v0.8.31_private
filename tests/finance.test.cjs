@@ -141,7 +141,7 @@ test('purchased rabbits use the central reserved-ID allocator and local identity
  vm.runInNewContext(app.slice(start,end)+';this.idWasUsed=idWasUsed;',sandbox);
  assert.equal(sandbox.idWasUsed('M1'),true);
  assert.equal(sandbox.idWasUsed('F3'),true);
- assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/await allocateRabbitIds\(prefix,1\)/);
 });
 
 test('rabbit purchase defaults to today and records amount, selected sex and a centrally reserved ID',()=>{
@@ -152,7 +152,7 @@ test('rabbit purchase defaults to today and records amount, selected sex and a c
  assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
  assert.ok(app.includes("item:type==='sale'?'بيع أرانب':type==='purchase'?'شراء أرانب':'مصروف'"));
- assert.match(app,/const prefix=sex==='ذكر'\?'M':sex==='أنثى'\?'F':'B';let id;try\{id=\(await sharedSyncClient\.allocateRabbitIds\(prefix,1\)\)\[0\]\}/);
+ assert.match(app,/const prefix=sex==='ذكر'\?'M':sex==='أنثى'\?'F':'B';let id;try\{id=\(await allocateRabbitIds\(prefix,1\)\)\[0\]\}/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
  assert.match(app,/db.rabbits.push\(\{id,syncId:MazraatiSharedSync.createRabbitSyncId\(\),name:id,sex,status:'سليم'/);
  assert.match(app,/db.expenses.push\(item\)/);
