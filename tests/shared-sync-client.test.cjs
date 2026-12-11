@@ -243,6 +243,18 @@ test('sync downloads a populated cloud snapshot only when local data is empty',a
 });
 test('sync refuses local rabbits without stable UUID identity',async()=>{
  let calls=0;const api=MazraatiSharedSync.create(storageMock(),async()=>{calls++;throw Error('network not expected')});
- await assert.rejects(()=>api.synchronize(syncState([{id:'F1'}]),'123e4567-e89b-42d3-a456-426614174044'),/بنية|هوية/);
- assert.equal(calls,0);
+ const result=await api.synchronize(syncState([{id:'F1'}]),'123e4567-e89b-42d3-a456-426614174044');
+ assert.equal(result.status,'identity-required');assert.equal(calls,0);
+});
+
+test('legacy rabbit IDs produce the same deterministic sync identity on both devices',async t=>{
+ if(!globalThis.crypto?.subtle?.digest){t.skip('WebCrypto digest is unavailable');return}
+ const first=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const second=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ first.saveConfig(valid);second.saveConfig(valid);
+ const a=syncState([{id:'F17',name:'F17'}]),b=syncState([{id:'F17',name:'F17'}]);
+ const ra=await first.ensureLegacyRabbitIdentities(a),rb=await second.ensureLegacyRabbitIdentities(b);
+ assert.equal(ra.assigned,1);assert.equal(rb.assigned,1);
+ assert.equal(a.rabbits[0].syncId,b.rabbits[0].syncId);
+ assert.match(a.rabbits[0].syncId,/^[0-9a-f-]{36}$/i);
 });
