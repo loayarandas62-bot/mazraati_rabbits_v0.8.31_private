@@ -40,7 +40,7 @@ test('one clear two-way switch replaces the confusing real-record import action'
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v163-dev106-visible-demo-switch/);
+  assert.match(sw, /v164-dev107-single-clear-data-switch/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
