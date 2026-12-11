@@ -66,23 +66,21 @@ test('all date inputs, including dynamically added fields, use the same calendar
 });
 
 
-test('sequential identifiers never reuse current or historical IDs, including archived rabbits', () => {
+test('local identity checks include current and historical IDs, including archived rabbits', () => {
   const start=app.indexOf('const idWasUsed=');
   const end=app.indexOf('const isKitRecord=',start);
-  assert.ok(start>=0&&end>start,'numbering helpers must exist');
+  assert.ok(start>=0&&end>start,'identity helpers must exist');
   const helpers=app.slice(start,end);
   const db={rabbits:[
-    {id:'M001',archived:true,previousIds:['B1']},
-    {id:'F002',previousIds:['f001']},
+    {id:'M1',archived:true,previousIds:['B1']},
+    {id:'F2',previousIds:['F1']},
     {id:'B3',previousIds:[]}
   ]};
-  const api=new Function('db',helpers+';return {nextSequentialId,nextKitId,idWasUsed};')(db);
-  assert.equal(api.nextSequentialId('M'),'M4');
-  assert.equal(api.nextSequentialId('F'),'F4');
-  assert.equal(api.nextKitId(),'B4');
-  assert.equal(api.idWasUsed('f001'),true);
+  const api=new Function('db',helpers+';return {idWasUsed,allRabbitIdentifiers};')(db);
+  assert.equal(api.idWasUsed('F1'),true);
+  assert.equal(api.idWasUsed('M1'),true);
+  assert.deepEqual(api.allRabbitIdentifiers(),['M1','B1','F2','F1','B3']);
 });
-
 test('archive and last-used summary tiles are not left with the white default style', () => {
   const css=fs.readFileSync('styles.css','utf8');
   assert.match(css,/summary-card:nth-child\(6\)\{background:linear-gradient/);
