@@ -1,9 +1,10 @@
 // Re-run build after birth-date test correction.
 // Rabbit birth date inputs are normalized before validation and persistence.
-const REAL_DATA_KEY='mazraati_rabbits_v1';
-const DEMO_DATA_KEY='mazraati_rabbits_demo_v1';
-const DATA_MODE_KEY='mazraati_rabbits_data_mode_v1';
-const IS_DEMO_MODE=(()=>{try{return localStorage.getItem(DATA_MODE_KEY)==='demo'}catch{return false}})();
+const DATA_MODE=window.MazraatiDataMode;
+const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
+const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
+const DATA_MODE_KEY=DATA_MODE.DATA_MODE_KEY;
+const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
 const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
 // Keep backups and corrupt-data recovery isolated per data mode.
 // The real farm retains its existing keys so previously saved backups remain available.
@@ -433,11 +434,12 @@ $('seedDemoBtn').onclick=async()=>{
   if(save())alert('تم تحميل سجل مزرعتك. راجع أرقام المواليد التنظيمية وتواريخ الولادة قبل اعتماد السجل النهائي.');
  }catch(error){console.error('real-herd-import-failed',error);alert('تعذر تحميل سجل المزرعة أو التحقق منه. لم تُستبدل بيانات التطبيق.');}
 };
-$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى مزرعتي الحقيقية':'فتح بيئة تجريبية (50 أرنباً)';
+$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('demoHerdBtn').onclick=async()=>{
  if(IS_DEMO_MODE){
   if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
-  try{localStorage.setItem(DATA_MODE_KEY,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.')}
+  try{DATA_MODE.setMode(localStorage,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.');console.error('data-mode-switch',error)}
   return;
  }
  if(!confirm('سيتم فتح بيئة تجريبية مستقلة تحتوي 50 أرنباً. بيانات مزرعتك الحقيقية ستبقى محفوظة كما هي ولن تختلط ببيانات التجربة. هل تريد المتابعة؟'))return;
