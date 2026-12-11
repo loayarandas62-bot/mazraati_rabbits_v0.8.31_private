@@ -1699,3 +1699,5 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev78: voice test assertions synchronized with guarded dispatch and logged failures.
 
 // dev107 CI verification: isolated real/demo dataset switching retained.
+
+// Trigger final dev107 verification after updating the version assertion.
