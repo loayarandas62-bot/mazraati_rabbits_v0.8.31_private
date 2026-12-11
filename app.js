@@ -123,7 +123,7 @@ function save(){
   render();
   return false;
  }
- render();if($('backupList'))renderBackups();return true;
+ render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE)queueSharedSync(false);return true;
 }
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,finance=financeTotals(data?.sales,data?.expenses);return {total:rabbits.length,active,archived,sales:finance.sales,expenses:finance.expenses,net:finance.net}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
@@ -730,10 +730,53 @@ $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثب
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // dev104: Supabase sign-in is per device; data transfer stays disabled until both memberships are provisioned and tested.
  const sharedSyncClient=MazraatiSharedSync.create(localStorage);
+ let sharedSyncQueue=Promise.resolve();
+ function persistSharedSnapshot(state,reason){
+  const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
+  const raw=JSON.stringify(imported);
+  makeBackup(db,reason||'قبل تطبيق السجل المشترك');
+  localStorage.setItem(KEY,raw);
+  if(localStorage.getItem(KEY)!==raw)throw Error('تعذر التحقق من حفظ السجل المستلم محلياً');
+  db=imported;lastSavedDb=JSON.parse(raw);render();if($('backupList'))renderBackups();
+ }
+ async function runSharedSync(manual=false){
+  const status=$('sharedSyncStatus');
+  if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
+  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
+  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
+  if(manual)status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
+  const before=JSON.stringify(db);
+  const identity=await sharedSyncClient.ensureLegacyRabbitIdentities(db);
+  if(identity.assigned){
+   makeBackup(JSON.parse(before),'قبل إضافة الهويات الثابتة للأرانب القديمة');
+   const raw=JSON.stringify(db);localStorage.setItem(KEY,raw);
+   if(localStorage.getItem(KEY)!==raw)throw Error('تعذر حفظ الهويات الثابتة محلياً؛ أوقفت المزامنة');
+   lastSavedDb=JSON.parse(raw);
+  }
+  const localSnapshot=JSON.stringify(db);
+  const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot));
+  if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
+  if(result.status==='download'||result.status==='synced'){
+   if(JSON.stringify(result.state)!==localSnapshot)persistSharedSnapshot(result.state,'قبل تنزيل أو دمج السجل المشترك');
+   status.textContent=result.status==='download'?'تم استلام السجل المشترك وحفظه محلياً.':'تمت مزامنة تغييرات الجهازين بنجاح. إصدار السجل: '+result.revision;
+  }else if(result.status==='uploaded')status.textContent='تم رفع السجل المحلي إلى المزرعة المشتركة. إصدار السجل: '+result.revision;
+  else if(result.status==='equal')status.textContent='السجلان متطابقان ولا توجد تغييرات جديدة. إصدار السجل: '+result.revision;
+  else if(result.status==='needs-reconciliation')status.textContent='السجلان يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات. يلزم توحيد النسختين أولاً.';
+  else if(result.status==='conflict')status.textContent='تعارض في '+(result.conflicts?.length||0)+' سجل؛ لم ندمج السجلات المتعارضة ولم نحذف شيئاً.';
+  else if(result.status==='identity-required')status.textContent='توجد هويات أرانب ناقصة أو مكررة؛ لم تُنقل البيانات.';
+  else if(result.status==='revision-conflict')status.textContent='تغير السجل السحابي أثناء المزامنة؛ لم نستبدل أي بيانات. اضغط مزامنة الآن لإعادة المحاولة.';
+  else status.textContent='حالة المزامنة: '+result.status;
+ }
+ function queueSharedSync(manual=false){
+  if(IS_DEMO_MODE){if(manual)$('sharedSyncStatus').textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return Promise.resolve()}
+  sharedSyncQueue=sharedSyncQueue.catch(()=>{}).then(()=>runSharedSync(manual)).catch(error=>{$('sharedSyncStatus').textContent='تعذرت المزامنة الآمنة: '+(error.message||'خطأ غير معروف')+'؛ بقيت البيانات المحلية محفوظة.'});
+  return sharedSyncQueue;
+ }
  try{const cfg=sharedSyncClient.config();$('sharedSupabaseUrl').value=cfg.url||'';$('sharedSupabaseAnonKey').value=cfg.anonKey||'';$('sharedFarmId').value=cfg.farmId||'';const activeSession=sharedSyncClient.session();if(activeSession?.user?.email)$('sharedSyncEmail').value=activeSession.user.email;if(activeSession?.access_token)$('sharedSyncStatus').textContent='تم تسجيل الدخول على هذا الجهاز. لم يبدأ نقل البيانات بعد.';}catch(error){console.error('shared-sync-config-read',error)}
  $('sharedSyncTestBtn').onclick=async()=>{const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';try{const result=await sharedSyncClient.getState();const state=result.state;const counts=['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>Array.isArray(state[key])?state[key].length:0);status.textContent='نجح الاتصال وقراءة السجل المشترك. رقم الإصدار: '+result.revision+'؛ الأرانب: '+counts[0]+'؛ التلقيحات: '+counts[1]+'؛ البطون: '+counts[2]+'. لم تُعدّل بيانات الهاتف أو السحابة.';}catch(error){status.textContent='فشل اختبار الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
  $('sharedSyncPreviewBtn').onclick=async()=>{const button=$('sharedSyncPreviewBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ مقارنة السجلين للقراءة فقط…';try{const result=await sharedSyncClient.inspectSync(db);const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.', 'local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.', 'cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.', different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.', 'identity-required':'لا يمكن مزامنة السجلين بأمان بعد: توجد سجلات أرانب بلا معرّف داخلي ثابت أو بمعرّفات مكررة. يلزم توحيد هوية السجلات القديمة أولاً.'};status.textContent=names[result.status]+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'. معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';}catch(error){status.textContent='تعذرت المعاينة: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
-$('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول. اضغط اختبار الاتصال لقراءة بيانات المزرعة المشتركة دون تعديلها.';}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
+$('sharedSyncNowBtn').onclick=()=>queueSharedSync(true);
+$('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول؛ جارٍ فحص السجل المشترك دون استبدال البيانات المتعارضة.';queueSharedSync(true);}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
