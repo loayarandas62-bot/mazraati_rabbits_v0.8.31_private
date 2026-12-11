@@ -169,7 +169,8 @@
   function baseKey(){return BASE_KEY+':'+config().farmId}
   function readBase(){return read(baseKey(),null)}
   function writeBase(state,revision){storage.setItem(baseKey(),JSON.stringify({state:JSON.parse(validateState(state)),revision}))}
-  function sameValue(a,b){return a===undefined||b===undefined?a===b:JSON.stringify(a)===JSON.stringify(b)}
+  function stableValue(value){if(Array.isArray(value))return value.map(stableValue);if(value&&typeof value==='object')return Object.keys(value).sort().reduce((out,key)=>(out[key]=stableValue(value[key]),out),{});return value}
+  function sameValue(a,b){return a===undefined||b===undefined?a===b:JSON.stringify(stableValue(a))===JSON.stringify(stableValue(b))}
   function mergeSnapshots(base,local,remote){
    validateState(base);validateState(local);validateState(remote);
    const identityLocal=auditRabbitIdentity(local),identityRemote=auditRabbitIdentity(remote);
@@ -200,15 +201,16 @@
    const remote=await getState(),baseRecord=readBase(),remoteState=remote.state;
    const empty=state=>['rabbits','matings','litters','reminders','alerts','expenses','sales'].every(key=>state[key].length===0);
    if(!baseRecord){
-    const inspection=await inspectSync(localState);
-    if(inspection.status==='equal'){writeBase(remoteState,remote.revision);return {status:'equal',state:remoteState,revision:remote.revision}}
-    if(empty(localState)&&!empty(remoteState)){writeBase(remoteState,remote.revision);return {status:'download',state:remoteState,revision:remote.revision}}
-    if(empty(remoteState)&&!empty(localState)){
+    const localEmpty=empty(localState),remoteEmpty=empty(remoteState);
+    if(canonicalState(localState)===canonicalState(remoteState)){writeBase(remoteState,remote.revision);return {status:'equal',state:remoteState,revision:remote.revision}}
+    if(localEmpty&&!remoteEmpty){writeBase(remoteState,remote.revision);return {status:'download',state:remoteState,revision:remote.revision}}
+    if(remoteEmpty&&!localEmpty){
      const result=await putState(localState,remote.revision,operationId||secureUuid());
      if(result?.ok){writeBase(localState,Number(result.revision));return {status:'uploaded',state:localState,revision:Number(result.revision)}}
      return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
     }
-    return {status:'needs-reconciliation',revision:remote.revision,localCounts:inspection.localCounts,cloudCounts:inspection.cloudCounts};
+    const counts=state=>Object.fromEntries(['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>[key,state[key].length]));
+    return {status:'needs-reconciliation',revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remoteState)};
    }
    const merged=mergeSnapshots(baseRecord.state,localState,remoteState);
    if(!merged.ok)return {status:merged.reason,conflicts:merged.conflicts||[],localIdentity:merged.localIdentity,cloudIdentity:merged.cloudIdentity,revision:remote.revision};
