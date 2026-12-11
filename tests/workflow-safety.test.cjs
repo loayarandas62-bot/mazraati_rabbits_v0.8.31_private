@@ -126,13 +126,13 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real-herd import is validated, protected against replacement, and packaged offline', () => {
-  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
-  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
-  assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(app, /legacyTrial/);
-  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
+test('demo fixture is validated and isolated while the real-herd fixture remains packaged offline', () => {
+  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
+  assert.match(app, /imported\.rabbits\.length!==50\|\|imported\.matings\.length!==11\|\|imported\.litters\.length!==6/);
+  assert.match(app, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
