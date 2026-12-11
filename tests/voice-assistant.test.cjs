@@ -1238,7 +1238,7 @@ test('native Android microphone releases listening state before dispatching the 
 test('voice finance answers only the requested category and suppresses zero amounts', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function buildVoiceFinanceAnswer(');
-  const end = app.indexOf('function answerVoiceQuestion(', start);
+  const end = app.indexOf('async function answerVoiceQuestion(', start);
   assert.ok(start >= 0 && end > start);
   const context = { normalizeVoiceText: value => String(value || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي') };
   vm.createContext(context);
