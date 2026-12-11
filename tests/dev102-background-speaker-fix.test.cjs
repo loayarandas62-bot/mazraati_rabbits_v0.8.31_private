@@ -29,6 +29,6 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(app.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
   assert.ok(app.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
   assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v150-dev102-speaker-gesture-visible-background'));
-  assert.ok(html.includes('0.8.32-dev.102-palestine'));
+  assert.ok(sw.includes('v151-dev103-isolated-data-mode'));
+  assert.ok(html.includes('0.8.32-dev.103-data-switch'));
 });
