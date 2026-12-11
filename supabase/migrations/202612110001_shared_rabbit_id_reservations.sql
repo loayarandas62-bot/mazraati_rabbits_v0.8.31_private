@@ -102,7 +102,9 @@ begin
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
-  on conflict(farm_id,prefix) do nothing;
+  on conflict(farm_id,prefix) do update
+    set next_number=greatest(public.farm_rabbit_id_counters.next_number,excluded.next_number),
+        updated_at=now();
 
   select c.next_number into first_id
   from public.farm_rabbit_id_counters c
