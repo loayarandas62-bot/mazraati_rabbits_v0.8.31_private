@@ -66,3 +66,14 @@ test('voice purchase uses reserved IDs and all legacy local ID generators are re
  assert.match(app,/if\(parseVoiceFinanceCommand\(raw\)\)\{void handleVoiceFinance\(raw\);return;\}/);
  assert.doesNotMatch(app,/nextKitId\(|nextSequentialId\(/);
 });
+
+test('local numbering remains available before shared-sync setup, but partial setup cannot fall back',async()=>{
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('const isKitRecord=',start);
+ const db={rabbits:[{id:'M1'}]};
+ let config={url:'',anonKey:'',farmId:''};
+ const client={config:()=>config,session:()=>null,allocateRabbitIds:async()=>{throw Error('unexpected shared call')}};
+ const allocate=new Function('db','sharedSyncClient',app.slice(start,end)+';'+app.slice(app.indexOf('function nextLocalRabbitIds'),app.indexOf('function isKitRecord'))+';return allocateRabbitIds;')(db,client);
+ assert.deepEqual(await allocate('F',2),['F2','F3']);
+ config={url:'https://example.supabase.co',anonKey:'',farmId:'123e4567-e89b-42d3-a456-426614174000'};
+ await assert.rejects(()=>allocate('F',1),/إعداد المزامنة غير مكتمل/);
+});
