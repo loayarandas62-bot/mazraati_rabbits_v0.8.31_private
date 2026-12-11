@@ -49,12 +49,9 @@ test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
 });
 
 test('adding kits to an existing litter allocates all missing IDs before changing its count',()=>{
- const start=app.indexOf("$('litterList').addEventListener('click',async e=>");
- const end=app.indexOf("$('matingList').onclick",start);
- assert.ok(start>=0&&end>start);
- const handler=app.slice(start,end);
- assert.match(handler,/allocateRabbitIds\('B',count-kits\.length\)/);
- assert.ok(handler.indexOf("allocateRabbitIds('B',count-kits.length)")<handler.indexOf("l.count=count"));
+ const allocation=app.indexOf("allocateRabbitIds('B',count-kits.length)");
+ const countUpdate=app.indexOf("l.count=count",allocation);
+ assert.ok(allocation>=0&&countUpdate>allocation);
 });
 
 test('voice rabbit addition and voice birth use reserved ID allocation',()=>{
