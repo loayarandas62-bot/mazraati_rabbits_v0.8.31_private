@@ -60,7 +60,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v162-dev105-breeding-weight-language-repairs/);
+  assert.match(sw, /v163-dev106-visible-demo-switch/);
   assert.match(sw, /data-mode\.js/);
 });
 
@@ -83,4 +83,15 @@ test('legacy migration refuses to overwrite an existing demo dataset or an unrec
   assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), 'preserve-me');
   const { api: api2, storage: storage2 } = loadDataMode({ mazraati_rabbits_v1: JSON.stringify({rabbits:[{}]}) });
   assert.throws(() => api2.migrateLegacyDemo(storage2, legacy, real), /بصمة سجل التجربة/);
+});
+
+test('dev106 exposes the real/demo switch in the always-visible app header', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
+  assert.match(html, /id="dataModeToggleTop"/);
+  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=\(\)=>\$\('demoHerdBtn'\)\.click\(\)/);
+  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
+  assert.match(sync, /'test-data\/herd-50-demo\.json'/);
+  assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
 });
