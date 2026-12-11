@@ -42,9 +42,25 @@
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
   }
+  function createRabbitSyncId(){
+   if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
+   return root.crypto.randomUUID();
+  }
+  function auditRabbitIdentity(state){
+   if(!state||!Array.isArray(state.rabbits))throw Error('سجل الأرانب غير صالح');
+   const seen=new Set(),duplicates=new Set();let missing=0;
+   for(const rabbit of state.rabbits){
+    const id=String(rabbit?.syncId||'');
+    if(!UUID.test(id)){missing++;continue}
+    const key=id.toLowerCase();if(seen.has(key))duplicates.add(key);seen.add(key);
+   }
+   return {ready:missing===0&&duplicates.size===0,missing,duplicates:[...duplicates]};
+  }
   function validateState(state){
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    if(!state||typeof state!=='object'||Array.isArray(state)||keys.some(key=>!Array.isArray(state[key])))throw Error('بنية سجل المزرعة غير صالحة؛ لم تُرسل البيانات');
+   const identity=auditRabbitIdentity(state);
+   if(!identity.ready)throw Error('هوية الأرانب غير جاهزة للمزامنة: '+identity.missing+' معرّفاً ناقصاً و'+identity.duplicates.length+' معرّفاً مكرراً');
    const serialized=JSON.stringify(state);
    if(typeof serialized!=='string'||new TextEncoder().encode(serialized).length>1048576)throw Error('حجم سجل المزرعة يتجاوز الحد الآمن (1 ميغابايت)');
    return serialized;
@@ -67,15 +83,17 @@
    return JSON.stringify(sort(parsed));
   }
   async function inspectSync(localState){
-   const localSerialized=canonicalState(localState);
+   const localIdentity=auditRabbitIdentity(localState);
    const remote=await getState();
+   const remoteIdentity=auditRabbitIdentity(remote.state);
+   const localSerialized=canonicalState(localState);
    const remoteSerialized=canonicalState(remote.state);
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    const counts=state=>Object.fromEntries(keys.map(key=>[key,state[key].length]));
    const localEmpty=keys.every(key=>localState[key].length===0);
    const remoteEmpty=keys.every(key=>remote.state[key].length===0);
-   const status=localSerialized===remoteSerialized?'equal':localEmpty&&!remoteEmpty?'local-empty':remoteEmpty&&!localEmpty?'cloud-empty':'different';
-   return {status,revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remote.state)};
+   const status=!localIdentity.ready||!remoteIdentity.ready?'identity-required':localSerialized===remoteSerialized?'equal':localEmpty&&!remoteEmpty?'local-empty':remoteEmpty&&!localEmpty?'cloud-empty':'different';
+   return {status,revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remote.state),localIdentity,cloudIdentity:remoteIdentity};
   }
   async function putState(state,expectedRevision,operationId){
    const c=config();if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
@@ -86,7 +104,7 @@
    if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
