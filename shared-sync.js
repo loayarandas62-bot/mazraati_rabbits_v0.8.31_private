@@ -3,6 +3,8 @@
  const CONFIG_KEY='mazraati_shared_sync_config_v1';
  const SESSION_KEY='mazraati_shared_sync_session_v1';
  const REVISION_KEY='mazraati_shared_sync_revision_v1';
+ const DEVICE_KEY='mazraati_shared_sync_device_v1';
+ const ID_BLOCKS_KEY='mazraati_shared_sync_id_blocks_v1';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
  function create(storage,fetcher){
   const request=fetcher||root.fetch.bind(root);
@@ -41,6 +43,36 @@
    if(!body.access_token||!body.refresh_token||!body.user?.id)throw Error('استجابة تسجيل الدخول غير مكتملة');
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
+  }
+  function secureUuid(){if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');return root.crypto.randomUUID()}
+  function deviceId(){let id=String(storage.getItem(DEVICE_KEY)||'');if(!UUID.test(id)){id=secureUuid();storage.setItem(DEVICE_KEY,id)}return id}
+  async function reserveRabbitIds(prefix,count=50){
+   if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
+   if(!Number.isInteger(count)||count<1||count>1000)throw Error('عدد الأرقام المطلوب حجزها يجب أن يكون من 1 إلى 1000');
+   const blocks=read(ID_BLOCKS_KEY,{});
+   const current=blocks[prefix];
+   if(current&&Number.isSafeInteger(current.next)&&Number.isSafeInteger(current.last)&&current.next<=current.last)throw Error('يوجد نطاق أرقام '+prefix+' غير مستخدم بعد؛ استهلكه قبل حجز نطاق جديد');
+   const c=config(),reservationId=secureUuid(),id=deviceId();
+   const body=await api('/rest/v1/rpc/mazraati_reserve_rabbit_ids',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_prefix:prefix,p_count:count,p_device_id:id,p_reservation_id:reservationId})});
+   const first=Number(body?.first_number),last=Number(body?.last_number);
+   if(body?.ok!==true||body.prefix!==prefix||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last-first+1!==count)throw Error('استجابة حجز الأرقام غير صالحة؛ لم يُحفظ النطاق');
+   blocks[prefix]={next:first,last,reservationId};
+   storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
+   return {prefix,first,last,duplicate:body.duplicate===true};
+  }
+  function takeReservedRabbitId(prefix){
+   if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
+   const blocks=read(ID_BLOCKS_KEY,{});
+   const block=blocks[prefix];
+   if(!block||!Number.isSafeInteger(block.next)||!Number.isSafeInteger(block.last)||block.next>block.last)throw Error('لا توجد أرقام '+prefix+' محجوزة لهذا الجهاز؛ اتصل بالإنترنت واحجز نطاقاً أولاً');
+   const number=block.next;
+   blocks[prefix]={...block,next:number+1};
+   storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
+   return prefix+number;
+  }
+  function reservedRabbitIdCounts(){
+   const blocks=read(ID_BLOCKS_KEY,{});
+   return Object.fromEntries(['M','F','B'].map(prefix=>{const b=blocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
   }
   function createRabbitSyncId(){
    if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
@@ -104,7 +136,7 @@
    if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
