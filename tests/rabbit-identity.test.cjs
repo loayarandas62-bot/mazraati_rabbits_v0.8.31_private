@@ -1,0 +1,79 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+
+test('every rabbit creation path assigns a stable internal UUID',()=>{
+ const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
+ const identities=[...app.matchAll(/syncId:MazraatiSharedSync\.createRabbitSyncId\(\)/g)];
+ assert.equal(creations.length,8,'update this assertion only when a new rabbit creation path is reviewed');
+ assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
+});
+
+test('rabbit gender conversion keeps the same internal identity',()=>{
+ const start=app.indexOf("if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix))");
+ const end=app.indexOf("}else data.name=r.name||r.id",start);
+ assert.ok(start>=0&&end>start);
+ const conversion=app.slice(start,end);
+ assert.match(conversion,/r\.id=nextId/);
+ assert.doesNotMatch(conversion,/syncId\s*=/,'gender conversion must not replace the internal UUID');
+});
+
+test('manual rabbit creation allocates a reserved ID and never falls back to a local counter',()=>{
+ const start=app.indexOf("$('rabbitForm').onsubmit=async e=>");
+ const end=app.indexOf("$('rabbitList').onclick",start);
+ assert.ok(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/await allocateRabbitIds\(prefix,1\)/);
+ assert.match(handler,/تعذر حجز رقم أرنب آمن/);
+});
+
+test('registered birth allocates the complete reserved kit batch before writing the litter',()=>{
+ const start=app.indexOf("$('birthForm').onsubmit=async e=>");
+ const end=app.indexOf("function parseFinanceRabbitIds",start);
+ assert.ok(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/await allocateRabbitIds\('B',count\)/);
+ assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push(litter)"));
+ assert.match(handler,/const kitId=kitIds\[i-1\]/);
+});
+
+test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
+ assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
+});
+
+test('adding kits to an existing litter allocates all missing IDs before changing its count',()=>{
+ const allocation=app.indexOf("allocateRabbitIds('B',count-kits.length)");
+ const countUpdate=app.indexOf("l.count=count",allocation);
+ assert.ok(allocation>=0&&countUpdate>allocation);
+});
+
+test('voice rabbit addition and voice birth use reserved ID allocation',()=>{
+ assert.match(app,/async function handleVoiceRabbitCommand\(transcript\)/);
+ assert.match(app,/async function handleVoiceBirthCommand\(transcript\)/);
+ assert.match(app,/await allocateRabbitIds\(sex==='ذكر'\?'M':'F',1\)/);
+ assert.match(app,/await allocateRabbitIds\('B',parsed\.count\)/);
+ assert.match(app,/if\(parseVoiceBirthCommand\(raw\)\)\{void handleVoiceBirthCommand\(raw\);return;\}/);
+ assert.match(app,/if\(parseVoiceRabbitCommand\(raw\)\)\{void handleVoiceRabbitCommand\(raw\);return;\}/);
+});
+
+test('voice purchase uses reserved IDs and all legacy local ID generators are removed',()=>{
+ assert.match(app,/async function handleVoiceFinance\(transcript\)/);
+ assert.match(app,/await allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/if\(parseVoiceFinanceCommand\(raw\)\)\{void handleVoiceFinance\(raw\);return;\}/);
+ assert.doesNotMatch(app,/nextKitId\(|nextSequentialId\(/);
+});
+
+test('local numbering remains available before shared-sync setup, but partial setup cannot fall back',async()=>{
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('const isKitRecord=',start);
+ const db={rabbits:[{id:'M1'}]};
+ let config={url:'',anonKey:'',farmId:''};
+ const client={config:()=>config,session:()=>null,allocateRabbitIds:async()=>{throw Error('unexpected shared call')}};
+ const allocate=new Function('db','sharedSyncClient',app.slice(start,end)+';return allocateRabbitIds;')(db,client);
+ assert.deepEqual(await allocate('F',2),['F2','F3']);
+ config={url:'https://example.supabase.co',anonKey:'',farmId:'123e4567-e89b-42d3-a456-426614174000'};
+ await assert.rejects(()=>allocate('F',1),/إعداد المزامنة غير مكتمل/);
+});

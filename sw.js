@@ -2,13 +2,13 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v151-dev103-isolated-data-mode`;
+const CACHE_NAME = `${CACHE_PREFIX}v160-dev104-retry-safe-reservations`;
 // dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
+  './app.js','./shared-sync.js',
   './data-mode.js',
   './voice-bridge.js',
   './floot-migration.js',

@@ -50,7 +50,7 @@ test('finance form has no item field and validates amount plus normalized non-fu
  assert.match(html,/id="purchaseRabbitSex"/);
  assert.match(html,/id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
- assert.match(app,/db\.rabbits\.push\(\{id,name:id,sex,status:'سليم'/);
+ assert.match(app,/db\.rabbits\.push\(\{id,syncId:MazraatiSharedSync.createRabbitSyncId\(\),name:id,sex,status:'سليم'/);
 });
 
 test('finance tab button opens the finance panel and is wired to tab navigation',()=>{
@@ -133,19 +133,18 @@ test('finance edits use one combined form instead of sequential prompts',()=>{
 });
 
 
-test('purchased rabbits receive the next unused automatic ID for the selected sex',()=>{
+test('purchased rabbits use the central reserved-ID allocator and local identity checks include archived records',()=>{
  const start=app.indexOf('const idWasUsed=');
  const end=app.indexOf('const isKitRecord=',start);
  assert.ok(start>=0&&end>start);
- const sandbox={db:{rabbits:[{id:'M001'},{id:'F004'},{id:'B006'},{id:'M005',previousIds:['F003']}]}};
- vm.runInNewContext(app.slice(start,end)+';this.nextSequentialId=nextSequentialId;this.nextKitId=nextKitId;',sandbox);
- assert.equal(sandbox.nextSequentialId('M'),'M7');
- assert.equal(sandbox.nextSequentialId('F'),'F7');
- assert.equal(sandbox.nextKitId(),'B7');
+ const sandbox={db:{rabbits:[{id:'M1',archived:true},{id:'F4'},{id:'B6'},{id:'M5',previousIds:['F3']}]}};
+ vm.runInNewContext(app.slice(start,end)+';this.idWasUsed=idWasUsed;',sandbox);
+ assert.equal(sandbox.idWasUsed('M1'),true);
+ assert.equal(sandbox.idWasUsed('F3'),true);
+ assert.match(app,/await allocateRabbitIds\(prefix,1\)/);
 });
 
-
-test('rabbit purchase defaults to today and records amount, selected sex and automatic next ID',()=>{
+test('rabbit purchase defaults to today and records amount, selected sex and a centrally reserved ID',()=>{
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/<option value="purchase">شراء أرنب<\/option>/);
  assert.match(html,/<label>الجنس<select id="purchaseRabbitSex">[\s\S]*?<option value="ذكر">ذكر<\/option>[\s\S]*?<option value="أنثى">أنثى<\/option>/);
@@ -153,9 +152,9 @@ test('rabbit purchase defaults to today and records amount, selected sex and aut
  assert.match(html,/<input id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/setDateFieldValue\(\$\('financeDate'\),today\(\)\)/);
  assert.ok(app.includes("item:type==='sale'?'بيع أرانب':type==='purchase'?'شراء أرانب':'مصروف'"));
- assert.match(app,/const sex=\$\('purchaseRabbitSex'\)\.value,id=sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
+ assert.match(app,/const prefix=sex==='ذكر'\?'M':sex==='أنثى'\?'F':'B';let id;try\{id=\(await allocateRabbitIds\(prefix,1\)\)\[0\]\}/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
- assert.match(app,/db.rabbits.push\(\{id,name:id,sex,status:'سليم'/);
+ assert.match(app,/db.rabbits.push\(\{id,syncId:MazraatiSharedSync.createRabbitSyncId\(\),name:id,sex,status:'سليم'/);
  assert.match(app,/db.expenses.push\(item\)/);
 });
 
