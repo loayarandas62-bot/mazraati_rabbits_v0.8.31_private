@@ -25,9 +25,13 @@ test('both independent datasets are packaged as complete fixtures', () => {
   assert.equal(real.litters.length, 7);
 });
 
-test('the demo switch is visible from the app header and loads the bundled fixture', () => {
+test('one clear two-way switch replaces the confusing real-record import action', () => {
   assert.match(html, /id="dataModeToggleTop"/);
+  assert.match(html, /id="demoHerdBtn"/);
+  assert.doesNotMatch(html, /id="seedDemoBtn"/);
+  assert.doesNotMatch(html, /تحميل سجل مزرعتي الحقيقي/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
+  assert.doesNotMatch(app, /seedDemoBtn/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
