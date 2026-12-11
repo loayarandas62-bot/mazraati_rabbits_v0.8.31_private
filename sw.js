@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v156-dev104-reserved-id-allocation`;
+const CACHE_NAME = `${CACHE_PREFIX}v157-dev104-reserved-id-allocation`;
 // dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
