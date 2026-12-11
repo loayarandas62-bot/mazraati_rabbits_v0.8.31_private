@@ -52,7 +52,7 @@ test('cancelling native speech clears pending veterinary mode', () => {
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /async function handleVoiceFinance\(transcript\)/);
-  assert.match(app.slice(app.indexOf('async async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
+  assert.match(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
   assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
@@ -61,7 +61,7 @@ test('voice finance parser and confirmation handler dispatch only after confirma
 test('spoken finance parser extracts expense and sale details and Arabic-Indic digits', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const end = app.indexOf('async async function handleVoiceFinance(transcript)', start);
+  const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {};
   vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
@@ -190,7 +190,7 @@ test('voice rabbit parser and confirmation handler dispatch only after confirmat
 test('spoken rabbit creation parser handles masculine and feminine Arabic phrases correctly', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceRabbitCommand(');
-  const end = app.indexOf('function handleVoiceRabbitCommand(', start);
+  const end = app.indexOf('async function handleVoiceRabbitCommand(', start);
   assert.ok(start >= 0 && end > start, 'voice rabbit parser is present');
   const context = {};
   vm.createContext(context);
@@ -204,7 +204,7 @@ test('spoken rabbit creation parser handles masculine and feminine Arabic phrase
 test('spoken birth parser extracts Arabic number words, mother identifier, and kits cage', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
-  const end = app.indexOf('async async function handleVoiceBirthCommand(transcript)', start);
+  const end = app.indexOf('async function handleVoiceBirthCommand(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const context = {};
   vm.createContext(context);
@@ -389,7 +389,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
 test('natural rabbit arrival phrasing is accepted and asks for missing record details', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceRabbitCommand(transcript)');
-  const end = app.indexOf('async async function handleVoiceRabbitCommand(transcript)', start);
+  const end = app.indexOf('async function handleVoiceRabbitCommand(transcript)', start);
   const context = {}; vm.createContext(context);
   vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('),end)+';this.parse=parseVoiceRabbitCommand',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('جبت أرنب جديد بدي تسجل لي إياه'))), {name:'',sex:'',cage:''});
@@ -412,7 +412,7 @@ test('voice assistant calculates the previous calendar month profit and loss', (
 test('Arabic speech normalization accepts conversational rabbit-addition phrasing', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function normalizeVoiceText(');
-  const end = app.indexOf('function handleVoiceRabbitCommand(', start);
+  const end = app.indexOf('async function handleVoiceRabbitCommand(', start);
   assert.ok(start >= 0 && end > start);
   const context = {};
   vm.createContext(context);
