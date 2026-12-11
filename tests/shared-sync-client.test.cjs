@@ -152,3 +152,17 @@ test('central ID reservations reject overwriting an unused local block and malfo
   assert.equal(calls,1);
  }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
 });
+
+test('reserved rabbit numbers are isolated by shared farm ID',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ const ids=['123e4567-e89b-42d3-a456-426614174030','123e4567-e89b-42d3-a456-426614174031'];
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{randomUUID:()=>ids.shift()}});
+ try{
+  const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({ok:true,duplicate:false,prefix:'F',first_number:4,last_number:5})}));
+  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+  await api.reserveRabbitIds('F',2);
+  api.saveConfig({...valid,farmId:'123e4567-e89b-42d3-a456-426614174099'});
+  assert.deepEqual(api.reservedRabbitIdCounts(),{M:0,F:0,B:0});
+  assert.throws(()=>api.takeReservedRabbitId('F'),/لا توجد أرقام/);
+ }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
+});
