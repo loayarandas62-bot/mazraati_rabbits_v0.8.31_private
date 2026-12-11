@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev103 APK
-# Re-run after aligning all dev103 regression assertions.
+# Build dev103 with isolated real/demo data mode; regression assertions aligned.
 
 on:
   workflow_dispatch:
