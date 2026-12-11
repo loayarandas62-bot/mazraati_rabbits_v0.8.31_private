@@ -21,9 +21,7 @@ on:
       - 'android-resources/**'
       - 'signing/mazraati-debug.keystore'
       - 'test-data/**'
-      - 'data-mode.js'
       - 'data/**'
-      - 'data-mode.js'
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/dev103-android-apk.yml'
@@ -62,9 +60,10 @@ jobs:
       - name: Verify dev103 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.102'
+          test "$(node -p "require('./package.json').version")" = '0.8.32-dev.103'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
+          test -s data-mode.js
           test -s index.html
           test -s capacitor.config.json
           test -s signing/mazraati-debug.keystore
@@ -88,10 +87,13 @@ jobs:
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'v151-dev103-isolated-data-mode' www/sw.js
-          grep -q '0.8.32-dev.102' www/index.html
+          grep -q '0.8.32-dev.103' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
+          grep -q 'id="dataModeStatus"' www/index.html
+          grep -q 'DATA_MODE.setMode(localStorage,\\'demo\\')' www/app.js
+          grep -q 'DATA_MODE.setMode(localStorage,\\'real\\')' www/app.js
           grep -q 'data-mode.js' www/index.html
           grep -q 'v151-dev103-isolated-data-mode' www/sw.js
           grep -q 'v151-dev103-isolated-data-mode' sw.js
@@ -132,8 +134,8 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 102", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.102"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 103", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.103"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
@@ -157,11 +159,14 @@ jobs:
           mkdir -p /tmp/mazraati-dev103-apk
           unzip -q "$APK" -d /tmp/mazraati-dev103-apk
           BASE=/tmp/mazraati-dev103-apk/assets/public
-          grep -q '0.8.32-dev.102' "$BASE/index.html"
+          grep -q '0.8.32-dev.103' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'v151-dev103-isolated-data-mode' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
+          grep -q 'data-mode.js' "$BASE/index.html"
+          grep -q 'DATA_MODE.setMode(localStorage,\\'demo\\')' "$BASE/app.js"
+          grep -q 'DATA_MODE.setMode(localStorage,\\'real\\')' "$BASE/app.js"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
           grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
@@ -176,7 +181,7 @@ jobs:
       - name: Upload dev103 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.32-dev.102-apk
+          name: mazraati-rabbits-0.8.32-dev.103-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
