@@ -1,5 +1,5 @@
 name: Build and verify Mazraati Rabbits dev105 APK
-# Build dev105 with isolated real/demo data mode; regression assertions verified after CI feedback.
+# Build dev105 with isolated real/demo data mode and breeding/weight-label repairs; preserve existing voice engine.
 
 on:
   workflow_dispatch:
@@ -131,7 +131,7 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 103", s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 104", s, count=1)
           s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.32-dev.105"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")

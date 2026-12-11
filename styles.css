@@ -524,3 +524,5 @@ main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border
 .form-card{background:linear-gradient(145deg,#eee8f7 0%,#e1edf2 100%)!important;border-color:#c9c0df!important}
 .empty,.search{background:#e7e4f2!important;border-color:#c9c7df!important}
 input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!important}
+
+#farmWeightForm .weight-field-label{color:#302052!important;font-weight:800}#farmWeightForm .weight-field-label input{color:#203047;background:#fff}

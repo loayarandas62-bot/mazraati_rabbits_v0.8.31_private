@@ -152,13 +152,13 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(fallbackApi, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(fallbackApi, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(fallbackApi, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
   assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
@@ -1275,7 +1275,7 @@ test('voice speech rate is increased for both Android and browser speech engines
 test('Gemini voice instructions use clear respectful natural Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 
