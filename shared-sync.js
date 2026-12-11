@@ -42,17 +42,28 @@
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
   }
+  function validateState(state){
+   const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   if(!state||typeof state!=='object'||Array.isArray(state)||keys.some(key=>!Array.isArray(state[key])))throw Error('بنية سجل المزرعة غير صالحة؛ لم تُرسل البيانات');
+   const serialized=JSON.stringify(state);
+   if(typeof serialized!=='string'||new TextEncoder().encode(serialized).length>1048576)throw Error('حجم سجل المزرعة يتجاوز الحد الآمن (1 ميغابايت)');
+   return serialized;
+  }
   async function getState(){
    const c=config();const body=await api('/rest/v1/rpc/mazraati_get_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId})});
-   if(!body||!body.state||!Number.isInteger(Number(body.revision)))throw Error('بيانات المزرعة السحابية غير مكتملة');
-   storage.setItem(REVISION_KEY,String(Number(body.revision)));
+   const revision=Number(body?.revision);
+   if(!body||body.farm_id!==c.farmId||!Number.isSafeInteger(revision)||revision<0)throw Error('هوية المزرعة أو رقم إصدار السجل السحابي غير صالح');
+   validateState(body.state);
+   storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
   async function putState(state,expectedRevision,operationId){
-   const c=config();if(!Number.isInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
+   const c=config();if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
    if(!UUID.test(operationId||''))throw Error('معرّف عملية المزامنة غير صالح');
-   const body=await api('/rest/v1/rpc/mazraati_put_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_expected_revision:expectedRevision,p_operation_id:operationId,p_state:state})});
-   if(body?.ok&&Number.isInteger(Number(body.revision)))storage.setItem(REVISION_KEY,String(Number(body.revision)));
+   const serialized=validateState(state);
+   const body=await api('/rest/v1/rpc/mazraati_put_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_expected_revision:expectedRevision,p_operation_id:operationId,p_state:JSON.parse(serialized)})});
+   const revision=Number(body?.revision);
+   if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
   return Object.freeze({saveConfig,signIn,getState,putState,clearSession,config,session,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
