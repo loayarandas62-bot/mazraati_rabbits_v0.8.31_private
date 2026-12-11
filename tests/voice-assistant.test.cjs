@@ -182,7 +182,7 @@ test('voice rabbit parser and confirmation handler dispatch only after confirmat
   assert.match(app, /function handleVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
   assert.match(app, /هذا الاسم مسجل بالفعل/);
-  assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),syncId:MazraatiSharedSync.createRabbitSyncId(),name,sex,status:'سليم'/);
+  assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),syncId:MazraatiSharedSync.createRabbitSyncId\(\),name,sex,status:'سليم'/);
   assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(raw\)/);
   assert.match(app, /جبت|اشتريت/);
 });
