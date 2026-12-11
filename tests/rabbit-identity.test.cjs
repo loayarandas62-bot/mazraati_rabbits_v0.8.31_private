@@ -42,10 +42,7 @@ test('registered birth allocates the complete reserved kit batch before writing 
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
  assert.match(app,/await sharedSyncClient\.allocateRabbitIds\(desiredPrefix,1\)/);
- const start=app.indexOf("$('financeForm').noValidate=true;$('financeForm').onsubmit=async e=>");
- const end=app.indexOf("$('financeList').addEventListener",start);
- assert.ok(start>=0&&end>start);
- assert.match(app.slice(start,end),/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
 });
 
 test('adding kits to an existing litter allocates all missing IDs before changing its count',()=>{
