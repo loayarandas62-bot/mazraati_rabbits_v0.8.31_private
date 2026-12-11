@@ -871,7 +871,7 @@ function handleVoiceRabbitEditCommand(transcript){
  if(save())speakVoiceAnswer('تم تعديل سجل '+rabbit.id+' بعد موافقتك.');
  return true;
 }
-function handleVoiceRabbitCommand(transcript){
+async function handleVoiceRabbitCommand(transcript){
  const parsed=parseVoiceRabbitCommand(transcript);if(!parsed)return false;
  if(parsed.error){speakVoiceAnswer(parsed.error);return true;}
  let name=parsed.name,sex=parsed.sex,cage=normalizeCageId(parsed.cage);
@@ -881,8 +881,10 @@ function handleVoiceRabbitCommand(transcript){
  if(db.rabbits.some(r=>!r.archived&&String(r.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase())){speakVoiceAnswer('هذا الاسم مسجل بالفعل. لم أنشئ سجلاً مكرراً.');return true;}
  const question=`سأضيف أرنباً جديداً: ${name}، الجنس ${sex}، القفص ${cage||'غير محدد'}. هل تؤكد؟`;
  if(!confirmVoiceAction(transcript,question))return true;
+ let rabbitId;try{rabbitId=(await sharedSyncClient.allocateRabbitIds(sex==='ذكر'?'M':'F',1))[0]}catch(error){speakVoiceAnswer('تعذر حجز رقم آمن للأرنب؛ لم أضف أي سجل. '+(error.message||''));return true}
+ if(idWasUsed(rabbitId)){speakVoiceAnswer('الرقم المحجوز مستخدم في السجل؛ لم أضف الأرنب.');return true}
  const createdAt=new Date().toISOString();
- db.rabbits.push({id:nextSequentialId(sex==='ذكر'?'M':'F'),syncId:MazraatiSharedSync.createRabbitSyncId(),name,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt});
+ db.rabbits.push({id:rabbitId,syncId:MazraatiSharedSync.createRabbitSyncId(),name,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt});
  if(save()){render();speakVoiceAnswer('تمت إضافة الأرنب بنجاح.');}
  return true;
 }
@@ -899,7 +901,7 @@ function parseVoiceBirthCommand(transcript){
  const motherMatch=t.match(/(?:الأم|الام|الأرنبة|الارنبة)\s+(?:رقم\s+)?([A-Za-z0-9_-]+)/i);
  return {count,cage:cageMatch?cageMatch[1]:'',mother:motherMatch?motherMatch[1]:''};
 }
-function handleVoiceBirthCommand(transcript){
+async function handleVoiceBirthCommand(transcript){
  const parsed=parseVoiceBirthCommand(transcript);if(!parsed)return false;
  if(parsed.error){speakVoiceAnswer(parsed.error);return true;}
  let motherKey=parsed.mother;
@@ -914,8 +916,10 @@ function handleVoiceBirthCommand(transcript){
  const mating=candidates[0],father=db.rabbits.find(r=>r.id===mating.male);if(!father||father.archived||father.sex!=='ذكر'){speakVoiceAnswer('سجل التزاوج لا يحتوي أباً صالحاً ونشطاً. لم أحفظ الولادة؛ صحح سجل التزاوج أولاً.');return true;}const cage=parsed.cage||mother.cage||'';
  const question=`سأسجل ولادة اليوم ${date}: الأم ${mother.name}، العدد ${parsed.count}، قفص الصغار ${cage||'غير محدد'}، وسجل التزاوج بتاريخ ${mating.date}. هل تؤكد الحفظ؟`;
  if(!confirmVoiceAction(transcript,question))return true;
+ let kitIds;try{kitIds=await sharedSyncClient.allocateRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true}
+ if(kitIds.some(id=>idWasUsed(id))){speakVoiceAnswer('تعارض رقم محجوز مع السجل المحلي؛ لم أسجل الولادة.');return true}
  const litterId=uid();db.litters.push({id:litterId,matingId:mating.id,mother:mother.id,father:mating.male,date,count:parsed.count});
- for(let i=1;i<=parsed.count;i++){const kitId=nextKitId();db.rabbits.push({id:kitId,syncId:MazraatiSharedSync.createRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null})}
+ for(let i=1;i<=parsed.count;i++){const kitId=kitIds[i-1];db.rabbits.push({id:kitId,syncId:MazraatiSharedSync.createRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null})}
  mating.done=true;mating.outcome='تمت الولادة';mating.actualBirth=date;mating.litterId=litterId;
  mother.birthHistory ||= [];mother.birthHistory.push({date,count:parsed.count,litterId});mother.lastBirth=date;
  if(save())speakVoiceAnswer(`تم تسجيل الولادة وإنشاء ${parsed.count} سجلات للصغار في القفص ${cage||'غير المحدد'}.`);
@@ -1227,7 +1231,7 @@ function buildVoiceMaleCageAnswer(active){
  const rows=males.map(r=>String(r.id||'ذكر')+': '+(String(r.cage||'').trim()||'القفص غير محدد'));
  return 'توزيع الذكور على الأقفاص: '+rows.join('، ')+'.';
 }
-function answerVoiceQuestion(transcript){
+async function answerVoiceQuestion(transcript){
  const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
   if(/^(?:نعم|اه|اي|ايوه|أيوه|موافق|موافقة|تمام|أكد|اكد|نفذ|نفّذ)$/i.test(confirmationText)){
@@ -1261,11 +1265,11 @@ function answerVoiceQuestion(transcript){
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
- if(handleVoiceBirthCommand(raw))return;
+ if(await handleVoiceBirthCommand(raw))return;
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
  if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceCageCommand(raw))return;
- if(handleVoiceRabbitCommand(raw))return;
+ if(await handleVoiceRabbitCommand(raw))return;
  if(answerVoiceFinancePeriod(t))return;
  if(answerVoiceFinanceLifetime(raw))return;
  if(handleVoiceFinance(raw))return;
