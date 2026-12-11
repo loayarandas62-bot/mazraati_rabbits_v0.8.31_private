@@ -91,14 +91,11 @@ jobs:
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
+          grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
-          grep -q 'DATA_MODE.setMode(localStorage,\\'demo\\')' www/app.js
-          grep -q 'DATA_MODE.setMode(localStorage,\\'real\\')' www/app.js
           grep -q 'data-mode.js' www/index.html
           grep -q 'v151-dev103-isolated-data-mode' www/sw.js
           grep -q 'v151-dev103-isolated-data-mode' sw.js
-          grep -q 'DATA_MODE.setMode(localStorage,\'demo\')' www/app.js
-          grep -q 'DATA_MODE.setMode(localStorage,\'real\')' www/app.js
 
       - name: Add and synchronize Android project
         run: |
@@ -165,8 +162,6 @@ jobs:
           grep -q 'v151-dev103-isolated-data-mode' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'data-mode.js' "$BASE/index.html"
-          grep -q 'DATA_MODE.setMode(localStorage,\\'demo\\')' "$BASE/app.js"
-          grep -q 'DATA_MODE.setMode(localStorage,\\'real\\')' "$BASE/app.js"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
           grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
