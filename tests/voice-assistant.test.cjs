@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v158-dev104-reserved-id-allocation`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v159-dev104-local-and-shared-id-allocation`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
