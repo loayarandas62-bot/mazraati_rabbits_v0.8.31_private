@@ -1697,3 +1697,5 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev56: rebuild after aligning Android workflow with this branch.
 
 // dev78: voice test assertions synchronized with guarded dispatch and logged failures.
+
+// dev107 CI verification: isolated real/demo dataset switching retained.
