@@ -65,5 +65,5 @@ test('voice replies use Palestinian Arabic guidance and grounded parentage count
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v160-dev104-retry-safe-reservations`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v161-dev105-safe-two-way-sync`/);
 });
