@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.104-preview'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.104-rabbit-identity'));
 });
 
 
@@ -239,7 +239,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
     nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,
-    save:()=>true, speakVoiceAnswer:x=>spoken.push(x),
+    save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
@@ -599,7 +599,7 @@ test('voice sale and purchase commands create linked records only after confirma
   const male={id:'M015',name:'M015',sex:'ذكر',status:'سليم',cage:'C1'};
   const female={id:'F004',name:'F004',sex:'أنثى',status:'سليم',cage:'C2'};
   const db={rabbits:[male,female],sales:[],expenses:[]};
-  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',nextSequentialId:()=> 'M016',nextKitId:()=> 'B016',MazraatiSharedSync:{createRabbitSyncId:()=> 'sync-new-rabbit'},save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
   vm.createContext(context);
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
