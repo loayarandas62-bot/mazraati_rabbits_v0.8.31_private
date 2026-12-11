@@ -293,6 +293,7 @@ test('first sync reconciles legacy rabbit identities in both local and cloud sna
  const storage=storageMock(),local=syncState([{id:'F17',name:'F17'}]),cloud=syncState([{id:'F17',name:'F17'}]);
  const api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:3,state:cloud})}));
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ await api.ensureLegacyRabbitIdentities(local);
  const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174061');
  assert.equal(result.status,'equal');
  assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
