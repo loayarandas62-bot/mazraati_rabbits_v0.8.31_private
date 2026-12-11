@@ -60,7 +60,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v161-dev105-safe-two-way-sync/);
+  assert.match(sw, /v162-dev105-breeding-weight-language-repairs/);
   assert.match(sw, /data-mode\.js/);
 });
 

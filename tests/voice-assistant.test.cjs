@@ -153,13 +153,13 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(fallbackApi, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
   assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
