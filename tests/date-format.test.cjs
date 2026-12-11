@@ -46,5 +46,5 @@ test('purchased rabbit sex is selected and its ID is generated automatically', (
   assert.match(html, /value="غير محدد">صغير \/ الجنس غير معروف/);
   assert.match(html, /id="purchaseRabbitIdPreview"[^>]*readonly/);
   assert.doesNotMatch(html, /id="purchaseRabbitIds"/);
-  assert.match(app, /sex==='غير محدد'\?nextKitId\(\):nextSequentialId\(sex==='ذكر'\?'M':'F'\)/);
+  assert.match(app, /await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
 });
