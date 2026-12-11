@@ -188,3 +188,114 @@ test('a lost reservation response is retried with the same persisted reservation
   assert.deepEqual(api.reservedRabbitIdCounts(),{M:0,F:2,B:0});
  }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
 });
+
+function syncState(rabbits=[],expenses=[]){return {rabbits,matings:[],litters:[],reminders:[],alerts:[],expenses,sales:[]}}
+const rabbitSyncId='123e4567-e89b-42d3-a456-426614174031';
+test('three-way merge combines independent local and cloud edits without losing either',()=>{
+ const base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local edit'}],[]);
+ const remote=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[{id:'E1',item:'feed',amount:10,date:'2026-12-11'}]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,local,remote);
+ assert.equal(merged.ok,true);
+ assert.equal(merged.state.rabbits[0].notes,'local edit');
+ assert.equal(merged.state.expenses[0].id,'E1');
+});
+test('three-way merge stops when both devices changed the same record differently',()=>{
+ const base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local'}]);
+ const remote=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'cloud'}]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,local,remote);
+ assert.equal(merged.ok,false);
+ assert.equal(merged.reason,'conflict');
+ assert.equal(merged.conflicts.length,1);
+});
+test('first sync uploads local data only when the cloud snapshot is empty',async()=>{
+ const storage=storageMock(),calls=[];
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+  calls.push({url,body:opts.body});
+  return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:0,state:syncState()}:{ok:true,revision:1}};
+ });
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174041');
+ assert.equal(result.status,'uploaded');assert.equal(result.revision,1);
+ assert.equal(JSON.parse(calls[1].body).p_state.rabbits[0].syncId,rabbitSyncId);
+ assert.equal(api.readBase().revision,1);
+});
+test('first sync never overwrites two different populated snapshots',async()=>{
+ const storage=storageMock(),local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
+ const cloud=syncState([{id:'F2',syncId:'123e4567-e89b-42d3-a456-426614174032',name:'F2'}]);
+ let writes=0;
+ const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state:cloud})}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042');
+ assert.equal(result.status,'needs-reconciliation');assert.equal(writes,0);
+});
+test('sync downloads a populated cloud snapshot only when local data is empty',async()=>{
+ const storage=storageMock(),cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
+ const api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:7,state:cloud})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(syncState(),'123e4567-e89b-42d3-a456-426614174043');
+ assert.equal(result.status,'download');assert.equal(result.state.rabbits[0].id,'F1');
+ assert.equal(api.readBase().revision,7);
+});
+test('sync refuses local rabbits without stable UUID identity',async()=>{
+ let calls=0;const api=MazraatiSharedSync.create(storageMock(),async()=>{calls++;throw Error('network not expected')});
+ const result=await api.synchronize(syncState([{id:'F1'}]),'123e4567-e89b-42d3-a456-426614174044');
+ assert.equal(result.status,'identity-required');assert.equal(calls,0);
+});
+
+test('legacy rabbit IDs produce the same deterministic sync identity on both devices',async t=>{
+ if(!globalThis.crypto?.subtle?.digest){t.skip('WebCrypto digest is unavailable');return}
+ const first=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const second=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ first.saveConfig(valid);second.saveConfig(valid);
+ const a=syncState([{id:'F17',name:'F17'}]),b=syncState([{id:'F17',name:'F17'}]);
+ const ra=await first.ensureLegacyRabbitIdentities(a),rb=await second.ensureLegacyRabbitIdentities(b);
+ assert.equal(ra.assigned,1);assert.equal(rb.assigned,1);
+ assert.equal(a.rabbits[0].syncId,b.rabbits[0].syncId);
+ assert.match(a.rabbits[0].syncId,/^[0-9a-f-]{36}$/i);
+});
+
+test('established sync pushes a safe three-way merge of local and cloud edits',async()=>{
+ const storage=storageMock(),base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local edit'}],[]);
+ const cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[{id:'E1',item:'feed',amount:10,date:'2026-12-11'}]);
+ storage.setItem('mazraati_shared_sync_base_v1:'+valid.farmId,JSON.stringify({state:base,revision:4}));
+ const calls=[];
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+  calls.push({url,body:opts.body});
+  return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:5,state:cloud}:{ok:true,revision:6}};
+ });
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174051');
+ assert.equal(result.status,'synced');assert.equal(result.revision,6);
+ const sent=JSON.parse(calls[1].body).p_state;
+ assert.equal(sent.rabbits[0].notes,'local edit');assert.equal(sent.expenses[0].id,'E1');
+ assert.equal(api.readBase().revision,6);
+});
+test('established sync does not write when both devices changed the same rabbit differently',async()=>{
+ const storage=storageMock(),base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local'}]);
+ const cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'cloud'}]);
+ storage.setItem('mazraati_shared_sync_base_v1:'+valid.farmId,JSON.stringify({state:base,revision:9}));
+ let writes=0;
+ const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:10,state:cloud})}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174052');
+ assert.equal(result.status,'conflict');assert.equal(writes,0);assert.equal(api.readBase().revision,9);
+});
+
+test('first sync reconciles legacy rabbit identities in both local and cloud snapshots',async t=>{
+ if(!globalThis.crypto?.subtle?.digest){t.skip('WebCrypto digest is unavailable');return}
+ const storage=storageMock(),local=syncState([{id:'F17',name:'F17'}]),cloud=syncState([{id:'F17',name:'F17'}]);
+ const api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:3,state:cloud})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ await api.ensureLegacyRabbitIdentities(local);
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174061');
+ assert.equal(result.status,'equal');
+ assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
+ assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
+});

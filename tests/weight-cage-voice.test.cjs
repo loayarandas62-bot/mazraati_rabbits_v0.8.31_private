@@ -55,8 +55,9 @@ test('voice conversation waits for a new tap after each spoken answer', () => {
   assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
 });
 
-test('voice replies use Palestinian Arabic guidance and grounded parentage counts', () => {
-  assert.match(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
+test('voice replies use clear formal Arabic guidance and grounded parentage counts', () => {
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
   assert.match(worker, /العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
   assert.match(worker, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
@@ -65,5 +66,5 @@ test('voice replies use Palestinian Arabic guidance and grounded parentage count
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v160-dev104-retry-safe-reservations`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v162-dev105-breeding-weight-language-repairs`/);
 });

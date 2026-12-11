@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v160-dev104-retry-safe-reservations`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v162-dev105-breeding-weight-language-repairs`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.104-rabbit-identity'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.32-dev.105-repairs'));
 });
 
 
@@ -151,15 +151,15 @@ test('general last serial question returns one overall numeric serial, not separ
 test('all voice service prompts use clear respectful natural Arabic close to the user dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(fallbackApi, /لهجة المستخدم الفلسطينية الغزّية/);
-  assert.match(fallbackApi, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
-  assert.match(worker, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
@@ -450,7 +450,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /عربية سليمة وواضحة وطبيعية/);
+  assert.match(api, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -1274,8 +1274,8 @@ test('voice speech rate is increased for both Android and browser speech engines
 
 test('Gemini voice instructions use clear respectful natural Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /عربية سليمة وواضحة وطبيعية/);
-  assert.match(worker, /لهجة المستخدم الفلسطينية الغزّية/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 

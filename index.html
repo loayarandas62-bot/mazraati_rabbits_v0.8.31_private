@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.104-shared-sync">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.105-repairs">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -69,7 +69,7 @@
         <form id="birthForm" class="breeding-subform">
           <select id="birthMating" required hidden></select>
           <div class="two-cols">
-            <label>تسجيل الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
+            <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
           </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
@@ -148,7 +148,7 @@
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
         <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
-        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
@@ -210,6 +210,7 @@
         <button id="sharedSyncConnectBtn" class="primary" type="button">حفظ الإعدادات وتسجيل الدخول</button>
         <button id="sharedSyncTestBtn" class="small-btn" type="button">اختبار الاتصال وقراءة السجل المشترك</button>
         <button id="sharedSyncPreviewBtn" class="small-btn" type="button">معاينة توافق السجلين دون نقل البيانات</button>
+        <button id="sharedSyncNowBtn" class="primary" type="button">مزامنة السجل الآن</button>
         <p id="sharedSyncStatus" class="muted" role="status" aria-live="polite">المزامنة المشتركة غير مفعّلة بعد.</p>
       </div>
     </section>
@@ -258,8 +259,8 @@
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
   <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
-  <script src="data-mode.js?v=0.8.32-dev.104"></script>
-  <script src="shared-sync.js?v=0.8.32-dev.104-rabbit-identity"></script>
-  <script src="app.js?v=0.8.32-dev.104-rabbit-identity"></script>
+  <script src="data-mode.js?v=0.8.32-dev.105"></script>
+  <script src="shared-sync.js?v=0.8.32-dev.105-rabbit-identity"></script>
+  <script src="app.js?v=0.8.32-dev.105-repairs"></script>
 </body>
 </html>

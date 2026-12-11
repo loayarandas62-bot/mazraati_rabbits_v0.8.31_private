@@ -4,26 +4,43 @@ const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
 const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'data-mode.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
-for (const file of files) {
-  const source = path.join(root, file);
-  if (!fs.existsSync(source)) throw new Error(`Required web asset is missing: ${file}`);
-  fs.copyFileSync(source, path.join(target, file));
+function syncFile(relativePath) {
+  const source = path.join(root, relativePath);
+  const destination = path.join(target, relativePath);
+  if (!fs.existsSync(source)) throw new Error(`Required web asset is missing: ${relativePath}`);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(source, destination);
+  if (!fs.readFileSync(source).equals(fs.readFileSync(destination))) {
+    throw new Error(`Android web asset differs after sync: ${relativePath}`);
+  }
 }
-const iconSource = path.join(root, 'icons', 'loay-palestine-rabbit.svg');
-const iconTarget = path.join(target, 'icons');
-fs.mkdirSync(iconTarget, { recursive: true });
-if (!fs.existsSync(iconSource)) throw new Error('Required app icon is missing: icons/loay-palestine-rabbit.svg');
-fs.copyFileSync(iconSource, path.join(iconTarget, 'loay-palestine-rabbit.svg'));
+for (const file of files) syncFile(file);
 
-const demoSource = path.join(root, 'test-data', 'herd-50-demo.json');
-const demoTarget = path.join(target, 'test-data');
-fs.mkdirSync(demoTarget, { recursive: true });
-fs.copyFileSync(demoSource, path.join(demoTarget, 'herd-50-demo.json'));
+// Keep the exact reviewed Loay icon and both independent data fixtures in Android.
+for (const file of [
+  'icons/loay-palestine-rabbit.svg',
+  'test-data/herd-50-demo.json',
+  'data/loay-real-herd-2026.json'
+]) syncFile(file);
 
-// Keep the user's reviewed real-herd import available in the Android web bundle.
-const herdSource = path.join(root, 'data', 'loay-real-herd-2026.json');
-const herdTarget = path.join(target, 'data');
-fs.mkdirSync(herdTarget, { recursive: true });
-if (!fs.existsSync(herdSource)) throw new Error('Required real-herd data is missing: data/loay-real-herd-2026.json');
-fs.copyFileSync(herdSource, path.join(herdTarget, 'loay-real-herd-2026.json'));
-console.log(`Synced ${files.length} web assets, app icon, and both demo and real-herd fixtures into www/`);
+const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
+const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
+if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
+  throw new Error('Android HTML is missing the separate demo-data controls.');
+}
+if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
+  throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
+}
+if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('data/loay-real-herd-2026.json')) {
+  throw new Error('Offline Android cache is missing one of the separate data fixtures.');
+}
+const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
+const real = JSON.parse(fs.readFileSync(path.join(target, 'data/loay-real-herd-2026.json'), 'utf8'));
+if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
+  throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
+}
+if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) {
+  throw new Error('The real-herd fixture does not match the approved reference dataset.');
+}
+console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and isolated demo/real-herd fixtures into www/.`);

@@ -5,6 +5,7 @@
  const REVISION_KEY='mazraati_shared_sync_revision_v1';
  const DEVICE_KEY='mazraati_shared_sync_device_v1';
  const ID_BLOCKS_KEY='mazraati_shared_sync_id_blocks_v1';
+ const BASE_KEY='mazraati_shared_sync_base_v1';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
  function create(storage,fetcher){
   const request=fetcher||root.fetch.bind(root);
@@ -107,6 +108,30 @@
    if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
    return root.crypto.randomUUID();
   }
+  async function ensureLegacyRabbitIdentities(state){
+   validateState(state);
+   const farmId=config().farmId;if(!UUID.test(farmId||''))throw Error('أكمل إعداد المزرعة المشتركة قبل توحيد هويات السجلات القديمة');
+   if(!root.crypto?.subtle?.digest)throw Error('هذا الجهاز لا يدعم إنشاء هوية ثابتة آمنة للسجلات القديمة');
+   const seen=new Set(),updates=[];
+   for(const rabbit of state.rabbits){
+    if(!rabbit||typeof rabbit!=='object'||Array.isArray(rabbit))throw Error('يوجد سجل أرنب غير صالح');
+    let id=String(rabbit.syncId||'');
+    if(id){if(!UUID.test(id)||seen.has(id.toLowerCase()))throw Error('يوجد معرّف أرنب داخلي غير صالح أو مكرر؛ لم تتغير البيانات');}
+    else{
+     const rabbitId=String(rabbit.id||'').trim().toUpperCase();if(!rabbitId)throw Error('يوجد أرنب بلا رقم ثابت؛ لم تتغير البيانات');
+     const bytes=new TextEncoder().encode('mazraati:'+farmId+':legacy-rabbit:'+rabbitId);
+     const digest=new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes));
+     digest[6]=(digest[6]&0x0f)|0x50;digest[8]=(digest[8]&0x3f)|0x80;
+     const hex=Array.from(digest.slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+     id=hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20,32);
+     if(seen.has(id.toLowerCase()))throw Error('تعارض في هويات الأرانب القديمة؛ لم تتغير البيانات');
+     updates.push([rabbit,id]);
+    }
+    seen.add(id.toLowerCase());
+   }
+   updates.forEach(([rabbit,id])=>{rabbit.syncId=id});
+   return {assigned:updates.length,identity:auditRabbitIdentity(state)};
+  }
   function auditRabbitIdentity(state){
    if(!state||!Array.isArray(state.rabbits))throw Error('سجل الأرانب غير صالح');
    const seen=new Set(),duplicates=new Set();let missing=0;
@@ -165,7 +190,66 @@
    if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  function baseKey(){return BASE_KEY+':'+config().farmId}
+  function readBase(){return read(baseKey(),null)}
+  function writeBase(state,revision){storage.setItem(baseKey(),JSON.stringify({state:JSON.parse(validateState(state)),revision}))}
+  function stableValue(value){if(Array.isArray(value))return value.map(stableValue);if(value&&typeof value==='object')return Object.keys(value).sort().reduce((out,key)=>(out[key]=stableValue(value[key]),out),{});return value}
+  function sameValue(a,b){return a===undefined||b===undefined?a===b:JSON.stringify(stableValue(a))===JSON.stringify(stableValue(b))}
+  function mergeSnapshots(base,local,remote){
+   validateState(base);validateState(local);validateState(remote);
+   const identityLocal=auditRabbitIdentity(local),identityRemote=auditRabbitIdentity(remote);
+   if(!identityLocal.ready||!identityRemote.ready)return {ok:false,reason:'identity-required',localIdentity:identityLocal,cloudIdentity:identityRemote,conflicts:[]};
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'],merged={},conflicts=[];
+   for(const collection of collections){
+    const keyOf=item=>collection==='rabbits'?String(item?.syncId||''):String(item?.id||'');
+    const maps=[base[collection],local[collection],remote[collection]].map(items=>{
+     const map=new Map();for(const item of items){const key=keyOf(item);if(!key||map.has(key))throw Error('معرّف مفقود أو مكرر في '+collection);map.set(key,item)}return map;
+    });
+    const keys=new Set([...maps[0].keys(),...maps[1].keys(),...maps[2].keys()]),out=[];
+    for(const key of keys){
+     const [b,l,r]=maps.map(map=>map.get(key));
+     const lc=!sameValue(l,b),rc=!sameValue(r,b);
+     if(lc&&rc&&!sameValue(l,r)){conflicts.push({collection,key});continue}
+     const chosen=lc?l:r;
+     if(chosen!==undefined)out.push(chosen);
+    }
+    out.sort((a,b)=>keyOf(a).localeCompare(keyOf(b)));
+    merged[collection]=out;
+   }
+   return conflicts.length?{ok:false,reason:'conflict',conflicts}:{ok:true,state:merged,conflicts:[]};
+  }
+  async function synchronize(localState,operationId){
+   validateState(localState);
+   const localIdentity=auditRabbitIdentity(localState);
+   if(!localIdentity.ready)return {status:'identity-required',localIdentity};
+   const remote=await getState(),remoteState=remote.state;
+   await ensureLegacyRabbitIdentities(remoteState);
+   const baseRecord=readBase();
+   const empty=state=>['rabbits','matings','litters','reminders','alerts','expenses','sales'].every(key=>state[key].length===0);
+   if(!baseRecord){
+    const localEmpty=empty(localState),remoteEmpty=empty(remoteState);
+    if(canonicalState(localState)===canonicalState(remoteState)){writeBase(remoteState,remote.revision);return {status:'equal',state:remoteState,revision:remote.revision}}
+    if(localEmpty&&!remoteEmpty){writeBase(remoteState,remote.revision);return {status:'download',state:remoteState,revision:remote.revision}}
+    if(remoteEmpty&&!localEmpty){
+     const result=await putState(localState,remote.revision,operationId||secureUuid());
+     if(result?.ok){writeBase(localState,Number(result.revision));return {status:'uploaded',state:localState,revision:Number(result.revision)}}
+     return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
+    }
+    const counts=state=>Object.fromEntries(['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>[key,state[key].length]));
+    return {status:'needs-reconciliation',revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remoteState)};
+   }
+   const merged=mergeSnapshots(baseRecord.state,localState,remoteState);
+   if(!merged.ok)return {status:merged.reason,conflicts:merged.conflicts||[],localIdentity:merged.localIdentity,cloudIdentity:merged.cloudIdentity,revision:remote.revision};
+   if(canonicalState(merged.state)===canonicalState(remoteState)){
+    writeBase(remoteState,remote.revision);
+    return {status:canonicalState(merged.state)===canonicalState(localState)?'equal':'download',state:merged.state,revision:remote.revision};
+   }
+   const result=await putState(merged.state,remote.revision,operationId||secureUuid());
+   if(!result?.ok)return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
+   writeBase(merged.state,Number(result.revision));
+   return {status:'synced',state:merged.state,revision:Number(result.revision)};
+  }
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);

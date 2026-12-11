@@ -3,17 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#263b34">
-  <meta name="description" content="تطبيق مزرعة لؤي لإدارة سجلات المزرعة دون إنترنت">
+  <meta name="theme-color" content="#39246f">
+  <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.59">
-  <title>مزرعة لؤي</title>
+  <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
+  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.105-repairs">
+  <title>مزرعتي للأرانب</title>
+  <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
 <body>
   <header class="topbar">
-    <div><div class="eyebrow">إدارة المزرعة · الإصدار 0.8.32-dev.59</div><h1>مزرعة لؤي</h1></div>
-    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="voiceBtn" class="voice-btn" type="button" aria-label="المساعد الصوتي" title="المساعد الصوتي">🎙 <span>احكي معي</span></button><button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل الصوت" title="تشغيل آخر رد صوتي">🔊</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
+    <div class="brand-copy"><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1><p class="brand-subtitle">مزرعة لؤي</p></div>
+    <div class="brand-rabbit"><img src="icons/loay-palestine-rabbit.svg" alt="أيقونة مزرعة لؤي"></div>
+    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
+  <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">
+    <button id="vetConsultBtn" class="assistant-action ai-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🌐</span><span class="assistant-label">المساعد الذكي</span></button>
+    <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
+    <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
+  </section>
   <main>
     <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
       <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
@@ -39,8 +47,8 @@
     </nav>
 
     <section id="rabbitsPanel" class="panel">
-      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل 50 أرنباً تجريبياً</button><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
-      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M015 أو رقم القفص مثل C005" autocomplete="off"></label>
+      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">تحميل سجل مزرعتي الحقيقي</button><button id="demoHerdBtn" class="secondary" type="button">التبديل إلى السجل التجريبي</button><span id="dataModeStatus" role="status" aria-live="polite">السجل الحالي: حقيقي</span><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M15 أو رقم القفص مثل C5" autocomplete="off"></label>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
     </section>
@@ -61,7 +69,7 @@
         <form id="birthForm" class="breeding-subform">
           <select id="birthMating" required hidden></select>
           <div class="two-cols">
-            <label>تسجيل الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
+            <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
           </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
@@ -92,27 +100,34 @@
     </section>
 
     <section id="financePanel" class="panel hidden">
-      <div class="section-head"><div><h2>المال والإنتاج</h2><p>تسجيل المبيعات والمصاريف وحساب الصافي</p></div></div>
-      <div class="summary-grid finance-summary">
-        <article class="summary"><span>الصافي الإجمالي منذ بداية النشاط</span><strong id="allNetTotal">0.00</strong></article>
+      <div class="section-head"><div><h2>الحسابات المالية والإنتاج</h2><p>سجل واضح للمبيعات والمشتريات والمصاريف، مع صافي الفترة والصافي التراكمي</p></div></div>
+      <div class="form-card">
+        <h3>الحساب التراكمي — من بداية السجل حتى اليوم</h3>
+        <p class="muted">الصافي = إجمالي المبيعات − إجمالي المصاريف. هذا الملخص لا يتأثر بتواريخ الفترة المختارة أدناه.</p>
+        <div class="summary-grid finance-summary">
+          <article class="summary"><span>إجمالي المبيعات</span><strong id="allSalesTotal">0.00</strong></article>
+          <article class="summary"><span>إجمالي المصاريف</span><strong id="allExpensesTotal">0.00</strong></article>
+          <article class="summary"><span>الصافي التراكمي (ربح / خسارة)</span><strong id="allNetTotal">0.00</strong></article>
+        </div>
       </div>
       <div class="form-card">
-        <h3>حساب صافي فترة محددة</h3>
+        <h3>حساب فترة محددة</h3><p class="muted">اختر تاريخ البداية والنهاية؛ تُحسب الحركات الواقعة داخل التاريخين فقط، والفترة التي لا تحتوي حركات نتيجتها صفر.</p>
         <div class="two-cols"><label>من تاريخ<input id="financeFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ<input id="financeTo" type="date" lang="ar-EG"></label></div>
         <button id="financeApply" class="primary" type="button">احسب الفترة</button>
       </div>
       <div class="summary-grid finance-summary">
-        <article class="summary"><span>المبيعات في الفترة</span><strong id="incomeTotal">0</strong></article>
-        <article class="summary"><span>المصاريف في الفترة</span><strong id="expenseTotal">0</strong></article>
-        <article class="summary"><span>صافي الفترة المحددة</span><strong id="netTotal">0.00</strong></article>
+        <article class="summary"><span>إجمالي المبيعات خلال الفترة</span><strong id="incomeTotal">0</strong></article>
+        <article class="summary"><span>إجمالي المصاريف خلال الفترة</span><strong id="expenseTotal">0</strong></article>
+        <article class="summary"><span>صافي الفترة (ربح / خسارة)</span><strong id="netTotal">0.00</strong></article>
       </div>
+      <div id="financeAudit" class="notice finance-audit" hidden aria-live="polite"></div>
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
         <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
         <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
         <div id="saleFields" class="form-card">
           <h3>الأرانب المباعة</h3>
-          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M001، F002، B12" autocomplete="off" required></label>
+          <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M1، F2، B12" autocomplete="off" required></label>
           <small>أدخل رقم أرنب واحداً أو عدة أرقام، وافصل بينها بفاصلة أو مسافة.</small>
         </div>
         <div id="purchaseFields" class="form-card hidden">
@@ -120,7 +135,7 @@
           <label>الجنس<select id="purchaseRabbitSex"><option value="غير محدد">صغير / الجنس غير معروف</option><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></label>
           <label>رقم الأرنب (تلقائي)<input id="purchaseRabbitIdPreview" value="يُحدد تلقائياً" readonly></label>
           <small>يُنشأ الرقم التالي تلقائياً، ولا تحتاج إلى كتابته أو تخمينه.</small>
-          <div class="two-cols"><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري"></label><label>تاريخ الميلاد<input id="purchaseRabbitBirth" type="date" lang="ar-EG"></label></div>
+          <div class="two-cols"><label>القفص<input id="purchaseRabbitCage" placeholder="اختياري"></label><label>تاريخ الميلاد<input id="purchaseRabbitBirth" type="date" lang="ar-EG"></label></div><label>العمر عند الشراء<input id="purchaseRabbitAge" type="text" readonly placeholder="يُحسب من تاريخ الميلاد وتاريخ الشراء"></label>
           <label>السلالة<input id="purchaseRabbitBreed" placeholder="اختياري"></label>
         </div>
         <label>ملاحظات<textarea id="financeNotes" rows="2"></textarea></label>
@@ -132,11 +147,12 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
-        <label>الأرنب<select id="farmWeightRabbit" required></select></label>
-        <div class="two-cols"><label>الوزن بالغرام<input id="farmWeightValue" type="number" min="1" required></label><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
-        <button class="primary" type="submit">حفظ قياس الوزن</button>
+        <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
+        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
+        <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
-      <h3>البحث في سجل الأوزان</h3><div class="form-card"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F010 أو M006"></label><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
+      <h3>البحث في سجل الأوزان</h3><div class="form-card"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
     <section id="cagesPanel" class="panel hidden">
@@ -156,7 +172,7 @@
       </div>
       <h3>بحث سجل ولادات أنثى</h3>
       <div class="form-card">
-        <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F001"></label>
+        <label>رقم الأنثى<input id="femaleBirthSearchId" type="search" inputmode="text" placeholder="مثال F1"></label>
         <div class="two-cols"><label>من تاريخ (اختياري)<input id="femaleBirthFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ (اختياري)<input id="femaleBirthTo" type="date" lang="ar-EG"></label></div>
         <button id="femaleBirthSearchBtn" class="primary" type="button">بحث سجل الأنثى</button>
         <div id="femaleBirthSearchResult" aria-live="polite"></div>
@@ -170,18 +186,32 @@
     <section id="backupsPanel" class="panel hidden">
       <div class="section-head"><div><h2>النسخ الاحتياطي والاستعادة</h2><p>يحفظ التطبيق آخر 10 نسخ محلية تلقائياً بعد كل تغيير</p></div></div>
       <div class="form-card"><p class="muted">النسخ التلقائية محفوظة على هذا الجهاز فقط. احتفظ أيضاً بملف JSON خارجي، لأن حذف بيانات التطبيق أو الجهاز قد يحذف النسخ المحلية.</p><button id="manualBackupBtn" class="primary" type="button">⬇ تصدير نسخة JSON</button><button id="importBackupBtn" class="small-btn" type="button">استعادة من ملف JSON</button></div>
-      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح سجلات الأرانب والتزاوج والولادات والتنبيهات والمبيعات والمصاريف من التطبيق دفعة واحدة. لا يحذف التطبيق أو إعداداته أو النسخ الاحتياطية المحفوظة.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح جميع بيانات التجربة</button></div>
+      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح بيانات بيئة التجربة فقط. بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة ولا تتأثر بهذا الزر.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح بيانات التجربة فقط</button></div>
       <h3>النسخ المحلية السابقة</h3><div id="backupList" class="rabbit-list"></div>
     </section>
 
 
     <section id="settingsPanel" class="panel hidden">
-      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
+      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد المساعد الذكي والمزامنة المشتركة</p></div></div>
       <div class="form-card">
         <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
         <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice" autocomplete="url" readonly></label>
         <button id="saveAiEndpointBtn" class="primary" type="button">تثبيت الرابط المعتمد</button>
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
+      </div>
+      <div class="form-card">
+        <h3>ربط مزرعة لؤي ومحمد</h3>
+        <p class="muted">هذه إعدادات الاتصال الآمن. استخدم رابط مشروع Supabase والمفتاح العام فقط، وليس مفتاح service_role. يلزم تجهيز حساب لكل مستخدم وعضويتهما في معرّف المزرعة نفسه قبل تفعيل تبادل البيانات.</p>
+        <label>رابط مشروع Supabase<input id="sharedSupabaseUrl" type="url" dir="ltr" placeholder="https://project-id.supabase.co" autocomplete="url"></label>
+        <label>مفتاح Supabase العام (anon/publishable)<input id="sharedSupabaseAnonKey" type="password" dir="ltr" autocomplete="off"></label>
+        <label>معرّف المزرعة المشتركة<input id="sharedFarmId" type="text" dir="ltr" autocomplete="off" placeholder="UUID"></label>
+        <label>البريد الإلكتروني لحساب هذا الجهاز<input id="sharedSyncEmail" type="email" dir="ltr" autocomplete="username"></label>
+        <label>كلمة مرور الحساب<input id="sharedSyncPassword" type="password" dir="ltr" autocomplete="current-password"></label>
+        <button id="sharedSyncConnectBtn" class="primary" type="button">حفظ الإعدادات وتسجيل الدخول</button>
+        <button id="sharedSyncTestBtn" class="small-btn" type="button">اختبار الاتصال وقراءة السجل المشترك</button>
+        <button id="sharedSyncPreviewBtn" class="small-btn" type="button">معاينة توافق السجلين دون نقل البيانات</button>
+        <button id="sharedSyncNowBtn" class="primary" type="button">مزامنة السجل الآن</button>
+        <p id="sharedSyncStatus" class="muted" role="status" aria-live="polite">المزامنة المشتركة غير مفعّلة بعد.</p>
       </div>
     </section>
 
@@ -191,7 +221,7 @@
   <dialog id="rabbitDialog">
     <form id="rabbitForm" method="dialog" class="dialog-form">
       <div class="dialog-head"><h2 id="dialogTitle">إضافة أرنب</h2><button type="button" id="closeDialog" class="close">×</button></div>
-      <input type="hidden" id="rabbitId"><label>المعرّف الحالي<input id="rabbitDisplayId" readonly></label>
+      <input type="hidden" id="rabbitId"><div class="two-cols rabbit-id-cage-row"><label>رقم الأرنب<input id="rabbitDisplayId" readonly></label><label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label></div>
       <input type="hidden" id="rabbitName">
       <div class="two-cols">
         <label>الجنس<select id="rabbitSex"><option value="غير محدد">غير محدد</option><option value="أنثى">أنثى</option><option value="ذكر">ذكر</option></select></label>
@@ -199,9 +229,9 @@
       </div>
       <div class="two-cols">
         <label>السلالة<input id="rabbitBreed" placeholder="اختياري"></label>
-        <label>رقم القفص<input id="rabbitCage" placeholder="اختياري"></label>
+        <datalist id="cageOptions"><option value="C1"></option><option value="C2"></option><option value="C3"></option></datalist>
       </div>
-      <label>تاريخ الميلاد<input id="rabbitBirth" type="date" lang="ar-EG"></label>
+      <label>تاريخ الميلاد<input id="rabbitBirth" type="date" lang="ar-EG"></label><label>العمر الحالي<input id="rabbitAge" type="text" readonly placeholder="يُحسب تلقائياً من تاريخ الميلاد"></label>
       <label>ملاحظات<textarea id="rabbitNotes" rows="2"></textarea></label>
       <button class="primary full" type="submit">حفظ السجل</button>
     </form>
@@ -221,15 +251,16 @@
       <input id="financeEditId" type="hidden"><input id="financeEditKind" type="hidden">
       <label>المبلغ<input id="financeEditAmount" type="number" min="0.01" step="0.01" required></label>
       <label>التاريخ<input id="financeEditDate" type="date" lang="ar-EG" required></label>
-      <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M001، F002" autocomplete="off"></label>
+      <label id="financeEditRabbitIdsWrap"><span id="financeEditRabbitIdsLabel">أرقام الأرانب</span><input id="financeEditRabbitIds" placeholder="M1، F2" autocomplete="off"></label>
       <label>ملاحظات<textarea id="financeEditNotes" rows="2"></textarea></label>
       <button class="primary full" type="submit">حفظ التعديل</button>
     </form>
   </dialog>
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
-  <script src="voice-bridge.js?v=0.8.32-dev.59"></script>
-  <script>window.MAZRAATI_AI_ENABLED = true;</script>
-  <script src="app.js?v=0.8.32-dev.59"></script>
+  <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
+  <script src="data-mode.js?v=0.8.32-dev.105"></script>
+  <script src="shared-sync.js?v=0.8.32-dev.105-rabbit-identity"></script>
+  <script src="app.js?v=0.8.32-dev.105-repairs"></script>
 </body>
 </html>
