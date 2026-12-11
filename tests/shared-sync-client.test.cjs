@@ -117,3 +117,38 @@ test('write rejects missing or duplicate stable rabbit UUIDs before network tran
  await assert.rejects(()=>api.putState({...base,rabbits:[{id:'F1',syncId:duplicate},{id:'F2',syncId:duplicate}]},0,'123e4567-e89b-42d3-a456-426614174016'),/هوية الأرانب/);
  assert.equal(calls,0);
 });
+
+test('central ID reservations persist a device identity and consume reserved numbers exactly once',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ const ids=['123e4567-e89b-42d3-a456-426614174020','123e4567-e89b-42d3-a456-426614174021'];
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{randomUUID:()=>ids.shift()}});
+ try{
+  const storage=storageMock(),calls=[];
+  const api=MazraatiSharedSync.create(storage,async(url,opts)=>{calls.push({url,body:JSON.parse(opts.body)});return {ok:true,status:200,json:async()=>({ok:true,duplicate:false,prefix:'M',first_number:31,last_number:33})}});
+  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+  const block=await api.reserveRabbitIds('M',3);
+  assert.deepEqual(block,{prefix:'M',first:31,last:33,duplicate:false});
+  assert.equal(calls[0].body.p_device_id,'123e4567-e89b-42d3-a456-426614174020');
+  assert.equal(calls[0].body.p_reservation_id,'123e4567-e89b-42d3-a456-426614174021');
+  assert.equal(api.deviceId(),'123e4567-e89b-42d3-a456-426614174020');
+  assert.deepEqual(api.reservedRabbitIdCounts(),{M:3,F:0,B:0});
+  assert.equal(api.takeReservedRabbitId('M'),'M31');
+  assert.equal(api.takeReservedRabbitId('M'),'M32');
+  assert.equal(api.takeReservedRabbitId('M'),'M33');
+  assert.deepEqual(api.reservedRabbitIdCounts(),{M:0,F:0,B:0});
+  assert.throws(()=>api.takeReservedRabbitId('M'),/لا توجد أرقام/);
+ }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
+});
+
+test('central ID reservations reject overwriting an unused local block and malformed server ranges',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{randomUUID:()=> '123e4567-e89b-42d3-a456-426614174022'}});
+ try{
+  const storage=storageMock();let calls=0;
+  const api=MazraatiSharedSync.create(storage,async()=>{calls++;return {ok:true,status:200,json:async()=>({ok:true,duplicate:false,prefix:'F',first_number:8,last_number:8})}});
+  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+  await api.reserveRabbitIds('F',1);
+  await assert.rejects(()=>api.reserveRabbitIds('F',1),/استهلكه/);
+  assert.equal(calls,1);
+ }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
+});
