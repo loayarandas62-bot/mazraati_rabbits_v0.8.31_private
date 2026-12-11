@@ -153,7 +153,7 @@ test('editing litter count never deletes existing kit records', () => {
 
 test('birth form uses the concise requested label without the word actual',()=>{
   assert.ok(html.includes('id="birthDate"'));
-  assert.ok(html.includes('تسجيل الولادة<input id="birthDate"'));
+  assert.ok(html.includes('تاريخ الولادة<input id="birthDate"'));
   assert.ok(html.includes('تسجيل الولادة وإنشاء سجلات الصغار'));
   assert.ok(!html.includes('تاريخ الولادة الفعلي'));
   assert.ok(!html.includes('تسجيل الولادة الفعلية'));
@@ -179,7 +179,7 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.includes('id="matingFemale"')&&card.includes('id="matingMale"'));
   assert.ok(card.includes('id="matingDate"')&&card.includes('id="birthDate"')&&card.includes('id="birthCount"'));
   assert.match(card,/id="birthMating"[^>]*hidden/);
-  assert.match(card,/label>تسجيل الولادة<input/);
+  assert.match(card,/label>تاريخ الولادة<input/);
   assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
   assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);

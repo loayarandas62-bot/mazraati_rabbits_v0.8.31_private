@@ -86,7 +86,7 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v161-dev105-safe-two-way-sync' www/sw.js
+          grep -q 'v162-dev105-breeding-weight-language-repairs' www/sw.js
           grep -q '0.8.32-dev.105' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
@@ -94,8 +94,8 @@ jobs:
           grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
           grep -q 'data-mode.js' www/index.html
-          grep -q 'v161-dev105-safe-two-way-sync' www/sw.js
-          grep -q 'v161-dev105-safe-two-way-sync' sw.js
+          grep -q 'v162-dev105-breeding-weight-language-repairs' www/sw.js
+          grep -q 'v162-dev105-breeding-weight-language-repairs' sw.js
 
       - name: Add and synchronize Android project
         run: |
@@ -159,7 +159,7 @@ jobs:
           grep -q '0.8.32-dev.105' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
-          grep -q 'v161-dev105-safe-two-way-sync' "$BASE/sw.js"
+          grep -q 'v162-dev105-breeding-weight-language-repairs' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'data-mode.js' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
