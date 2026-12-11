@@ -462,6 +462,9 @@ $('seedDemoBtn').onclick=async()=>{
 };
 $('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
+$('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
+$('dataModeToggleTop').setAttribute('aria-label',IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'فتح السجل التجريبي الذي يحتوي 50 أرنباً');
+$('dataModeToggleTop').onclick=()=>$('demoHerdBtn').click();
 $('demoHerdBtn').onclick=async()=>{
  if(IS_DEMO_MODE){
   if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
@@ -475,7 +478,8 @@ $('demoHerdBtn').onclick=async()=>{
   if(savedDemo){
    imported=normalizeImported(JSON.parse(savedDemo));
   }else{
-   const response=await fetch('test-data/herd-50-demo.json',{cache:'no-store'});
+   const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
+   const response=await fetch(demoUrl,{cache:'no-store'});
    if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة');
    imported=normalizeImported(await response.json());
   }
@@ -483,7 +487,7 @@ $('demoHerdBtn').onclick=async()=>{
   localStorage.setItem(DEMO_DATA_KEY,JSON.stringify(imported));
   DATA_MODE.setMode(localStorage,'demo');
   location.reload();
- }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها. بيانات مزرعتك الحقيقية لم تتغير.');}
+ }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها: '+(error.message||'خطأ غير معروف')+'. بيانات مزرعتك الحقيقية لم تتغير.');}
 };
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
