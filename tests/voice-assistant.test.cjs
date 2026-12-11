@@ -238,7 +238,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     db:{rabbits:[mother,{id:'rabbit-20',name:'M020',sex:'ذكر',cage:'C002'}],matings:[mating],litters:[]},
     today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
-    sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(i+1))},
+    sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(i+1))},idWasUsed:()=>false,
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
@@ -599,7 +599,7 @@ test('voice sale and purchase commands create linked records only after confirma
   const male={id:'M015',name:'M015',sex:'ذكر',status:'سليم',cage:'C1'};
   const female={id:'F004',name:'F004',sex:'أنثى',status:'سليم',cage:'C2'};
   const db={rabbits:[male,female],sales:[],expenses:[]};
-  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(prefix==='M'?16:16)+i)},MazraatiSharedSync:{createRabbitSyncId:()=> 'sync-new-rabbit'},save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
+  const context={db,normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>db.rabbits.find(r=>r.id===String(id).toUpperCase())||null,uid:()=> 'FIN1',today:()=> '2026-12-07',confirm:q=>(confirmations.push(q),true),prompt:()=> 'C3',sharedSyncClient:{allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+16+i)},idWasUsed:()=>false,MazraatiSharedSync:{createRabbitSyncId:()=> 'sync-new-rabbit'},save:()=>true,speakVoiceAnswer:x=>answers.push(x),Number,Date};
   vm.createContext(context);
   const start=app.indexOf('function parseVoiceFinanceCommand(transcript)');
   const end=app.indexOf('function resolveVoiceFinanceMonth(transcript)',start);
@@ -1165,7 +1165,7 @@ test('microphone does not automatically reopen after an answer; next turn requir
 test('voice rabbit edits require explicit confirmation before changing a record', () => {
  const vm=require('node:vm');
  const start=app.indexOf('function handleVoiceRabbitEditCommand(');
- const end=app.indexOf('\nfunction handleVoiceRabbitCommand',start);
+ const end=app.indexOf('\nasync function handleVoiceRabbitCommand',start);
  assert.ok(start>=0&&end>start,'voice edit handler exists');
  const rabbit={id:'F001',name:'F001',sex:'أنثى',status:'سليم',cage:'C001',statusHistory:[],cageHistory:[]};
  const spoken=[];let approved=false,saves=0;
