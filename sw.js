@@ -8,7 +8,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
+  './app.js','./shared-sync.js',
   './data-mode.js',
   './voice-bridge.js',
   './floot-migration.js',
