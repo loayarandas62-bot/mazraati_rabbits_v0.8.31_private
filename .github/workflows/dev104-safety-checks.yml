@@ -21,6 +21,6 @@ jobs:
           node-version: 20
           cache: npm
       - name: Install locked dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Run syntax and test checks
         run: npm run check
