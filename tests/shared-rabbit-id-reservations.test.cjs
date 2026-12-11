@@ -14,7 +14,8 @@ test('shared rabbit ID reservations are member-checked and restricted to M/F/B b
 
 test('reservation RPC serializes each farm and starts after existing rabbit numbers',()=>{
  assert.match(sql,/from public\.farm_state s[\s\S]*for update/);
- assert.match(sql,/jsonb_array_elements\(s\.state_json->'rabbits'\)/);
+ assert.match(sql,/jsonb_array_elements\([\s\S]*?case when jsonb_typeof\(s\.state_json->'rabbits'\) = 'array'[\s\S]*?else '\[\]'::jsonb end[\s\S]*?\)/);
+ assert.match(sql,/check \(last_number - first_number \+ 1 = requested_count\)/);
  assert.match(sql,/greatest\(public\.farm_rabbit_id_counters\.next_number,excluded\.next_number\)/);
  assert.match(sql,/for update;/);
 });
