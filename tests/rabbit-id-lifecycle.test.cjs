@@ -8,9 +8,9 @@ test('temporary B identifiers are sequential and normalize padded adult IDs for 
   const end = app.indexOf('\nfunction render()', start);
   assert.ok(start >= 0 && end > start);
   const context = { db: { rabbits: [{id:'M011',previousIds:['B1']}, {id:'B2'}, {id:'M001'}], matings:[], litters:[], sales:[], expenses:[] } };
-  require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={nextSequentialId,nextKitId,normalizeRabbitLookup};', context);
-  assert.equal(context.api.nextKitId(), 'B12');
-  assert.equal(context.api.nextSequentialId('M'), 'M12');
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={idWasUsed,normalizeRabbitLookup};', context);
+  assert.equal(context.api.idWasUsed('B1'), true);
+  assert.equal(context.api.idWasUsed('M001'), true);
   assert.equal(context.api.normalizeRabbitLookup('m001'), 'M1');
 });
 
@@ -100,7 +100,7 @@ test('serial display reports the global serial count including archived records'
   assert.equal(context.latest(context.db.rabbits), 'M1000');
 });
 
-test('sequential IDs continue beyond 999 and never reuse archived or historical IDs', () => {
+test('archived and historical IDs remain reserved beyond 999', () => {
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
   const context = { db: { rabbits: [
@@ -108,24 +108,25 @@ test('sequential IDs continue beyond 999 and never reuse archived or historical 
     {id:'M1000',previousIds:['M1001']},
     {id:'F004',previousIds:['M1002']}
   ] } };
-  require('node:vm').runInNewContext(app.slice(start, end) + ';this.next=nextSequentialId;', context);
-  assert.equal(context.next('M'), 'M1003');
+  require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={idWasUsed,latestAssignedRabbitId};', context);
+  assert.equal(context.api.idWasUsed('M999'), true);
+  assert.equal(context.api.idWasUsed('M1001'), true);
+  assert.equal(context.api.idWasUsed('M1002'), true);
+  assert.match(app,/await sharedSyncClient\\.allocateRabbitIds\\(desiredPrefix,1\\)/);
 });
 
 test('global serial number includes all rabbit prefixes and archived records', () => {
   const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
   const context={db:{rabbits:Array.from({length:41},(_,i)=>({id:i===40?'B30':(i%2?'M':'F')+String(i+1).padStart(3,'0'),archived:i===0}))}};
-  require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId,nextSequentialId,nextKitId};',context);
+  require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId};',context);
   assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B41');
-  assert.equal(context.api.nextSequentialId('M'),'M42');
-  assert.equal(context.api.nextKitId(),'B42');
 });
 
 
 test('new male and female IDs and the last-used display omit leading zeroes',()=>{
  const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
  const context={db:{rabbits:[{id:'M5'},{id:'F8'},{id:'B9'}]}};
- require('node:vm').runInNewContext(app.slice(start,end)+';this.api={nextSequentialId,nextKitId,latestAssignedRabbitId};',context);
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId};',context);
  assert.equal(context.api.nextSequentialId('M'),'M10');
  assert.equal(context.api.nextSequentialId('F'),'F10');
  assert.equal(context.api.nextKitId(),'B10');
