@@ -20,3 +20,22 @@ test('rabbit gender conversion keeps the same internal identity',()=>{
  assert.match(conversion,/r\.id=nextId/);
  assert.doesNotMatch(conversion,/syncId\s*=/,'gender conversion must not replace the internal UUID');
 });
+
+test('manual rabbit creation allocates a reserved ID and never falls back to a local counter',()=>{
+ const start=app.indexOf("$('rabbitForm').onsubmit=async e=>");
+ const end=app.indexOf("$('rabbitList').onclick",start);
+ assert.ok(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/await sharedSyncClient\.allocateRabbitIds\(prefix,1\)/);
+ assert.match(handler,/تعذر حجز رقم أرنب آمن/);
+});
+
+test('registered birth allocates the complete reserved kit batch before writing the litter',()=>{
+ const start=app.indexOf("$('birthForm').onsubmit=async e=>");
+ const end=app.indexOf("function parseFinanceRabbitIds",start);
+ assert.ok(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/await sharedSyncClient\.allocateRabbitIds\('B',count\)/);
+ assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push(litter)"));
+ assert.match(handler,/const kitId=kitIds\[i-1\]/);
+});
