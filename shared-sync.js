@@ -59,8 +59,6 @@
   function validateState(state){
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    if(!state||typeof state!=='object'||Array.isArray(state)||keys.some(key=>!Array.isArray(state[key])))throw Error('بنية سجل المزرعة غير صالحة؛ لم تُرسل البيانات');
-   const identity=auditRabbitIdentity(state);
-   if(!identity.ready)throw Error('هوية الأرانب غير جاهزة للمزامنة: '+identity.missing+' معرّفاً ناقصاً و'+identity.duplicates.length+' معرّفاً مكرراً');
    const serialized=JSON.stringify(state);
    if(typeof serialized!=='string'||new TextEncoder().encode(serialized).length>1048576)throw Error('حجم سجل المزرعة يتجاوز الحد الآمن (1 ميغابايت)');
    return serialized;
@@ -98,6 +96,8 @@
   async function putState(state,expectedRevision,operationId){
    const c=config();if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
    if(!UUID.test(operationId||''))throw Error('معرّف عملية المزامنة غير صالح');
+   const identity=auditRabbitIdentity(state);
+   if(!identity.ready)throw Error('هوية الأرانب غير جاهزة للمزامنة: '+identity.missing+' معرّفاً ناقصاً و'+identity.duplicates.length+' معرّفاً مكرراً');
    const serialized=validateState(state);
    const body=await api('/rest/v1/rpc/mazraati_put_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_expected_revision:expectedRevision,p_operation_id:operationId,p_state:JSON.parse(serialized)})});
    const revision=Number(body?.revision);
