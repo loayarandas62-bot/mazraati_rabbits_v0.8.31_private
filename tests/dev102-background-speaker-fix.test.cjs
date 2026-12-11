@@ -34,6 +34,6 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(html.includes('id="dataModeStatus"'));
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v159-dev104-local-and-shared-id-allocation'));
+  assert.ok(sw.includes('v160-dev104-retry-safe-reservations'));
   assert.ok(html.includes('0.8.32-dev.104-rabbit-identity'));
 });
