@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v154-dev104-stable-rabbit-ids`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v158-dev104-reserved-id-allocation`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -52,7 +52,7 @@ test('cancelling native speech clears pending veterinary mode', () => {
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
   assert.match(app, /function handleVoiceFinance\(transcript\)/);
-  assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
+  assert.match(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
   assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
@@ -61,7 +61,7 @@ test('voice finance parser and confirmation handler dispatch only after confirma
 test('spoken finance parser extracts expense and sale details and Arabic-Indic digits', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const end = app.indexOf('function handleVoiceFinance(transcript)', start);
+  const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {};
   vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
@@ -140,7 +140,7 @@ test('AI receives the exact last serial and audited month totals instead of gues
 });
 
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
-  const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  const answer = app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   const intent = answer.indexOf('latestUsedSerial()');
   const veterinaryRoute = answer.indexOf("consultationMode:'veterinary'");
   const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext', intent);
@@ -183,7 +183,7 @@ test('voice rabbit parser and confirmation handler dispatch only after confirmat
   assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
   assert.match(app, /هذا الاسم مسجل بالفعل/);
   assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),syncId:MazraatiSharedSync.createRabbitSyncId\(\),name,sex,status:'سليم'/);
-  assert.match(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(raw\)/);
+  assert.match(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(raw\)/);
   assert.match(app, /جبت|اشتريت/);
 });
 
@@ -204,7 +204,7 @@ test('spoken rabbit creation parser handles masculine and feminine Arabic phrase
 test('spoken birth parser extracts Arabic number words, mother identifier, and kits cage', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
-  const end = app.indexOf('function handleVoiceBirthCommand(transcript)', start);
+  const end = app.indexOf('async function handleVoiceBirthCommand(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const context = {};
   vm.createContext(context);
@@ -218,7 +218,7 @@ test('spoken birth parser extracts Arabic number words, mother identifier, and k
 
 test('spoken birth handler validates mother and mating without automatic command execution', () => {
   assert.match(app, /function handleVoiceBirthCommand\(transcript\)/);
-  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\(t\)/);
+  assert.doesNotMatch(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\(t\)/);
   assert.match(app, /لم تذكر رقم الأم/);
   assert.match(app, /candidates\.length!==1/);
   assert.match(app, /هل تؤكد الحفظ/);
@@ -268,7 +268,7 @@ test('spoken birth refuses ambiguous mating history without mutating records', (
 
 test('spoken question "هل في ولادات متوقعة؟" is recognized without requiring the definite article', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   assert.ok(start >= 0 && end > start);
   const answers = [];
@@ -295,7 +295,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
 
 test('spoken female-count question is answered directly and not sent to the generic fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
@@ -364,7 +364,7 @@ test('native Arabic speech prefers Palestinian and falls back without language-l
 });
 
 test('all-time spoken finance summary uses audited totals and excludes invalid future records', () => {
-  const answer=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition'));
+  const answer=app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition'));
   assert.match(answer,/financeTotals\(db\.sales,db\.expenses\)/);
   assert.match(answer,/financeAudit\(db\.sales,db\.expenses\)/);
   assert.match(answer,/غير صالحة/);
@@ -389,7 +389,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
 test('natural rabbit arrival phrasing is accepted and asks for missing record details', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceRabbitCommand(transcript)');
-  const end = app.indexOf('function handleVoiceRabbitCommand(transcript)', start);
+  const end = app.indexOf('async function handleVoiceRabbitCommand(transcript)', start);
   const context = {}; vm.createContext(context);
   vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('),end)+';this.parse=parseVoiceRabbitCommand',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('جبت أرنب جديد بدي تسجل لي إياه'))), {name:'',sex:'',cage:''});
@@ -430,7 +430,7 @@ test('Arabic speech finance period understands الشهر اللي فات', () =
 
 
 test('spoken assistant questions never execute rabbit, birth, or finance mutations', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition', start);
   const source = app.slice(start, end);
   assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
@@ -582,7 +582,7 @@ test('dedicated veterinary button bypasses count shortcuts and sends a veterinar
   assert.match(html, /class="assistant-label">المساعد الذكي<\/span>/);
   assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
   assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
-  const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  const dispatch = app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
   assert.match(app, /veterinaryConsultationPending=false/);
 });
@@ -630,7 +630,7 @@ test('voice archive requires explicit mortality reason and confirmation', () => 
   const context={db:{rabbits:[rabbit],sales:[]},normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F004'?rabbit:null,today:()=> '2026-12-06',confirm:q=>(confirmations.push(q),true),save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
-  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  const end=app.indexOf('async function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('أرشف الأرنب F004'),true);
@@ -649,7 +649,7 @@ test('voice restore reverses an archived sale only after confirmation', () => {
   const db={rabbits:[rabbit],sales:[sale]};const context={db,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F005'?rabbit:null,confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
-  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  const end=app.indexOf('async function answerVoiceQuestion(transcript)',start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('استعد الأرنب F005'),true);
   assert.equal(rabbit.archived,false);
@@ -680,7 +680,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
 
 test('active rabbit count question is answered from live records without the AI fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const herd = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'},{id:'B1',sex:'غير محدد'}];
@@ -849,7 +849,7 @@ test('dev65 preserves safe rabbit guidance and routes indirect questions to the 
   assert.match(api, /لا تصف دواءً أو جرعة/);
   assert.match(api, /توقف الأرنب عن الأكل/);
   assert.match(html, /id="vetConsultBtn"/);
-  const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  const dispatch = app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
@@ -891,7 +891,7 @@ test('native TTS uses a duration-aware timeout above the former 12-second limit'
 
 test('common Arabic greetings are answered immediately without a Gemini round trip', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {
@@ -913,7 +913,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
 
 test('spoken questions about kits and total rabbits return concise direct counts', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const rabbits = [
@@ -942,7 +942,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
 
 
 test('voice assistant resolves rabbit-specific compound and follow-up questions by context', () => {
-  const voiceHandler=app.slice(app.indexOf('function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition=null;'));
+  const voiceHandler=app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'),app.indexOf('let activeVoiceRecognition=null;'));
   assert.match(voiceHandler,/const rabbitContext=typeof resolveVoiceRabbitContext==='function'\?resolveVoiceRabbitContext\(raw,t\):null/);
   assert.match(voiceHandler,/if\(rabbitContext\?\.directAnswer\)\{speakVoiceAnswer\(rabbitContext\.directAnswer\);return;\}/);
   assert.match(voiceHandler,/selectedRabbit:rabbitContext/);
@@ -966,7 +966,7 @@ test('voice assistant resolves rabbit-specific compound and follow-up questions 
   };
   vm.createContext(context);
   const start=app.indexOf("let lastVoiceRabbitId='';");
-  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  const end=app.indexOf('async function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start,'contextual rabbit resolver exists');
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.resolve=resolveVoiceRabbitContext',context);
   const first=context.resolve('الأنثى رقم خمسة كم خلف لديها وهل هي حامل؟','');
@@ -990,7 +990,7 @@ test('microphone startup stops native and browser speech output before listening
 });
 
 test('veterinary button routes every question to veterinary AI before local count shortcuts', () => {
-  const start=app.indexOf('function answerVoiceQuestion(transcript)');
+  const start=app.indexOf('async function answerVoiceQuestion(transcript)');
   const body=app.slice(start,app.indexOf('function ',start+20));
   assert.ok(body.indexOf("consultationMode:'veterinary'")<body.indexOf("if(/(?:اخر|الاخير|الاخيره)"));
   assert.match(app, /if\(mic\?\.dataset\.voiceListening==='true'\).*?أكمل سؤالك للمساعد الذكي/s);
@@ -1048,10 +1048,10 @@ test('spoken monthly finance answer uses validated cent-rounded totals and repor
 
 
 test('named-month finance questions are handled before spoken finance-entry commands', () => {
-  const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
+  const answer = app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.ok(answer.indexOf('answerVoiceFinancePeriod(t)') < answer.indexOf('handleVoiceFinance(raw)'));
   const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const end = app.indexOf('function handleVoiceFinance(transcript)', start);
+  const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
   const vm = require('node:vm');
   const sandbox = {};
   vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
@@ -1072,7 +1072,7 @@ test('dev78 answers female offspring totals by mother and identifies unlinked ki
     femaleBirthHistory:r=>r.birthHistory||[],speakVoiceAnswer:value=>answers.push(value)};
   vm.createContext(context);
   const start=app.indexOf('function answerFemaleOffspringBreakdown(active)');
-  const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+  const end=app.indexOf('async function answerVoiceQuestion(transcript)',start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerFemaleOffspringBreakdown',context);
   context.answer([...females,...kits]);
   assert.match(answers[0],/F1: 2 خلف/);
@@ -1197,7 +1197,7 @@ test('native voice collects speech segments across pauses and has a 30-second sa
 
 
 test('lactating-mother questions never fall through to total female count', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('async function answerVoiceQuestion(transcript)');
   const end = app.indexOf('\nlet activeVoiceRecognition', start);
   const body = app.slice(start, end);
   const guardAt = body.indexOf('الامهات المرضعات');
@@ -1283,7 +1283,7 @@ test('voice controls update the visible text label without replacing the microph
 
 test('assistant lists every active male rabbit with its recorded cage for distribution questions', () => {
   const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
-  const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
+  const end = app.indexOf('async function answerVoiceQuestion(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const vm = require('node:vm');
   const sandbox = {};
@@ -1309,7 +1309,7 @@ test('voice finance recording accepts natural commands and Arabic or Persian num
   const normalizeStart=app.indexOf('function normalizeVoiceText');
   const normalizeEnd=app.indexOf('\n',normalizeStart);
   const financeStart=app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const financeEnd=app.indexOf('\nfunction handleVoiceFinance(transcript)',financeStart);
+  const financeEnd=app.indexOf('\nasync function handleVoiceFinance(transcript)',financeStart);
   assert.ok(normalizeStart>=0&&normalizeEnd>normalizeStart&&financeStart>normalizeEnd&&financeEnd>financeStart);
   const sandbox={};
   vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'\n'+app.slice(financeStart,financeEnd)+'\nthis.parse=parseVoiceFinanceCommand;',sandbox);
