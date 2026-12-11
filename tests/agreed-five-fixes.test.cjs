@@ -52,7 +52,7 @@ test('Arabic month labels use January-to-December order without changing ISO dat
 
 test('editing a birth keeps the litter count synchronized with individual kit records', () => {
   assert.match(app, /if\(count<kits\.length\)\{alert/);
-  assert.match(app, /for\(let i=kits\.length;i<count;i\+\+\)\{\s*const kitId=nextKitId\(\)/);
+  assert.match(app, /allocateRabbitIds\('B',count-kits\.length\)[\s\S]*?const kitId=kitIds\[i-kits\.length\]/);
   assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
   assert.match(app, /parentIds:\{mother:l\.mother,father:l\.father\}/);
 });
