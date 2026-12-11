@@ -77,15 +77,15 @@ test('read-only inspection classifies equal snapshots without writing',async()=>
 });
 test('read-only inspection distinguishes an empty local record from populated cloud data',async()=>{
  const local={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
- const remote={...local,rabbits:[{id:'F1'}]};
+ const remote={...local,rabbits:[{id:'F1',syncId:'123e4567-e89b-42d3-a456-426614174010'}]};
  const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:5,state:remote})}));
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
  const result=await api.inspectSync(local);
  assert.equal(result.status,'local-empty');assert.equal(result.cloudCounts.rabbits,1);
 });
 test('read-only inspection reports differing populated snapshots instead of merging them',async()=>{
- const local={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
- const remote={...local,rabbits:[{id:'F2'}]};
+ const local={rabbits:[{id:'F1',syncId:'123e4567-e89b-42d3-a456-426614174011'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={...local,rabbits:[{id:'F2',syncId:'123e4567-e89b-42d3-a456-426614174012'}]};
  const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:6,state:remote})}));
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
  const result=await api.inspectSync(local);
@@ -93,10 +93,27 @@ test('read-only inspection reports differing populated snapshots instead of merg
 });
 
 test('read-only inspection treats reordered JSON object keys as the same data',async()=>{
- const local={rabbits:[{id:'F1',name:'A'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
- const remote={rabbits:[{name:'A',id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const local={rabbits:[{id:'F1',syncId:'123e4567-e89b-42d3-a456-426614174013',name:'A'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={rabbits:[{name:'A',syncId:'123e4567-e89b-42d3-a456-426614174013',id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
  const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:7,state:remote})}));
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
  const result=await api.inspectSync(local);
  assert.equal(result.status,'equal');
+});
+
+test('legacy rabbit records without stable UUIDs require explicit identity reconciliation',async()=>{
+ const state={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.inspectSync(state);
+ assert.equal(result.status,'identity-required');assert.equal(result.localIdentity.missing,1);assert.equal(result.cloudIdentity.missing,1);
+});
+test('write rejects missing or duplicate stable rabbit UUIDs before network transmission',async()=>{
+ let calls=0;const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const base={matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ await assert.rejects(()=>api.putState({...base,rabbits:[{id:'F1'}]},0,'123e4567-e89b-42d3-a456-426614174014'),/هوية الأرانب/);
+ const duplicate='123e4567-e89b-42d3-a456-426614174015';
+ await assert.rejects(()=>api.putState({...base,rabbits:[{id:'F1',syncId:duplicate},{id:'F2',syncId:duplicate}]},0,'123e4567-e89b-42d3-a456-426614174016'),/هوية الأرانب/);
+ assert.equal(calls,0);
 });
