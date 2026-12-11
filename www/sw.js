@@ -2,16 +2,20 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v79`; 
+const CACHE_NAME = `${CACHE_PREFIX}v162-dev105-breeding-weight-language-repairs`;
+// dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
+  './app.js','./shared-sync.js',
+  './data-mode.js',
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
-  './test-data/herd-50-demo.json'
+  './icons/loay-palestine-rabbit.svg',
+  './test-data/herd-50-demo.json',
+  './data/loay-real-herd-2026.json'
 ];
 
 self.addEventListener('install', event => {
@@ -51,7 +55,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
-      // Only navigation requests may fall back to the app shell.
       if (request.mode === 'navigate') {
         const shell = await caches.match('./index.html');
         if (shell) return shell;
