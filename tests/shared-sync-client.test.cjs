@@ -258,3 +258,32 @@ test('legacy rabbit IDs produce the same deterministic sync identity on both dev
  assert.equal(a.rabbits[0].syncId,b.rabbits[0].syncId);
  assert.match(a.rabbits[0].syncId,/^[0-9a-f-]{36}$/i);
 });
+
+test('established sync pushes a safe three-way merge of local and cloud edits',async()=>{
+ const storage=storageMock(),base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local edit'}],[]);
+ const cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}],[{id:'E1',item:'feed',amount:10,date:'2026-12-11'}]);
+ storage.setItem('mazraati_shared_sync_base_v1:'+valid.farmId,JSON.stringify({state:base,revision:4}));
+ const calls=[];
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+  calls.push({url,body:opts.body});
+  return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:5,state:cloud}:{ok:true,revision:6}};
+ });
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174051');
+ assert.equal(result.status,'synced');assert.equal(result.revision,6);
+ const sent=JSON.parse(calls[1].body).p_state;
+ assert.equal(sent.rabbits[0].notes,'local edit');assert.equal(sent.expenses[0].id,'E1');
+ assert.equal(api.readBase().revision,6);
+});
+test('established sync does not write when both devices changed the same rabbit differently',async()=>{
+ const storage=storageMock(),base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'old'}]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'local'}]);
+ const cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'cloud'}]);
+ storage.setItem('mazraati_shared_sync_base_v1:'+valid.farmId,JSON.stringify({state:base,revision:9}));
+ let writes=0;
+ const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:10,state:cloud})}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174052');
+ assert.equal(result.status,'conflict');assert.equal(writes,0);assert.equal(api.readBase().revision,9);
+});
