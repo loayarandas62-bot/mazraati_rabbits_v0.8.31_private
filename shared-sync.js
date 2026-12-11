@@ -49,30 +49,32 @@
   async function reserveRabbitIds(prefix,count=50){
    if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
    if(!Number.isInteger(count)||count<1||count>1000)throw Error('عدد الأرقام المطلوب حجزها يجب أن يكون من 1 إلى 1000');
-   const blocks=read(ID_BLOCKS_KEY,{});
-   const current=blocks[prefix];
+   const c=config(),blocks=read(ID_BLOCKS_KEY,{}),farmBlocks=blocks[c.farmId]||{};
+   const current=farmBlocks[prefix];
    if(current&&Number.isSafeInteger(current.next)&&Number.isSafeInteger(current.last)&&current.next<=current.last)throw Error('يوجد نطاق أرقام '+prefix+' غير مستخدم بعد؛ استهلكه قبل حجز نطاق جديد');
-   const c=config(),reservationId=secureUuid(),id=deviceId();
+   const reservationId=secureUuid(),id=deviceId();
    const body=await api('/rest/v1/rpc/mazraati_reserve_rabbit_ids',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId,p_prefix:prefix,p_count:count,p_device_id:id,p_reservation_id:reservationId})});
    const first=Number(body?.first_number),last=Number(body?.last_number);
    if(body?.ok!==true||body.prefix!==prefix||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last-first+1!==count)throw Error('استجابة حجز الأرقام غير صالحة؛ لم يُحفظ النطاق');
-   blocks[prefix]={next:first,last,reservationId};
+   farmBlocks[prefix]={next:first,last,reservationId};
+   blocks[c.farmId]=farmBlocks;
    storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
    return {prefix,first,last,duplicate:body.duplicate===true};
   }
   function takeReservedRabbitId(prefix){
    if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
-   const blocks=read(ID_BLOCKS_KEY,{});
-   const block=blocks[prefix];
-   if(!block||!Number.isSafeInteger(block.next)||!Number.isSafeInteger(block.last)||block.next>block.last)throw Error('لا توجد أرقام '+prefix+' محجوزة لهذا الجهاز؛ اتصل بالإنترنت واحجز نطاقاً أولاً');
+   const farmId=config().farmId,blocks=read(ID_BLOCKS_KEY,{}),farmBlocks=blocks[farmId]||{};
+   const block=farmBlocks[prefix];
+   if(!block||!Number.isSafeInteger(block.next)||!Number.isSafeInteger(block.last)||block.next>block.last)throw Error('لا توجد أرقام '+prefix+' محجوزة لهذه المزرعة على هذا الجهاز؛ اتصل بالإنترنت واحجز نطاقاً أولاً');
    const number=block.next;
-   blocks[prefix]={...block,next:number+1};
+   farmBlocks[prefix]={...block,next:number+1};
+   blocks[farmId]=farmBlocks;
    storage.setItem(ID_BLOCKS_KEY,JSON.stringify(blocks));
    return prefix+number;
   }
   function reservedRabbitIdCounts(){
-   const blocks=read(ID_BLOCKS_KEY,{});
-   return Object.fromEntries(['M','F','B'].map(prefix=>{const b=blocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
+   const farmBlocks=read(ID_BLOCKS_KEY,{})[config().farmId]||{};
+   return Object.fromEntries(['M','F','B'].map(prefix=>{const b=farmBlocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
   }
   function createRabbitSyncId(){
    if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
