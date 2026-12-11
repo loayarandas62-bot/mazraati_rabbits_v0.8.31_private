@@ -275,6 +275,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
   const context = {
     db: { rabbits: [{id:'f1',name:'لوزة',sex:'أنثى'}], matings: [{id:'m1',female:'f1',due:'2026-12-10',done:false}] },
     activeRabbits: () => [{id:'f1',name:'لوزة',sex:'أنثى'}],
+    parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand: () => false,
     handleVoiceBirthCommand: () => false,
     handleVoiceArchiveCommand: () => false,
@@ -686,6 +687,7 @@ test('active rabbit count question is answered from live records without the AI 
   const herd = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'},{id:'B1',sex:'غير محدد'}];
   const context = {
     db:{rabbits:[],matings:[]}, activeRabbits:()=>herd,
+    parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
@@ -790,6 +792,7 @@ test('voice assistant lists each active female with her linked active offspring 
     db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
     femaleBirthHistory:(female)=>female.birthHistory||[],
+    parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
@@ -896,6 +899,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
   const answers = [];
   const context = {
     db:{rabbits:[],matings:[]}, activeRabbits:()=>[],
+    parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
@@ -926,6 +930,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     db:{rabbits,matings:[]},
     activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
+    parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
     handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,
