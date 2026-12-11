@@ -115,7 +115,7 @@ test('sale of 108 adds once to all-time net while the selected period remains se
 test('sale requires one or more active rabbit IDs and archives every linked rabbit',()=>{
  assert.match(app,/if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
- assert.match(app,/selected\.forEach\(r=>\{r\.archived=true;r\.archiveReason='تم بيعه'/);
+ assert.match(app,/selected\.forEach\(r=>\{r\.archived=true;cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\);r\.archiveReason='تم بيعه'/);
  assert.doesNotMatch(app,/تأكيد تسجيل إيراد بيع إجمالي بقيمة/);
 });
 test('sales accept any active rabbit identifier including unknown-sex kits, without sex filtering',()=>{
