@@ -1230,7 +1230,7 @@ function buildVoiceMaleCageAnswer(active){
  const rows=males.map(r=>String(r.id||'ذكر')+': '+(String(r.cage||'').trim()||'القفص غير محدد'));
  return 'توزيع الذكور على الأقفاص: '+rows.join('، ')+'.';
 }
-async function answerVoiceQuestion(transcript){
+function answerVoiceQuestion(transcript){
  const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
   if(/^(?:نعم|اه|اي|ايوه|أيوه|موافق|موافقة|تمام|أكد|اكد|نفذ|نفّذ)$/i.test(confirmationText)){
@@ -1264,14 +1264,14 @@ async function answerVoiceQuestion(transcript){
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
- if(await handleVoiceBirthCommand(raw))return;
+ if(parseVoiceBirthCommand(raw)){void handleVoiceBirthCommand(raw);return;}
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
  if(handleVoiceArchiveCommand(raw))return;
  if(handleVoiceCageCommand(raw))return;
- if(await handleVoiceRabbitCommand(raw))return;
+ if(parseVoiceRabbitCommand(raw)){void handleVoiceRabbitCommand(raw);return;}
  if(answerVoiceFinancePeriod(t))return;
  if(answerVoiceFinanceLifetime(raw))return;
- if(await handleVoiceFinance(raw))return;
+ if(parseVoiceFinanceCommand(raw)){void handleVoiceFinance(raw);return;}
  if(/ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على/.test(t)){
   const term=t.replace(/.*?(?:ابحث عن|دور على|فتش عن|فتشلي عن|دورلي على)\s*/,'').trim();
   if(!term||term===t){speakVoiceAnswer('احكي اسم الأرنب أو رقم القفص بعد كلمة ابحث عن.');return}
