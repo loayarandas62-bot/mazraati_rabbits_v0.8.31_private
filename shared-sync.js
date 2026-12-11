@@ -57,6 +57,17 @@
    storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
+  async function inspectSync(localState){
+   const localSerialized=validateState(localState);
+   const remote=await getState();
+   const remoteSerialized=validateState(remote.state);
+   const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   const counts=state=>Object.fromEntries(keys.map(key=>[key,state[key].length]));
+   const localEmpty=keys.every(key=>localState[key].length===0);
+   const remoteEmpty=keys.every(key=>remote.state[key].length===0);
+   const status=localSerialized===remoteSerialized?'equal':localEmpty&&!remoteEmpty?'local-empty':remoteEmpty&&!localEmpty?'cloud-empty':'different';
+   return {status,revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remote.state)};
+  }
   async function putState(state,expectedRevision,operationId){
    const c=config();if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
    if(!UUID.test(operationId||''))throw Error('معرّف عملية المزامنة غير صالح');
@@ -66,7 +77,7 @@
    if(body?.ok&&Number.isSafeInteger(revision)&&revision>=0)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
-  return Object.freeze({saveConfig,signIn,getState,putState,clearSession,config,session,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,clearSession,config,session,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
