@@ -211,8 +211,8 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
 });
 
 test('demo herd is isolated from the real farm storage and reset is demo-only', () => {
-  assert.match(app, /const REAL_DATA_KEY='mazraati_rabbits_v1'/);
-  assert.match(app, /const DEMO_DATA_KEY='mazraati_rabbits_demo_v1'/);
+  assert.match(app, /const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY/);
+  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
   assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'demo'\)/);
   assert.match(app, /localStorage\.setItem\(DATA_MODE_KEY,'real'\)/);
