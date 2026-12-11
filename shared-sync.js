@@ -222,7 +222,9 @@
    validateState(localState);
    const localIdentity=auditRabbitIdentity(localState);
    if(!localIdentity.ready)return {status:'identity-required',localIdentity};
-   const remote=await getState(),baseRecord=readBase(),remoteState=remote.state;
+   const remote=await getState(),remoteState=remote.state;
+   await ensureLegacyRabbitIdentities(remoteState);
+   const baseRecord=readBase();
    const empty=state=>['rabbits','matings','litters','reminders','alerts','expenses','sales'].every(key=>state[key].length===0);
    if(!baseRecord){
     const localEmpty=empty(localState),remoteEmpty=empty(remoteState);
