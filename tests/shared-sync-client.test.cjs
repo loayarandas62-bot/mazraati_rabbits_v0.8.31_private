@@ -287,3 +287,14 @@ test('established sync does not write when both devices changed the same rabbit 
  const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174052');
  assert.equal(result.status,'conflict');assert.equal(writes,0);assert.equal(api.readBase().revision,9);
 });
+
+test('first sync reconciles legacy rabbit identities in both local and cloud snapshots',async t=>{
+ if(!globalThis.crypto?.subtle?.digest){t.skip('WebCrypto digest is unavailable');return}
+ const storage=storageMock(),local=syncState([{id:'F17',name:'F17'}]),cloud=syncState([{id:'F17',name:'F17'}]);
+ const api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:3,state:cloud})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174061');
+ assert.equal(result.status,'equal');
+ assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
+ assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
+});
