@@ -32,3 +32,15 @@ test('expired access token refreshes once and retries authenticated RPC',async()
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'old',refresh_token:'refresh'}));
  const value=await api.getState();assert.equal(value.revision,0);assert.equal(seen.filter(x=>x.includes('rpc/')).length,2);
 });
+
+test('revision conflict is surfaced without advancing local revision',async()=>{
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({ok:false,conflict:true,current:{revision:9,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}})}));
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));storage.setItem(MazraatiSharedSync.REVISION_KEY,'8');
+ const result=await api.putState({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]},8,'123e4567-e89b-42d3-a456-426614174002');
+ assert.equal(result.conflict,true);assert.equal(result.current.revision,9);assert.equal(api.revision(),8);
+});
+test('sign out clears credentials and revision from local session storage',()=>{
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{throw Error('unexpected')});
+ storage.setItem(MazraatiSharedSync.SESSION_KEY,'{}');storage.setItem(MazraatiSharedSync.REVISION_KEY,'3');api.clearSession();
+ assert.equal(storage.getItem(MazraatiSharedSync.SESSION_KEY),null);assert.equal(storage.getItem(MazraatiSharedSync.REVISION_KEY),null);
+});
