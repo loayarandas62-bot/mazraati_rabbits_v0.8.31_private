@@ -108,6 +108,29 @@
    if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
    return root.crypto.randomUUID();
   }
+  async function ensureLegacyRabbitIdentities(state){
+   validateState(state);
+   const farmId=config().farmId;if(!UUID.test(farmId||''))throw Error('أكمل إعداد المزرعة المشتركة قبل توحيد هويات السجلات القديمة');
+   if(!root.crypto?.subtle?.digest)throw Error('هذا الجهاز لا يدعم إنشاء هوية ثابتة آمنة للسجلات القديمة');
+   const seen=new Set();let assigned=0;
+   for(const rabbit of state.rabbits){
+    if(!rabbit||typeof rabbit!=='object'||Array.isArray(rabbit))throw Error('يوجد سجل أرنب غير صالح');
+    let id=String(rabbit.syncId||'');
+    if(id){if(!UUID.test(id)||seen.has(id.toLowerCase()))throw Error('يوجد معرّف أرنب داخلي غير صالح أو مكرر؛ لم تتغير البيانات');}
+    else{
+     const rabbitId=String(rabbit.id||'').trim().toUpperCase();if(!rabbitId)throw Error('يوجد أرنب بلا رقم ثابت؛ لم تتغير البيانات');
+     const bytes=new TextEncoder().encode('mazraati:'+farmId+':legacy-rabbit:'+rabbitId);
+     const digest=new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes));
+     digest[6]=(digest[6]&0x0f)|0x50;digest[8]=(digest[8]&0x3f)|0x80;
+     const hex=Array.from(digest.slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+     id=hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20,32);
+     if(seen.has(id.toLowerCase()))throw Error('تعارض في هويات الأرانب القديمة؛ لم تتغير البيانات');
+     rabbit.syncId=id;assigned++;
+    }
+    seen.add(id.toLowerCase());
+   }
+   return {assigned,identity:auditRabbitIdentity(state)};
+  }
   function auditRabbitIdentity(state){
    if(!state||!Array.isArray(state.rabbits))throw Error('سجل الأرانب غير صالح');
    const seen=new Set(),duplicates=new Set();let missing=0;
@@ -223,7 +246,7 @@
    writeBase(merged.state,Number(result.revision));
    return {status:'synced',state:merged.state,revision:Number(result.revision)};
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,readBase,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
