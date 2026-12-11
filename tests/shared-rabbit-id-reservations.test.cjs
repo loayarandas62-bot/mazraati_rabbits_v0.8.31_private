@@ -6,7 +6,7 @@ const path=require('node:path');
 const sql=fs.readFileSync(path.join(__dirname,'..','supabase','migrations','202612110001_shared_rabbit_id_reservations.sql'),'utf8');
 
 test('shared rabbit ID reservations are member-checked and restricted to M/F/B blocks',()=>{
- assert.match(sql,/auth\.uid\(\) is null or not exists[\s\S]*farm_members/);
+ assert.match(sql,/actor uuid := auth\.uid\(\)[\s\S]*actor is null or not exists[\s\S]*farm_members/);
  assert.match(sql,/p_prefix not in \('M','F','B'\)/);
  assert.match(sql,/p_count < 1 or p_count > 1000/);
  assert.match(sql,/p_device_id is null or p_reservation_id is null/);
