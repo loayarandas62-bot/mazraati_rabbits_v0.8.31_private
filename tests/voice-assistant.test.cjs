@@ -11,7 +11,7 @@ const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
 const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
-  assert.match(app, /function answerVoiceQuestion\(transcript\)/);
+  assert.match(app, /async function answerVoiceQuestion\(transcript\)/);
   for (const phrase of ['الإناث', 'الذكور', 'مريض', 'موعد الولادة', 'الصغار', 'الأرشيف', 'الأقفاص', 'المبيعات', 'ابحث عن']) {
     assert.ok(app.includes(phrase), `voice intent exists: ${phrase}`);
   }
@@ -51,8 +51,8 @@ test('cancelling native speech clears pending veterinary mode', () => {
 
 test('voice finance parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceFinanceCommand\(transcript\)/);
-  assert.match(app, /function handleVoiceFinance\(transcript\)/);
-  assert.match(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
+  assert.match(app, /async function handleVoiceFinance\(transcript\)/);
+  assert.match(app.slice(app.indexOf('async async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceFinance\(raw\)/);
   assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
   assert.match(app, /أُدخل بالصوت/);
   assert.match(app, /٠١٢٣٤٥٦٧٨٩/);
@@ -61,7 +61,7 @@ test('voice finance parser and confirmation handler dispatch only after confirma
 test('spoken finance parser extracts expense and sale details and Arabic-Indic digits', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
+  const end = app.indexOf('async async function handleVoiceFinance(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {};
   vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
@@ -179,10 +179,10 @@ test('voice recognition uses Arabic locale and routes recognized speech directly
 
 test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceRabbitCommand\(transcript\)/);
-  assert.match(app, /function handleVoiceRabbitCommand\(transcript\)/);
+  assert.match(app, /async function handleVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /ما جنس الأرنب؟ اكتب ذكر أو أنثى/);
   assert.match(app, /هذا الاسم مسجل بالفعل/);
-  assert.match(app, /db\.rabbits\.push\(\{id:nextSequentialId\(sex==='ذكر'\?'M':'F'\),syncId:MazraatiSharedSync.createRabbitSyncId\(\),name,sex,status:'سليم'/);
+  assert.match(app, /await sharedSyncClient\.allocateRabbitIds\(sex==='ذكر'\?'M':'F',1\)/);
   assert.match(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceRabbitCommand\(raw\)/);
   assert.match(app, /جبت|اشتريت/);
 });
@@ -204,7 +204,7 @@ test('spoken rabbit creation parser handles masculine and feminine Arabic phrase
 test('spoken birth parser extracts Arabic number words, mother identifier, and kits cage', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
-  const end = app.indexOf('async function handleVoiceBirthCommand(transcript)', start);
+  const end = app.indexOf('async async function handleVoiceBirthCommand(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const context = {};
   vm.createContext(context);
@@ -217,7 +217,7 @@ test('spoken birth parser extracts Arabic number words, mother identifier, and k
 });
 
 test('spoken birth handler validates mother and mating without automatic command execution', () => {
-  assert.match(app, /function handleVoiceBirthCommand\(transcript\)/);
+  assert.match(app, /async function handleVoiceBirthCommand\(transcript\)/);
   assert.doesNotMatch(app.slice(app.indexOf('async function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\(t\)/);
   assert.match(app, /لم تذكر رقم الأم/);
   assert.match(app, /candidates\.length!==1/);
@@ -389,7 +389,7 @@ test('Android speech output uses the native text-to-speech plugin and Arabic loc
 test('natural rabbit arrival phrasing is accepted and asks for missing record details', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceRabbitCommand(transcript)');
-  const end = app.indexOf('async function handleVoiceRabbitCommand(transcript)', start);
+  const end = app.indexOf('async async function handleVoiceRabbitCommand(transcript)', start);
   const context = {}; vm.createContext(context);
   vm.runInContext(app.slice(app.indexOf('function normalizeVoiceText('),end)+';this.parse=parseVoiceRabbitCommand',context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.parse('جبت أرنب جديد بدي تسجل لي إياه'))), {name:'',sex:'',cage:''});
