@@ -128,9 +128,9 @@ test('central ID reservations persist a device identity and consume reserved num
   api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
   const block=await api.reserveRabbitIds('M',3);
   assert.deepEqual(block,{prefix:'M',first:31,last:33,duplicate:false});
-  assert.equal(calls[0].body.p_device_id,'123e4567-e89b-42d3-a456-426614174021');
-  assert.equal(calls[0].body.p_reservation_id,'123e4567-e89b-42d3-a456-426614174020');
-  assert.equal(api.deviceId(),'123e4567-e89b-42d3-a456-426614174021');
+  assert.equal(calls[0].body.p_device_id,'123e4567-e89b-42d3-a456-426614174020');
+  assert.equal(calls[0].body.p_reservation_id,'123e4567-e89b-42d3-a456-426614174021');
+  assert.equal(api.deviceId(),'123e4567-e89b-42d3-a456-426614174020');
   assert.deepEqual(api.reservedRabbitIdCounts(),{M:3,F:0,B:0});
   assert.equal(api.takeReservedRabbitId('M'),'M31');
   assert.equal(api.takeReservedRabbitId('M'),'M32');
@@ -164,5 +164,27 @@ test('reserved rabbit numbers are isolated by shared farm ID',async()=>{
   api.saveConfig({...valid,farmId:'123e4567-e89b-42d3-a456-426614174099'});
   assert.deepEqual(api.reservedRabbitIdCounts(),{M:0,F:0,B:0});
   assert.throws(()=>api.takeReservedRabbitId('F'),/لا توجد أرقام/);
+ }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
+});
+
+test('a lost reservation response is retried with the same persisted reservation UUID',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ const ids=['123e4567-e89b-42d3-a456-426614174023','123e4567-e89b-42d3-a456-426614174024'];
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{randomUUID:()=>ids.shift()}});
+ try{
+  const storage=storageMock(),calls=[];let attempts=0;
+  const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+   calls.push(JSON.parse(opts.body));attempts++;
+   if(attempts===1)throw Error('network dropped after server commit');
+   return {ok:true,status:200,json:async()=>({ok:true,duplicate:true,prefix:'F',first_number:41,last_number:42})};
+  });
+  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+  await assert.rejects(()=>api.reserveRabbitIds('F',2),/network dropped/);
+  const result=await api.reserveRabbitIds('F',2);
+  assert.equal(result.duplicate,true);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].p_reservation_id,calls[1].p_reservation_id);
+  assert.equal(calls[0].p_device_id,calls[1].p_device_id);
+  assert.deepEqual(api.reservedRabbitIdCounts(),{M:0,F:2,B:0});
  }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
 });
