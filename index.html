@@ -192,12 +192,23 @@
 
 
     <section id="settingsPanel" class="panel hidden">
-      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد الاتصال بالمساعد الذكي</p></div></div>
+      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد المساعد الذكي والمزامنة المشتركة</p></div></div>
       <div class="form-card">
         <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
         <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice" autocomplete="url" readonly></label>
         <button id="saveAiEndpointBtn" class="primary" type="button">تثبيت الرابط المعتمد</button>
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
+      </div>
+      <div class="form-card">
+        <h3>ربط مزرعة لؤي ومحمد</h3>
+        <p class="muted">هذه إعدادات الاتصال الآمن. استخدم رابط مشروع Supabase والمفتاح العام فقط، وليس مفتاح service_role. يلزم تجهيز حساب لكل مستخدم وعضويتهما في معرّف المزرعة نفسه قبل تفعيل تبادل البيانات.</p>
+        <label>رابط مشروع Supabase<input id="sharedSupabaseUrl" type="url" dir="ltr" placeholder="https://project-id.supabase.co" autocomplete="url"></label>
+        <label>مفتاح Supabase العام (anon/publishable)<input id="sharedSupabaseAnonKey" type="password" dir="ltr" autocomplete="off"></label>
+        <label>معرّف المزرعة المشتركة<input id="sharedFarmId" type="text" dir="ltr" autocomplete="off" placeholder="UUID"></label>
+        <label>البريد الإلكتروني لحساب هذا الجهاز<input id="sharedSyncEmail" type="email" dir="ltr" autocomplete="username"></label>
+        <label>كلمة مرور الحساب<input id="sharedSyncPassword" type="password" dir="ltr" autocomplete="current-password"></label>
+        <button id="sharedSyncConnectBtn" class="primary" type="button">حفظ الإعدادات وتسجيل الدخول</button>
+        <p id="sharedSyncStatus" class="muted" role="status" aria-live="polite">المزامنة المشتركة غير مفعّلة بعد.</p>
       </div>
     </section>
 
@@ -245,7 +256,8 @@
   <input type="file" id="restoreInput" accept="application/json" hidden>
   <script src="floot-migration.js?v=0.8.32-dev.35"></script>
   <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
-  <script src="data-mode.js?v=0.8.32-dev.103"></script>
+  <script src="data-mode.js?v=0.8.32-dev.104"></script>
+  <script src="shared-sync.js?v=0.8.32-dev.104"></script>
   <script src="app.js?v=0.8.32-dev.103-data-switch"></script>
 </body>
 </html>
