@@ -196,8 +196,6 @@ function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activ
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
 const latestUsedSerial=()=>Math.max(db.rabbits.length,...allRabbitIdentifiers().map(id=>/^[MFB](\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1])),0);
-const nextSequentialId=prefix=>{let n=latestUsedSerial()+1,id='';do{id=prefix+String(n++)}while(idWasUsed(id));return id};
-const nextKitId=()=>{let n=latestUsedSerial()+1,id='';do{id='B'+n++}while(idWasUsed(id));return id};
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
