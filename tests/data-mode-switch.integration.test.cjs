@@ -60,7 +60,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v158-dev104-reserved-id-allocation/);
+  assert.match(sw, /v159-dev104-local-and-shared-id-allocation/);
   assert.match(sw, /data-mode\.js/);
 });
 
