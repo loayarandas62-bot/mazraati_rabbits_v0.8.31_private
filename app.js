@@ -455,7 +455,7 @@ $('demoHerdBtn').onclick=async()=>{
   }
   if(imported.rabbits.length!==50||imported.matings.length!==11||imported.litters.length!==6||imported.expenses.length!==8||imported.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة');
   localStorage.setItem(DEMO_DATA_KEY,JSON.stringify(imported));
-  localStorage.setItem(DATA_MODE_KEY,'demo');
+  DATA_MODE.setMode(localStorage,'demo');
   location.reload();
  }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها. بيانات مزرعتك الحقيقية لم تتغير.');}
 };
