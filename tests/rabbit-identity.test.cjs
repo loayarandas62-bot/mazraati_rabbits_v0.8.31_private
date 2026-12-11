@@ -1,0 +1,22 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+
+test('every rabbit creation path assigns a stable internal UUID',()=>{
+ const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
+ const identities=[...app.matchAll(/syncId:MazraatiSharedSync\.createRabbitSyncId\(\)/g)];
+ assert.equal(creations.length,8,'update this assertion only when a new rabbit creation path is reviewed');
+ assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
+});
+
+test('rabbit gender conversion keeps the same internal identity',()=>{
+ const start=app.indexOf("if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix))");
+ const end=app.indexOf("}else data.name=r.name||r.id",start);
+ assert.ok(start>=0&&end>start);
+ const conversion=app.slice(start,end);
+ assert.match(conversion,/r\.id=nextId/);
+ assert.doesNotMatch(conversion,/syncId\s*=/,'gender conversion must not replace the internal UUID');
+});
