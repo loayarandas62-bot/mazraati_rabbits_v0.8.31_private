@@ -68,3 +68,10 @@ test('converting an unsexed kit to a female increases females and decreases the 
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
 });
+
+
+test('female production merges the mother\'s history with the canonical litter records', () => {
+  assert.match(app, /const history=femaleBirthHistory\(r,db\.litters\);return \{rabbit:r,births:history\.length,kits:history\.reduce/);
+  assert.match(app, /function femaleBirthHistory\(female,litters=\[\]\)/);
+  assert.match(app, /if\(!records\.has\(key\)\)records\.set\(key,/);
+});
