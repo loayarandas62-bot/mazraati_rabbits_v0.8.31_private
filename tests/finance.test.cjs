@@ -32,6 +32,17 @@ test('finance period totals sales, expenses and net, and renders dated entries',
  assert.match(h.values.financeList.innerHTML,/بيع أرانب/); assert.match(h.values.financeList.innerHTML,/علف/);
 });
 
+test('purchased rabbits are recorded as expenses and reduce the financial net',()=>{
+ const h=financeHarness();
+ h.db.expenses.push({id:'purchase-1',kind:'purchase',item:'شراء أرنب: F2',rabbitId:'F2',rabbitIds:['F2'],amount:150,date:'2026-10-15'});
+ h.sandbox.renderFinance();
+ assert.equal(h.values.expenseTotal.textContent,'150.00');
+ assert.equal(h.values.netTotal.textContent,'-150.00');
+ assert.equal(h.values.allExpensesTotal.textContent,'150.00');
+ assert.equal(h.values.allNetTotal.textContent,'-150.00');
+ assert.match(h.values.financeList.innerHTML,/شراء أرنب: F2/);
+ assert.match(h.values.financeList.innerHTML,/−150\.00/);
+});
 test('finance period excludes entries outside selected dates and rejects reversed periods',()=>{
  const h=financeHarness(); h.db.sales.push({id:'s1',item:'أكتوبر',amount:400,date:'2026-10-10'},{id:'s2',item:'نوفمبر',amount:700,date:'2026-11-01'}); h.values.financeTo.value='2026-10-31'; h.sandbox.renderFinance(); assert.equal(h.values.incomeTotal.textContent,'400.00');
  h.values.financeFrom.value='2026-11-02'; h.values.financeTo.value='2026-11-01'; h.sandbox.renderFinance(); assert.equal(h.values.netTotal.textContent,'تحقق من الفترة');
