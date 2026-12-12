@@ -664,7 +664,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C1',cageHistory:[],archived:false};
   const context={normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
-  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+  const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
   const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
@@ -1098,14 +1098,14 @@ test('dev78 monthly expense-only question does not read sales or net totals', ()
     financeTotals:()=>({sales:900,salesCount:2,expenses:230,expenseCount:4,net:670}),
     financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
     formatVoiceFinanceAmount:value=>String(Number(Number(value||0).toFixed(2))),
-    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+    db:{sales:[],expenses:[{id:'E1',item:'علف',amount:100,date:'2026-10-02'},{id:'E2',item:'تبن',amount:50,date:'2026-10-04'},{id:'E3',item:'دواء',amount:30,date:'2026-10-06'},{id:'E4',item:'ماء',amount:50,date:'2026-10-08'}]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
   };
   vm.createContext(context);
   const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('كم مصاريف شهر أكتوبر؟'),true);
-  assert.match(answers[0],/مصاريف أكتوبر 2026: 230 من 4 حركة/);
+  assert.match(answers[0],/يوجد 4 مصروف مسجل في أكتوبر 2026 بإجمالي 230/);
   assert.doesNotMatch(answers[0],/مبيعات|صافي|ربح/);
 });
 
@@ -1117,7 +1117,7 @@ test('December expense question filters only December dates, not the lifetime le
     setDateFieldValue:()=>{},renderFinance:()=>{},document:{querySelector:()=>({click(){}})},
     financeTotals:(sales,expenses,from,to)=>{ranges.push([from,to]);return {sales:900,salesCount:2,expenses:55,expenseCount:2,net:845}},
     financeAudit:()=>({sales:{invalidDate:0,invalidAmount:0,future:0},legacySales:{invalidDate:0,invalidAmount:0,future:0},expenses:{invalidDate:0,invalidAmount:0,future:0}}),
-    db:{sales:[],expenses:[]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
+    db:{sales:[],expenses:[{id:'D1',item:'علف',amount:25,date:'2026-12-02'},{id:'D2',item:'تبن',amount:30,date:'2026-12-07'}]},$:()=>({}),speakVoiceAnswer:value=>answers.push(value)
   };
   vm.createContext(context);
   const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
@@ -1125,7 +1125,7 @@ test('December expense question filters only December dates, not the lifetime le
   vm.runInContext(voiceTestHelpers+';'+app.slice(app.indexOf('function formatVoiceFinanceAmount('),app.indexOf('\n}',app.indexOf('function formatVoiceFinanceAmount('))+2)+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
   assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
-  assert.match(answers[0],/مصاريف ديسمبر 2026: 55 من 2 حركة/);
+  assert.match(answers[0],/يوجد 2 مصروف مسجل في ديسمبر 2026 بإجمالي 55/);
   assert.doesNotMatch(answers[0],/900|المبيعات|الصافي/);
 });
 
@@ -1310,7 +1310,7 @@ test('assistant groups active females and kits by their recorded cages for spoke
 });
  
 test('spoken group cage commands move females and kits only after confirmation and keep cage history',()=>{
- const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  assert.ok(start>=0&&end>start);
  const herd=[{id:'F1',sex:'أنثى',cage:'C2'},{id:'F2',sex:'أنثى',cage:''},{id:'M1',sex:'ذكر',cage:'C3'},{id:'B1',sex:'غير محدد',cage:'C3'},{id:'B2',sex:'غير محدد',cage:''}];
@@ -1330,12 +1330,12 @@ test('spoken group cage commands move females and kits only after confirmation a
  assert.equal(sandbox.moveGroup('وزع الصغار على القفص C2'),true);
  assert.deepEqual(herd.slice(3).map(r=>r.cage),['C2','C2']);
  assert.equal(confirmations.length,2);
- assert.match(spoken[0],/تم نقل 2 من الإناث/);
- assert.match(spoken[1],/تم نقل 2 من الصغار/);
+ assert.match(spoken[0],/تم توزيع 2 من الإناث/);
+ assert.match(spoken[1],/تم توزيع 2 من الصغار/);
 });
 
 test('voice distributes a group across multiple requested cages by balancing occupancy',()=>{
- const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  const herd=[{id:'F1',sex:'أنثى',cage:''},{id:'F2',sex:'أنثى',cage:''},{id:'M1',sex:'ذكر',cage:'C1'}],spoken=[],confirmations=[];
  const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>String(v||'').toUpperCase(),activeRabbits:()=>herd,isKitRecord:r=>/^B\d+$/.test(r.id),confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)};
@@ -1348,7 +1348,7 @@ test('voice distributes a group across multiple requested cages by balancing occ
 });
  
 test('voice asks safely when no registered cages exist for automatic distribution',()=>{
- const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  const herd=[{id:'F1',sex:'أنثى',cage:''}],spoken=[];let saved=0;
  const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>v,activeRabbits:()=>herd,isKitRecord:()=>false,confirmVoiceAction:()=>{throw Error('must not confirm without cages')},today:()=> '2026-12-12',save:()=>{saved++;return true},render:()=>{},speakVoiceAnswer:m=>spoken.push(m),buildVoiceCageGroupAnswer:()=>''};
@@ -1359,7 +1359,7 @@ test('voice asks safely when no registered cages exist for automatic distributio
 });
  
 test('voice automatically distributes groups across cages already registered in the herd',()=>{
- const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  const herd=[{id:'B1',sex:'غير محدد',cage:''},{id:'B2',sex:'غير محدد',cage:''},{id:'M1',sex:'ذكر',cage:'C1'},{id:'F1',sex:'أنثى',cage:'C2'}],spoken=[],confirmations=[];
  const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>String(v||'').toUpperCase(),activeRabbits:()=>herd,isKitRecord:r=>/^B\\d+$/.test(r.id),confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)};
@@ -1370,7 +1370,7 @@ test('voice automatically distributes groups across cages already registered in 
 });
  
 test('read-only cage distribution queries remain separate from transfer commands',()=>{
- const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start),spoken=[];
  const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>v,activeRabbits:()=>[{id:'F1',sex:'أنثى',cage:'C1'}],isKitRecord:()=>false,buildVoiceCageGroupAnswer:()=> 'التوزيع الحالي',speakVoiceAnswer:m=>spoken.push(m)};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
