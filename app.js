@@ -1762,6 +1762,7 @@ render();
   const imported=normalizeImported(await response.json());
   if(localStorage.getItem(REAL_DATA_KEY)!==null||IS_DEMO_MODE||db.rabbits.length||db.matings.length||db.litters.length)return;
   const raw=JSON.stringify(imported);
+  makeBackup(imported,'النسخة الحقيقية الأصلية قبل بدء التسجيل');
   localStorage.setItem(REAL_DATA_KEY,raw);
   if(localStorage.getItem(REAL_DATA_KEY)!==raw)throw Error('تعذر التحقق من حفظ النسخة الحقيقية');
   db=imported;
