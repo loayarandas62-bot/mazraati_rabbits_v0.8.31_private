@@ -78,3 +78,36 @@ test('sex-identified offspring leave the active B-kit list and count while keepi
   assert.match(source, /r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\]/);
   assert.match(source, /parentIds\?\.mother===oldId/);
 });
+
+test('startup migration converts known-sex active B kits and preserves family links', async () => {
+  const helper = source.match(/^async function migrateSexIdentifiedKitIds\(\)\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(helper);
+  const db = { rabbits: [
+    { id: 'B50', name: 'B50', sex: 'ذكر', parentIds: { mother: 'F1', father: 'M1' } },
+    { id: 'B51', name: 'B51', sex: 'أنثى', parentIds: { mother: 'F1', father: 'M1' } },
+    { id: 'B52', name: 'B52', sex: 'غير محدد' },
+    { id: 'B53', name: 'B53', sex: 'ذكر', archived: true }
+  ], matings: [], litters: [], sales: [], expenses: [] };
+  const counters = { M: 8, F: 4 };
+  const sandbox = {
+    db,
+    allocateRabbitIds: async prefix => [prefix + (++counters[prefix])],
+    idWasUsed: id => db.rabbits.some(r => r.id === id || (r.previousIds || []).includes(id)),
+    replaceRabbitId: (oldId, newId) => db.rabbits.forEach(r => {
+      if (r.parentIds?.mother === oldId) r.parentIds.mother = newId;
+      if (r.parentIds?.father === oldId) r.parentIds.father = newId;
+    }),
+    save: () => { sandbox.saved = true; return true; },
+    console
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(helper + '\nthis.run=migrateSexIdentifiedKitIds;', sandbox);
+  assert.equal(await sandbox.run(), true);
+  assert.equal(db.rabbits[0].id, 'M9');
+  assert.equal(db.rabbits[1].id, 'F5');
+  assert.equal(db.rabbits[2].id, 'B52', 'unknown sex remains a B kit');
+  assert.equal(db.rabbits[3].id, 'B53', 'archived records are not renumbered');
+  assert.deepEqual(db.rabbits[0].previousIds, ['B50']);
+  assert.equal(db.rabbits[0].parentIds.mother, 'F1');
+  assert.equal(sandbox.saved, true);
+});
