@@ -1,6 +1,7 @@
 name: Build and verify Mazraati Rabbits dev109 APK (verified)
 # Build dev109 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
-# Validation rerun after updating historical test expectations for the dev109 cache and version.
+# Validation rerun after aligning historical test expectations with dev109 visible-switch asset identifiers.
+# Validation source commit: d7bde88ee1ffd757f5515a25bdfc77fd15e363ca
 
 on:
   workflow_dispatch:
