@@ -65,6 +65,6 @@ test('statistics count cards expose accessible filtered record navigation',()=>{
   assert.match(renderer,/\['الصغار',[\s\S]*?'kits'\]/);
   assert.match(renderer,/role="button"/);
   assert.match(renderer,/tabindex="0"/);
-  assert.match(app,/\$\('statsSummary'\)\.addEventListener\('click',[\s\S]*?activateSummary\(card\)\)/);
-  assert.match(app,/\$\('statsSummary'\)\.addEventListener\('keydown',[\s\S]*?e\.key==='Enter'\|\|e\.key===' '\)[\s\S]*?activateSummary\(e\.target\)/);
+  assert.ok(app.includes("$('statsSummary').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});"));
+  assert.ok(app.includes("$('statsSummary').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});"));
 });
