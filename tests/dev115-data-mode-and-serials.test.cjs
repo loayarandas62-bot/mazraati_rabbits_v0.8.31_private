@@ -114,3 +114,17 @@ test('cloud allocator does not reserve a new block when the current block is suf
  assert.deepEqual(Array.from(await client.allocateRabbitIds('F',2)),['F6','F7']);
  assert.equal(calls,0);
 });
+
+
+test('offline real and demo datasets keep independent monotonic counters across switching',()=>{
+ const {api,sandbox}=allocatorHarness({demo:false,rabbits:[]});
+ assert.deepEqual(Array.from(api.nextLocalRabbitIds('F',1)),['F1']);
+ sandbox.IS_DEMO_MODE=true;
+ assert.deepEqual(Array.from(api.nextLocalRabbitIds('F',1)),['F1']);
+ sandbox.IS_DEMO_MODE=false;
+ sandbox.db.rabbits=[];
+ assert.deepEqual(Array.from(api.nextLocalRabbitIds('F',1)),['F2']);
+ sandbox.IS_DEMO_MODE=true;
+ sandbox.db.rabbits=[];
+ assert.deepEqual(Array.from(api.nextLocalRabbitIds('F',1)),['F2']);
+});
