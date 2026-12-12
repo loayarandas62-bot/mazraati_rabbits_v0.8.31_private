@@ -664,8 +664,8 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
   const vm=require('node:vm'),answers=[],rabbit={id:'F006',cage:'C1',cageHistory:[],archived:false};
   const context={normalizeCageId:value=>String(value||'').trim().toUpperCase().replace(/^C0*(\d+)$/i,(_,n)=>'C'+Number(n)),normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),findRabbitByInputId:id=>String(id).toUpperCase()==='F006'?rabbit:null,today:()=> '2026-12-06',confirm:()=>true,save:()=>true,speakVoiceAnswer:x=>answers.push(x)};
   vm.createContext(context);
-  const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
-  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
+  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+  const end=app.indexOf('function handleVoiceGroupCageCommand(transcript)',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceCageCommand',context);
   assert.equal(context.handle('انقل الأرنب F006 إلى القفص C009'),true);
@@ -1362,7 +1362,7 @@ test('voice automatically distributes groups across cages already registered in 
  const start=app.indexOf('function handleVoiceGroupCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  const herd=[{id:'B1',sex:'غير محدد',cage:''},{id:'B2',sex:'غير محدد',cage:''},{id:'M1',sex:'ذكر',cage:'C1'},{id:'F1',sex:'أنثى',cage:'C2'}],spoken=[],confirmations=[];
- const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>String(v||'').toUpperCase(),activeRabbits:()=>herd,isKitRecord:r=>/^B\\d+$/.test(r.id),confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)};
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>String(v||'').toUpperCase(),activeRabbits:()=>herd,isKitRecord:r=>/^B\d+$/.test(r.id),confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
  assert.equal(sandbox.moveGroup('وزع الصغار على الأقفاص'),true);
  assert.deepEqual(herd.slice(0,2).map(r=>r.cage),['C1','C2']);
