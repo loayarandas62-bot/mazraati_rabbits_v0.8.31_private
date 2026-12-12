@@ -6,6 +6,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const sw = fs.readFileSync('sw.js', 'utf8');
 const pkg = require('../package.json');
+// dev118: version assertions follow the isolated dataset build.
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
 test('dev102 Loay build keeps the Palestinian identity and independent Android package', () => {
