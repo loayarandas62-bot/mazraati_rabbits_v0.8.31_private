@@ -19,7 +19,7 @@ function allocatorHarness({demo,rabbits,cloudIds=['F150']}){
   },
   cloudCalls:0
  };
- vm.runInNewContext(app.slice(start,end)+'\\nglobalThis.api={nextLocalRabbitIds,allocateRabbitIds,latestUsedSerial};',sandbox);
+ vm.runInNewContext(app.slice(start,end)+'\nglobalThis.api={nextLocalRabbitIds,allocateRabbitIds,latestUsedSerial};',sandbox);
  return {api:sandbox.api,sandbox};
 }
 
