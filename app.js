@@ -1191,7 +1191,7 @@ function handleVoiceArchiveCommand(transcript){
   const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'';
   if(!reason){speakVoiceAnswer('حدد سبب الأرشفة: نافق. أما البيع فيجب تسجيله من قسم المال والإنتاج.');return true;}
   if(!confirmVoiceAction(transcript,'تأكيد أرشفة الأرنب '+rabbit.id+' بسبب النفوق؟ سيُزال من عدد الأرانب النشطة.'))return true;
-  rabbit.archived=true;rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
+  rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,'نافق',today());rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
   if(save())speakVoiceAnswer('تمت أرشفة '+rabbit.id+' بسبب النفوق.');
   return true;
  }
