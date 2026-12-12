@@ -1310,12 +1310,9 @@ function answerVoiceQuestion(transcript){
  }
 
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done&&active.some(r=>r.id===m.female&&r.sex==='أنثى'));
- if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
-  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
-  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
-  const vetContext={consultationMode:'veterinary',currentDate:today(),serial:{lastUsed:latestUsedSerial()},totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
-  void askMazraatiAI(raw,vetContext);return;
- }
+ // Both assistant entry points now use the same complete farm context below.
+ // Veterinary mode changes guidance only; it must never remove finance, weights, or herd records.
+
  // A general serial question asks for one herd-wide numeric value, never sex-specific IDs.
  if(/(?:اخر|الاخير|الاخيره).{0,24}(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم)|(?:رقم\s*)?(?:التسلسل|تسلسل|تسلسلي|الترقيم).{0,24}(?:اخر|الاخير|الاخيره)/.test(t)){
   speakVoiceAnswer(String(latestUsedSerial()));return;
