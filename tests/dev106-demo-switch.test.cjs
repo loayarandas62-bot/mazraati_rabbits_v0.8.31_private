@@ -21,8 +21,8 @@ test('both independent datasets are packaged as complete fixtures', () => {
   assert.equal(demo.expenses.length, 8);
   assert.equal(demo.sales.length, 9);
   assert.equal(real.rabbits.length, 28);
-  assert.equal(real.matings.length, 9);
-  assert.equal(real.litters.length, 7);
+  assert.equal(real.matings.length, 7);
+  assert.equal(real.litters.length, 5);
 });
 
 test('both visible switches use the same safe real/demo toggle', () => {
@@ -37,7 +37,7 @@ test('both visible switches use the same safe real/demo toggle', () => {
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v172-dev115-safe-dataset-switch/);
+  assert.match(sw, /v173-dev116-real-registry-reset/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
