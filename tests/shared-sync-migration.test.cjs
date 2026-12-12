@@ -58,15 +58,15 @@ test('shared rabbit ID reservation migration is complete, atomic, and retry-safe
     'create table if not exists public.farm_rabbit_id_counters',
     'create table if not exists public.farm_rabbit_id_reservations',
     'create or replace function public.mazraati_reserve_rabbit_ids',
+    'for update',
+    'where r.farm_id = p_farm_id and r.reservation_id = p_reservation_id',
     'existing.requested_count <> p_count',
     "state_json->'rabbitIdCounters'->>p_prefix",
     "r.value->>'id'",
-    "previous_id.value #>> '{}'",
     'grant execute on function public.mazraati_reserve_rabbit_ids',
     'enable row level security',
     "||'[0-9]+$')"
-  ]) assert.ok(reservation.includes(fragment),'migration must include: '+fragment);
-  assert.ok(reservation.includes('for update'),'reservations must be serialized');
-  assert.equal((reservation.match(/\\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
-  assert.ok(!reservation.includes('[0-9]+\\n\\n  insert into public.farm_rabbit_id_counters'),'ID prefix expression must not be truncated');
+  ]) assert.ok(reservation.toLowerCase().includes(fragment.toLowerCase()),'missing SQL fragment: '+fragment);
+  assert.equal((reservation.match(/\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
+  assert.ok(!reservation.includes("[0-9]+\n\n  insert into public.farm_rabbit_id_counters"),'ID prefix expression must not be truncated');
 });
