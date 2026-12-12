@@ -1327,6 +1327,14 @@ function buildVoiceMaleCageAnswer(active){
  const rows=males.map(r=>String(r.id||'ذكر')+': '+(String(r.cage||'').trim()||'القفص غير محدد'));
  return 'توزيع الذكور على الأقفاص: '+rows.join('، ')+'.';
 }
+function buildVoiceCageGroupAnswer(active,kind){
+ const rows=(Array.isArray(active)?active:[]).filter(r=>r&&(kind==='female'?r.sex==='أنثى':isKitRecord(r)));
+ const label=kind==='female'?'الإناث':'الصغار';
+ if(!rows.length)return 'ما في '+(kind==='female'?'إناث':'صغار')+' نشطين مسجلين حالياً.';
+ const groups=new Map();
+ for(const rabbit of rows){const cage=String(rabbit.cage||'').trim()||'القفص غير محدد';if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(String(rabbit.id||label));}
+ return 'توزيع '+label+' حسب الأقفاص حالياً: '+[...groups.entries()].map(([cage,ids])=>cage+': '+ids.join('، ')).join('؛ ')+'. هذا عرض للتوزيع المسجل، ولم أغيّر أي قفص.';
+}
 function answerVoiceQuestion(transcript){
  const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
@@ -1360,6 +1368,8 @@ function answerVoiceQuestion(transcript){
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
+ if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)|(?:الاناث|اناث|الانثى|الانثي).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الاناث|اناث).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الاناث|اناث)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'female'));return;}
+ if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة)|(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الصغار|الخلفة|الخلفه).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الصغار|الخلفة|الخلفه)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'kits'));return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(parseVoiceBirthCommand(raw)){void handleVoiceBirthCommand(raw);return;}
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
