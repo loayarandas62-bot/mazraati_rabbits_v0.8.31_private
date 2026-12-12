@@ -465,6 +465,7 @@ async function switchFarmDataMode(){
  }
 }
 const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('demoHerdBtn').textContent=switchButtonLabel;
 $('seedDemoBtn').textContent=switchButtonLabel;
 $('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
