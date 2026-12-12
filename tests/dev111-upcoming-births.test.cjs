@@ -1,4 +1,5 @@
 'use strict';
+// dev111 regression coverage runs against the same restored dev106 data-mode baseline.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
