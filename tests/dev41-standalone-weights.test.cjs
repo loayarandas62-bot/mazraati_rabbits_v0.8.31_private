@@ -6,20 +6,19 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
-test('mating form records weight and expected litter while weight tracking remains independent', () => {
+test('mating form records only mating dates while weight tracking remains independent', () => {
   const matingStart = html.indexOf('<form id="matingForm"');
   const matingEnd = html.indexOf('</form>', matingStart);
   const matingForm = html.slice(matingStart, matingEnd + 7);
   assert.ok(matingForm.includes('id="matingFemale"'));
   assert.ok(matingForm.includes('id="matingMale"'));
   assert.ok(matingForm.includes('id="matingDate"'));
-  assert.ok(matingForm.includes('id="matingWeight"'));
-  assert.ok(matingForm.includes('id="matingLitterCount"'));
-  const matingHandler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
-  assert.ok(matingHandler.includes('femaleWeight:weight'));
-  assert.ok(matingHandler.includes('expectedLitterCount'));
-  assert.ok(matingHandler.includes('femaleRabbit.weights'));
-  assert.ok(matingHandler.includes("source:'mating'"));
+  assert.ok(!matingForm.includes('matingWeight'));
+  assert.ok(!matingForm.includes('matingLitterCount'));
+  const matingStartCode = app.indexOf("$('matingForm').onsubmit=");
+  const matingEndCode = app.indexOf("$('matingFemale').addEventListener", matingStartCode);
+  const matingHandler = app.slice(matingStartCode, matingEndCode);
+  assert.doesNotMatch(matingHandler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
   const weightHandler = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
   assert.ok(weightHandler.includes('r.weights.push'));
   assert.ok(!weightHandler.includes('db.matings'));
