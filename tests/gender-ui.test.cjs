@@ -40,16 +40,13 @@ test('female production comparison is displayed and sorted by births then kits',
 test('dashboard summary cards are keyboard-accessible and open their matching details', () => {
   assert.equal((html.match(/data-summary=/g)||[]).length, 5);
   assert.match(html, /role="button" tabindex="0" data-summary="female"/);
-  assert.match(app, /querySelector\([^
-]+\)\.addEventListener\('click'/);
-  assert.match(app, /querySelector\([^
-]+\)\.addEventListener\('keydown'/);
+  assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('click'/);
+  assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('keydown'/);
   assert.match(app, /summaryFilter==='female'&&r\.sex==='أنثى'/);
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));
-  assert.match(app,/summaryFilter=\['all','female','male','kits'\]\.includes\(kind\)/);
+  assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));\n  assert.match(app,/summaryFilter=\['all','female','male','kits'\]\.includes\(kind\)/);
   assert.match(css, /\.summary-female\{background:linear-gradient/);
 });
 
