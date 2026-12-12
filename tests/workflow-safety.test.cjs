@@ -230,11 +230,9 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
 });
 
 
-test('dev103 applies the purple palette to page, navigation, panels, finance, and production', () => {
+test('dev102 keeps the requested grass-green page background and refreshes the app cache', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
-  assert.match(css, /dev101: unified purple and lavender palette/);
-  assert.match(css, /--purple:#7651bd/);
+  assert.match(css, /body\{background:linear-gradient\(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%\)!important\}/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
-  assert.match(css, /#39246f!important/);
   assert.match(sw, /v180-stats-period-validation-20261212/);
 });
