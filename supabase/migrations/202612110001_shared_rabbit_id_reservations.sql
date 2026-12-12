@@ -89,10 +89,30 @@ begin
     );
   end if;
 
-  -- Include archived rabbits and previousIds: both reserve their historical numbers.
+  -- Include archived rabbits and previousIds, while safely ignoring malformed legacy IDs.
   select coalesce(max(
       case
-        when upper(ids.rabbit_id) ~ ('^'||p_prefix||'0*[0-9]+
+        when upper(ids.rabbit_id) ~ ('^'||p_prefix||'0*[0-9]+$')
+          then substring(upper(ids.rabbit_id) from length(p_prefix)+1)::bigint
+        else null
+      end
+    ),0)+1
+    into initial_next
+  from public.farm_state s
+  cross join lateral jsonb_array_elements(
+    case when jsonb_typeof(s.state_json->'rabbits') = 'array'
+      then s.state_json->'rabbits' else '[]'::jsonb end
+  ) r
+  cross join lateral (
+    select r->>'id' as rabbit_id
+    union all
+    select previous_ids.previous_id as rabbit_id
+    from jsonb_array_elements_text(
+      case when jsonb_typeof(r->'previousIds') = 'array'
+        then r->'previousIds' else '[]'::jsonb end
+    ) as previous_ids(previous_id)
+  ) ids
+  where s.farm_id = p_farm_id;
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
