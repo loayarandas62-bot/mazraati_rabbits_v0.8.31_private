@@ -65,14 +65,14 @@ test('last assigned ID displays the actual latest record, not the largest number
 
 test('overdue pending births remain counted until birth or cancellation', () => {
   assert.match(source, /\$\('dueCount'\)\.textContent=pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'\)\.length/);
-  assert.match(source, /\['الولادات المتوقعة',pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'\)\.length\]/);
+  assert.match(source, /\['الولادات المتوقعة',pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'\)\.length,null\]/);
   assert.doesNotMatch(source, /pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'&&m\.due>=today\(\)\)/);
 });
 
 test('sex-identified offspring leave the active B-kit list and count while keeping lineage', () => {
   assert.match(source, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
   assert.match(source, /const young=db\.rabbits\.filter\(r=>isKitRecord\(r\)&&!r\.archived\)/);
-  assert.match(source, /\['الصغار',a\.filter\(isKitRecord\)\.length\]/);
+  assert.match(source, /\['الصغار',a\.filter\(isKitRecord\)\.length,'kits'\]/);
   assert.match(source, /replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
   assert.match(source, /r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\]/);
   assert.match(source, /parentIds\?\.mother===oldId/);
