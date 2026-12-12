@@ -196,7 +196,26 @@ function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activ
 function cancelPendingMatingsForRabbit(rabbit,reason,date,matings=db.matings){if(!rabbit?.id)return 0;let n=0;for(const m of matings){if(m.female!==rabbit.id||m.done||m.actualBirth||m.litterId)continue;m.cancelledAt=date||today();m.cancelReason=reason;m.cancelledDue=m.due||null;m.due=null;m.done=true;m.outcome=reason==='تم بيعه'?'أُلغي بسبب بيع الأنثى':'أُلغي بسبب نفوق الأنثى';n++}return n}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
-const latestUsedSerial=prefix=>Math.max(Number.isSafeInteger(Number(db.rabbitIdCounters?.[prefix]))?Number(db.rabbitIdCounters[prefix]):0,0,...allRabbitIdentifiers().map(id=>new RegExp('^'+(prefix||'[MFB]')+'(\\d+)
+const latestUsedSerial=prefix=>Math.max(Number.isSafeInteger(Number(db.rabbitIdCounters?.[prefix]))?Number(db.rabbitIdCounters[prefix]):0,0,...allRabbitIdentifiers().map(id=>new RegExp('^'+(prefix||'[MFB]')+'(\\d+)$','i').exec(id)).filter(Boolean).map(m=>Number(m[1])));
+function rememberRabbitIdHighWater(ids){
+ db.rabbitIdCounters ||= {};
+ for(const id of ids){const match=/^([MFB])(\d+)$/i.exec(String(id||'').trim());if(!match)continue;const prefix=match[1].toUpperCase(),number=Number(match[2]);if(Number.isSafeInteger(number))db.rabbitIdCounters[prefix]=Math.max(Number(db.rabbitIdCounters[prefix])||0,number)}
+}
+function nextLocalRabbitIds(prefix,count){
+ if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
+ let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
+ while(ids.length<count){const id=prefix+serial++;if(!taken.has(id)){taken.add(id);ids.push(id)}}
+ rememberRabbitIdHighWater(ids);
+ return ids;
+}
+async function allocateRabbitIds(prefix,count=1){
+ const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
+ if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
+ if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
+ const ids=await sharedSyncClient.allocateRabbitIds(prefix,count);
+ rememberRabbitIdHighWater(ids);
+ return ids;
+}
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
