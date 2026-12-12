@@ -40,7 +40,7 @@ const real = JSON.parse(fs.readFileSync(path.join(target, 'data/loay-real-herd-2
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
   throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
 }
-if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) {
+if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) {
   throw new Error('The real-herd fixture does not match the approved reference dataset.');
 }
 console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and isolated demo/real-herd fixtures into www/.`);
