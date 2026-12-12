@@ -175,3 +175,20 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
  assert.equal(context.db.expenses[0].rabbitId,'M2');
  assert.equal(saves,1);
 });
+
+test('automatic M/F/B numbering advances independently, skips reserved history, and includes archived rabbits',()=>{
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('async function allocateRabbitIds',start);
+ assert.ok(start>=0&&end>start);
+ const context={db:{rabbits:[
+  {id:'M1',archived:true},
+  {id:'F1',previousIds:['F2']},
+  {id:'B1'},
+  {id:'M3',previousIds:['M2']},
+  {id:'F4'},
+  {id:'B3',archived:true}
+ ]}};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.allocate=nextLocalRabbitIds;',context);
+ assert.deepEqual(Array.from(context.allocate('M',3)),['M4','M5','M6']);
+ assert.deepEqual(Array.from(context.allocate('F',2)),['F5','F6']);
+ assert.deepEqual(Array.from(context.allocate('B',2)),['B4','B5']);
+});
