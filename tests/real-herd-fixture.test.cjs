@@ -7,6 +7,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'data/loay-real-herd-202
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const sync = fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8');
 
 test('real herd fixture contains only the supplied farm records and expected counts', () => {
   assert.equal(data.rabbits.length, 28);
