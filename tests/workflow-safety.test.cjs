@@ -58,7 +58,7 @@ test('dev61 uses a separate package id so dev5 remains installed and its JSON ba
 
 test('test-data reset requires confirmation, backs up first, and clears only app records', () => {
   assert.match(app, /\$\('resetDataBtn'\)\.onclick/);
-  assert.match(app, /نسخة أمان قبل إعادة ضبط بيانات التجربة/);
+  assert.match(app, /نسخة أمان قبل مسح السجل التجريبي/);
   assert.match(app, /if\(!confirm\(/);
   assert.match(app, /db=fresh\(\)/);
   assert.match(app, /if\(save\(\)\)alert\('تم مسح بيانات التجربة فقط/);
