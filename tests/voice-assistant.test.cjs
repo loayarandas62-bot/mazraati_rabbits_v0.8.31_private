@@ -1314,7 +1314,7 @@ test('spoken group cage commands move females and kits only after confirmation a
  const herd=[{id:'F1',sex:'أنثى',cage:'C2'},{id:'F2',sex:'أنثى',cage:''},{id:'M1',sex:'ذكر',cage:'C3'},{id:'B1',sex:'غير محدد',cage:'C3'},{id:'B2',sex:'غير محدد',cage:''}];
  const spoken=[],confirmations=[];
  const sandbox={
-  normalizeVoiceText:v=>String(v||'').toLowerCase(),
+  normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),
   normalizeCageId:v=>{const m=/^C0*(\\d+)$/.exec(String(v||'').toUpperCase());return m?'C'+Number(m[1]):String(v||'').toUpperCase();},
   activeRabbits:()=>herd.filter(r=>!r.archived),isKitRecord:r=>/^B\\d+$/.test(r.id),
   confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',
@@ -1336,7 +1336,7 @@ test('group cage voice command asks for a destination and never writes without o
  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
  const herd=[{id:'F1',sex:'أنثى',cage:'C2'}],spoken=[];let saved=0;
- const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase(),normalizeCageId:v=>v,activeRabbits:()=>herd,isKitRecord:()=>false,confirmVoiceAction:()=>{throw Error('must not confirm without destination')},today:()=> '2026-12-12',save:()=>{saved++;return true},render:()=>{},speakVoiceAnswer:m=>spoken.push(m),buildVoiceCageGroupAnswer:()=>''};
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>v,activeRabbits:()=>herd,isKitRecord:()=>false,confirmVoiceAction:()=>{throw Error('must not confirm without destination')},today:()=> '2026-12-12',save:()=>{saved++;return true},render:()=>{},speakVoiceAnswer:m=>spoken.push(m),buildVoiceCageGroupAnswer:()=>''};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
  assert.equal(sandbox.moveGroup('وزع الإناث على الأقفاص'),true);
  assert.equal(saved,0);assert.equal(herd[0].cage,'C2');assert.match(spoken[0],/اذكر رقم القفص/);
@@ -1345,7 +1345,7 @@ test('group cage voice command asks for a destination and never writes without o
 test('read-only cage distribution queries remain separate from transfer commands',()=>{
  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start),spoken=[];
- const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase(),normalizeCageId:v=>v,activeRabbits:()=>[{id:'F1',sex:'أنثى',cage:'C1'}],isKitRecord:()=>false,buildVoiceCageGroupAnswer:()=> 'التوزيع الحالي',speakVoiceAnswer:m=>spoken.push(m)};
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>v,activeRabbits:()=>[{id:'F1',sex:'أنثى',cage:'C1'}],isKitRecord:()=>false,buildVoiceCageGroupAnswer:()=> 'التوزيع الحالي',speakVoiceAnswer:m=>spoken.push(m)};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
  assert.equal(sandbox.moveGroup('اعرض توزيع الإناث على الأقفاص'),true);assert.deepEqual(spoken,['التوزيع الحالي']);
 });
