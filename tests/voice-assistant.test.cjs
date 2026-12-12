@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=eleven-real-repairs-20261212'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=latest-mating-outcome-20261212'));
 });
 
 
