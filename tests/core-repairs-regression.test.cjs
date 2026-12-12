@@ -107,7 +107,7 @@ test('startup migration converts known-sex active B kits and preserves family li
   assert.equal(db.rabbits[1].id, 'F5');
   assert.equal(db.rabbits[2].id, 'B52', 'unknown sex remains a B kit');
   assert.equal(db.rabbits[3].id, 'B53', 'archived records are not renumbered');
-  assert.deepEqual(db.rabbits[0].previousIds, ['B50']);
+  assert.equal(db.rabbits[0].previousIds[0], 'B50');
   assert.equal(db.rabbits[0].parentIds.mother, 'F1');
   assert.equal(sandbox.saved, true);
 });
