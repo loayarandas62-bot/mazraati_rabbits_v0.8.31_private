@@ -1,0 +1,65 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+
+test('canceled expected births are removed from active due dates and remain restorable in history', () => {
+  const helper = source.match(/^function cancelPendingMatingsForRabbit\([^\n]+$/m)?.[0];
+  assert.ok(helper);
+  const sandbox = { today: () => '2026-12-12' };
+  vm.createContext(sandbox);
+  vm.runInContext(helper + '\nthis.cancel = cancelPendingMatingsForRabbit;', sandbox);
+  const mating = { id: 'pair-1', female: 'F1', date: '2026-12-11', due: '2027-01-10', done: false };
+  const completed = { id: 'pair-2', female: 'F1', date: '2026-10-01', due: '2026-10-31', done: true, actualBirth: '2026-10-30' };
+  assert.equal(sandbox.cancel({ id: 'F1' }, 'تم بيعه', '2026-12-12', [mating, completed]), 1);
+  assert.equal(mating.due, null);
+  assert.equal(mating.cancelledDue, '2027-01-10');
+  assert.equal(mating.cancelledAt, '2026-12-12');
+  assert.equal(mating.outcome, 'أُلغي بسبب بيع الأنثى');
+  assert.equal(completed.actualBirth, '2026-10-30');
+});
+
+test('backup import validation accepts canceled mating records with preserved dates', () => {
+  assert.match(source, /const validCancellation=cancelled&&validDate\(m\.cancelledAt\)&&validDate\(m\.cancelledDue\)/);
+  assert.match(source, /m\.due===null\|\|m\.due===m\.cancelledDue/);
+  assert.match(source, /'أُلغي بسبب بيع الأنثى','أُلغي بسبب نفوق الأنثى'/);
+});
+
+test('local M, F and B number sequences advance independently', () => {
+  const getLine = name => source.match(new RegExp('^const ' + name + '=.*$', 'm'))?.[0];
+  const latestLine = getLine('latestUsedSerial');
+  const identifiersLine = getLine('allRabbitIdentifiers');
+  const nextBlock = source.match(/^function nextLocalRabbitIds\([\s\S]*?^\}/m)?.[0];
+  assert.ok(latestLine && identifiersLine && nextBlock);
+  const rabbits = [
+    { id: 'M6', previousIds: ['M4'] },
+    { id: 'F2', previousIds: ['F9'] },
+    { id: 'B4', previousIds: [] }
+  ];
+  const sandbox = { db: { rabbits } };
+  vm.createContext(sandbox);
+  vm.runInContext(identifiersLine + '\n' + latestLine + '\n' + nextBlock + '\nthis.api={latestUsedSerial,nextLocalRabbitIds};', sandbox);
+  assert.equal(sandbox.api.latestUsedSerial('M'), 6);
+  assert.equal(sandbox.api.latestUsedSerial('F'), 9);
+  assert.equal(sandbox.api.latestUsedSerial('B'), 4);
+  assert.deepEqual(Array.from(sandbox.api.nextLocalRabbitIds('M', 1)), ['M7']);
+  assert.deepEqual(Array.from(sandbox.api.nextLocalRabbitIds('F', 1)), ['F10']);
+  assert.deepEqual(Array.from(sandbox.api.nextLocalRabbitIds('B', 1)), ['B5']);
+});
+
+test('last assigned ID displays the actual latest record, not the largest number across sexes', () => {
+  const helper = source.match(/^const latestAssignedRabbitId=rabbits=>\{[\s\S]*?^\};/m)?.[0];
+  assert.ok(helper);
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(helper + '\nthis.latest=latestAssignedRabbitId;', sandbox);
+  const rabbits = [
+    { id: 'M99', idAssignedAt: '2026-12-10T10:00:00Z' },
+    { id: 'F2', idAssignedAt: '2026-12-12T10:00:00Z' },
+    { id: 'B45', idAssignedAt: '2026-12-11T10:00:00Z' }
+  ];
+  assert.equal(sandbox.latest(rabbits), 'F2');
+});
