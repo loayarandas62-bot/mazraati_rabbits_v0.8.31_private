@@ -61,7 +61,7 @@ test('test-data reset requires confirmation, backs up first, and clears only app
   assert.match(app, /نسخة أمان قبل مسح السجل التجريبي/);
   assert.match(app, /if\(!confirm\(/);
   assert.match(app, /db=fresh\(\)/);
-  assert.match(app, /if\(save\(\)\)alert\('تم مسح بيانات التجربة فقط/);
+  assert.match(app, /if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /id="resetDataBtn"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة/);
 });
