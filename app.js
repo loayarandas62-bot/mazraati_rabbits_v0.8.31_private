@@ -92,7 +92,7 @@ let storageLoadError=null;function load(){
   }
   for(const r of d.rabbits){
    for(const id of [r?.id,...(Array.isArray(r?.previousIds)?r.previousIds:[])]){
-    const match=/^([MFB])0*(\\d+)$/i.exec(String(id||''));
+    const match=/^([MFB])0*(\d+)$/i.exec(String(id||''));
     if(match){const p=match[1].toUpperCase(),n=Number(match[2]);if(Number.isSafeInteger(n))d.rabbitIdCounters[p]=Math.max(d.rabbitIdCounters[p],n);}
    }
   }
