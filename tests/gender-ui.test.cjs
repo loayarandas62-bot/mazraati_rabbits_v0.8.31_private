@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-female{background:#c12b75!important;background-image:linear-gradient(135deg,#c12b75,#ed5792)!important}'));
   assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-male{background:#6741b8!important;background-image:linear-gradient(135deg,#6741b8,#9270e7)!important}'));
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v171-dev114-rabbit-transaction-fixes`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v172-dev115-real-demo-switch-and-serials`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -46,7 +46,9 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.ok(app.includes("if(kind==='due'||kind==='kits'){activateTab('breeding');return}"));
+  assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));
+  assert.match(app, /summaryFilter==='kits'&&isKitRecord\(r\)/);
+  assert.match(app, /function activateSummary\(card\)[\s\S]*?summaryFilter=kind/);
   assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
 });
 
@@ -59,7 +61,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.36-dev.114-safe-switch'));
+  assert.ok(html.includes('styles.css?v=0.8.36-dev.115-cache-refresh'));
 });
 
 
@@ -67,4 +69,11 @@ test('converting an unsexed kit to a female increases females and decreases the 
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+});
+
+
+test('female production merges the mother\'s history with the canonical litter records', () => {
+  assert.match(app, /const history=femaleBirthHistory\(r,db\.litters\);return \{rabbit:r,births:history\.length,kits:history\.reduce/);
+  assert.match(app, /function femaleBirthHistory\(female,litters=\[\]\)/);
+  assert.match(app, /if\(!records\.has\(key\)\)records\.set\(key,/);
 });

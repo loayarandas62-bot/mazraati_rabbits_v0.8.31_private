@@ -199,11 +199,18 @@ const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[]
 const latestUsedSerial=(prefix='')=>Math.max(0,...allRabbitIdentifiers().map(id=>{const m=/^([MFB])(\d+)$/i.exec(id);return m&&(!prefix||m[1].toUpperCase()===prefix)?Number(m[2]):0;}));
 function nextLocalRabbitIds(prefix,count){
  if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
- let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
+ const counterKey='mazraati_rabbits_id_counter_v1:'+ (IS_DEMO_MODE?'demo':'real') +':'+prefix;
+ const stored=Number(localStorage.getItem(counterKey)||0);
+ let serial=Math.max(latestUsedSerial(prefix)+1,Number.isSafeInteger(stored)&&stored>0?stored:1);
+ const taken=new Set(allRabbitIdentifiers()),ids=[];
  while(ids.length<count){const id=prefix+serial++;if(!taken.has(id)){taken.add(id);ids.push(id)}}
+ // Persist the next value before returning IDs; failed later saves may skip a number but can never reuse it.
+ localStorage.setItem(counterKey,String(serial));
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
+ // Trial/demo data has its own independent IDs and must never consume the real farm's cloud counter.
+ if(IS_DEMO_MODE)return nextLocalRabbitIds(prefix,count);
  const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
  if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
@@ -241,7 +248,7 @@ const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=
 const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
 const rabbitIdMatchesQuery=(id,query)=>{const q=normalizeRabbitLookup(query),candidate=normalizeRabbitLookup(id);if(!q)return true;if(candidate===q)return true;if(/^\d+$/.test(q))return /^[MFB]0*\d+$/i.test(candidate)&&Number(candidate.slice(1))===Number(q);return false};
 function render(){const active=activeRabbits(),pending=activePendingMatings();$('totalCount').textContent=active.length;$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length;$('maleCount').textContent=active.filter(r=>r.sex==='ذكر').length;$('kitCount').textContent=active.filter(isKitRecord).length;$('dueCount').textContent=pending.filter(m=>m.outcome!=='لم يحدث حمل'&&m.due>=today()).length;$('archivedCount').textContent=db.rabbits.filter(r=>r.archived).length;$('lastUsedId').textContent=latestAssignedRabbitId(db.rabbits);
- const q=$('searchInput').value.trim();const lookup=normalizeRabbitLookup(q);const list=active.filter(r=>(summaryFilter==='all'||(summaryFilter==='female'&&r.sex==='أنثى')||(summaryFilter==='male'&&r.sex==='ذكر'))&&(!q||rabbitIdMatchesQuery(r.id,q)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,q))||String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()||String(r.name||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()));
+ const q=$('searchInput').value.trim();const lookup=normalizeRabbitLookup(q);const list=active.filter(r=>(summaryFilter==='all'||(summaryFilter==='female'&&r.sex==='أنثى')||(summaryFilter==='male'&&r.sex==='ذكر')||(summaryFilter==='kits'&&isKitRecord(r)))&&(!q||rabbitIdMatchesQuery(r.id,q)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,q))||String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()||String(r.name||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()));
  $('rabbitList').innerHTML=list.length?list.map(r=>{const latestWeight=latestRabbitWeight(r),litter=db.litters.find(x=>x.id===r.litterId),mother=db.rabbits.find(x=>x.id===(r.parentIds?.mother||litter?.mother)),father=db.rabbits.find(x=>x.id===(r.parentIds?.father||litter?.father));return `<article class="rabbit-card"><div><h3>${esc(r.id)} <span class="rabbit-id-cage">· القفص ${esc(r.cage||"غير محدد")}</span></h3><div class="muted">${esc(r.sex)} · ${esc(r.status)} · العمر ${age(r.birth)}</div><div class="rabbit-meta"><span class="rabbit-meta-weight">⚖️ الوزن: ${latestWeight?`${Number(latestWeight.value).toLocaleString('ar')} غ`:'غير مسجل'}</span><span class="rabbit-meta-cage">🏠 القفص: ${esc(r.cage||'غير محدد')}</span></div>${isOffspringRecord(r)?`<div class="muted">الأم: ${esc(mother?.id||'غير مسجلة')} · الأب: ${esc(father?.id||'غير مسجل')}</div>`:''}</div><div class="rabbit-actions"><button class="small-btn" data-detail="${r.id}">السجل</button><button class="small-btn" data-edit="${r.id}">تعديل</button></div></article>`}).join(''):'<div class="empty">لا توجد نتائج.</div>';
  const searchSummary=$('searchSummary');if(searchSummary){const exactCage=q?active.filter(r=>String(r.cage||'').trim().toLocaleLowerCase()===q.toLocaleLowerCase()):[];const rabbitMatches=q?active.filter(r=>rabbitIdMatchesQuery(r.id,q)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,q))):[];if(exactCage.length){searchSummary.innerHTML=`<article class="search-result-summary"><h3>القفص ${esc(exactCage[0].cage)}</h3><p>عدد الأرانب الموجودة حالياً: <b>${exactCage.length}</b></p><p>${exactCage.map(r=>esc(r.id)).join('، ')}</p></article>`}else if(rabbitMatches.length){searchSummary.innerHTML=rabbitMatches.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father),health=(r.healthHistory||[]).slice().reverse().find(x=>!x.recovered),mating=db.matings.filter(x=>x.female===r.id||x.male===r.id).slice().sort((a,b)=>b.date.localeCompare(a.date))[0],births=(r.birthHistory||[]).reduce((n,x)=>n+Number(x.count||0),0);return `<article class="search-result-summary"><h3>${esc(r.id)}</h3><p>${esc(r.sex)} · ${esc(r.status)} · العمر ${age(r.birth)} · القفص ${esc(r.cage||'—')}</p><p>النسب: الأم ${esc(mother?.id||'غير مسجلة')} · الأب ${esc(father?.id||'غير مسجل')}</p><p>الصحة: ${health?`مريض منذ ${esc(formatDate(health.date))} — ${esc(health.symptoms)}`:'لا توجد حالة مرضية مفتوحة'}</p><p>آخر تزاوج: ${mating?`${esc(formatDate(mating.date))} — ${esc(mating.outcome||'بانتظار الفحص')}`:'لا يوجد'} · المواليد المسجلون للأم: ${births}</p><button class="small-btn" type="button" data-search-detail="${esc(r.id)}">فتح السجل الكامل</button></article>`}).join('')}else searchSummary.innerHTML=''}
  const females=active.filter(r=>r.sex==='أنثى'),males=active.filter(r=>r.sex==='ذكر');
@@ -291,7 +298,7 @@ function renderWeights(){
 }
 function renderStats(){
  const a=activeRabbits(),pending=activePendingMatings(),pregnant=new Set(pending.map(m=>m.female)).size;
- const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=Array.isArray(r.birthHistory)?r.birthHistory:[];return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
+ const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=femaleBirthHistory(r,db.litters);return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
  $('femaleProduction').innerHTML=females.length?females.map(x=>{const next=db.matings.filter(m=>m.female===x.rabbit.id&&!m.done&&m.outcome!=='لم يحدث حمل').sort((a,b)=>a.due.localeCompare(b.due))[0];return `<article class="rabbit-card female-production-card"><div><h3>${esc(x.rabbit.id)}</h3><div class="muted">${x.births} ولادة · ${x.kits} مولوداً مسجلاً · القادمة: ${esc(next?.due?formatDate(next.due):'غير محددة')}</div></div><button class="small-btn" type="button" data-female-detail="${esc(x.rabbit.id)}">سجل الأم</button></article>`}).join(''):'<div class="empty">لا توجد إناث نشطة للمقارنة.</div>';
  const values=[['الإجمالي',a.length],['الإناث',a.filter(r=>r.sex==='أنثى').length],['الذكور',a.filter(r=>r.sex==='ذكر').length],['حوامل/لديهن تزاوج غير منتهٍ',pregnant],['الولادات المتوقعة',pending.filter(m=>m.outcome!=='لم يحدث حمل'&&m.due>=today()).length],['الصغار',a.filter(isOffspringRecord).length],['إجمالي الولادات',db.litters.length]];
  $('statsSummary').innerHTML=values.map(([label,value])=>`<article class="summary"><span>${label}</span><strong>${value}</strong></article>`).join('');
@@ -421,7 +428,7 @@ function detail(r){$('detailTitle').textContent=`سجل ${r.id}`;
 function activateTab(name){const isHome=String(name)==='home';const target=isHome?$('homePanel'):document.getElementById(String(name)+'Panel');if(!target){showRuntimeError('القسم المطلوب غير موجود: '+name);return false}document.querySelectorAll('.tab').forEach(button=>{const active=button.dataset.tab===String(name);button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});document.querySelectorAll('main .panel, #homePanel').forEach(panel=>panel.classList.toggle('hidden',panel!==target));target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});return true}
 // Section navigation uses the existing main dashboard navigation.
 
-function activateSummary(card){const kind=card.dataset.summary;if(kind==='due'||kind==='kits'){activateTab('breeding');return}summaryFilter=kind;$('searchInput').value='';activateTab('rabbits');render()}
+function activateSummary(card){const kind=card.dataset.summary;if(kind==='due'){activateTab('breeding');return}summaryFilter=kind;$('searchInput').value='';activateTab('rabbits');render()}
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});
 document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});
 $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.searchDetail);if(rabbit)detail(rabbit)}};
@@ -439,14 +446,19 @@ async function switchFarmDataMode(){
   if(targetMode==='real'){
    const raw=localStorage.getItem(REAL_DATA_KEY);
    if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
-   const existing=JSON.parse(raw);
-   if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
-  }else{
+    const existing=JSON.parse(raw);
+    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
+   }else{
    const raw=localStorage.getItem(DEMO_DATA_KEY);
    if(raw!==null){
-    const existing=JSON.parse(raw);
-    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||!Array.isArray(existing.litters)||!Array.isArray(existing.expenses)||!Array.isArray(existing.sales)||existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
-   }else{
+     // Saved demo data is user data after edits: validate structure, not original fixture counts.
+     const existing=JSON.parse(raw);
+     if(!existing||typeof existing!=='object'||Array.isArray(existing)||
+        !Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||
+        !Array.isArray(existing.litters)||!Array.isArray(existing.reminders)||
+        !Array.isArray(existing.alerts)||!Array.isArray(existing.expenses)||
+        !Array.isArray(existing.sales))throw Error('سجل التجربة المحفوظ تالف أو غير مكتمل؛ لم يتم استبداله.');
+    }else{
     const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
     const response=await fetch(demoUrl,{cache:'no-store'});
     if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
@@ -465,7 +477,7 @@ async function switchFarmDataMode(){
  }
 }
 const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
-$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
+$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي':'السجل الحالي: حقيقي';
 $('demoHerdBtn').textContent=switchButtonLabel;
 $('seedDemoBtn').textContent=switchButtonLabel;
 $('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
@@ -1367,10 +1379,13 @@ function answerVoiceQuestion(transcript){
  const aiContext={
   currentDate:today(),serial:{lastUsed:latestUsedSerial(),latestAssignedId:latestAssignedRabbitId(db.rabbits)},
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
-  rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''})),
-  selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.slice(0,8).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:rabbitContext.litters.slice(0,8).map(l=>({date:l.date,count:l.count,father:l.father||''}))}:null,
-  expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
-  finance:{...financeTotals(db.sales,db.expenses),months:financeMonths}
+  rabbits:active.map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||'',breed:r.breed||'',weight:r.weight||'',weights:r.weights||[],healthHistory:r.healthHistory||[],birthHistory:r.birthHistory||[],archiveReason:r.archiveReason||''})),
+  archivedRabbits:db.rabbits.filter(r=>r.archived).map(r=>({id:r.id,sex:r.sex,status:r.status,archiveReason:r.archiveReason||'',archivedAt:r.archivedAt||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''})),
+  selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:rabbitContext.rabbit.healthHistory||[],weights:rabbitContext.rabbit.weights||[],birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||'',cancelReason:m.cancelReason||''})),litters:rabbitContext.litters.map(l=>({date:l.date,count:l.count,father:l.father||'',mother:l.mother||''}))}:null,
+  matings:db.matings.map(m=>({female:m.female,male:m.male,date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||'',cancelledAt:m.cancelledAt||'',cancelReason:m.cancelReason||''})),
+  litters:db.litters.map(l=>({id:l.id,mother:l.mother||'',father:l.father||'',date:l.date,count:l.count,notes:l.notes||''})),
+  expectedBirths:pending.map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
+  finance:{...financeTotals(db.sales,db.expenses),months:financeMonths,sales:db.sales.map(x=>({date:x.date,amount:x.amount,item:x.item||x.description||'',rabbitId:x.rabbitId||'',rabbitIds:x.rabbitIds||[],quantity:x.quantity||'',notes:x.notes||''})),expenses:db.expenses.map(x=>({date:x.date,amount:x.amount,item:x.item||x.description||'',rabbitId:x.rabbitId||'',rabbitIds:x.rabbitIds||[],quantity:x.quantity||'',notes:x.notes||''}))}
  };
  const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)||/(?:طبيبي البيطري|الطبيب البيطري|استشارة بيطرية|استشارة طبيب|ارنب.*(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس)|(?:مريض|تعبان|ما بياكل|لا ياكل|اسهال|انتفاخ|تنفس).*ارنب)/.test(t);
  if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;

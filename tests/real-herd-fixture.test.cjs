@@ -31,6 +31,6 @@ test('real herd fixture stays packaged separately and is never imported by the s
 });
 
 test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v171-dev114-rabbit-transaction-fixes/);
+  assert.match(sw, /v172-dev115-real-demo-switch-and-serials/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });

@@ -9,7 +9,7 @@ function serialHelpers(rabbits) {
   const start = app.indexOf('const allRabbitIdentifiers=');
   const end = app.indexOf('async function allocateRabbitIds', start);
   assert.ok(start >= 0 && end > start, 'serial allocation helpers must exist');
-  const sandbox = { db: { rabbits } };
+  const sandbox = { db: { rabbits }, IS_DEMO_MODE: false, localStorage: { values:new Map(), getItem(key){return this.values.get(key)??null;}, setItem(key,value){this.values.set(key,String(value));} } };
   vm.runInNewContext(app.slice(start, end) + '\nglobalThis.serialTest={latestUsedSerial,nextLocalRabbitIds};', sandbox);
   return sandbox.serialTest;
 }

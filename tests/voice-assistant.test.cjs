@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v171-dev114-rabbit-transaction-fixes`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v172-dev115-real-demo-switch-and-serials`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.36-dev.114-safe-switch'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.36-dev.115-cache-refresh'));
 });
 
 
@@ -131,7 +131,7 @@ test('female cage distribution does not fall through to the female-count shortcu
 test('AI receives the exact last serial and audited month totals instead of guessing from partial records', () => {
   assert.match(app, /serial:\{lastUsed:latestUsedSerial\(\),latestAssignedId:latestAssignedRabbitId\(db\.rabbits\)\}/);
   assert.match(app, /financeMonths=Object\.fromEntries\(financeMonthKeys\.map/);
-  assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
+  assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths,sales:db\.sales\.map/);
   assert.match(worker, /serial\.lastUsed/);
   assert.match(worker, /finance\.months/);
   assert.match(app, /operationExecution:\{performed:false\}/);
@@ -1343,4 +1343,32 @@ test('monthly finance questions without a year use the app current year and insp
 
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
+});
+
+
+test('both primary and fallback AI providers enforce modern formal Arabic and avoid dialects', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  for (const [name, source] of [['Cloudflare primary', worker], ['API fallback', fallback]]) {
+    assert.match(source, /العربية الفصحى المعاصرة السليمة والواضحة/, name + ' must require clear modern Standard Arabic');
+    assert.match(source, /تجنّب اللهجات العامية/, name + ' must prohibit colloquial dialects');
+    assert.match(source, /جمل قصيرة مكتملة وسهلة النطق|عبارات موجزة وواضحة/, name + ' must optimize spoken phrasing');
+  }
+});
+
+
+test('smart assistant receives the complete farm data map, not a 100-rabbit sample', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(app, /rabbits:active\.map\(r=>/);
+  assert.doesNotMatch(app, /rabbits:active\.slice\(0,100\)/);
+  for (const field of ['archivedRabbits:', 'matings:db\.matings\.map', 'litters:db\.litters\.map', 'expectedBirths:pending\.map', 'sales:db\.sales\.map', 'expenses:db\.expenses\.map']) {
+    assert.match(app, new RegExp(field), 'farm context must include ' + field);
+  }
+  for (const [name, source] of [['Cloudflare', worker], ['API fallback', fallback]]) {
+    assert.match(source, /slice\(0, 48000\)/, name + ' must allow the expanded farm context');
+    assert.match(source, /archivedRabbits/);
+    assert.match(source, /expectedBirths/);
+    assert.match(source, /لا تخلط النشط بالأرشيف/);
+  }
 });
