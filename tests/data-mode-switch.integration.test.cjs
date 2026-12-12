@@ -69,13 +69,13 @@ test('both visible dataset controls switch only the selector and never write the
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
   const handler = app.slice(start, end);
-  assert.match(handler, /DATA_MODE\\.setMode\\(localStorage,targetMode\\)/);
-  assert.match(handler, /localStorage\\.getItem\\(REAL_DATA_KEY\\)/);
-  assert.match(handler, /localStorage\\.getItem\\(DEMO_DATA_KEY\\)/);
-  assert.match(handler, /\\$\\('demoHerdBtn'\\)\\.onclick=switchFarmDataMode/);
-  assert.match(handler, /\\$\\('seedDemoBtn'\\)\\.onclick=switchFarmDataMode/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\\(REAL_DATA_KEY/);
-  assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\\.rabbits/);
+  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
 });
 
 test('the data-mode API cannot migrate or overwrite either dataset', () => {
