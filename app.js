@@ -1211,6 +1211,33 @@ function handleVoiceCageCommand(transcript){
  if(save())speakVoiceAnswer('تم نقل '+rabbit.id+' إلى القفص '+next+' وحفظ سجل النقل.');
  return true;
 }
+function handleVoiceGroupCageCommand(transcript){
+ const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
+ const female=/(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)/.test(t);
+ const kits=/(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة|الارانب الصغيره)/.test(t);
+ if(female===kits)return false;
+ const kind=female?'female':'kits',label=female?'الإناث':'الصغار';
+ const action=/(?:وزع|وزعي|وزعلي|قسم|قسّم|قسمي|رتب|رتبي|انقل|انقلي|حول|حولي|حط|حطي|خلي)/.test(t);
+ const asksDisplay=/(?:اعرض|اظهر|ورجيني|وين|اين|ما هو|ما هي|كيف)/.test(t)&&/(?:توزيع|الاقفاص|اقفاص|القفص|قفص)/.test(t);
+ if(asksDisplay&&!action){speakVoiceAnswer(buildVoiceCageGroupAnswer(activeRabbits(),kind));return true;}
+ if(!action)return false;
+ if(!/(?:الاقفاص|اقفاص|القفص|قفص)/.test(t))return false;
+ const cageMatch=t.match(/(?:ال)?قفص\s*(?:رقم\s*)?([a-z]?\s*[0-9٠-٩۰-۹]{1,5})/i);
+ if(!cageMatch){speakVoiceAnswer('حتى أنقل '+label+'، اذكر رقم القفص بوضوح، مثل: انقل '+label+' إلى القفص C1. لم أغيّر أي سجل.');return true;}
+ const cageDigits=cageMatch[1].replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660));
+ const next=normalizeCageId(cageDigits.replace(/\s+/g,''));
+ if(!/^C\d+$/.test(next)){speakVoiceAnswer('رقم القفص غير واضح. استخدم رقماً مثل C1؛ لم أغيّر أي سجل.');return true;}
+ const selected=activeRabbits().filter(r=>kind==='female'?r.sex==='أنثى':isKitRecord(r));
+ if(!selected.length){speakVoiceAnswer('ما في '+label+' نشطين لنقلهم.');return true;}
+ const changed=selected.filter(r=>normalizeCageId(r.cage||'')!==next);
+ if(!changed.length){speakVoiceAnswer('كل '+label+' موجودون بالفعل في القفص '+next+'.');return true;}
+ const summary=changed.map(r=>r.id+' من '+(r.cage||'غير محدد')).join('، ');
+ if(!confirmVoiceAction(raw,'هل تؤكد نقل '+changed.length+' من '+label+' إلى القفص '+next+'؟ '+summary+'. سأحفظ سجل حركة لكل أرنب.'))return true;
+ const date=today();
+ for(const rabbit of changed){rabbit.cageHistory ||= [];rabbit.cageHistory.push({from:rabbit.cage||'',to:next,date});rabbit.cage=next;}
+ if(save()){render();speakVoiceAnswer('تم نقل '+changed.length+' من '+label+' إلى القفص '+next+'، وحُفظ سجل النقل لكل أرنب.');}
+ return true;
+}
 function handleVoiceArchiveCommand(transcript){
  const t=normalizeVoiceText(transcript),archiveMatch=t.match(/(?:ارشف|انقل(?:ه)?\s+للارشيف|حول(?:ه)?\s+للارشيف)\s+(?:الارنب\s+)?([a-z0-9_-]+)/i),restoreMatch=t.match(/(?:استعد|استرجع|رجع(?:ه)?\s+لل(?:قطيع|مزرعه)|اعِد(?:ه)?\s+لل(?:قطيع|مزرعه))\s+(?:الارنب\s+)?([a-z0-9_-]+)/i);
  if(!archiveMatch&&!restoreMatch)return false;
@@ -1352,8 +1379,6 @@ function answerVoiceQuestion(transcript){
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
   const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
- if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)|(?:الاناث|اناث|الانثى|الانثي).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الاناث|اناث).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الاناث|اناث)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'female'));return;}
- if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة)|(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الصغار|الخلفة|الخلفه).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الصغار|الخلفة|الخلفه)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'kits'));return;}
   const vetContext={consultationMode:'veterinary',currentDate:today(),serial:{lastUsed:latestUsedSerial()},totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
   void askMazraatiAI(raw,vetContext);return;
  }
@@ -1362,6 +1387,7 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
+ if(handleVoiceGroupCageCommand(raw))return;
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
