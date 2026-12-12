@@ -25,7 +25,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/dev117-safe-legacy-dataset-switch.yml'
-      - '.github/workflows/dev117-real-registry-reset.yml'
+      - '.github/workflows/dev116-real-registry-reset.yml'
 
 permissions:
   contents: read
