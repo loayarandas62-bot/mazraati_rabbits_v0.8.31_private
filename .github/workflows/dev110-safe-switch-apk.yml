@@ -90,7 +90,6 @@ jobs:
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'v181-demo-persist-guard-20261212' www/sw.js
-          grep -q '0.8.34-dev.111' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
@@ -142,6 +141,8 @@ jobs:
               raise SystemExit("Android package identity changed unexpectedly")
           p.write_text(s)
           PY
+          grep -q 'versionCode 111' android/app/build.gradle
+          grep -q 'versionName "0.8.34-dev.111"' android/app/build.gradle
 
       - name: Set up Gradle dependency cache
         uses: gradle/actions/setup-gradle@v4
@@ -169,7 +170,6 @@ jobs:
           mkdir -p /tmp/mazraati-dev111-apk
           unzip -q "$APK" -d /tmp/mazraati-dev111-apk
           BASE=/tmp/mazraati-dev111-apk/assets/public
-          grep -q '0.8.34-dev.111' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'v181-demo-persist-guard-20261212' "$BASE/sw.js"
@@ -193,6 +193,9 @@ jobs:
           grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
           test -s /tmp/mazraati-dev111-apk/classes.dex
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -q "versionCode='111' versionName='0.8.34-dev.111'"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
