@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.36-dev.115');
+  assert.equal(pkg.version, '0.8.37-dev.116');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v172-dev115-safe-dataset-switch/);
+  assert.match(sw, /CACHE_NAME.*v173-dev116-real-registry-reset/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -219,7 +219,7 @@ test('demo herd is isolated from real storage and reset remains demo-only', () =
   assert.match(app, /const DEMO_DATA_KEY=DATA_MODE\.DEMO_DATA_KEY/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
-  assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('حماية البيانات/);
+  assert.match(app, /if\(IS_DEMO_MODE\)\{db=fresh\(\);if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'\);return\}/);
   assert.match(app, /test-data\/herd-50-demo\.json/);
 });
 
@@ -237,5 +237,5 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v172-dev115-safe-dataset-switch/);
+  assert.match(sw, /v173-dev116-real-registry-reset/);
 });
