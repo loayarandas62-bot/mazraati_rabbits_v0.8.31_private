@@ -126,13 +126,15 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real-herd import is validated, protected against replacement, and packaged offline', () => {
-  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
-  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
-  assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(app, /legacyTrial/);
-  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
+test('real fixture is packaged separately and switching never imports over saved records', () => {
+  const start = app.indexOf('async function switchFarmDataMode()');
+  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.doesNotMatch(handler, /migrateLegacyDemo|loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
@@ -212,12 +214,11 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
   assert.match(partnerWorkflow, /mazraati-rabbits-dev100-grass-green-loay-palestinian-apk/);
 });
 
-test('demo herd is isolated from the real farm storage and reset is demo-only', () => {
-  assert.match(app, /const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY/);
-  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY/);
+test('demo herd is isolated from real storage and reset remains demo-only', () => {
+  assert.match(app, /const REAL_DATA_KEY=DATA_MODE\.REAL_DATA_KEY/);
+  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE\.DEMO_DATA_KEY/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('حماية البيانات/);
   assert.match(app, /test-data\/herd-50-demo\.json/);
 });
