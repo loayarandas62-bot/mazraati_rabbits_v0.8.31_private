@@ -1315,8 +1315,8 @@ test('spoken group cage commands move females and kits only after confirmation a
  const spoken=[],confirmations=[];
  const sandbox={
   normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),
-  normalizeCageId:v=>{const m=/^C0*(\\d+)$/.exec(String(v||'').toUpperCase());return m?'C'+Number(m[1]):String(v||'').toUpperCase();},
-  activeRabbits:()=>herd.filter(r=>!r.archived),isKitRecord:r=>/^B\\d+$/.test(r.id),
+  normalizeCageId:v=>{const m=/^C0*(\d+)$/.exec(String(v||'').toUpperCase());return m?'C'+Number(m[1]):String(v||'').toUpperCase();},
+  activeRabbits:()=>herd.filter(r=>!r.archived),isKitRecord:r=>/^B\d+$/.test(r.id),
   confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',
   save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)
  };
