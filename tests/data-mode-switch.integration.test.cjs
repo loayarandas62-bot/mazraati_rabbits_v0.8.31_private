@@ -55,8 +55,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\(localStorage\)==='demo'/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
