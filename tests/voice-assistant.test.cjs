@@ -584,7 +584,9 @@ test('dedicated veterinary button bypasses count shortcuts and sends a veterinar
   assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
   assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
+  assert.ok(dispatch.includes("const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)"));
+  assert.ok(dispatch.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
+  assert.ok(dispatch.includes("askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'})"));
   assert.match(app, /veterinaryConsultationPending=false/);
 });
 
