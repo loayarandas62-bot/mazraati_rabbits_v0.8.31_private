@@ -4,28 +4,6 @@ name: Build and verify Mazraati Rabbits dev108 APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - work/dev108-restore-real-demo-switch
-    paths:
-      - 'app.js'
-      - 'data-mode.js'
-      - 'api/voice.js'
-      - 'cloudflare-worker.mjs'
-      - 'index.html'
-      - 'styles.css'
-      - 'sw.js'
-      - 'voice-bridge.mjs'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
-      - 'android-resources/**'
-      - 'signing/mazraati-debug.keystore'
-      - 'test-data/**'
-      - 'data/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.github/workflows/dev108-android-apk.yml'
 
 permissions:
   contents: read
