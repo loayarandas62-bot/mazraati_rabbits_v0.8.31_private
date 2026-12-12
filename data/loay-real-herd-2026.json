@@ -126,7 +126,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -156,7 +157,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -186,7 +188,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -216,7 +219,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -246,7 +250,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -276,7 +281,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -306,7 +312,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -336,7 +343,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -366,7 +374,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F1"
+        "mother": "F1",
+        "father": "M1"
       }
     },
     {
@@ -396,7 +405,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F2"
+        "mother": "F2",
+        "father": "M1"
       }
     },
     {
@@ -426,7 +436,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F2"
+        "mother": "F2",
+        "father": "M1"
       }
     },
     {
@@ -456,7 +467,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F2"
+        "mother": "F2",
+        "father": "M1"
       }
     },
     {
@@ -486,7 +498,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F2"
+        "mother": "F2",
+        "father": "M1"
       }
     },
     {
@@ -516,7 +529,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
+        "mother": "F3",
+        "father": "M1"
       }
     },
     {
@@ -546,7 +560,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
+        "mother": "F3",
+        "father": "M1"
       }
     },
     {
@@ -576,7 +591,8 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
+        "mother": "F3",
+        "father": "M1"
       }
     },
     {
@@ -602,8 +618,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B31",
@@ -628,8 +646,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B32",
@@ -654,8 +674,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B33",
@@ -680,8 +702,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B34",
@@ -706,8 +730,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B35",
@@ -732,8 +758,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B36",
@@ -758,8 +786,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     },
     {
       "id": "B37",
@@ -784,8 +814,10 @@
       "healthHistory": [],
       "statusHistory": [],
       "parentIds": {
-        "mother": "F3"
-      }
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L005"
     }
   ],
   "matings": [
