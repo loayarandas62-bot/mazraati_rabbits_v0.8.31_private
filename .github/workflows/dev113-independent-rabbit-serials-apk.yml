@@ -96,7 +96,7 @@ jobs:
           grep -q 'id="dataModeStatus"' www/index.html
           grep -q 'id="birthDate"' www/index.html
           grep -q 'id="birthCount"' www/index.html
-          grep -q "source:'mating'" www/app.js
+          ! grep -q "matingWeight\|matingLitterCount\|source:'mating'" www/app.js
           grep -q 'latestUsedSerial=(prefix' www/app.js
           grep -q 'data-mode.js' www/index.html
           grep -q 'v170-dev113-rabbit-transaction-fixes' www/sw.js
