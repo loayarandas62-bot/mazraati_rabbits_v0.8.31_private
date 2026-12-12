@@ -4,14 +4,14 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
-const cancel=app.match(/^function cancelPendingMatingsForRabbit\\([^\\n]+$/m)?.[0];
-const restore=app.match(/^function restoreSaleRabbit\\([^\\n]+$/m)?.[0];
+const cancel=app.match(/^function cancelPendingMatingsForRabbit\([^\n]+$/m)?.[0];
+const restore=app.match(/^function restoreSaleRabbit\([^\n]+$/m)?.[0];
 assert.ok(cancel&&restore,'sale cancellation and restoration helpers exist');
 function context(){
  const db={matings:[]};
  const ctx={db,today:()=> '2026-12-12'};
  vm.createContext(ctx);
- vm.runInContext(cancel+'\\n'+restore+'\\nthis.cancel=cancelPendingMatingsForRabbit;this.restore=restoreSaleRabbit;',ctx);
+ vm.runInContext(cancel+'\n'+restore+'\nthis.cancel=cancelPendingMatingsForRabbit;this.restore=restoreSaleRabbit;',ctx);
  return {ctx,db};
 }
 test('reversing a sale restores the female pending birth date and previous mating state',()=>{
