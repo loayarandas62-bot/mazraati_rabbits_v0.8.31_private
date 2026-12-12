@@ -28,6 +28,8 @@ test('real herd contains the exact current rabbits, matings, litters and measure
   assert.equal(data.matings.find(m => m.id === 'T005')?.date, '2026-11-24');
   assert.equal(data.matings.find(m => m.id === 'T007')?.actualBirth, '2026-11-22');
   assert.deepEqual(data.litters.map(l => l.count), [8,6,8,7,8]);
+  assert.equal(data.rabbits.filter(r => r.litterId === 'L005').length, 8);
+  assert.equal(data.rabbits.filter(r => r.parentIds?.father === 'M1').length, 24);
   assert.equal(data.sales.length, 0);
   assert.equal(data.expenses.length, 0);
 });
