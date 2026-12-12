@@ -137,6 +137,6 @@ test('repaired app assets and service worker use a fresh cache namespace', () =>
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
   assert.match(html, /styles\.css\?v=grass-green-20261212/);
-  assert.match(html, /app\.js\?v=eleven-real-repairs-20261212/);
-  assert.match(sw, /v170-grass-green-20261212/);
+  assert.match(html, /app\.js\?v=latest-mating-outcome-20261212/);
+  assert.match(sw, /v171-latest-mating-outcome-20261212/);
 });
