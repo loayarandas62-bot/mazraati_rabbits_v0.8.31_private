@@ -64,8 +64,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
   const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {};
-  vm.runInNewContext(app.slice(start, end) + '
-this.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
+  vm.runInNewContext(app.slice(start, end) + '\nthis.parseVoiceFinanceCommand=parseVoiceFinanceCommand;', sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل مصروف علف بمبلغ 50 شيكل'))), {kind:'expense', item:'علف', amount:50});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseVoiceFinanceCommand('سجل بيع أرنب M015 بمبلغ ٢٠'))), {kind:'sale', item:'M015', amount:20});
   assert.match(sandbox.parseVoiceFinanceCommand('سجل مصروف علف').error, /المبلغ/);
@@ -482,8 +481,7 @@ test('date field programmatic updates stay synchronized with the Android-safe vi
 
 test('last used rabbit sequence includes all archived and historical identifiers and displays a prefixed serial', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
-  const end=app.indexOf('
-function replaceRabbitId',start);
+  const end=app.indexOf('\nfunction replaceRabbitId',start);
   assert.ok(start>=0&&end>start);
   const vm=require('node:vm'),context={};
   vm.createContext(context);
@@ -792,8 +790,7 @@ test('voice assistant lists each active female with her linked active offspring 
   ];
   const context={
     db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
-    isOffspringRecord:r=>Boolean(r.isOffspring),
-    isKitRecord:r=>Boolean(r.isOffspring),
+    isOffspringRecord:r=>Boolean(r.isOffspring),\n    isKitRecord:r=>Boolean(r.isOffspring),
     femaleBirthHistory:(female)=>female.birthHistory||[],
     parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
@@ -891,8 +888,7 @@ test('speaker restores the last spoken answer after the app is recreated', async
 
 test('native TTS uses a duration-aware timeout above the former 12-second limit', () => {
   assert.match(app, /const playbackTimeout=Math\.min\(180000,Math\.max\(45000,lastVoiceAnswer\.length\*300\+30000\)\)/);
-  assert.doesNotMatch(app, /setTimeout\([^
-]*12000/);
+  assert.doesNotMatch(app, /setTimeout\([^\n]*12000/);
 });
 
 
@@ -1038,8 +1034,7 @@ test('spoken finance questions resolve named Arabic months, including October, w
   const end = app.indexOf('function answerVoiceFinancePeriod(transcript)', start);
   assert.ok(start >= 0 && end > start);
   const sandbox = {normalizeVoiceText:value=>String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[،؛؟!?.,:]/g,' ').replace(/\s+/g,' ').trim().toLocaleLowerCase('ar'),today:()=> '2026-12-07'};
-  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '
-this.resolve=resolveVoiceFinanceMonth;', sandbox);
+  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '\nthis.resolve=resolveVoiceFinanceMonth;', sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم كانت المبيعات في شهر أكتوبر؟'))), {year:2026,month:10});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('احسب مصاريف تشرين الثاني 2025'))), {year:2025,month:11});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم المبيعات في شباط'))), {year:2026,month:2});
@@ -1064,8 +1059,7 @@ test('named-month finance questions are handled before spoken finance-entry comm
   const end = app.indexOf('async function handleVoiceFinance(transcript)', start);
   const vm = require('node:vm');
   const sandbox = {};
-  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '
-this.parse=parseVoiceFinanceCommand;', sandbox);
+  vm.runInNewContext(voiceTestHelpers+';'+app.slice(start,end) + '\nthis.parse=parseVoiceFinanceCommand;', sandbox);
   assert.equal(sandbox.parse('احسب مصاريف تشرين الثاني 2025'), null);
 });
 
@@ -1124,8 +1118,7 @@ test('December expense question filters only December dates, not the lifetime le
   vm.createContext(context);
   const start=app.indexOf('function answerVoiceFinancePeriod(transcript)');
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
-  vm.runInContext(voiceTestHelpers+';'+app.slice(app.indexOf('function formatVoiceFinanceAmount('),app.indexOf('
-}',app.indexOf('function formatVoiceFinanceAmount('))+2)+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
+  vm.runInContext(voiceTestHelpers+';'+app.slice(app.indexOf('function formatVoiceFinanceAmount('),app.indexOf('\n}',app.indexOf('function formatVoiceFinanceAmount('))+2)+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('إجمالي المصروفات في شهر ديسمبر'),true);
   assert.deepEqual(ranges,[['2026-12-01','2026-12-31']]);
   assert.match(answers[0],/مصاريف ديسمبر 2026: 55 من 2 حركة/);
@@ -1177,8 +1170,7 @@ test('microphone does not automatically reopen after an answer; next turn requir
 test('voice rabbit edits require explicit confirmation before changing a record', () => {
  const vm=require('node:vm');
  const start=app.indexOf('function handleVoiceRabbitEditCommand(');
- const end=app.indexOf('
-async function handleVoiceRabbitCommand',start);
+ const end=app.indexOf('\nasync function handleVoiceRabbitCommand',start);
  assert.ok(start>=0&&end>start,'voice edit handler exists');
  const rabbit={id:'F001',name:'F001',sex:'أنثى',status:'سليم',cage:'C001',statusHistory:[],cageHistory:[]};
  const spoken=[];let approved=false,saves=0;
@@ -1211,8 +1203,7 @@ test('native voice collects speech segments across pauses and has a 30-second sa
 
 test('lactating-mother questions never fall through to total female count', () => {
   const start = app.indexOf('function answerVoiceQuestion(transcript)');
-  const end = app.indexOf('
-let activeVoiceRecognition', start);
+  const end = app.indexOf('\nlet activeVoiceRecognition', start);
   const body = app.slice(start, end);
   const guardAt = body.indexOf('الامهات المرضعات');
   const femaleFallbackAt = body.indexOf("if(/(?:عدد|كم|اجمالي|الاجمالي|كمية)");
@@ -1301,8 +1292,7 @@ test('assistant lists every active male rabbit with its recorded cage for distri
   assert.ok(start >= 0 && end > start);
   const vm = require('node:vm');
   const sandbox = {};
-  vm.runInNewContext(app.slice(start, end) + '
-this.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
+  vm.runInNewContext(app.slice(start, end) + '\nthis.buildVoiceMaleCageAnswer=buildVoiceMaleCageAnswer;', sandbox);
   assert.equal(sandbox.buildVoiceMaleCageAnswer([
     {id:'M001',sex:'ذكر',cage:'C001'},
     {id:'M002',sex:'ذكر',cage:'C003'},
@@ -1322,16 +1312,12 @@ test('AI instructions do not blanket-refuse execution and never claim an unconfi
 test('voice finance recording accepts natural commands and Arabic or Persian numerals', () => {
   const vm=require('node:vm');
   const normalizeStart=app.indexOf('function normalizeVoiceText');
-  const normalizeEnd=app.indexOf('
-',normalizeStart);
+  const normalizeEnd=app.indexOf('\n',normalizeStart);
   const financeStart=app.indexOf('function parseVoiceFinanceCommand(transcript)');
-  const financeEnd=app.indexOf('
-async function handleVoiceFinance(transcript)',financeStart);
+  const financeEnd=app.indexOf('\nasync function handleVoiceFinance(transcript)',financeStart);
   assert.ok(normalizeStart>=0&&normalizeEnd>normalizeStart&&financeStart>normalizeEnd&&financeEnd>financeStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'
-'+app.slice(financeStart,financeEnd)+'
-this.parse=parseVoiceFinanceCommand;',sandbox);
+  vm.runInNewContext(app.slice(normalizeStart,normalizeEnd)+'\n'+app.slice(financeStart,financeEnd)+'\nthis.parse=parseVoiceFinanceCommand;',sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('سجل مصروف العلف بمبلغ ٥٧٠'))),{kind:'expense',item:'العلف',amount:570});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('دون مصروف الشعير ۱۲۵'))),{kind:'expense',item:'الشعير',amount:125});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parse('أدخل مصروف السلك بقيمة ٣٢٫٥'))),{kind:'expense',item:'السلك',amount:32.5});
