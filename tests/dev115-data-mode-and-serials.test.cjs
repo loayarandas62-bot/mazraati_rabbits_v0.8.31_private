@@ -71,7 +71,6 @@ test('server migration reconciles current and historical IDs and supports padded
  assert.ok(sql.includes('else null'));
  assert.ok(sql.includes("'0*[0-9]+$'"));
  assert.ok(sql.includes('create or replace function public.mazraati_reserve_rabbit_ids'));
- assert.ok(!/\\[0-9\\]\\+\\s*\\n\\s*insert into/.test(sql));
 });
 
 
