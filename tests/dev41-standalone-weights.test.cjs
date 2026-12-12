@@ -6,22 +6,23 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
-test('weight entry is independent from mating and birth forms', () => {
-  const matingForm = html.match(/<form id="matingForm"[\s\S]*?<\/form>/)?.[0] || '';
+test('mating form records weight and expected litter while weight tracking remains independent', () => {
+  const matingForm = html.match(/<form id="matingForm"[\\s\\S]*?<\\/form>/)?.[0] || '';
   assert.ok(matingForm, 'mating form exists');
   assert.match(matingForm, /id="matingFemale"/);
   assert.match(matingForm, /id="matingMale"/);
   assert.match(matingForm, /id="matingDate"/);
-  assert.match(matingForm, /id="matingWeight"/);\n  assert.match(matingForm, /id="matingLitterCount"/);
-
-  const matingHandler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
-  assert.match(matingHandler, /findReplaceableMating\(female,db\.matings\)/);
-  assert.match(matingHandler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
-  assert.match(matingHandler, /existing\.history\.push/);
-  assert.match(matingHandler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
+  assert.match(matingForm, /id="matingWeight"/);
+  assert.match(matingForm, /id="matingLitterCount"/);
+  const matingHandler = app.split('\\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  assert.match(matingHandler, /femaleWeight:weight/);
+  assert.match(matingHandler, /expectedLitterCount/);
   assert.match(matingHandler, /femaleRabbit\\.weights/);
+  assert.match(matingHandler, /source:'mating'/);
+  const weightHandler = app.split('\\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  assert.match(weightHandler, /r\\.weights\\.push/);
+  assert.doesNotMatch(weightHandler, /db\\.matings/);
 });
-
 test('weight tracking has its own navigation panel and stores measurements on the rabbit', () => {
   assert.match(html, /data-tab="weights"/);
   assert.match(html, /id="weightsPanel"/);
