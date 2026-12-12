@@ -528,3 +528,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #farmWeightForm .weight-field-label{color:#302052!important;font-weight:800}#farmWeightForm .weight-field-label input{color:#203047;background:#fff}
 
 .topbar-actions .data-mode-toggle{flex:1;max-width:150px;min-width:112px;min-height:44px;padding:8px 10px;border:1px solid #bde8ca;border-radius:13px;background:linear-gradient(135deg,#18794e,#27a36b);color:#fff;font:800 13px system-ui;white-space:nowrap;box-shadow:0 3px 10px #123c5520}.topbar-actions .data-mode-toggle:focus-visible{outline:3px solid #fff;outline-offset:2px}.topbar-actions .data-mode-toggle:active{transform:scale(.98)}@media(min-width:600px){.topbar-actions .data-mode-toggle{flex:initial}}
+
+
+/* dev110: prominent switch, derived directly from dev106 without replacing application logic */
+.data-mode-strip{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:720px;margin:12px auto 16px;padding:12px 14px;border:2px solid #18794e;border-radius:16px;background:#e8f5e9;box-shadow:0 4px 14px #1746a220;position:relative;z-index:5;visibility:visible;opacity:1}
+.data-mode-strip-label{font-weight:900;font-size:14px;color:#174b35;white-space:nowrap}
+.data-mode-strip .data-mode-toggle{display:block!important;flex:1 1 auto;min-width:0;min-height:48px;padding:11px 14px;border:2px solid #0f603b;border-radius:12px;background:#18794e;color:#fff;font:900 15px system-ui;white-space:normal;line-height:1.35;box-shadow:0 3px 9px #123c5530;visibility:visible;opacity:1}
+@media(max-width:360px){.data-mode-strip{width:calc(100% - 16px);padding:10px;gap:8px}.data-mode-strip-label{font-size:12px}.data-mode-strip .data-mode-toggle{font-size:13px;padding:10px 8px}}

@@ -36,7 +36,7 @@ test('the demo switch is visible from the app header and loads the bundled fixtu
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v163-dev106-visible-demo-switch/);
+  assert.match(sw, /v167-dev110-from-dev106-safe-switch/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
