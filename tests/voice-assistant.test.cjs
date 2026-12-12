@@ -1323,8 +1323,8 @@ test('spoken group cage commands move females and kits only after confirmation a
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
  assert.equal(sandbox.moveGroup('انقل الإناث إلى القفص C1'),true);
  assert.deepEqual(herd.slice(0,3).map(r=>r.cage),['C1','C1','C3']);
- assert.deepEqual(herd[0].cageHistory,[{from:'C2',to:'C1',date:'2026-12-12'}]);
- assert.deepEqual(herd[1].cageHistory,[{from:'',to:'C1',date:'2026-12-12'}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(herd[0].cageHistory)),[{from:'C2',to:'C1',date:'2026-12-12'}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(herd[1].cageHistory)),[{from:'',to:'C1',date:'2026-12-12'}]);
  assert.equal(sandbox.moveGroup('وزع الصغار على القفص C2'),true);
  assert.deepEqual(herd.slice(3).map(r=>r.cage),['C2','C2']);
  assert.equal(confirmations.length,2);
