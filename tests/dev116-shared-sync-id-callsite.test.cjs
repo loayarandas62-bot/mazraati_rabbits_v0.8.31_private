@@ -6,8 +6,8 @@ const vm=require('node:vm');
 
 test('all rabbit creation paths call the client instance UUID factory, not the static namespace',()=>{
  const app=fs.readFileSync('app.js','utf8');
- assert.doesNotMatch(app,/MazraatiSharedSync\\.createRabbitSyncId\\s*\\(/);
- assert.ok((app.match(/sharedSyncClient\\.createRabbitSyncId\\s*\\(/g)||[]).length>=8);
+ assert.doesNotMatch(app,/MazraatiSharedSync\.createRabbitSyncId\s*\(/);
+ assert.ok((app.match(/sharedSyncClient\.createRabbitSyncId\s*\(/g)||[]).length>=8);
 });
 
 test('shared sync client exposes a callable createRabbitSyncId method',()=>{
