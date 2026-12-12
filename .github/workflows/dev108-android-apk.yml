@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - work/dev108-single-clear-data-switch
+      - work/dev108-restore-real-demo-switch
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -93,6 +93,9 @@ jobs:
           grep -q 'nativeTts.speak' www/app.js
           grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
+          grep -q 'id="seedDemoBtn"' www/index.html
+          grep -q 'seedDemoBtn' www/app.js
+          grep -q 'legacyTrial' www/app.js
           grep -q 'data-mode.js' www/index.html
           grep -q 'v165-dev108-single-clear-data-switch' www/sw.js
           grep -q 'v165-dev108-single-clear-data-switch' sw.js
