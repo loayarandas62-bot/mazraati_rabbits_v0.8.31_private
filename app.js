@@ -439,13 +439,13 @@ async function switchFarmDataMode(){
   if(targetMode==='real'){
    const raw=localStorage.getItem(REAL_DATA_KEY);
    if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
-   const existing=normalizeImported(JSON.parse(raw));
-   if(!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
+   const existing=JSON.parse(raw);
+   if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
   }else{
    const raw=localStorage.getItem(DEMO_DATA_KEY);
    if(raw!==null){
-    const existing=normalizeImported(JSON.parse(raw));
-    if(existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
+    const existing=JSON.parse(raw);
+    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||!Array.isArray(existing.litters)||!Array.isArray(existing.expenses)||!Array.isArray(existing.sales)||existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
    }else{
     const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
     const response=await fetch(demoUrl,{cache:'no-store'});
