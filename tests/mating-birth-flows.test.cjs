@@ -76,13 +76,13 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
   assert.throws(() => dateAdd('2026-02-30', 30));
 });
 
-test('mating form saves the parents and dates without a user-facing status workflow', () => {
+test('mating form saves the parents, dates, weight, and expected litter count without a status workflow', () => {
   const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
   assert.match(handler, /existing=findReplaceableMating\(female,db\.matings\)/);
   assert.match(handler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
   assert.match(handler, /existing\.history\.push/);
-  assert.match(handler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
+  assert.match(handler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,femaleWeight:weight,expectedLitterCount,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
   assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
   assert.match(html, /id="matingFemale"/);
   assert.match(html, /id="matingMale"/);
@@ -185,7 +185,7 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
   assert.match(app,/activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
 });
-test('latest serial display uses the highest global number across all rabbit types', () => {
+test('latest serial display uses the highest number in the most recently used rabbit category', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
   const end=app.indexOf('\nfunction replaceRabbitId',start);
   const helper=start>=0&&end>start?app.slice(start,end):'';
@@ -198,7 +198,7 @@ test('latest serial display uses the highest global number across all rabbit typ
     {id:'B12',createdAt:'2026-12-02T10:00:00Z'},
     {id:'F004',createdAt:'2026-11-20T10:00:00Z',idAssignedAt:'2026-12-03T10:00:00Z'}
   ];
-  assert.equal(context.latest(rabbits), 'F12');
+  assert.equal(context.latest(rabbits), 'F4');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
