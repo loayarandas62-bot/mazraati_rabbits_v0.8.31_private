@@ -51,10 +51,10 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
 });
 
 test('Android dashboard colors are explicitly enforced and dialog fallback is available', () => {
-  assert.match(css, /\.summary-total\{background:linear-gradient\(135deg,#1769aa,#249bd0\)!important\}/);
-  assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#c12b75,#ed5792\)!important\}/);
-  assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#6741b8,#9270e7\)!important\}/);
-  assert.match(css, /\.summary-due\{background:linear-gradient\(135deg,#b86a12,#edaa35\)!important\}/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-total\{background:#1769aa!important;background-image:linear-gradient\(135deg,#1769aa,#249bd0\)!important\}/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-female\{background:#c12b75!important;background-image:linear-gradient\(135deg,#c12b75,#ed5792\)!important\}/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-male\{background:#6741b8!important;background-image:linear-gradient\(135deg,#6741b8,#9270e7\)!important\}/);
+  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-due\{background:#b86a12!important;background-image:linear-gradient\(135deg,#b86a12,#edaa35\)!important\}/);
   assert.match(app, /function showAppDialog\(dialog\)/);
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
