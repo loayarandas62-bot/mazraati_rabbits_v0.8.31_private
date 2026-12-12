@@ -1,0 +1,27 @@
+name: Verify eleven real repairs
+on:
+  push:
+    branches: [fix/eleven-real-repairs]
+    paths:
+      - 'app.js'
+      - 'shared-sync.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'tests/**'
+      - '.github/workflows/verify-eleven-repairs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: node --check app.js
