@@ -697,7 +697,8 @@ $('resetDataBtn').onclick=async()=>{
   const remote=await sharedSyncClient.getState();
   makeBackup(remote.state,'نسخة أمان من السجل السحابي قبل إعادة ضبط السجل الحقيقي');
   const empty=fresh();
-  const result=await sharedSyncClient.putState(empty,remote.revision,uid());
+  const operationId=crypto.randomUUID?.();if(!operationId)throw Error('ميزة إنشاء معرّف العملية الآمن غير متاحة؛ لم نغيّر السجل السحابي.');
+  const result=await sharedSyncClient.putState(empty,remote.revision,operationId);
   if(!result?.ok)throw Error('رفض السجل السحابي عملية الإفراغ بسبب تغيّر الإصدار؛ لم نغيّر السجل المحلي.');
   const raw=JSON.stringify(empty);localStorage.setItem(KEY,raw);
   if(localStorage.getItem(KEY)!==raw)throw Error('تم إفراغ السجل السحابي لكن تعذر التحقق من حفظ السجل المحلي؛ النسخ الاحتياطية محفوظة.');
