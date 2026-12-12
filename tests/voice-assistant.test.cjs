@@ -1288,6 +1288,37 @@ test('voice controls update the visible text label without replacing the microph
   assert.match(html, /class="assistant-icon"[^>]*>🎙<\/span><span class="assistant-label">احكي معي<\/span>/);
 });
 
+test('assistant groups active females and kits by their recorded cages for spoken distribution requests',()=>{
+ const start=app.indexOf('function buildVoiceCageGroupAnswer(active,kind)');
+ const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
+ assert.ok(start>=0&&end>start);
+ const vm=require('node:vm'),sandbox={isKitRecord:r=>r.sex==='غير محدد'};
+ vm.runInNewContext(app.slice(start,end)+';this.answer=buildVoiceCageGroupAnswer',sandbox);
+ const herd=[
+  {id:'F1',sex:'أنثى',cage:'C1'},
+  {id:'F2',sex:'أنثى',cage:'C2'},
+  {id:'F3',sex:'أنثى',cage:''},
+  {id:'M1',sex:'ذكر',cage:'C1'},
+  {id:'B1',sex:'غير محدد',cage:'C2'},
+  {id:'B2',sex:'غير محدد',cage:'C2'},
+  {id:'B3',sex:'غير محدد',cage:''}
+ ];
+ assert.equal(sandbox.answer(herd,'female'),'توزيع الإناث حسب الأقفاص حالياً: C1: F1؛ C2: F2؛ القفص غير محدد: F3. هذا عرض للتوزيع المسجل، ولم أغيّر أي قفص.');
+ assert.equal(sandbox.answer(herd,'kits'),'توزيع الصغار حسب الأقفاص حالياً: C2: B1، B2؛ القفص غير محدد: B3. هذا عرض للتوزيع المسجل، ولم أغيّر أي قفص.');
+});
+ 
+test('female and kit cage-distribution intents are handled before female-count and kit-count shortcuts',()=>{
+ const start=app.indexOf('function answerVoiceQuestion(transcript)');
+ const end=app.indexOf('let activeVoiceRecognition',start);
+ const body=app.slice(start,end);
+ const femaleDistribution=body.indexOf("buildVoiceCageGroupAnswer(active,'female')");
+ const femaleCount=body.indexOf("عدد الإناث النشطات");
+ const kitDistribution=body.indexOf("buildVoiceCageGroupAnswer(active,'kits')");
+ const kitCount=body.indexOf("عدد الخلفة:");
+ assert.ok(femaleDistribution>=0&&femaleDistribution<femaleCount,'female distribution must run before female count');
+ assert.ok(kitDistribution>=0&&kitDistribution<kitCount,'kit distribution must run before kit count');
+});
+ 
 test('assistant lists every active male rabbit with its recorded cage for distribution questions', () => {
   const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
