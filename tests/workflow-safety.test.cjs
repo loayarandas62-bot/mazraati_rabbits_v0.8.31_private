@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.equal(pkg.version, '0.8.34-dev.110');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v180-stats-period-validation-20261212/);
+  assert.match(sw, /CACHE_NAME.*v181-demo-persist-guard-20261212/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -234,5 +234,5 @@ test('dev102 keeps the requested grass-green page background and refreshes the a
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /body\{background:linear-gradient\(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%\)!important\}/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
-  assert.match(sw, /v180-stats-period-validation-20261212/);
+  assert.match(sw, /v181-demo-persist-guard-20261212/);
 });
