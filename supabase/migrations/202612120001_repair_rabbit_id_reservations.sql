@@ -90,7 +90,47 @@ begin
   end if;
 
   -- Include archived rabbits and previousIds: both reserve their historical numbers.
-  select coalesce(max(substring(upper(ids.rabbit_id) from length(p_prefix)+1)::bigint),0)+1
+  select coalesce(max(
+      case
+        when upper(ids.rabbit_id) ~ ('^'||p_prefix||'0*[0-9]+
+
+  insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
+  values(p_farm_id,p_prefix,initial_next)
+  on conflict(farm_id,prefix) do update
+    set next_number=greatest(public.farm_rabbit_id_counters.next_number,excluded.next_number),
+        updated_at=now();
+
+  select c.next_number into first_id
+  from public.farm_rabbit_id_counters c
+  where c.farm_id=p_farm_id and c.prefix=p_prefix
+  for update;
+
+  last_id := first_id + p_count - 1;
+  update public.farm_rabbit_id_counters
+  set next_number=last_id+1,updated_at=now()
+  where farm_id=p_farm_id and prefix=p_prefix;
+
+  insert into public.farm_rabbit_id_reservations
+    (farm_id,reservation_id,actor_id,device_id,prefix,requested_count,first_number,last_number)
+  values
+    (p_farm_id,p_reservation_id,actor,p_device_id,p_prefix,p_count,first_id,last_id);
+
+  return jsonb_build_object(
+    'ok', true, 'duplicate', false, 'prefix', p_prefix,
+    'first_number', first_id, 'last_number', last_id
+  );
+end;
+$$;
+
+revoke all on function public.mazraati_reserve_rabbit_ids(uuid,text,integer,uuid,uuid) from public;
+grant execute on function public.mazraati_reserve_rabbit_ids(uuid,text,integer,uuid,uuid) to authenticated;
+
+commit;
+)
+          then substring(upper(ids.rabbit_id) from length(p_prefix)+1)::bigint
+        else null
+      end
+    ),0)+1
     into initial_next
   from public.farm_state s
   cross join lateral jsonb_array_elements(
@@ -106,8 +146,7 @@ begin
         then r->'previousIds' else '[]'::jsonb end
     ) as previous_ids(previous_id)
   ) ids
-  where s.farm_id = p_farm_id
-    and upper(ids.rabbit_id) ~ ('^'||p_prefix||'0*[0-9]+$');
+  where s.farm_id = p_farm_id;
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
