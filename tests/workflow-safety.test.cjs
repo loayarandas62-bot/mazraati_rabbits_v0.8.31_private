@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.36-dev.114');
+  assert.equal(pkg.version, '0.8.36-dev.115');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v171-dev114-rabbit-transaction-fixes/);
+  assert.match(sw, /CACHE_NAME.*v172-dev115-safe-dataset-switch/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -134,7 +134,7 @@ test('real fixture is packaged separately and switching never imports over saved
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|loay-real-herd-2026\.json/);
+  assert.match(handler, /DATA_MODE\.migrateLegacyDemo\(localStorage,legacy,real\)/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
@@ -237,5 +237,5 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v171-dev114-rabbit-transaction-fixes/);
+  assert.match(sw, /v172-dev115-safe-dataset-switch/);
 });
