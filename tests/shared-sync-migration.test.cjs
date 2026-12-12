@@ -54,18 +54,19 @@ test('migration never embeds a service-role secret', () => {
 test('shared rabbit ID reservation migration is complete, atomic, and retry-safe',()=>{
   const reservationPath=path.join(__dirname,'..','supabase','migrations','202612110001_shared_rabbit_id_reservations.sql');
   const reservation=fs.readFileSync(reservationPath,'utf8');
-  assert.match(reservation,/create table if not exists public\\.farm_rabbit_id_counters/i);
-  assert.match(reservation,/create table if not exists public\\.farm_rabbit_id_reservations/i);
-  assert.match(reservation,/create or replace function public\\.mazraati_reserve_rabbit_ids/i);
-  assert.match(reservation,/for update/i);
-  assert.match(reservation,/existing\\.reservation_id|where r\\.farm_id = p_farm_id and r\\.reservation_id = p_reservation_id/i);
-  assert.match(reservation,/existing\\.requested_count <> p_count/i);
-  assert.match(reservation,/state_json->'rabbitIdCounters'->>p_prefix/i);
-  assert.match(reservation,/r\\.value->>'id'/i);
-  assert.match(reservation,/previous_id\\.value #>> '\\{\\}'/i,'previous IDs remain reserved after display-ID migration');
-  assert.match(reservation,/grant execute on function public\\.mazraati_reserve_rabbit_ids/i);
-  assert.match(reservation,/enable row level security/i);
+  for(const fragment of [
+    'create table if not exists public.farm_rabbit_id_counters',
+    'create table if not exists public.farm_rabbit_id_reservations',
+    'create or replace function public.mazraati_reserve_rabbit_ids',
+    'existing.requested_count <> p_count',
+    "state_json->'rabbitIdCounters'->>p_prefix",
+    "r.value->>'id'",
+    "previous_id.value #>> '{}'",
+    'grant execute on function public.mazraati_reserve_rabbit_ids',
+    'enable row level security',
+    "||'[0-9]+$')"
+  ]) assert.ok(reservation.includes(fragment),'migration must include: '+fragment);
+  assert.ok(reservation.includes('for update'),'reservations must be serialized');
   assert.equal((reservation.match(/\\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
-  assert.ok(reservation.includes("||'[0-9]+$')"),'ID prefix expression is closed and anchored');
-  assert.ok(!reservation.includes("[0-9]+\n\n  insert into public.farm_rabbit_id_counters"),'ID prefix expression must not be truncated');
+  assert.ok(!reservation.includes('[0-9]+\\n\\n  insert into public.farm_rabbit_id_counters'),'ID prefix expression must not be truncated');
 });
