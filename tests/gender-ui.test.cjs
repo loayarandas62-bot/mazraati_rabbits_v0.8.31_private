@@ -21,8 +21,8 @@ test('gender summary and mating selectors remain visible and correctly filtered'
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
-  assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
-  assert.ok(css.includes('.summary-male{background:linear-gradient(135deg,#6741b8,#9270e7)}'));
+  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-female{background:#c12b75!important;background-image:linear-gradient(135deg,#c12b75,#ed5792)!important}'));
+  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-male{background:#6741b8!important;background-image:linear-gradient(135deg,#6741b8,#9270e7)!important}'));
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v170-dev113-rabbit-transaction-fixes`/);
 });
