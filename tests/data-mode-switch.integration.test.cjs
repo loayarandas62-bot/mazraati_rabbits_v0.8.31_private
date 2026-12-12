@@ -64,6 +64,12 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(sw, /data-mode\.js/);
 });
 
+test('app verifies the demo dataset is persisted before changing the active mode', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,demoRaw\);\s*if\(localStorage\.getItem\(DEMO_DATA_KEY\)!==demoRaw\)throw Error/);
+  assert.ok(app.indexOf("localStorage.getItem(DEMO_DATA_KEY)!==demoRaw") < app.indexOf("DATA_MODE.setMode(localStorage,'demo')"));
+});
+
 test('legacy 50-rabbit trial data migrates intact into demo without losing the real fixture', () => {
   const legacy = { rabbits:Array(50).fill({id:'B1'}), matings:Array(11).fill({}), litters:Array(6).fill({}), expenses:Array(8).fill({}), sales:Array(9).fill({}) };
   const real = { rabbits:Array(28).fill({id:'F1'}), matings:Array(9).fill({}), litters:Array(7).fill({}) };
