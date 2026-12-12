@@ -46,7 +46,7 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.ok(app.includes("if(kind==='due'||kind==='kits'){activateTab('breeding');return}"));
+  assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));\n  assert.match(app,/summaryFilter=\['all','female','male','kits'\]\.includes\(kind\)/);
   assert.match(css, /\.summary-female\{background:linear-gradient/);
 });
 
