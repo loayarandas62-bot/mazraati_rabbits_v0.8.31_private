@@ -1,0 +1,38 @@
+name: dev115 regression tests
+
+on:
+  pull_request:
+    branches:
+      - test/dev114-base-v2
+  push:
+    branches:
+      - fix/dev115-real-demo-switch-diagnostic
+    paths:
+      - 'app.js'
+      - 'data-mode.js'
+      - 'shared-sync.js'
+      - 'tests/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/dev115-regression-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check data-mode.js
+          node --check shared-sync.js
+      - name: Run complete test suite
+        run: npm test
