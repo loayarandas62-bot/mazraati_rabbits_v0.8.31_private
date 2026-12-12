@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.35-dev.111');
+  assert.equal(pkg.version, '0.8.36-dev.113');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v168-dev111-upcoming-births/);
+  assert.match(sw, /CACHE_NAME.*v170-dev113-rabbit-transaction-fixes/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -236,5 +236,5 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v168-dev111-upcoming-births/);
+  assert.match(sw, /v170-dev113-rabbit-transaction-fixes/);
 });
