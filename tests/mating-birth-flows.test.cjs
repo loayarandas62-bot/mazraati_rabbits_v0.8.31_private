@@ -264,7 +264,7 @@ test('one female cannot have two recorded births in the same calendar month', ()
 test('mating form captures the female weight and expected litter count', () => {
   assert.match(html, /id="matingWeight" type="number"/);
   assert.match(html, /id="matingLitterCount" type="number"/);
-  const handler = app.split('\\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(handler, /femaleWeight:weight/);
   assert.match(handler, /expectedLitterCount/);
   assert.match(handler, /femaleRabbit\.weights/);
