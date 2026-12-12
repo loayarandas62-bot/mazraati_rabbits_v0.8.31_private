@@ -27,6 +27,10 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v179-voice-expense-fallback-20261212`/);
 });
 
+test('female production uses deduplicated birth history plus linked litter records', () => {
+  assert.match(app, /const history=femaleBirthHistory\(r,db\.litters\);return \{rabbit:r,births:history\.length,kits:history\.reduce/);
+});
+
 test('female production comparison is displayed and sorted by births then kits', () => {
   assert.match(html, /id="femaleProduction"/);
   assert.match(app, /births:history\.length,kits:history\.reduce/);
