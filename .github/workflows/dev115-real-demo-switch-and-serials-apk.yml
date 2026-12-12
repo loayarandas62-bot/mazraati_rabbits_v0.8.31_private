@@ -215,3 +215,5 @@ jobs:
           retention-days: 30
 
 # dev115 build verifies both data fixtures inside the packaged APK, not only their URLs.
+
+# Build guard: dev115 APK must carry independent editable datasets and the expanded voice context.
