@@ -79,28 +79,7 @@ test('both visible dataset controls switch the active mode without importing or 
   assert.match(handler, /candidate\.rabbits\.length===50/);
 });
 
-test('legacy 50-rabbit trial data migrates intact into demo without losing the real fixture', () => {
-  const legacy = { rabbits:Array(50).fill({id:'B1'}), matings:Array(11).fill({}), litters:Array(6).fill({}), expenses:Array(8).fill({}), sales:Array(9).fill({}) };
-  const real = { rabbits:Array(28).fill({id:'F1'}), matings:Array(7).fill({}), litters:Array(5).fill({}) };
-  const legacyRaw = JSON.stringify(legacy);
-  const { api, storage } = loadDataMode({ mazraati_rabbits_v1: legacyRaw });
-  assert.equal(api.migrateLegacyDemo(storage, legacy, real), true);
-  assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), legacyRaw);
-  assert.equal(JSON.parse(storage.getItem('mazraati_rabbits_v1')).rabbits.length, 28);
-  assert.equal(api.readMode(storage), 'real');
-});
-
-test('legacy migration refuses to overwrite an existing demo dataset or an unrecognized legacy record', () => {
-  const real = { rabbits:Array(28).fill({id:'F1'}), matings:Array(7).fill({}), litters:Array(5).fill({}) };
-  const legacy = { rabbits:Array(50).fill({}), matings:Array(11).fill({}), litters:Array(6).fill({}), expenses:Array(8).fill({}), sales:Array(9).fill({}) };
-  const { api, storage } = loadDataMode({ mazraati_rabbits_v1: JSON.stringify(legacy), mazraati_rabbits_demo_v1:'preserve-me' });
-  assert.throws(() => api.migrateLegacyDemo(storage, legacy, real), /مساحة التجربة موجودة/);
-  assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), 'preserve-me');
-  const { api: api2, storage: storage2 } = loadDataMode({ mazraati_rabbits_v1: JSON.stringify({rabbits:[{}]}) });
-  assert.throws(() => api2.migrateLegacyDemo(storage2, legacy, real), /بصمة سجل التجربة/);
-});
-
-test('dev106 exposes the real/demo switch in the always-visible app header', () => {
+test('the data-mode API cannot migrate or overwrite either dataset', () => {\n  const { api, storage, values } = loadDataMode({ mazraati_rabbits_v1: '{\"rabbits\":[{\"id\":\"F1\"}]}' });\n  assert.equal(api.migrateLegacyDemo, undefined);\n  assert.equal(values.get('mazraati_rabbits_v1'), '{\"rabbits\":[{\"id\":\"F1\"}]}');\n  assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), null);\n});\n\ntest('dev106 exposes the real/demo switch in the always-visible app header', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const app = fs.readFileSync('app.js', 'utf8');
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
