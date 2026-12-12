@@ -26,7 +26,7 @@ test('real herd fixture stays packaged separately and is never imported by the s
   assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
   assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.doesNotMatch(app, /migrateLegacyDemo\(localStorage,current,imported\)/);
-  assert.match(sync, /loay-real-herd-2026\.json/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(sw, /data\/loay-real-herd-2026\.json/);
 });
 
