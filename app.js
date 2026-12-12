@@ -440,6 +440,12 @@ async function switchFarmDataMode(){
    const raw=localStorage.getItem(REAL_DATA_KEY);
    if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
      // Saved demo data is user data after edits: validate structure, not original fixture counts.
+    const existing=JSON.parse(raw);
+    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
+   }else{
+   const raw=localStorage.getItem(DEMO_DATA_KEY);
+   if(raw!==null){
+     // Saved demo data is user data after edits: validate structure, not original fixture counts.
      const existing=JSON.parse(raw);
      if(!existing||typeof existing!=='object'||Array.isArray(existing)||
         !Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||
@@ -447,11 +453,6 @@ async function switchFarmDataMode(){
         !Array.isArray(existing.alerts)||!Array.isArray(existing.expenses)||
         !Array.isArray(existing.sales))throw Error('سجل التجربة المحفوظ تالف أو غير مكتمل؛ لم يتم استبداله.');
     }else{
-   const raw=localStorage.getItem(DEMO_DATA_KEY);
-   if(raw!==null){
-    const existing=JSON.parse(raw);
-    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||!Array.isArray(existing.litters)||!Array.isArray(existing.expenses)||!Array.isArray(existing.sales)||existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
-   }else{
     const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
     const response=await fetch(demoUrl,{cache:'no-store'});
     if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
