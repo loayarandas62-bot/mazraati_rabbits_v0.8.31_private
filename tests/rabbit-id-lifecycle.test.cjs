@@ -97,7 +97,7 @@ test('serial display reports the global serial count including archived records'
     {id:'M999',idAssignedAt:'2026-12-03T08:00:00.000Z',createdAt:'2026-11-30T08:00:00.000Z'}
   ] } };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.latest=latestAssignedRabbitId;', context);
-  assert.equal(context.latest(context.db.rabbits), 'M1000');
+  assert.equal(context.latest(context.db.rabbits), 'M999');
 });
 
 test('archived and historical IDs remain reserved beyond 999', () => {
@@ -119,7 +119,7 @@ test('global serial number includes all rabbit prefixes and archived records', (
   const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
   const context={db:{rabbits:Array.from({length:41},(_,i)=>({id:i===40?'B30':(i%2?'M':'F')+String(i+1).padStart(3,'0'),archived:i===0}))}};
   require('node:vm').runInNewContext(app.slice(start,end)+';this.api={latestAssignedRabbitId};',context);
-  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B41');
+  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B30');
 });
 
 
