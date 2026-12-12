@@ -234,6 +234,25 @@ function migratePaddedRabbitIds(){
  if(changed)save();
  return changed;
 }
+async function migrateSexIdentifiedKitIds(){
+ const candidates=db.rabbits.filter(r=>!r.archived&&/^B\\d+$/.test(String(r.id||''))&&(r.sex==='ذكر'||r.sex==='أنثى'));
+ let changed=false;
+ for(const rabbit of candidates){
+  const oldId=rabbit.id,prefix=rabbit.sex==='ذكر'?'M':'F';
+  let nextId;
+  try{nextId=(await allocateRabbitIds(prefix,1))[0]}catch(error){console.error('kit-sex-id-migration',error);break}
+  if(!nextId||idWasUsed(nextId)){console.error('kit-sex-id-migration-collision',nextId);break}
+  rabbit.previousIds=[...(rabbit.previousIds||[]),oldId];
+  replaceRabbitId(oldId,nextId);
+  rabbit.id=nextId;
+  if(rabbit.name===oldId)rabbit.name=nextId;
+  rabbit.idAssignedAt=new Date().toISOString();
+  changed=true;
+ }
+ if(changed)save();
+ return changed;
+}
+
 const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).trim().replace(/[\u064B-\u065F\u0670]/g,'').toLocaleUpperCase().replace(/\s+/g,'').replace(/^([MFB])0+(\d+)$/,'$1$2');
 const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
 const rabbitIdMatchesQuery=(id,query)=>{const q=normalizeRabbitLookup(query),candidate=normalizeRabbitLookup(id);if(!q)return true;if(candidate===q)return true;if(/^\d+$/.test(q))return /^[MFB]0*\d+$/i.test(candidate)&&Number(candidate.slice(1))===Number(q);return false};
@@ -1716,6 +1735,7 @@ enhanceDateInputs();
 new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)enhanceDateInputs(node)}))).observe(document.body,{childList:true,subtree:true});
 
 migratePaddedRabbitIds();
+void migrateSexIdentifiedKitIds();
 render();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
 
