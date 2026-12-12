@@ -100,7 +100,7 @@ assert.throws(() => normalizeImported({rabbits:[validMother,validFather],matings
 
 
 assert.equal(imported.rabbits[0].weights.length, 0, 'older backups receive missing history defaults');
-assert.deepEqual(Object.keys(imported).sort(), ['alerts','expenses','litters','matings','reminders','rabbits','sales'].sort());
+assert.deepEqual(Object.keys(imported).sort(), ['alerts','expenses','litters','matings','rabbitIdCounters','reminders','rabbits','sales'].sort());
 assert.throws(() => dateAdd('2026-01-01', 1.5));
 assert.equal(age(''), 'غير مسجل');
 assert.equal(age('2999-01-01'), 'لم يولد بعد');
