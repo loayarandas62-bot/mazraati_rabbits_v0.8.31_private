@@ -33,7 +33,7 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
   assert.match(app,/active\.filter\(isKitRecord\)\.length/);
-  assert.match(app,/db\.rabbits\.filter\(r=>isOffspringRecord\(r\)&&!r\.archived\)/);
+  assert.match(app,/const offspring=active\.filter\(isOffspringRecord\)/);
 });
 
 test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
