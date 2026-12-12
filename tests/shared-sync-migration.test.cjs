@@ -64,7 +64,7 @@ test('shared rabbit ID reservation migration is complete, atomic, and retry-safe
     "state_json->'rabbitIdCounters'->>p_prefix",
     "r.value->>'id'",
     "previous_id.value #>>",
-    "identifiers.identifier ~ ('^'||p_prefix||'[0-9]+
+    'identifiers.identifier ~',
     'grant execute on function public.mazraati_reserve_rabbit_ids',
     'enable row level security',
     "||'[0-9]+$')"
