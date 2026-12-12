@@ -70,7 +70,7 @@ test('statistics count cards expose accessible filtered record navigation',()=>{
 });
 
 test('latest page background uses the requested grass green without recoloring other UI',()=>{
-  const rules=[...css.matchAll(/body\\{[^}]*\\}/g)].map(match=>match[0]);
+  const rules=css.split('body{').slice(1).map(part=>'body{'+part.split('}')[0]+'}');
   const active=rules.at(-1)||'';
   assert.ok(active.includes('linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important'));
   assert.doesNotMatch(active,/color:/);
