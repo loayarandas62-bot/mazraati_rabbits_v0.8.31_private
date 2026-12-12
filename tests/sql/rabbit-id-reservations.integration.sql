@@ -28,6 +28,7 @@ insert into public.farm_state(farm_id,state_json) values (
  '{"rabbits":[
    {"id":"F001"},
    {"id":"F3","previousIds":["F008"]},
+   {"id":"F-legacy","previousIds":["F-old"]},
    {"id":"F6","archived":true},
    {"id":"M2"},
    {"id":"B4"}
