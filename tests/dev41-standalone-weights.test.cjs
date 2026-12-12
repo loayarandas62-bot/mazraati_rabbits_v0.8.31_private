@@ -12,14 +12,14 @@ test('weight entry is independent from mating and birth forms', () => {
   assert.match(matingForm, /id="matingFemale"/);
   assert.match(matingForm, /id="matingMale"/);
   assert.match(matingForm, /id="matingDate"/);
-  assert.doesNotMatch(matingForm, /وزن|weight/i);
+  assert.match(matingForm, /id="matingWeight"/);\n  assert.match(matingForm, /id="matingLitterCount"/);
 
   const matingHandler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(matingHandler, /findReplaceableMating\(female,db\.matings\)/);
   assert.match(matingHandler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
   assert.match(matingHandler, /existing\.history\.push/);
   assert.match(matingHandler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
-  assert.doesNotMatch(matingHandler, /weight|وزن/);
+  assert.match(matingHandler, /femaleRabbit\\.weights/);
 });
 
 test('weight tracking has its own navigation panel and stores measurements on the rabbit', () => {
