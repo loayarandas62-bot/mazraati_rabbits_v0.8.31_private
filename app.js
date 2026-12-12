@@ -164,7 +164,7 @@ async function exportBackup(data=db){
 }
 function normalizeImported(d){
  if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.rabbits)||!Array.isArray(d.matings))throw Error('invalid backup structure');
- for(const k of Object.keys(fresh()))if(d[k]===undefined&&['litters','reminders','alerts','expenses','sales'].includes(k))d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid backup collection');
+ for(const k of Object.keys(fresh()))if(d[k]===undefined){d[k]=k==='rabbitIdCounters'?{M:0,F:0,B:0}:[]}else if(k==='rabbitIdCounters'&&(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k])))throw Error('invalid rabbit ID counters');else if(k!=='rabbitIdCounters'&&!Array.isArray(d[k]))throw Error('invalid backup collection');
  const ids=new Set();
  for(const r of d.rabbits){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||typeof r.name!=='string'||!r.name.trim()||!['ذكر','أنثى','غير محدد'].includes(r.sex))throw Error('invalid rabbit record');if(ids.has(r.id))throw Error('duplicate rabbit id');ids.add(r.id);if(r.birth&& !validDate(r.birth))throw Error('invalid rabbit birth date');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};if(typeof normalizeRabbitCageFields==='function')normalizeRabbitCageFields(r);if(!Array.isArray(r.weights)||!Array.isArray(r.cageHistory)||!Array.isArray(r.healthHistory)||!Array.isArray(r.statusHistory)||typeof r.parentIds!=='object'||Array.isArray(r.parentIds))throw Error('invalid rabbit history')}
  const matingIds=new Set();
