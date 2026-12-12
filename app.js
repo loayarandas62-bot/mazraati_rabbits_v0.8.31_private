@@ -75,16 +75,27 @@ function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[]
 function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
-let storageLoadError=null;
-const prefixForRabbitId=id=>{const m=/^([MFB])\\d+$/i.exec(String(id||''));return m?m[1].toUpperCase():''};
-function load(){
+let storageLoadError=null;function load(){
  let raw=null;
  try{
   raw=localStorage.getItem(KEY);
   if(raw===null)return fresh();
   const d=JSON.parse(raw);
   if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid stored data');
-  for(const k of ['rabbits','matings','litters','reminders','alerts','expenses','sales'])if(d[k]===undefined)d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid collection: '+k);if(d.rabbitIdCounters===undefined)d.rabbitIdCounters={M:0,F:0,B:0};else if(!d.rabbitIdCounters||typeof d.rabbitIdCounters!=='object'||Array.isArray(d.rabbitIdCounters))throw Error('invalid rabbit ID counters');for(const prefix of ['M','F','B']){const value=Number(d.rabbitIdCounters[prefix]||0);if(!Number.isSafeInteger(value)||value<0)throw Error('invalid rabbit ID counter');d.rabbitIdCounters[prefix]=value}for(const r of d.rabbits){for(const id of [r?.id,...(Array.isArray(r?.previousIds)?r.previousIds:[])]){const match=new RegExp('^'+prefixForRabbitId(id)+'(\\d+)
+  for(const k of ['rabbits','matings','litters','reminders','alerts','expenses','sales'])if(d[k]===undefined)d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid collection: '+k);
+  if(d.rabbitIdCounters===undefined)d.rabbitIdCounters={M:0,F:0,B:0};
+  else if(!d.rabbitIdCounters||typeof d.rabbitIdCounters!=='object'||Array.isArray(d.rabbitIdCounters))throw Error('invalid rabbit ID counters');
+  for(const prefix of ['M','F','B']){
+   const value=Number(d.rabbitIdCounters[prefix]||0);
+   if(!Number.isSafeInteger(value)||value<0)throw Error('invalid rabbit ID counter');
+   d.rabbitIdCounters[prefix]=value;
+  }
+  for(const r of d.rabbits){
+   for(const id of [r?.id,...(Array.isArray(r?.previousIds)?r.previousIds:[])]){
+    const match=/^([MFB])0*(\\d+)$/i.exec(String(id||''));
+    if(match){const p=match[1].toUpperCase(),n=Number(match[2]);if(Number.isSafeInteger(n))d.rabbitIdCounters[p]=Math.max(d.rabbitIdCounters[p],n);}
+   }
+  }
   let cagesChanged=false;
   d.rabbits.forEach(r=>{if(!r||typeof r!=='object'||Array.isArray(r))throw Error('invalid rabbit');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};cagesChanged=normalizeRabbitCageFields(r)||cagesChanged;});
   if(cagesChanged)cageMigrationBackup=raw;
