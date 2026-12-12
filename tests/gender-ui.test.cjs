@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(css, /\.summary-female\{background:linear-gradient\(135deg,#c43e78,#f07891\)!important\}/);
   assert.match(css, /\.summary-male\{background:linear-gradient\(135deg,#087f8c,#35b6b0\)!important\}/);
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v179-voice-expense-fallback-20261212`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v180-stats-period-validation-20261212`/);
 });
 
 test('birth period statistics validate calendar dates and ignore invalid litter records and counts', () => {
