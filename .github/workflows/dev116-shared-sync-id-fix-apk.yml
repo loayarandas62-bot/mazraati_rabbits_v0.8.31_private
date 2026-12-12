@@ -3,6 +3,18 @@ name: Build and verify Mazraati Rabbits dev116 APK from dev106 baseline
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - fix/dev115-real-demo-switch-diagnostic
+    paths:
+      - 'app.js'
+      - 'shared-sync.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - '.github/workflows/dev116-shared-sync-id-fix-apk.yml'
   push:
     branches:
       - fix/dev116-shared-sync-id-callsite
