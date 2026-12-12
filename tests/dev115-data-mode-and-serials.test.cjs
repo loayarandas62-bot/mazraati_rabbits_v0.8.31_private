@@ -33,7 +33,7 @@ test('demo rabbit IDs are allocated from the selected demo records, not the shar
 });
 
 test('demo numbering respects archived and previous IDs without reusing numbers',async()=>{
- const {api}=allocatorHarness({demo:true,rabbits:[
+ const {api,sandbox}=allocatorHarness({demo:true,rabbits:[
   {id:'F2',previousIds:['F8']},{id:'F5',archived:true},{id:'M1'}
  ]});
  assert.deepEqual(Array.from(await api.allocateRabbitIds('F',2)),['F9','F10']);
