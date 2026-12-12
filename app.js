@@ -1088,7 +1088,7 @@ function resolveVoiceFinanceMonth(transcript){
  ];
  let month=0;
  for(let i=0;i<monthAliases.length;i++){
-  if(monthAliases[i].some(name=>t.includes(normalizeVoiceText(name)))){month=i+1;break;}
+  if(monthAliases[i].some(name=>new RegExp('(?:^|\\\\s)'+normalizeVoiceText(name)+'(?=\\\\s|$)').test(t))){month=i+1;break;}
  }
  if(!month){const numericMonth=t.match(/(?:^|\s)(?:شهر\s*)?(1[0-2]|0?[1-9])(?=\s|$)/);if(numericMonth)month=Number(numericMonth[1]);}
  const now=today().split('-').map(Number);
@@ -1146,7 +1146,7 @@ function answerVoiceFinancePeriod(transcript){
  const duplicateWarning=audit.duplicateCount?' تم تجاهل '+audit.duplicateCount+' حركة مكررة بالمعرّف نفسه.':'';
  const monthLabel=monthNames[month-1]+' '+year;
  if(expenseOnly){
-  const monthExpenses=financeLedger([],db.expenses,from,to).expenseRows;
+  const monthExpenses=db.expenses.filter(x=>String(x?.date||'')>=from&&String(x?.date||'')<=to&&Number.isFinite(Number(x?.amount))&&Number(x.amount)>0&&x?.kind!=='sale');
   if(monthExpenses.length){
    const details=monthExpenses.slice(0,8).map(x=>String(x.item||'مصروف')+' '+formatVoiceFinanceAmount(x.amount)).join('، ');
    speakVoiceAnswer('نعم، يوجد '+monthExpenses.length+' مصروف مسجل في '+monthLabel+' بإجمالي '+formatVoiceFinanceAmount(totals.expenses)+'. التفاصيل: '+details+(monthExpenses.length>8?'، وهناك مصروفات أخرى.':'')+warning+duplicateWarning);
