@@ -1151,7 +1151,7 @@ function answerVoiceFinancePeriod(transcript){
    const details=monthExpenses.slice(0,8).map(x=>String(x.item||'مصروف')+' '+formatVoiceFinanceAmount(x.amount)).join('، ');
    speakVoiceAnswer('نعم، يوجد '+monthExpenses.length+' مصروف مسجل في '+monthLabel+' بإجمالي '+formatVoiceFinanceAmount(totals.expenses)+'. التفاصيل: '+details+(monthExpenses.length>8?'، وهناك مصروفات أخرى.':'')+warning+duplicateWarning);
   }else{
-   const rawMonthRows=db.expenses.filter(x=>normalizeDateInput(x?.date).startsWith(from.slice(0,7))&&x?.kind!=='sale');
+   const rawMonthRows=db.expenses.filter(x=>String(x?.date||'').slice(0,7)===from.slice(0,7)&&x?.kind!=='sale');
    const auditMessage=rawMonthRows.length?' توجد '+rawMonthRows.length+' سجلات في هذا الشهر لكنها مستبعدة من الحساب بسبب تاريخ أو مبلغ غير صالح.':'';
    speakVoiceAnswer('لم أجد مصروفات صالحة للحساب في '+monthLabel+'.'+auditMessage+warning);
   }
