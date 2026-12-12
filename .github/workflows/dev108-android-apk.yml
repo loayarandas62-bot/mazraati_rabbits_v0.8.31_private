@@ -1,5 +1,6 @@
 name: Build and verify Mazraati Rabbits dev108 APK
 # Build dev108 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
+# Validation rerun after updating historical test expectations for the dev108 cache and version.
 
 on:
   workflow_dispatch:
