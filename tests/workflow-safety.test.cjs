@@ -134,7 +134,7 @@ test('real fixture is packaged separately and switching never imports over saved
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
-  assert.match(handler, /DATA_MODE\.migrateLegacyDemo\(localStorage,legacy,real\)/);
+  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
 });
