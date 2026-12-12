@@ -327,7 +327,7 @@ function renderStats(){
  if(!$('statsFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('statsFrom'),`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`);}
  if(!$('statsTo').value)setDateFieldValue($('statsTo'),today());
 }
-function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${formatDate(from)} إلى ${formatDate(to)}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
+function calculatePeriod(){const from=normalizeDateInput($('statsFrom').value),to=normalizeDateInput($('statsTo').value);if(!validDate(from)||!validDate(to)||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return false}const litters=db.litters.filter(l=>validDate(l.date)&&l.date>=from&&l.date<=to),kits=litters.reduce((n,l)=>{const count=Number(l.count);return n+(Number.isInteger(count)&&count>0?count:0)},0);$('periodStats').textContent=`خلال الفترة من ${formatDate(from)} إلى ${formatDate(to)}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;return true}
 function femaleBirthHistory(female,litters=[]){
  const records=new Map();
  for(const h of Array.isArray(female?.birthHistory)?female.birthHistory:[]){
