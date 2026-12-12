@@ -299,3 +299,25 @@ test('first sync reconciles legacy rabbit identities in both local and cloud sna
  assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
  assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
 });
+
+test('three-way sync propagates a rabbit deletion when the other device left it unchanged',()=>{
+ const base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'keep'}]);
+ const local=syncState([]);
+ const remote=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',notes:'keep'}],[{id:'E2',item:'feed',amount:12,date:'2026-12-12'}]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,local,remote);
+ assert.equal(merged.ok,true);
+ assert.equal(merged.state.rabbits.length,0,'deleted rabbit must not be resurrected');
+ assert.equal(merged.state.expenses[0].id,'E2','independent cloud addition must remain');
+});
+test('three-way sync preserves an archive change and propagates independent deletions',()=>{
+ const base=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',archived:false}], [{id:'E3',item:'feed',amount:8,date:'2026-12-10'}]);
+ const local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',archived:true,archiveReason:'نافق'}], []);
+ const remote=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1',archived:false}], []);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,local,remote);
+ assert.equal(merged.ok,true);
+ assert.equal(merged.state.rabbits[0].archived,true);
+ assert.equal(merged.state.rabbits[0].archiveReason,'نافق');
+ assert.equal(merged.state.expenses.length,0);
+});
