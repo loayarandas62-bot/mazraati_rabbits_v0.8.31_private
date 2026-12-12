@@ -204,6 +204,8 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
+ // Trial/demo data has its own independent IDs and must never consume the real farm's cloud counter.
+ if(IS_DEMO_MODE)return nextLocalRabbitIds(prefix,count);
  const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
  if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
@@ -439,7 +441,6 @@ async function switchFarmDataMode(){
   if(targetMode==='real'){
    const raw=localStorage.getItem(REAL_DATA_KEY);
    if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
-     // Saved demo data is user data after edits: validate structure, not original fixture counts.
     const existing=JSON.parse(raw);
     if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
    }else{
