@@ -70,7 +70,7 @@ const findReplaceableMating=(femaleId,matings)=>matings.filter(m=>m.female===fem
 const hasBirthInMonth=(femaleId,date,litters,rabbits,excludeLitterId='',excludeLegacyDate='')=>{const month=String(date||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(month))return false;if((litters||[]).some(l=>l.id!==excludeLitterId&&l.mother===femaleId&&String(l.date||'').slice(0,7)===month))return true;const mother=(rabbits||[]).find(r=>r.id===femaleId);return (mother?.birthHistory||[]).some(h=>h.litterId!==excludeLitterId&&h.date!==excludeLegacyDate&&String(h.date||'').slice(0,7)===month)};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
+function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[],rabbitIdCounters:{M:0,F:0,B:0}}}
 function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
