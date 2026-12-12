@@ -32,7 +32,7 @@ test('real-record loader is restored without removing the independent two-way sw
   assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(app, /seedDemoBtn/);
-  assert.match(app, /data\\/loay-real-herd-2026\\.json/);
+  assert.ok(app.includes('data/loay-real-herd-2026.json'));
   assert.match(app, /legacyTrial/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
