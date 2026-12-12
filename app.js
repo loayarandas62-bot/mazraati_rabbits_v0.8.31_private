@@ -1352,6 +1352,8 @@ function answerVoiceQuestion(transcript){
  if(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending){
   if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;
   const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
+ if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)|(?:الاناث|اناث|الانثى|الانثي).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الاناث|اناث).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الاناث|اناث)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'female'));return;}
+ if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة)|(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الصغار|الخلفة|الخلفه).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الصغار|الخلفة|الخلفه)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'kits'));return;}
   const vetContext={consultationMode:'veterinary',currentDate:today(),serial:{lastUsed:latestUsedSerial()},totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length},rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||''})),selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),matings:rabbitContext.matings.slice(0,8),litters:rabbitContext.litters.slice(0,8)}:null};
   void askMazraatiAI(raw,vetContext);return;
  }
@@ -1368,8 +1370,6 @@ function answerVoiceQuestion(transcript){
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
  if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
- if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)|(?:الاناث|اناث|الانثى|الانثي).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الاناث|اناث).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الاناث|اناث)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'female'));return;}
- if(/(?:وزع|توزيع|رتب|قسم|قسّم).{0,45}(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة)|(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة).{0,45}(?:وزع|توزيع|رتب|قسم|قسّم)|(?:الصغار|الخلفة|الخلفه).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,35}(?:الصغار|الخلفة|الخلفه)/.test(t)){speakVoiceAnswer(buildVoiceCageGroupAnswer(active,'kits'));return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(parseVoiceBirthCommand(raw)){void handleVoiceBirthCommand(raw);return;}
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
