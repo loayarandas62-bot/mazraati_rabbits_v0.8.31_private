@@ -76,7 +76,8 @@ test('server migration reconciles current and historical IDs and supports padded
 test('cloud allocator consumes a partial reserved block then reserves only the deficit', async()=>{
  const syncSource=fs.readFileSync('shared-sync.js','utf8');
  const storage={
-  values:new Map([['mazraati_shared_sync_config_v1',JSON.stringify({url:'https://example.supabase.co',anonKey:'x'.repeat(30),farmId:'11111111-1111-4111-8111-111111111111'})],\n   ['mazraati_shared_sync_session_v1',JSON.stringify({access_token:'test-access-token'})],
+  values:new Map([['mazraati_shared_sync_config_v1',JSON.stringify({url:'https://example.supabase.co',anonKey:'x'.repeat(30),farmId:'11111111-1111-4111-8111-111111111111'})],
+   ['mazraati_shared_sync_session_v1',JSON.stringify({access_token:'test-access-token'})],
    ['mazraati_shared_sync_id_blocks_v1',JSON.stringify({'11111111-1111-4111-8111-111111111111':{F:{next:5,last:5,reservationId:'old'}}})]]),
   getItem(key){return this.values.has(key)?this.values.get(key):null;},
   setItem(key,value){this.values.set(key,String(value));},
@@ -101,7 +102,8 @@ test('cloud allocator does not reserve a new block when the current block is suf
  const syncSource=fs.readFileSync('shared-sync.js','utf8');
  const farmId='11111111-1111-4111-8111-111111111111';
  const storage={values:new Map([
-  ['mazraati_shared_sync_config_v1',JSON.stringify({url:'https://example.supabase.co',anonKey:'x'.repeat(30),farmId})],\n  ['mazraati_shared_sync_session_v1',JSON.stringify({access_token:'test-access-token'})],
+  ['mazraati_shared_sync_config_v1',JSON.stringify({url:'https://example.supabase.co',anonKey:'x'.repeat(30),farmId})],
+  ['mazraati_shared_sync_session_v1',JSON.stringify({access_token:'test-access-token'})],
   ['mazraati_shared_sync_id_blocks_v1',JSON.stringify({[farmId]:{F:{next:6,last:8,reservationId:'old'}}})]
  ]),getItem(key){return this.values.get(key)??null;},setItem(key,value){this.values.set(key,String(value));},removeItem(key){this.values.delete(key)}};
  let calls=0;
