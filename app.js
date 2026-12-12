@@ -1088,7 +1088,7 @@ function resolveVoiceFinanceMonth(transcript){
  ];
  let month=0;
  for(let i=0;i<monthAliases.length;i++){
-  if(monthAliases[i].some(name=>new RegExp('(?:^|\\\\s)'+normalizeVoiceText(name)+'(?=\\\\s|$)').test(t))){month=i+1;break;}
+  if(monthAliases[i].some(name=>new RegExp('(?:^|\\s)'+normalizeVoiceText(name)+'(?=\\s|$)').test(t))){month=i+1;break;}
  }
  if(!month){const numericMonth=t.match(/(?:^|\s)(?:شهر\s*)?(1[0-2]|0?[1-9])(?=\s|$)/);if(numericMonth)month=Number(numericMonth[1]);}
  const now=today().split('-').map(Number);
