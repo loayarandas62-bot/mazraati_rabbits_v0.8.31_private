@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 
 test('manual archive for death cancels the female pending mating and expected birth', () => {
-  assert.match(app, /r\.archived=true;cancelPendingMatingsForRabbit\(r,'نافق',today\(\)\)/);
+  assert.match(app, /r\.archived=true;cancelPendingMatingsForRabbit\(r,value,today\(\)\)/);
 });
 
 test('voice archive for death also cancels the female pending mating and expected birth', () => {
