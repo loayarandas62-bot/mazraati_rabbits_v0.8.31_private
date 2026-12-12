@@ -17,7 +17,8 @@ function allocatorHarness({demo,rabbits,cloudIds=['F150']}){
    session(){return {access_token:'token'}},
    async allocateRabbitIds(){sandbox.cloudCalls++;return cloudIds}
   },
-  cloudCalls:0
+  cloudCalls:0,
+  localStorage:{values:new Map(),getItem(key){return this.values.get(key)??null;},setItem(key,value){this.values.set(key,String(value));}}
  };
  vm.runInNewContext(app.slice(start,end)+'\nglobalThis.api={nextLocalRabbitIds,allocateRabbitIds,latestUsedSerial};',sandbox);
  return {api:sandbox.api,sandbox};
@@ -36,6 +37,8 @@ test('demo numbering respects archived and previous IDs without reusing numbers'
   {id:'F2',previousIds:['F8']},{id:'F5',archived:true},{id:'M1'}
  ]});
  assert.deepEqual(Array.from(await api.allocateRabbitIds('F',2)),['F9','F10']);
+ sandbox.db.rabbits=[];
+ assert.deepEqual(Array.from(await api.allocateRabbitIds('F',1)),['F11']);
 });
 
 test('real farm numbering continues to use the shared atomic allocator',async()=>{
@@ -53,4 +56,18 @@ test('saved demo switch validates data structure but does not demand original fi
  assert.match(handler,/!Array\.isArray\(existing\.sales\)/);
  assert.doesNotMatch(handler,/existing\.rabbits\.length!==50/);
  assert.doesNotMatch(handler,/existing\.matings\.length!==11/);
+});
+
+test('cloud allocator reserves only the requested count, preventing abandoned 50-ID blocks',()=>{
+ const sync=fs.readFileSync('shared-sync.js','utf8');
+ assert.match(sync,/await reserveRabbitIds\(prefix,count\)/);
+ assert.doesNotMatch(sync,/reserveRabbitIds\(prefix,Math\.max\(50,count\)\)/);
+});
+
+test('server migration reconciles current and historical IDs and supports padded IDs',()=>{
+ const sql=fs.readFileSync('supabase/migrations/202612120001_repair_rabbit_id_reservations.sql','utf8');
+ assert.match(sql,/previousIds/);
+ assert.match(sql,/\^'\|\|p_prefix\|\|'0\*\[0-9\]\+\$'/);
+ assert.match(sql,/create or replace function public\.mazraati_reserve_rabbit_ids/);
+ assert.doesNotMatch(sql,/\[0-9\]\+\s*\n\s*insert into/);
 });
