@@ -16,7 +16,7 @@ const normalizeImportedBlock = src.match(/^function normalizeImported\(d\)\{[\s\
 assert(validDateLine && dateAddLine && todayLine && normalizeDateInputLine && ageLine && validDateTimeLine && formatDateLine && formatDateTimeLine && matingValidationLine && findReplaceableMatingLine && normalizeImportedBlock, 'date, mating, and import helpers exist');
 const context = {};
 vm.createContext(context);
-vm.runInContext(`${todayLine}\n${normalizeDateInputLine}\n${validDateLine}\n${validDateTimeLine}\n${formatDateLine}\n${formatDateTimeLine}\n${dateAddLine}\n${matingValidationLine}\n${findReplaceableMatingLine}\n${ageLine}\nconst fresh=()=>({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});\n${normalizeImportedBlock}\nthis.api={validDate,validDateTime,formatDate,formatDateTime,dateAdd,matingValidation,findReplaceableMating,age,today,normalizeDateInput,normalizeImported};`, context);
+vm.runInContext(`${todayLine}\n${normalizeDateInputLine}\n${validDateLine}\n${validDateTimeLine}\n${formatDateLine}\n${formatDateTimeLine}\n${dateAddLine}\n${matingValidationLine}\n${findReplaceableMatingLine}\n${ageLine}\nconst fresh=()=>({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[],rabbitIdCounters:{M:0,F:0,B:0}});\n${normalizeImportedBlock}\nthis.api={validDate,validDateTime,formatDate,formatDateTime,dateAdd,matingValidation,findReplaceableMating,age,today,normalizeDateInput,normalizeImported};`, context);
 const { validDate, validDateTime, formatDate, formatDateTime, dateAdd, matingValidation, findReplaceableMating, age, today, normalizeDateInput, normalizeImported } = context.api;
 assert.equal(normalizeDateInput('٢٠٢٦-١١-٢٣'), '2026-11-23');
 
