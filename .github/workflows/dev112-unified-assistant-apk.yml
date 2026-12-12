@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev112-upcoming-births
+      - fix/dev112-unified-assistant-context
     paths:
       - 'app.js'
       - 'data-mode.js'
