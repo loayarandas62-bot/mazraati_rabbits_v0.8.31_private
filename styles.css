@@ -506,7 +506,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9270cf;border-color:#
 
 /* dev102: make the Palestinian flag dominant and keep the app shell visibly non-white. */
 html{background:#e3d9f3!important}
-body{background:radial-gradient(ellipse at 8% 5%,#f7e8ff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#d2e9ef 0,transparent 34%),linear-gradient(155deg,#e3d9f3 0%,#e7e8f8 52%,#f6e4e8 100%)!important}
+body{background:linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important}
 .brand-rabbit{flex-basis:100px;width:100px;height:100px;border-radius:28px}
 .brand-rabbit img{width:98px;height:98px}
 .assistant-controls{margin-bottom:18px}
