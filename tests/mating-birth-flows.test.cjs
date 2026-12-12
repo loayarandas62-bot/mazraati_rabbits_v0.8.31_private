@@ -77,7 +77,9 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
 });
 
 test('mating form saves only the parents and mating dates', () => {
-  const start = app.indexOf("$('matingForm').onsubmit=");\n  const end = app.indexOf("$('matingFemale').addEventListener", start);\n  const handler = app.slice(start, end);
+  const start = app.indexOf("$('matingForm').onsubmit=");
+  const end = app.indexOf("$('matingFemale').addEventListener", start);
+  const handler = app.slice(start, end);
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
   assert.match(handler, /existing=findReplaceableMating\(female,db\.matings\)/);
   assert.match(handler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
@@ -265,7 +267,9 @@ test('one female cannot have two recorded births in the same calendar month', ()
 
 test('mating form does not capture weight or expected litter count', () => {
   assert.doesNotMatch(html, /id="matingWeight"|id="matingLitterCount"/);
-  const start = app.indexOf("$('matingForm').onsubmit=");\n  const end = app.indexOf("$('matingFemale').addEventListener", start);\n  const handler = app.slice(start, end);
+  const start = app.indexOf("$('matingForm').onsubmit=");
+  const end = app.indexOf("$('matingFemale').addEventListener", start);
+  const handler = app.slice(start, end);
   assert.doesNotMatch(handler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
 });
 
