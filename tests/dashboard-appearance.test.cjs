@@ -55,3 +55,16 @@ test('dev94 visible page and content panels are tinted rather than white', () =>
   assert.ok(css.includes('body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}'));
   assert.ok(css.includes('.panel{background:linear-gradient(135deg,#e3e0f7 0%,#dcecf0 100%)!important;border-color:#bfc4e4!important}'));
 });
+
+test('statistics count cards expose accessible filtered record navigation',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const renderer=app.slice(app.indexOf("const values=[['الإجمالي'"),app.indexOf("if(!$('statsFrom').value)",app.indexOf("const values=[['الإجمالي'")));
+  assert.match(renderer,/\['الإجمالي',a\.length,'all'\]/);
+  assert.match(renderer,/\['الإناث',[\s\S]*?'female'\]/);
+  assert.match(renderer,/\['الذكور',[\s\S]*?'male'\]/);
+  assert.match(renderer,/\['الصغار',[\s\S]*?'kits'\]/);
+  assert.match(renderer,/role="button"/);
+  assert.match(renderer,/tabindex="0"/);
+  assert.match(app,/\$\('statsSummary'\)\.addEventListener\('click',[\s\S]*?activateSummary\(card\)\)/);
+  assert.match(app,/\$\('statsSummary'\)\.addEventListener\('keydown',[\s\S]*?e\.key==='Enter'\|\|e\.key===' '\)[\s\S]*?activateSummary\(e\.target\)/);
+});
