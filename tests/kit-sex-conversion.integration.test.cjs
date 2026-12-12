@@ -10,7 +10,7 @@ const snippets=names.map(name=>{
  const match=source.match(new RegExp('^(?:const|function|async function) '+escaped+'\\b[^\\n]*$','m'));
  assert.ok(match,'missing implementation: '+name);
  return match[0];
-}).join('\\n');
+}).join('\n');
 function fixture(){
  const db={
   rabbits:[
@@ -26,7 +26,7 @@ function fixture(){
  };
  const context={db,sharedSyncClient:{config:()=>({}),session:()=>null},save(){},console,Date};
  vm.createContext(context);
- vm.runInContext(snippets+'\\nthis.migrate=migrateSexIdentifiedKitIds;',context);
+ vm.runInContext(snippets+'\nthis.migrate=migrateSexIdentifiedKitIds;',context);
  return {db,context};
 }
 test('sex-identified B kits receive independent M/F IDs and keep lineage and old IDs',async()=>{
