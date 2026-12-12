@@ -199,8 +199,13 @@ const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[]
 const latestUsedSerial=(prefix='')=>Math.max(0,...allRabbitIdentifiers().map(id=>{const m=/^([MFB])(\d+)$/i.exec(id);return m&&(!prefix||m[1].toUpperCase()===prefix)?Number(m[2]):0;}));
 function nextLocalRabbitIds(prefix,count){
  if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
- let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
+ const counterKey='mazraati_rabbits_id_counter_v1:'+ (IS_DEMO_MODE?'demo':'real') +':'+prefix;
+ const stored=Number(localStorage.getItem(counterKey)||0);
+ let serial=Math.max(latestUsedSerial(prefix)+1,Number.isSafeInteger(stored)&&stored>0?stored:1);
+ const taken=new Set(allRabbitIdentifiers()),ids=[];
  while(ids.length<count){const id=prefix+serial++;if(!taken.has(id)){taken.add(id);ids.push(id)}}
+ // Persist the next value before returning IDs; failed later saves may skip a number but can never reuse it.
+ localStorage.setItem(counterKey,String(serial));
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
