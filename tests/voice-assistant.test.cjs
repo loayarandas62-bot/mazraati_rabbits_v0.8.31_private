@@ -931,6 +931,7 @@ test('spoken questions about kits and total rabbits return concise direct counts
     db:{rabbits,matings:[]},
     activeRabbits:()=>rabbits,
     isOffspringRecord:r=>Boolean(r.isOffspring),
+    isKitRecord:r=>Boolean(r.isOffspring),
     parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
     handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,
