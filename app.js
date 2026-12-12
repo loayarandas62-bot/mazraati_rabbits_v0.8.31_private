@@ -215,7 +215,10 @@ const latestAssignedRabbitId=rabbits=>{
  if(!Array.isArray(rabbits)||!rabbits.length)return '—';
  const hasAssignmentDates=rabbits.some(r=>r.idAssignedAt||r.createdAt);
  const latest=hasAssignmentDates?rabbits.slice().sort((a,b)=>String(b.idAssignedAt||b.createdAt||'').localeCompare(String(a.idAssignedAt||a.createdAt||'')))[0]:rabbits[rabbits.length-1];
- return String(latest?.id||'—');
+ const prefix=/^([MFB])/i.exec(String(latest?.id||''))?.[1]?.toUpperCase()||(latest?.sex==='ذكر'?'M':latest?.sex==='أنثى'?'F':'B');
+ const ids=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]);
+ const serial=Math.max(0,...ids.map(id=>{const m=/^([MFB])0*(\d+)$/i.exec(String(id||''));return m&&m[1].toUpperCase()===prefix?Number(m[2]):0;}));
+ return serial?prefix+String(serial):'—';
 };
 function replaceRabbitId(oldId,newId){if(oldId===newId)return;for(const r of db.rabbits){if(r.parentIds?.mother===oldId)r.parentIds.mother=newId;if(r.parentIds?.father===oldId)r.parentIds.father=newId}for(const m of db.matings){if(m.female===oldId)m.female=newId;if(m.male===oldId)m.male=newId}for(const l of db.litters){if(l.mother===oldId)l.mother=newId;if(l.father===oldId)l.father=newId}for(const sale of db.sales){if(sale.rabbitId===oldId)sale.rabbitId=newId;if(Array.isArray(sale.rabbitIds))sale.rabbitIds=sale.rabbitIds.map(id=>id===oldId?newId:id)}for(const expense of db.expenses){if(expense.rabbitId===oldId)expense.rabbitId=newId;if(Array.isArray(expense.rabbitIds))expense.rabbitIds=expense.rabbitIds.map(id=>id===oldId?newId:id)}}
 function migratePaddedRabbitIds(){
