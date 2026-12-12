@@ -1,5 +1,6 @@
 name: Build and verify Mazraati Rabbits dev118 APK with non-destructive dataset switching
 # Build dev118 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
+# CI trigger refresh after correcting legacy test expectations.
 
 on:
   workflow_dispatch:
