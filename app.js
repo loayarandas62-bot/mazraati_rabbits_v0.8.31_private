@@ -684,13 +684,26 @@ $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle')
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
 $('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=calculateFinancePeriod;$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
-if(!IS_DEMO_MODE){$('resetDataBtn').disabled=true;$('resetDataBtn').textContent='المسح متاح داخل بيئة التجربة فقط'}
-$('resetDataBtn').onclick=()=>{
- if(!IS_DEMO_MODE){alert('حماية البيانات: لا يمكن مسح بيانات مزرعتك الحقيقية من هذا الزر. افتح بيئة التجربة أولاً لمسح بياناتها فقط.');return}
- if(!confirm('سيتم مسح بيانات بيئة التجربة فقط. ستبقى بيانات مزرعتك الحقيقية والنسخ الاحتياطية دون تغيير. هل تريد المتابعة؟'))return;
- try{makeBackup(db,'نسخة أمان قبل إعادة ضبط بيانات التجربة المنفصلة')}catch(err){alert('لم يتم المسح لأن إنشاء نسخة الأمان فشل. بيانات التجربة لم تتغير.');return}
- db=fresh();
- if(save())alert('تم مسح بيانات التجربة فقط. بيانات مزرعتك الحقيقية محفوظة في مساحتها المنفصلة.');
+if(!IS_DEMO_MODE){$('resetDataBtn').disabled=false;$('resetDataBtn').textContent='مسح السجل الحقيقي'}
+$('resetDataBtn').onclick=async()=>{
+ if(!confirm(IS_DEMO_MODE?'سيتم مسح بيانات السجل التجريبي فقط، مع إبقاء السجل الحقيقي دون تغيير. هل تريد المتابعة؟':'تحذير: سيتم إفراغ السجل الحقيقي على هذا الجهاز وفي السجل السحابي المشترك، بما يشمل الأرانب والتلقيحات والولادات والتنبيهات والمبيعات والمصاريف. ستُنشأ نسخ أمان أولاً، ولن تتأثر بيانات التجربة. هل تريد المتابعة؟'))return;
+ if(storageLoadError){alert('توقف المسح لحماية البيانات: تعذرت قراءة السجل الحالي.');return}
+ try{makeBackup(db,IS_DEMO_MODE?'نسخة أمان قبل مسح السجل التجريبي':'نسخة أمان قبل مسح السجل الحقيقي محلياً')}catch(err){alert('لم يتم المسح لأن إنشاء نسخة الأمان المحلية فشل.');return}
+ if(IS_DEMO_MODE){db=fresh();if(save())alert('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير.');return}
+ try{
+  await sharedSyncQueue.catch(()=>{});
+  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
+  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)throw Error('يجب الاتصال بالسجل السحابي وتسجيل الدخول أولاً حتى لا تعود البيانات القديمة عند المزامنة.');
+  const remote=await sharedSyncClient.getState();
+  makeBackup(remote.state,'نسخة أمان من السجل السحابي قبل إعادة ضبط السجل الحقيقي');
+  const empty=fresh();
+  const result=await sharedSyncClient.putState(empty,remote.revision,uid());
+  if(!result?.ok)throw Error('رفض السجل السحابي عملية الإفراغ بسبب تغيّر الإصدار؛ لم نغيّر السجل المحلي.');
+  const raw=JSON.stringify(empty);localStorage.setItem(KEY,raw);
+  if(localStorage.getItem(KEY)!==raw)throw Error('تم إفراغ السجل السحابي لكن تعذر التحقق من حفظ السجل المحلي؛ النسخ الاحتياطية محفوظة.');
+  db=empty;lastSavedDb=JSON.parse(raw);render();if($('backupList'))renderBackups();
+  alert('تم إفراغ السجل الحقيقي محلياً وسحابياً. السجل التجريبي مستقل ولم يتغير، ونسخ الأمان محفوظة.');
+ }catch(err){alert('لم يكتمل مسح السجل الحقيقي: '+(err.message||'خطأ غير معروف')+'. لم تُحذف النسخ الاحتياطية.');}
 };
 $('importBackupBtn').onclick=()=>$('restoreInput').click();
 async function readBackupFile(file){
