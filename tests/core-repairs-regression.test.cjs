@@ -116,3 +116,13 @@ test('dashboard kit card opens the active B records list', () => {
   assert.match(source, /summaryFilter==='kits'&&isKitRecord\(r\)/);
   assert.match(source, /function activateSummary\(card\)[\s\S]*?\['all','female','male','kits'\]\.includes\(kind\)/);
 });
+
+test('farm page uses grass green while weight and cage fields retain their labels', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(css, /body\{[^}]*background:linear-gradient\(180deg,#8bc34a 0,#7cb342 240px,#8bc34a 100%\)/);
+  assert.match(html, /id="farmWeightValue"[^>]*required><\/label><label class="weight-field-label">رقم القفص<input id="farmWeightCage"/);
+  assert.match(html, /id="rabbitCage"[^>]*placeholder="اختياري"/);
+  assert.match(html, /id="purchaseRabbitBirth" type="date"/);
+  assert.match(html, /id="purchaseRabbitAge" type="text" readonly/);
+});
