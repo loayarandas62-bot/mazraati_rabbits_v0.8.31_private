@@ -436,44 +436,27 @@ $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)re
 async function switchFarmDataMode(){
  const targetMode=IS_DEMO_MODE?'real':'demo';
  try{
+  // Switching modes must never import, merge, migrate, or replace the real dataset.
+  // It only validates the destination and changes the active-mode selector.
   if(targetMode==='real'){
    const raw=localStorage.getItem(REAL_DATA_KEY);
-   if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
-   const existing=JSON.parse(raw);
-   if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
+   if(!raw)throw Error('السجل الحقيقي غير موجود؛ لم تتغير أي بيانات.');
+   const saved=JSON.parse(raw);
+   if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
   }else{
    const raw=localStorage.getItem(DEMO_DATA_KEY);
    if(raw!==null){
-    const existing=JSON.parse(raw);
-    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||!Array.isArray(existing.litters)||!Array.isArray(existing.expenses)||!Array.isArray(existing.sales)||existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
+    const saved=JSON.parse(raw);
+    if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters)||!Array.isArray(saved.expenses)||!Array.isArray(saved.sales)||saved.rabbits.length!==50||saved.matings.length!==11||saved.litters.length!==6||saved.expenses.length!==8||saved.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
    }else{
-    // Older builds could leave the 50-rabbit trial dataset under the real key.
-    // Move it only when its complete approved fingerprint matches; the packaged
-    // 28-rabbit real fixture is restored atomically by the guarded migration.
-    let legacy=null;
-    const legacyRaw=localStorage.getItem(REAL_DATA_KEY);
-    if(legacyRaw){
-     try{
-      const candidate=JSON.parse(legacyRaw);
-      if(candidate&&typeof candidate==='object'&&Array.isArray(candidate.rabbits)&&candidate.rabbits.length===50&&Array.isArray(candidate.matings)&&candidate.matings.length===11&&Array.isArray(candidate.litters)&&candidate.litters.length===6&&Array.isArray(candidate.expenses)&&candidate.expenses.length===8&&Array.isArray(candidate.sales)&&candidate.sales.length===9)legacy=candidate;
-     }catch(error){console.warn('legacy-demo-detection',error)}
-    }
-    if(legacy){
-     const realUrl=new URL('./data/loay-real-herd-2026.json',document.baseURI).toString();
-     const response=await fetch(realUrl,{cache:'no-store'});
-     if(!response.ok)throw Error('تعذر تحميل السجل الحقيقي المعتمد؛ لم يتم نقل أو استبدال أي بيانات.');
-     const real=normalizeImported(await response.json());
-     DATA_MODE.migrateLegacyDemo(localStorage,legacy,real);
-    }else{
-     const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
-     const response=await fetch(demoUrl,{cache:'no-store'});
-     if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
-     const demo=normalizeImported(await response.json());
-     if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة؛ لم يتم حفظها.');
-     const serialized=JSON.stringify(demo);
-     localStorage.setItem(DEMO_DATA_KEY,serialized);
-     if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم تبديل السجل.');
-    }
+    const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
+    const response=await fetch(demoUrl,{cache:'no-store'});
+    if(!response.ok)throw Error('تعذر تحميل بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
+    const demo=normalizeImported(await response.json());
+    if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة؛ لم يتم حفظها.');
+    const serialized=JSON.stringify(demo);
+    localStorage.setItem(DEMO_DATA_KEY,serialized);
+    if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم التبديل.');
    }
   }
   DATA_MODE.setMode(localStorage,targetMode);
