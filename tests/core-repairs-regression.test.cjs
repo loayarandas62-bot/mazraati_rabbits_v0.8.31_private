@@ -29,19 +29,18 @@ test('backup import validation accepts canceled mating records with preserved da
 });
 
 test('local M, F and B number sequences advance independently', () => {
-  const getLine = name => source.match(new RegExp('^const ' + name + '=.*$', 'm'))?.[0];
-  const latestLine = getLine('latestUsedSerial');
-  const identifiersLine = getLine('allRabbitIdentifiers');
-  const nextBlock = source.match(/^function nextLocalRabbitIds\([\s\S]*?^\}/m)?.[0];
-  assert.ok(latestLine && identifiersLine && nextBlock);
+  const allocatorStart = source.indexOf('const allRabbitIdentifiers=');
+  const allocatorEnd = source.indexOf('const isKitRecord=', allocatorStart);
+  const allocatorBlock = source.slice(allocatorStart, allocatorEnd);
+  assert.ok(allocatorStart >= 0 && allocatorEnd > allocatorStart && allocatorBlock.includes('function rememberRabbitIdHighWater'));
   const rabbits = [
     { id: 'M6', previousIds: ['M4'] },
     { id: 'F2', previousIds: ['F9'] },
     { id: 'B4', previousIds: [] }
   ];
-  const sandbox = { db: { rabbits } };
+  const sandbox = { db: { rabbits, rabbitIdCounters: {} } };
   vm.createContext(sandbox);
-  vm.runInContext(identifiersLine + '\n' + latestLine + '\n' + nextBlock + '\nthis.api={latestUsedSerial,nextLocalRabbitIds};', sandbox);
+  vm.runInContext(allocatorBlock + '\nthis.api={latestUsedSerial,nextLocalRabbitIds};', sandbox);
   assert.equal(sandbox.api.latestUsedSerial('M'), 6);
   assert.equal(sandbox.api.latestUsedSerial('F'), 9);
   assert.equal(sandbox.api.latestUsedSerial('B'), 4);
