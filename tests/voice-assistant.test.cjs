@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function handleVoiceGroupCageCommand(){return false}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function normalizeDateInput(value){const raw=String(value??'').trim();const m=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);return m?m[1]+'-'+String(Number(m[2])).padStart(2,'0')+'-'+String(Number(m[3])).padStart(2,'0'):''}function validDate(value){return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||''))}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function handleVoiceGroupCageCommand(){return false}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
