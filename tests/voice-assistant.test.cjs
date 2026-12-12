@@ -1355,3 +1355,20 @@ test('both primary and fallback AI providers enforce modern formal Arabic and av
     assert.match(source, /جمل قصيرة مكتملة وسهلة النطق|عبارات موجزة وواضحة/, name + ' must optimize spoken phrasing');
   }
 });
+
+
+test('smart assistant receives the complete farm data map, not a 100-rabbit sample', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(app, /rabbits:active\.map\(r=>/);
+  assert.doesNotMatch(app, /rabbits:active\.slice\(0,100\)/);
+  for (const field of ['archivedRabbits:', 'matings:db\.matings\.map', 'litters:db\.litters\.map', 'expectedBirths:pending\.map', 'sales:db\.sales\.map', 'expenses:db\.expenses\.map']) {
+    assert.match(app, new RegExp(field), 'farm context must include ' + field);
+  }
+  for (const [name, source] of [['Cloudflare', worker], ['API fallback', fallback]]) {
+    assert.match(source, /slice\(0, 48000\)/, name + ' must allow the expanded farm context');
+    assert.match(source, /archivedRabbits/);
+    assert.match(source, /expectedBirths/);
+    assert.match(source, /لا تخلط النشط بالأرشيف/);
+  }
+});
