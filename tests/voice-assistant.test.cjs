@@ -790,7 +790,8 @@ test('voice assistant lists each active female with her linked active offspring 
   ];
   const context={
     db:{rabbits,litters:[],matings:[]},activeRabbits:()=>rabbits,
-    isOffspringRecord:r=>Boolean(r.isOffspring),\n    isKitRecord:r=>Boolean(r.isOffspring),
+    isOffspringRecord:r=>Boolean(r.isOffspring),
+    isKitRecord:r=>Boolean(r.isOffspring),
     femaleBirthHistory:(female)=>female.birthHistory||[],
     parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,
     handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,
