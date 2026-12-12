@@ -118,6 +118,14 @@ test('startup migration converts known-sex active B kits and preserves family li
   assert.equal(sandbox.saved, true);
 });
 
+test('adult female and male statistics exclude B-prefixed kits until sex conversion', () => {
+  assert.match(source, /a\.filter\(r=>!isKitRecord\(r\)&&r\.sex==='أنثى'\)/);
+  assert.match(source, /\['الإناث',a\.filter\(r=>!isKitRecord\(r\)&&r\.sex==='أنثى'\)\.length,'female'\]/);
+  assert.match(source, /\['الذكور',a\.filter\(r=>!isKitRecord\(r\)&&r\.sex==='ذكر'\)\.length,'male'\]/);
+  assert.match(source, /summaryFilter==='female'&&!isKitRecord\(r\)&&r\.sex==='أنثى'/);
+  assert.match(source, /summaryFilter==='male'&&!isKitRecord\(r\)&&r\.sex==='ذكر'/);
+});
+
 test('dashboard kit card opens the active B records list', () => {
   assert.match(source, /summaryFilter==='kits'&&isKitRecord\(r\)/);
   assert.match(source, /function activateSummary\(card\)[\s\S]*?\['all','female','male','kits'\]\.includes\(kind\)/);
