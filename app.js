@@ -235,7 +235,7 @@ function migratePaddedRabbitIds(){
  return changed;
 }
 async function migrateSexIdentifiedKitIds(){
- const candidates=db.rabbits.filter(r=>!r.archived&&/^B\\d+$/.test(String(r.id||''))&&(r.sex==='ذكر'||r.sex==='أنثى'));
+ const candidates=db.rabbits.filter(r=>!r.archived&&/^B\d+$/.test(String(r.id||''))&&(r.sex==='ذكر'||r.sex==='أنثى'));
  let changed=false;
  for(const rabbit of candidates){
   const oldId=rabbit.id,prefix=rabbit.sex==='ذكر'?'M':'F';
