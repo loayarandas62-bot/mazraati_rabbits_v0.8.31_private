@@ -1344,3 +1344,14 @@ test('monthly finance questions without a year use the app current year and insp
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
+
+
+test('both primary and fallback AI providers enforce modern formal Arabic and avoid dialects', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  for (const [name, source] of [['Cloudflare primary', worker], ['API fallback', fallback]]) {
+    assert.match(source, /العربية الفصحى المعاصرة السليمة والواضحة/, name + ' must require clear modern Standard Arabic');
+    assert.match(source, /تجنّب اللهجات العامية/, name + ' must prohibit colloquial dialects');
+    assert.match(source, /جمل قصيرة مكتملة وسهلة النطق|عبارات موجزة وواضحة/, name + ' must optimize spoken phrasing');
+  }
+});
