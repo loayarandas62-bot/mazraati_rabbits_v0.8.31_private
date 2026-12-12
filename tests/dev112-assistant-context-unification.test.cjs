@@ -24,8 +24,8 @@ test('veterinary mode no longer branches into a reduced context before farm inte
   const body = app.slice(start, end);
   assert.doesNotMatch(body, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)\s*\{[\s\S]*?void askMazraatiAI\(raw,vetContext\);return;\s*\}/);
   assert.match(body, /const financeMonthKeys=/);
-  assert.match(body, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
-  assert.match(body, /weights:\(rabbitContext\.rabbit\.weights\|\|\[\]\)\.slice\(-8\)/);
+  assert.match(body, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths,sales:db\.sales\.map/);
+  assert.match(body, /weights:rabbitContext\.rabbit\.weights\|\|\[\]/);
   assert.match(body, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
 
