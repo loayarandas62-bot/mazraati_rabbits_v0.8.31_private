@@ -18,7 +18,7 @@
   }
   if(storage.getItem(DEMO_DATA_KEY)!==null)throw new Error('مساحة التجربة موجودة مسبقاً؛ لن تُستبدل');
   const realRaw=JSON.stringify(realData);
-  if(!realRaw||!Array.isArray(realData.rabbits)||realData.rabbits.length!==28||!Array.isArray(realData.matings)||realData.matings.length!==9||!Array.isArray(realData.litters)||realData.litters.length!==7)throw new Error('ملف السجل الحقيقي لا يطابق النسخة المعتمدة');
+  if(!realRaw||!Array.isArray(realData.rabbits)||realData.rabbits.length!==28||!Array.isArray(realData.matings)||realData.matings.length!==7||!Array.isArray(realData.litters)||realData.litters.length!==5)throw new Error('ملف السجل الحقيقي لا يطابق النسخة المعتمدة');
   storage.setItem(DEMO_DATA_KEY,legacyRaw);
   storage.setItem(REAL_DATA_KEY,realRaw);
   if(storage.getItem(DEMO_DATA_KEY)!==legacyRaw||storage.getItem(REAL_DATA_KEY)!==realRaw)throw new Error('فشل التحقق من حفظ السجلين بعد الترحيل');
