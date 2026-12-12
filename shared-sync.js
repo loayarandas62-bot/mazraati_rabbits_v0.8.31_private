@@ -93,12 +93,13 @@
    return Array.from({length:count},(_,i)=>prefix+(first+i));
   }
   async function allocateRabbitIds(prefix,count=1){
+   if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
    const available=reservedRabbitIdCounts()[prefix]||0;
-   if(available<count){
-    if(available>0)throw Error('تبقى '+available+' أرقام محجوزة من نوع '+prefix+'؛ استخدمها أولاً قبل حجز نطاق جديد');
-    await reserveRabbitIds(prefix,count);
-   }
-   return takeReservedRabbitIds(prefix,count);
+   if(available>=count)return takeReservedRabbitIds(prefix,count);
+   const allocated=available>0?takeReservedRabbitIds(prefix,available):[];
+   const remaining=count-allocated.length;
+   await reserveRabbitIds(prefix,remaining);
+   return allocated.concat(takeReservedRabbitIds(prefix,remaining));
   }
   function reservedRabbitIdCounts(){
    const farmBlocks=read(ID_BLOCKS_KEY,{})[config().farmId]||{};
