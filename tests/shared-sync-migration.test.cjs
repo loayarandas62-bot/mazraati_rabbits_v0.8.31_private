@@ -65,6 +65,6 @@ test('shared rabbit ID reservation migration is complete, atomic, and retry-safe
   assert.match(reservation,/grant execute on function public\\.mazraati_reserve_rabbit_ids/i);
   assert.match(reservation,/enable row level security/i);
   assert.equal((reservation.match(/\\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
-  assert.doesNotMatch(reservation,/\\[0-9\n\s*insert into public\\.farm_rabbit_id_counters/i,'ID prefix expression must not be truncated');
-  assert.match(reservation,/\\[0-9\\]\+\\$'/,'ID prefix expression is closed and anchored');
+  assert.ok(reservation.includes("||'[0-9]+$')"),'ID prefix expression is closed and anchored');
+  assert.ok(!reservation.includes("[0-9]+\n\n  insert into public.farm_rabbit_id_counters"),'ID prefix expression must not be truncated');
 });
