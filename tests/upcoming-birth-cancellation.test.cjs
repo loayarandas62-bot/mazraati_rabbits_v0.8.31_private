@@ -30,3 +30,11 @@ test('JSON import validation accepts a correctly preserved cancelled mating', ()
   assert.match(source, /m\.due===null\|\|m\.due===m\.cancelledDue/);
   assert.match(source, /'أُلغي بسبب بيع الأنثى','أُلغي بسبب نفوق الأنثى'/);
 });
+
+test('voice archiving a dead rabbit cancels her pending expected birth before saving',()=>{
+ const start=source.indexOf("const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'',");
+ const end=source.indexOf("if(save())speakVoiceAnswer('تمت أرشفة '",start);
+ assert.ok(start>=0&&end>start,'voice death archive handler exists');
+ const handler=source.slice(start,end);
+ assert.match(handler,/rabbit\.archived=true;cancelPendingMatingsForRabbit\(rabbit,'نافق',today\(\)\)/);
+});
