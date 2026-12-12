@@ -91,15 +91,15 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the farm import uses the reviewed real-herd fixture', () => {
+test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.match(app, /seedDemoBtn/);
-  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
+  assert.match(app, /switchFarmDataMode/);
+  assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
 });
-
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
