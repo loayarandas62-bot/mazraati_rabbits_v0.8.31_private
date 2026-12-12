@@ -20,7 +20,7 @@ test('speaker starts playback directly from the tap when microphone is idle', ()
 
 test('page and visible panels use clearly tinted backgrounds instead of white', () => {
   assert.ok(css.includes('html{background:#d5c8e9!important}'));
-  assert.ok(css.includes('linear-gradient(155deg,#e3d9f3 0%,#e7e8f8 52%,#f6e4e8 100%)!important'));
+  assert.ok([...css.matchAll(/body\\{[^}]*\\}/g)].at(-1)?.[0].includes('linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important'));
   assert.ok(css.includes('main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important'));
   assert.ok(css.includes('.panel{background:linear-gradient(145deg,#ddd3ef 0%,#d2e2ed 100%)!important'));
   assert.ok(css.includes('.form-card{background:linear-gradient(145deg,#eee8f7 0%,#e1edf2 100%)!important'));
