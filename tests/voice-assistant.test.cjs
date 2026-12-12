@@ -1340,6 +1340,8 @@ test('group cage voice command asks for a destination and never writes without o
  require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
  assert.equal(sandbox.moveGroup('وزع الإناث على الأقفاص'),true);
  assert.equal(saved,0);assert.equal(herd[0].cage,'C2');assert.match(spoken[0],/اذكر رقم القفص/);
+ assert.equal(sandbox.moveGroup('وزع الإناث على القفص C1 والقفص C2'),true);
+ assert.equal(saved,0);assert.equal(herd[0].cage,'C2');assert.match(spoken[1],/أكثر من قفص/);
 });
 
 test('read-only cage distribution queries remain separate from transfer commands',()=>{
