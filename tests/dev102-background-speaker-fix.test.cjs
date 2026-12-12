@@ -35,5 +35,5 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
   assert.ok(sw.includes('v166-dev109-visible-switch-bar'));
-  assert.ok(html.includes('0.8.33-dev.109-demo-switch'));
+  assert.ok(html.includes('0.8.33-dev.109-visible-switch'));
 });
