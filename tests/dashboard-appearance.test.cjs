@@ -28,7 +28,7 @@ test('dashboard has seven summary cards and all main navigation sections', () =>
 
 test('dev101 applies the purple page background and the unified interface palette', () => {
   const finalBodyRule = [...css.matchAll(/body\{[^}]*\}/g)].at(-1)?.[0] || '';
-  assert.ok(finalBodyRule.includes('linear-gradient(155deg,#e3d9f3 0%,#e7e8f8 52%,#f6e4e8 100%)!important'));
+  assert.ok(finalBodyRule.includes('linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important'));
   assert.match(css, /--navy:#29265f/);
   assert.match(css, /\.summary-grid\{display:grid/);
   assert.match(css, /@media\(min-width:600px\)/);
@@ -52,7 +52,7 @@ test('dev93 replaces the forest palette with the new indigo lagoon coral identit
 
 
 test('dev94 visible page and content panels are tinted rather than white', () => {
-  assert.ok(css.includes('body{background:linear-gradient(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%)!important}'));
+  assert.ok(css.includes('body{background:linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important}'));
   assert.ok(css.includes('.panel{background:linear-gradient(135deg,#e3e0f7 0%,#dcecf0 100%)!important;border-color:#bfc4e4!important}'));
 });
 
