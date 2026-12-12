@@ -50,3 +50,21 @@ test('operation IDs are persisted for idempotent retry protection', () => {
 test('migration never embeds a service-role secret', () => {
   assert.doesNotMatch(sql, /service_role\s*[:=]\s*['"][^'"]+['"]/i);
 });
+
+test('shared rabbit ID reservation migration is complete, atomic, and retry-safe',()=>{
+  const reservationPath=path.join(__dirname,'..','supabase','migrations','202612110001_shared_rabbit_id_reservations.sql');
+  const reservation=fs.readFileSync(reservationPath,'utf8');
+  assert.match(reservation,/create table if not exists public\\.farm_rabbit_id_counters/i);
+  assert.match(reservation,/create table if not exists public\\.farm_rabbit_id_reservations/i);
+  assert.match(reservation,/create or replace function public\\.mazraati_reserve_rabbit_ids/i);
+  assert.match(reservation,/for update/i);
+  assert.match(reservation,/existing\\.reservation_id|where r\\.farm_id = p_farm_id and r\\.reservation_id = p_reservation_id/i);
+  assert.match(reservation,/existing\\.requested_count <> p_count/i);
+  assert.match(reservation,/state_json->'rabbitIdCounters'->>p_prefix/i);
+  assert.match(reservation,/r\\.value->>'id'/i);
+  assert.match(reservation,/grant execute on function public\\.mazraati_reserve_rabbit_ids/i);
+  assert.match(reservation,/enable row level security/i);
+  assert.equal((reservation.match(/\\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
+  assert.doesNotMatch(reservation,/\\[0-9\n\s*insert into public\\.farm_rabbit_id_counters/i,'ID prefix expression must not be truncated');
+  assert.match(reservation,/\\[0-9\\]\+\\$'/,'ID prefix expression is closed and anchored');
+});
