@@ -19,7 +19,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v167-dev110-from-dev106-safe-switch/);
+  assert.match(sw, /v169-eleven-real-repairs-20261212/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
