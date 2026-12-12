@@ -30,6 +30,6 @@ test('real herd loader is clearly labelled and refuses to overwrite existing rec
 });
 
 test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v180-stats-period-validation-20261212/);
+  assert.match(sw, /v181-demo-persist-guard-20261212/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
