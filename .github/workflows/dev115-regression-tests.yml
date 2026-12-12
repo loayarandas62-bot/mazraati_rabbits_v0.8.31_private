@@ -34,5 +34,7 @@ jobs:
           node --check app.js
           node --check data-mode.js
           node --check shared-sync.js
+      - name: Synchronize web assets
+        run: npm run sync:web
       - name: Run complete test suite
         run: npm test
