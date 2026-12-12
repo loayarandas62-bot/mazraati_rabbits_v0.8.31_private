@@ -63,23 +63,29 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(sw, /data-mode\.js/);
 });
 
-test('both visible dataset controls switch the active mode without importing or replacing either saved dataset', () => {
+test('both visible dataset controls switch only the selector and never write the real dataset', () => {
   const app = fs.readFileSync('app.js', 'utf8');
   const start = app.indexOf('async function switchFarmDataMode()');
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
   const handler = app.slice(start, end);
-  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
-  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
-  assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /DATA_MODE\\.setMode\\(localStorage,targetMode\\)/);
+  assert.match(handler, /localStorage\\.getItem\\(REAL_DATA_KEY\\)/);
+  assert.match(handler, /localStorage\\.getItem\\(DEMO_DATA_KEY\\)/);
+  assert.match(handler, /\\$\\('demoHerdBtn'\\)\\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\\$\\('seedDemoBtn'\\)\\.onclick=switchFarmDataMode/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\\(REAL_DATA_KEY/);
-  assert.match(handler, /data\/loay-real-herd-2026\.json/);
-  assert.match(handler, /candidate\.rabbits\.length===50/);
+  assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\\.rabbits/);
 });
 
-test('the data-mode API cannot migrate or overwrite either dataset', () => {\n  const { api, storage, values } = loadDataMode({ mazraati_rabbits_v1: '{\"rabbits\":[{\"id\":\"F1\"}]}' });\n  assert.equal(api.migrateLegacyDemo, undefined);\n  assert.equal(values.get('mazraati_rabbits_v1'), '{\"rabbits\":[{\"id\":\"F1\"}]}');\n  assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), null);\n});\n\ntest('dev106 exposes the real/demo switch in the always-visible app header', () => {
+test('the data-mode API cannot migrate or overwrite either dataset', () => {
+  const { api, storage, values } = loadDataMode({ mazraati_rabbits_v1: '{"rabbits":[{"id":"F1"}]}' });
+  assert.equal(api.migrateLegacyDemo, undefined);
+  assert.equal(values.get('mazraati_rabbits_v1'), '{"rabbits":[{"id":"F1"}]}');
+  assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), null);
+});
+
+test('dev106 exposes the real/demo switch in the always-visible app header', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const app = fs.readFileSync('app.js', 'utf8');
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
