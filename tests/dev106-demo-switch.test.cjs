@@ -28,7 +28,7 @@ test('both independent datasets are packaged as complete fixtures', () => {
 test('the demo switch is visible from the app header and loads the bundled fixture', () => {
   assert.match(html, /id="dataModeToggleTop"/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
-  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
+  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,demoRaw\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
 });
