@@ -119,7 +119,7 @@ test('startup migration converts known-sex active B kits and preserves family li
 });
 
 test('active pregnancy totals exclude B-prefixed kits even if legacy sex is female', () => {
-  assert.match(app, /rabbits\.filter\(r=>!r\.archived&&!isKitRecord\(r\)&&r\.sex==='أنثى'\)/);
+  assert.match(source, /rabbits\.filter\(r=>!r\.archived&&!isKitRecord\(r\)&&r\.sex==='أنثى'\)/);
 });
 
 test('adult female and male statistics exclude B-prefixed kits until sex conversion', () => {
