@@ -1307,16 +1307,54 @@ test('assistant groups active females and kits by their recorded cages for spoke
  assert.equal(sandbox.answer(herd,'kits'),'توزيع الصغار حسب الأقفاص حالياً: C2: B1، B2؛ القفص غير محدد: B3. هذا عرض للتوزيع المسجل، ولم أغيّر أي قفص.');
 });
  
-test('female and kit cage-distribution intents are handled before female-count and kit-count shortcuts',()=>{
- const start=app.indexOf('function answerVoiceQuestion(transcript)');
- const end=app.indexOf('let activeVoiceRecognition',start);
- const body=app.slice(start,end);
- const femaleDistribution=body.indexOf("buildVoiceCageGroupAnswer(active,'female')");
- const femaleCount=body.indexOf("عدد الإناث النشطات");
- const kitDistribution=body.indexOf("buildVoiceCageGroupAnswer(active,'kits')");
- const kitCount=body.indexOf("عدد الخلفة:");
- assert.ok(femaleDistribution>=0&&femaleDistribution<femaleCount,'female distribution must run before female count');
- assert.ok(kitDistribution>=0&&kitDistribution<kitCount,'kit distribution must run before kit count');
+test('spoken group cage commands move females and kits only after confirmation and keep cage history',()=>{
+ const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
+ assert.ok(start>=0&&end>start);
+ const herd=[{id:'F1',sex:'أنثى',cage:'C2'},{id:'F2',sex:'أنثى',cage:''},{id:'M1',sex:'ذكر',cage:'C3'},{id:'B1',sex:'غير محدد',cage:'C3'},{id:'B2',sex:'غير محدد',cage:''}];
+ const spoken=[],confirmations=[];
+ const sandbox={
+  normalizeVoiceText:v=>String(v||'').toLowerCase(),
+  normalizeCageId:v=>{const m=/^C0*(\\d+)$/.exec(String(v||'').toUpperCase());return m?'C'+Number(m[1]):String(v||'').toUpperCase();},
+  activeRabbits:()=>herd.filter(r=>!r.archived),isKitRecord:r=>/^B\\d+$/.test(r.id),
+  confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',
+  save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)
+ };
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
+ assert.equal(sandbox.moveGroup('انقل الإناث إلى القفص C1'),true);
+ assert.deepEqual(herd.slice(0,3).map(r=>r.cage),['C1','C1','C3']);
+ assert.deepEqual(herd[0].cageHistory,[{from:'C2',to:'C1',date:'2026-12-12'}]);
+ assert.deepEqual(herd[1].cageHistory,[{from:'',to:'C1',date:'2026-12-12'}]);
+ assert.equal(sandbox.moveGroup('وزع الصغار على القفص C2'),true);
+ assert.deepEqual(herd.slice(3).map(r=>r.cage),['C2','C2']);
+ assert.equal(confirmations.length,2);
+ assert.match(spoken[0],/تم نقل 2 من الإناث/);
+ assert.match(spoken[1],/تم نقل 2 من الصغار/);
+});
+
+test('group cage voice command asks for a destination and never writes without one',()=>{
+ const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
+ const herd=[{id:'F1',sex:'أنثى',cage:'C2'}],spoken=[];let saved=0;
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase(),normalizeCageId:v=>v,activeRabbits:()=>herd,isKitRecord:()=>false,confirmVoiceAction:()=>{throw Error('must not confirm without destination')},today:()=> '2026-12-12',save:()=>{saved++;return true},render:()=>{},speakVoiceAnswer:m=>spoken.push(m),buildVoiceCageGroupAnswer:()=>''};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
+ assert.equal(sandbox.moveGroup('وزع الإناث على الأقفاص'),true);
+ assert.equal(saved,0);assert.equal(herd[0].cage,'C2');assert.match(spoken[0],/اذكر رقم القفص/);
+});
+
+test('read-only cage distribution queries remain separate from transfer commands',()=>{
+ const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start),spoken=[];
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase(),normalizeCageId:v=>v,activeRabbits:()=>[{id:'F1',sex:'أنثى',cage:'C1'}],isKitRecord:()=>false,buildVoiceCageGroupAnswer:()=> 'التوزيع الحالي',speakVoiceAnswer:m=>spoken.push(m)};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
+ assert.equal(sandbox.moveGroup('اعرض توزيع الإناث على الأقفاص'),true);assert.deepEqual(spoken,['التوزيع الحالي']);
+});
+
+test('group cage transfer handler is reachable before count shortcuts in normal voice mode',()=>{
+ const start=app.indexOf('function answerVoiceQuestion(transcript)'),end=app.indexOf('let activeVoiceRecognition',start),body=app.slice(start,end);
+ const group=body.indexOf('if(handleVoiceGroupCageCommand(raw))return;'),femaleCount=body.indexOf('عدد الإناث النشطات'),kitCount=body.indexOf('عدد الخلفة:');
+ assert.ok(group>=0&&group<femaleCount&&group<kitCount);
+ assert.ok(group>body.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext'));
 });
  
 test('assistant lists every active male rabbit with its recorded cage for distribution questions', () => {
