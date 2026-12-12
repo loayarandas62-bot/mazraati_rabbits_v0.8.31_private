@@ -68,3 +68,11 @@ test('statistics count cards expose accessible filtered record navigation',()=>{
   assert.ok(app.includes("$('statsSummary').addEventListener('click',e=>{const card=e.target.closest('[data-summary]');if(card)activateSummary(card)});"));
   assert.ok(app.includes("$('statsSummary').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary]')){e.preventDefault();activateSummary(e.target)}});"));
 });
+
+test('latest page background uses the requested grass green without recoloring other UI',()=>{
+  const rules=[...css.matchAll(/body\\{[^}]*\\}/g)].map(match=>match[0]);
+  const active=rules.at(-1)||'';
+  assert.ok(active.includes('linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important'));
+  assert.doesNotMatch(active,/color:/);
+  assert.match(css,/\\.summary\\[role="button"\\]\\{cursor:pointer\\}/);
+});
