@@ -64,6 +64,20 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(sw, /data-mode\.js/);
 });
 
+test('both visible dataset controls switch the active mode without importing or replacing either saved dataset', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode()');
+  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
+  assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
+  const handler = app.slice(start, end);
+  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.doesNotMatch(handler, /migrateLegacyDemo|loay-real-herd-2026\.json|استيراد يدوي/);
+});
+
 test('legacy 50-rabbit trial data migrates intact into demo without losing the real fixture', () => {
   const legacy = { rabbits:Array(50).fill({id:'B1'}), matings:Array(11).fill({}), litters:Array(6).fill({}), expenses:Array(8).fill({}), sales:Array(9).fill({}) };
   const real = { rabbits:Array(28).fill({id:'F1'}), matings:Array(9).fill({}), litters:Array(7).fill({}) };
