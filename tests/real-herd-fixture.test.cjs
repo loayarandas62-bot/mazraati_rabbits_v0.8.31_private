@@ -25,12 +25,12 @@ test('real herd fixture stays packaged separately and is never imported by the s
   assert.match(html, /id="seedDemoBtn"/);
   assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
   assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.doesNotMatch(app, /migrateLegacyDemo\(localStorage,current,imported\)/);
+  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,legacy,real\)/);
   assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
   assert.match(sw, /data\/loay-real-herd-2026\.json/);
 });
 
 test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v171-dev114-rabbit-transaction-fixes/);
+  assert.match(sw, /v172-dev115-safe-dataset-switch/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
