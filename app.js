@@ -432,6 +432,34 @@ $('rabbitForm').onsubmit=async e=>{e.preventDefault();const rid=$('rabbitId').va
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
+$('seedDemoBtn').onclick=async()=>{
+ if(!confirm('سيتم فحص السجل الحالي. إذا كان هو سجل التجربة القديم (50 أرنباً)، سينقله التطبيق كما هو إلى مساحة التجربة، ثم يضع سجل المزرعة الحقيقي في مساحة مستقلة. لن تُحذف بيانات التجربة. هل تريد المتابعة؟'))return;
+ try{
+  const response=await fetch('data/loay-real-herd-2026.json',{cache:'no-store'});
+  if(!response.ok)throw Error('تعذر الوصول إلى ملف سجل المزرعة');
+  const imported=normalizeImported(await response.json());
+  if(imported.rabbits.length!==28||imported.matings.length!==9||imported.litters.length!==7)throw Error('عدد سجل ملف المزرعة لا يطابق النسخة التي تمت مراجعتها');
+  const currentRaw=localStorage.getItem(REAL_DATA_KEY);
+  if(currentRaw){
+   const current=JSON.parse(currentRaw);
+   const legacyTrial=Array.isArray(current.rabbits)&&current.rabbits.length===50&&Array.isArray(current.matings)&&current.matings.length===11&&Array.isArray(current.litters)&&current.litters.length===6&&Array.isArray(current.expenses)&&current.expenses.length===8&&Array.isArray(current.sales)&&current.sales.length===9;
+   if(legacyTrial){
+    DATA_MODE.migrateLegacyDemo(localStorage,current,imported);
+    location.reload();
+    return;
+   }
+   if(IS_DEMO_MODE){
+    if(localStorage.getItem(REAL_DATA_KEY)){DATA_MODE.setMode(localStorage,'real');location.reload();return;}
+   }
+   alert('السجل الحالي لا يطابق سجل التجربة القديم، لذلك لم أستبدله. لم تُمس أي بيانات.');
+   return;
+  }
+  localStorage.setItem(REAL_DATA_KEY,JSON.stringify(imported));
+  if(localStorage.getItem(REAL_DATA_KEY)!==JSON.stringify(imported))throw Error('تعذر التحقق من حفظ السجل الحقيقي');
+  DATA_MODE.setMode(localStorage,'real');
+  location.reload();
+ }catch(error){console.error('real-herd-migration-failed',error);alert('تعذر فصل السجلين أو التحقق منهما. لم يُحذف أي سجل. '+(error.message||''));}
+};
 $('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
