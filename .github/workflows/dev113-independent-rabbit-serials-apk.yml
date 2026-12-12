@@ -94,8 +94,8 @@ jobs:
           grep -q 'nativeTts.speak' www/app.js
           grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
-          grep -q 'id="matingWeight"' www/index.html
-          grep -q 'id="matingLitterCount"' www/index.html
+          grep -q 'id="birthDate"' www/index.html
+          grep -q 'id="birthCount"' www/index.html
           grep -q "source:'mating'" www/app.js
           grep -q 'latestUsedSerial=(prefix' www/app.js
           grep -q 'data-mode.js' www/index.html
