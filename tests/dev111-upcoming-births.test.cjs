@@ -1,0 +1,25 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const app = fs.readFileSync('app.js', 'utf8');
+
+test('manual archive for death cancels the female pending mating and expected birth', () => {
+  assert.match(app, /r\.archived=true;cancelPendingMatingsForRabbit\(r,'نافق',today\(\)\)/);
+});
+
+test('voice archive for death also cancels the female pending mating and expected birth', () => {
+  assert.match(app, /rabbit\.archived=true;cancelPendingMatingsForRabbit\(rabbit,'نافق',today\(\)\);rabbit\.archiveReason='نافق'/);
+});
+
+test('sale flows cancel pending births for each sold rabbit', () => {
+  assert.match(app, /selected\.forEach\(r=>\{r\.archived=true;cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
+  assert.match(app, /cancelPendingMatingsForRabbit\(rabbit,'تم بيعه',record\.date\)/);
+});
+
+test('cancelled expected births are excluded from upcoming lists and active counts', () => {
+  assert.match(app, /function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits\)\{[\s\S]*?return matings\.filter\(m=>!m\.done&&!m\.cancelledAt&&activeFemales\.has\(m\.female\)\)\}/);
+  assert.match(app, /m\.cancelledAt=date\|\|today\(\);m\.cancelReason=reason;m\.cancelledDue=m\.due\|\|null;m\.done=true/);
+});
