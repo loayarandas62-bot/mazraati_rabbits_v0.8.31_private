@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v173-voice-cage-balanced-20261212`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v174-voice-auto-cages-20261212`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=voice-cage-balanced-20261212'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=voice-auto-cages-20261212'));
 });
 
 
