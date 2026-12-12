@@ -1222,22 +1222,21 @@ function handleVoiceGroupCageCommand(transcript){
  if(asksDisplay&&!action){speakVoiceAnswer(buildVoiceCageGroupAnswer(activeRabbits(),kind));return true;}
  if(!action)return false;
  if(!/(?:الاقفاص|اقفاص|القفص|قفص)/.test(t))return false;
- const cageMentions=[...t.matchAll(/(?:ال)?قفص\s*(?:رقم\s*)?([a-z]?\s*[0-9٠-٩۰-۹]{1,5})/ig)];
- if(cageMentions.length>1){speakVoiceAnswer('ذكرت أكثر من قفص. حدّد طريقة توزيع '+label+' بين الأقفاص، مثل عدد الأرانب في كل قفص. لم أغيّر أي سجل.');return true;}
- const cageMatch=cageMentions[0]||null;
- if(!cageMatch){speakVoiceAnswer('حتى أنقل '+label+'، اذكر رقم القفص بوضوح، مثل: انقل '+label+' إلى القفص C1. لم أغيّر أي سجل.');return true;}
- const cageDigits=cageMatch[1].replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660));
- const next=normalizeCageId(cageDigits.replace(/\s+/g,''));
- if(!/^C\d+$/.test(next)){speakVoiceAnswer('رقم القفص غير واضح. استخدم رقماً مثل C1؛ لم أغيّر أي سجل.');return true;}
- const selected=activeRabbits().filter(r=>kind==='female'?r.sex==='أنثى':isKitRecord(r));
+ const cageTokens=[...t.matchAll(/\bC\s*([0-9٠-٩۰-۹]{1,5})\b/ig)].map(m=>'C'+m[1].replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660)));
+ const cages=[...new Set(cageTokens.map(normalizeCageId))];
+ if(!cages.length){speakVoiceAnswer('حتى أوزع '+label+'، اذكر أرقام الأقفاص، مثل: وزع '+label+' على C1 وC2. لم أغيّر أي سجل.');return true;}
+ if(cages.some(c=>!/^C\d+$/.test(c))){speakVoiceAnswer('أرقام الأقفاص غير واضحة. استخدم أرقاماً مثل C1 وC2؛ لم أغيّر أي سجل.');return true;}
+ const herd=activeRabbits(),selected=herd.filter(r=>kind==='female'?r.sex==='أنثى':isKitRecord(r));
  if(!selected.length){speakVoiceAnswer('ما في '+label+' نشطين لنقلهم.');return true;}
- const changed=selected.filter(r=>normalizeCageId(r.cage||'')!==next);
- if(!changed.length){speakVoiceAnswer('كل '+label+' موجودون بالفعل في القفص '+next+'.');return true;}
- const summary=changed.map(r=>r.id+' من '+(r.cage||'غير محدد')).join('، ');
- if(!confirmVoiceAction(raw,'هل تؤكد نقل '+changed.length+' من '+label+' إلى القفص '+next+'؟ '+summary+'. سأحفظ سجل حركة لكل أرنب.'))return true;
+ const occupancy=new Map(cages.map(c=>[c,herd.filter(r=>!selected.includes(r)&&normalizeCageId(r.cage||'')===c).length]));
+ const assignments=[];
+ for(const rabbit of selected){const target=cages.slice().sort((a,b)=>occupancy.get(a)-occupancy.get(b)||cages.indexOf(a)-cages.indexOf(b))[0];occupancy.set(target,occupancy.get(target)+1);if(normalizeCageId(rabbit.cage||'')!==target)assignments.push({rabbit,target});}
+ if(!assignments.length){speakVoiceAnswer('كل '+label+' موجودون بالفعل في الأقفاص المحددة.');return true;}
+ const summary=assignments.map(x=>x.rabbit.id+' إلى '+x.target).join('، ');
+ if(!confirmVoiceAction(raw,'هل تؤكد توزيع '+assignments.length+' من '+label+' بالتوازن على '+cages.join(' و')+'؟ '+summary+'. سأحفظ سجل حركة لكل أرنب.'))return true;
  const date=today();
- for(const rabbit of changed){rabbit.cageHistory ||= [];rabbit.cageHistory.push({from:rabbit.cage||'',to:next,date});rabbit.cage=next;}
- if(save()){render();speakVoiceAnswer('تم نقل '+changed.length+' من '+label+' إلى القفص '+next+'، وحُفظ سجل النقل لكل أرنب.');}
+ for(const {rabbit,target} of assignments){rabbit.cageHistory ||= [];rabbit.cageHistory.push({from:rabbit.cage||'',to:target,date});rabbit.cage=target;}
+ if(save()){render();speakVoiceAnswer('تم توزيع '+assignments.length+' من '+label+' على '+cages.join(' و')+' بالتوازن، وحُفظ سجل النقل لكل أرنب.');}
  return true;
 }
 function handleVoiceArchiveCommand(transcript){
