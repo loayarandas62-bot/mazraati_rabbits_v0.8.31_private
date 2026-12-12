@@ -42,7 +42,7 @@ test('real-record loader is restored without removing the independent two-way sw
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v165-dev108-restore-real-demo-switch/);
+  assert.match(sw, /v166-dev109-visible-switch-bar/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
