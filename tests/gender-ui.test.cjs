@@ -27,6 +27,12 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v179-voice-expense-fallback-20261212`/);
 });
 
+test('birth period statistics validate calendar dates and ignore invalid litter records and counts', () => {
+  assert.match(app, /function calculatePeriod\(\)\{const from=normalizeDateInput\(\$\('statsFrom'\)\.value\),to=normalizeDateInput\(\$\('statsTo'\)\.value\);if\(!validDate\(from\)\|\|!validDate\(to\)\|\|from>to\)/);
+  assert.match(app, /db\.litters\.filter\(l=>validDate\(l\.date\)&&l\.date>=from&&l\.date<=to\)/);
+  assert.match(app, /Number\.isInteger\(count\)&&count>0\?count:0/);
+});
+
 test('female production uses deduplicated birth history plus linked litter records', () => {
   assert.match(app, /const history=femaleBirthHistory\(r,db\.litters\);return \{rabbit:r,births:history\.length,kits:history\.reduce/);
 });
