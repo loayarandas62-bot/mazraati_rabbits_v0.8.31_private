@@ -66,12 +66,12 @@ test('cloud allocator reserves only the requested count, preventing abandoned 50
 
 test('server migration reconciles current and historical IDs and supports padded IDs',()=>{
  const sql=fs.readFileSync('supabase/migrations/202612120001_repair_rabbit_id_reservations.sql','utf8');
- assert.match(sql,/previousIds/);
- assert.match(sql,/when upper\\(ids\\.rabbit_id\\) ~/);
- assert.match(sql,/else null/);
+ assert.ok(sql.includes('previousIds'));
+ assert.ok(sql.includes('when upper(ids.rabbit_id) ~'));
+ assert.ok(sql.includes('else null'));
  assert.ok(sql.includes("'0*[0-9]+$'"));
- assert.match(sql,/create or replace function public\\.mazraati_reserve_rabbit_ids/);
- assert.doesNotMatch(sql,/\\[0-9\\]\\+\\s*\\n\\s*insert into/);
+ assert.ok(sql.includes('create or replace function public.mazraati_reserve_rabbit_ids'));
+ assert.ok(!/\\[0-9\\]\\+\\s*\\n\\s*insert into/.test(sql));
 });
 
 
