@@ -1332,6 +1332,19 @@ test('spoken group cage commands move females and kits only after confirmation a
  assert.match(spoken[1],/تم نقل 2 من الصغار/);
 });
 
+test('voice distributes a group across multiple requested cages by balancing occupancy',()=>{
+ const start=app.indexOf('function handleVoiceCageCommand(transcript)');
+ const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
+ const herd=[{id:'F1',sex:'أنثى',cage:''},{id:'F2',sex:'أنثى',cage:''},{id:'M1',sex:'ذكر',cage:'C1'}],spoken=[],confirmations=[];
+ const sandbox={normalizeVoiceText:v=>String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي'),normalizeCageId:v=>String(v||'').toUpperCase(),activeRabbits:()=>herd,isKitRecord:r=>/^B\d+$/.test(r.id),confirmVoiceAction:(t,q)=>{confirmations.push(q);return true;},today:()=> '2026-12-12',save:()=>true,render:()=>{},speakVoiceAnswer:m=>spoken.push(m)};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.moveGroup=handleVoiceGroupCageCommand;',sandbox);
+ assert.equal(sandbox.moveGroup('وزع الإناث على C1 وC2'),true);
+ assert.deepEqual(herd.slice(0,2).map(r=>r.cage),['C2','C1']);
+ assert.equal(confirmations.length,1);
+ assert.match(spoken[0],/بالتوازن/);
+ assert.deepEqual(JSON.parse(JSON.stringify(herd[0].cageHistory)),[{from:'',to:'C2',date:'2026-12-12'}]);
+});
+ 
 test('group cage voice command asks for a destination and never writes without one',()=>{
  const start=app.indexOf('function handleVoiceCageCommand(transcript)');
  const end=app.indexOf('function handleVoiceArchiveCommand(transcript)',start);
