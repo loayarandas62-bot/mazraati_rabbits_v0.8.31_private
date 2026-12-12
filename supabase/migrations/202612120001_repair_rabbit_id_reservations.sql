@@ -100,11 +100,11 @@ begin
   cross join lateral (
     select r->>'id' as rabbit_id
     union all
-    select previous_id as rabbit_id
+    select previous_ids.previous_id as rabbit_id
     from jsonb_array_elements_text(
       case when jsonb_typeof(r->'previousIds') = 'array'
         then r->'previousIds' else '[]'::jsonb end
-    ) previous_id
+    ) as previous_ids(previous_id)
   ) ids
   where s.farm_id = p_farm_id
     and upper(ids.rabbit_id) ~ ('^'||p_prefix||'0*[0-9]+$');
