@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app.js', 'utf8');
-const helper = source.match(/^function activePendingMatings\\([^\\n]+$/m)?.[0];
+const helper = source.match(/^function activePendingMatings\([^\n]+$/m)?.[0];
 assert.ok(helper, 'activePendingMatings helper must exist');
 function run(matings, rabbits=[{id:'F1',sex:'أنثى',archived:false}]) {
   const context = {db:{matings,rabbits}};
   vm.createContext(context);
-  vm.runInContext(helper+'\\nthis.run=activePendingMatings;',context);
+  vm.runInContext(helper+'\nthis.run=activePendingMatings;',context);
   return Array.from(context.run());
 }
 test('latest completed mating prevents an older pending mating from resurfacing',()=>{
