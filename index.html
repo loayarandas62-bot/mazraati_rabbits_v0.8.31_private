@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.32-dev.106-demo-switch">
+  <link rel="stylesheet" href="styles.css?v=0.8.34-dev.110-safe-switch">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -15,13 +15,14 @@
   <header class="topbar">
     <div class="brand-copy"><div class="eyebrow">إدارة المزرعة</div><h1>مزرعتي للأرانب</h1><p class="brand-subtitle">مزرعة لؤي</p></div>
     <div class="brand-rabbit"><img src="icons/loay-palestine-rabbit.svg" alt="أيقونة مزرعة لؤي"></div>
-    <div class="topbar-actions"><button id="dataModeToggleTop" class="data-mode-toggle" type="button" title="التبديل بين السجل الحقيقي والتجريبي">فتح السجل التجريبي</button><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
+    <div class="topbar-actions"><button id="homeQuickBtn" class="icon-btn" type="button" title="العودة إلى الرئيسية" aria-label="العودة إلى الرئيسية">⌂</button><button id="backupBtn" class="icon-btn" type="button" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="settingsQuickBtn" class="icon-btn" type="button" title="الإعدادات" aria-label="فتح الإعدادات">⚙</button></div>
   </header>
   <section class="assistant-controls" aria-label="المساعد الذكي والصوتي">
     <button id="vetConsultBtn" class="assistant-action ai-control-btn" type="button" aria-label="فتح المساعد الذكي"><span class="assistant-icon" aria-hidden="true">🌐</span><span class="assistant-label">المساعد الذكي</span></button>
     <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
     <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
   </section>
+  <section class="data-mode-strip" aria-label="تبديل سجل المزرعة"><span class="data-mode-strip-label">السجل الحالي</span><button id="dataModeToggleTop" class="data-mode-toggle" type="button" title="التبديل بين السجل الحقيقي والتجريبي">فتح السجل التجريبي</button></section>
   <main>
     <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
       <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
@@ -261,6 +262,6 @@
   <script src="voice-bridge.js?v=0.8.32-dev.89"></script>
   <script src="data-mode.js?v=0.8.32-dev.106"></script>
   <script src="shared-sync.js?v=0.8.32-dev.106-rabbit-identity"></script>
-  <script src="app.js?v=0.8.32-dev.106-demo-switch"></script>
+  <script src="app.js?v=0.8.34-dev.110-safe-switch-demo-switch"></script>
 </body>
 </html>
