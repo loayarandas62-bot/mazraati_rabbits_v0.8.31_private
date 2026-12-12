@@ -5,6 +5,7 @@ on:
     paths:
       - 'app.js'
       - 'shared-sync.js'
+      - 'supabase/migrations/**'
       - 'index.html'
       - 'styles.css'
       - 'tests/**'
