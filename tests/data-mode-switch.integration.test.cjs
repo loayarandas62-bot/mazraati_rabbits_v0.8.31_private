@@ -108,3 +108,52 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
 });
+
+
+test('actual app switch handler changes real/demo datasets in both directions without overwriting either', async () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode()');
+  const end = app.indexOf('const switchButtonLabel=', start);
+  assert.ok(start >= 0 && end > start, 'actual app switch handler must exist');
+  const handler = app.slice(start, end);
+
+  const values = new Map([
+    ['mazraati_rabbits_v1', JSON.stringify({ rabbits:[{id:'F-real'}], matings:[], litters:[], reminders:[], alerts:[], expenses:[], sales:[] })],
+    ['mazraati_rabbits_demo_v1', JSON.stringify({ rabbits:[{id:'B-demo'}], matings:[], litters:[], reminders:[], alerts:[], expenses:[], sales:[] })]
+  ]);
+  const realBefore = values.get('mazraati_rabbits_v1');
+  const demoBefore = values.get('mazraati_rabbits_demo_v1');
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); }
+  };
+  const { api } = loadDataMode();
+  const invoke = async (isDemo) => {
+    let reloads = 0;
+    const context = {
+      DATA_MODE: api,
+      IS_DEMO_MODE: isDemo,
+      REAL_DATA_KEY: api.REAL_DATA_KEY,
+      DEMO_DATA_KEY: api.DEMO_DATA_KEY,
+      localStorage: storage,
+      location: { reload() { reloads++; } },
+      alert(message) { throw new Error('Unexpected switch failure: ' + message); },
+      console
+    };
+    vm.runInNewContext(handler + '\n switchFarmDataMode();', context);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(reloads, 1, 'successful switch must reload the app exactly once');
+  };
+
+  await invoke(false);
+  assert.equal(api.readMode(storage), 'demo');
+  assert.equal(api.dataKey(api.readMode(storage)), api.DEMO_DATA_KEY);
+  assert.equal(values.get(api.REAL_DATA_KEY), realBefore);
+  assert.equal(values.get(api.DEMO_DATA_KEY), demoBefore);
+
+  await invoke(true);
+  assert.equal(api.readMode(storage), 'real');
+  assert.equal(api.dataKey(api.readMode(storage)), api.REAL_DATA_KEY);
+  assert.equal(values.get(api.REAL_DATA_KEY), realBefore);
+  assert.equal(values.get(api.DEMO_DATA_KEY), demoBefore);
+});
