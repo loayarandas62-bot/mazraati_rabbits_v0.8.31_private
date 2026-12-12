@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.35-dev.111-safe-switch-demo-switch'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.36-dev.113-safe-switch'));
 });
 
 
@@ -142,9 +142,9 @@ test('AI receives the exact last serial and audited month totals instead of gues
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
   const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   const intent = answer.indexOf('latestUsedSerial()');
-  const veterinaryRoute = answer.indexOf("consultationMode:'veterinary'");
   const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext', intent);
-  assert.ok(veterinaryRoute >= 0 && intent > veterinaryRoute && rabbitContext > intent, 'veterinary mode routes first; general serial intent precedes ordinary rabbit context');
+  assert.ok(intent >= 0 && rabbitContext > intent, 'general serial intent is handled before ordinary rabbit context');
+  assert.match(answer, /consultationMode:veterinaryMode\\?'veterinary':'general'/);
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
