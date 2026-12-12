@@ -17,3 +17,18 @@ test('legacy JSON restore reconstructs counters from current and previous IDs wh
  const restored=normalize({rabbits:[{id:'M003'},{id:'F2',previousIds:['F9']},{id:'B12'}]});
  assert.deepEqual({...restored},{M:3,F:9,B:12});
 });
+
+test('existing browser storage rebuilds counters from current and archived identity history',()=>{
+ const start=app.indexOf('function fresh(){');
+ const end=app.indexOf('let db=load();',start)+'let db=load();'.length;
+ assert.ok(start>=0&&end>start,'browser storage loader exists');
+ const stored={rabbits:[{id:'M007',sex:'ذكر',previousIds:['M12']},{id:'F2',sex:'أنثى',previousIds:['F10']},{id:'B005',sex:'غير محدد'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const raw=JSON.stringify(stored),values=new Map([['farm-key',raw]]);
+ const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
+ const sandbox={KEY:'farm-key',CORRUPT_KEY:'corrupt-key',localStorage:storage};
+ vm.createContext(sandbox);
+ vm.runInContext(app.slice(start,end)+';this.loaded=db;this.loadError=storageLoadError;',sandbox);
+ assert.equal(sandbox.loadError,null);
+ assert.deepEqual({...sandbox.loaded.rabbitIdCounters},{M:12,F:10,B:5});
+ assert.equal(values.get('farm-key'),raw,'startup migration does not overwrite the saved farm file');
+});
