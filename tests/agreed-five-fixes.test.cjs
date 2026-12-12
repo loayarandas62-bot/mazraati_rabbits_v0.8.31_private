@@ -11,7 +11,7 @@ const bridge = fs.readFileSync(path.join(root, 'voice-bridge.mjs'), 'utf8');
 test('main page background is tinted without replacing the established interface palette', () => {
   assert.ok(css.includes('body{background:linear-gradient(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%)!important}'));
   assert.match(css, /--navy:#29265f/);
-  assert.match(css, /body\{background:linear-gradient\(135deg,#dcdaf2 0%,#d3e9eb 54%,#f3dfdc 100%\)!important\}/);
+  assert.match(css, /body\\{background:linear-gradient\\(135deg,#8bc34a 0%,#7cb342 54%,#8bc34a 100%\\)!important\\}/);
 });
 
 test('Android safe areas reserve space above and below the app content', () => {
