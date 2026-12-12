@@ -7,6 +7,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'data/loay-real-herd-202
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const sync = fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8');
 
 test('real herd fixture contains only the supplied farm records and expected counts', () => {
   assert.equal(data.rabbits.length, 28);
@@ -20,16 +21,16 @@ test('real herd fixture contains only the supplied farm records and expected cou
   assert.equal(data.expenses.length, 0);
 });
 
-test('real herd loader is clearly labelled and refuses to overwrite existing records', () => {
-  assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
-  assert.match(app, /data\/loay-real-herd-2026\.json/);
-  assert.match(app, /DATA_MODE\.migrateLegacyDemo\(localStorage,current,imported\)/);
-  assert.match(app, /legacyTrial/);
-  assert.match(app, /localStorage\.setItem\(REAL_DATA_KEY,JSON\.stringify\(imported\)\)/);
-  assert.doesNotMatch(app, /تحميل 50 أرنباً تجريبياً/);
+test('real herd fixture stays packaged separately and is never imported by the switch', () => {
+  assert.match(html, /id="seedDemoBtn"/);
+  assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(app, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.doesNotMatch(app, /migrateLegacyDemo\(localStorage,current,imported\)/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
+  assert.match(sw, /data\/loay-real-herd-2026\.json/);
 });
 
 test('real herd data is included in the offline app shell cache', () => {
-  assert.match(sw, /v168-dev111-upcoming-births/);
+  assert.match(sw, /v170-dev113-rabbit-transaction-fixes/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });

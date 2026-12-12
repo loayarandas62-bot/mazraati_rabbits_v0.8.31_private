@@ -55,13 +55,26 @@ test('app loads the selected dataset at startup and confirms before switching', 
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\(localStorage\)==='demo'/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
+  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v168-dev111-upcoming-births/);
+  assert.match(sw, /v170-dev113-rabbit-transaction-fixes/);
   assert.match(sw, /data-mode\.js/);
+});
+
+test('both visible dataset controls switch the active mode without importing or replacing either saved dataset', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode()');
+  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
+  assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
+  const handler = app.slice(start, end);
+  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
+  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
+  assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.doesNotMatch(handler, /migrateLegacyDemo|loay-real-herd-2026\.json|استيراد يدوي/);
 });
 
 test('legacy 50-rabbit trial data migrates intact into demo without losing the real fixture', () => {

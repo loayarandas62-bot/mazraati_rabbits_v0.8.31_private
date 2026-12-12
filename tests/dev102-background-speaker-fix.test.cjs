@@ -29,11 +29,11 @@ test('page and visible panels use clearly tinted backgrounds instead of white', 
 test('real and demo records remain isolated and service worker refreshes changed assets', () => {
   assert.ok(dataMode.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
   assert.ok(dataMode.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
-  assert.ok(app.includes('DATA_MODE.setMode(localStorage,\'demo\')'));
-  assert.ok(app.includes('DATA_MODE.setMode(localStorage,\'real\')'));
+  assert.ok(app.includes('DATA_MODE.setMode(localStorage,targetMode)'));
+  assert.ok(app.includes('DATA_MODE.setMode(localStorage,targetMode)'));
   assert.ok(html.includes('id="dataModeStatus"'));
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v168-dev111-upcoming-births'));
+  assert.ok(sw.includes('v170-dev113-rabbit-transaction-fixes'));
   assert.ok(html.includes('0.8.32-dev.106-rabbit-identity'));
 });

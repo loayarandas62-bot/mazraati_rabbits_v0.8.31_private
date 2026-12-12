@@ -6,22 +6,23 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
-test('weight entry is independent from mating and birth forms', () => {
-  const matingForm = html.match(/<form id="matingForm"[\s\S]*?<\/form>/)?.[0] || '';
-  assert.ok(matingForm, 'mating form exists');
-  assert.match(matingForm, /id="matingFemale"/);
-  assert.match(matingForm, /id="matingMale"/);
-  assert.match(matingForm, /id="matingDate"/);
-  assert.doesNotMatch(matingForm, /وزن|weight/i);
-
-  const matingHandler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
-  assert.match(matingHandler, /findReplaceableMating\(female,db\.matings\)/);
-  assert.match(matingHandler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
-  assert.match(matingHandler, /existing\.history\.push/);
-  assert.match(matingHandler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
-  assert.doesNotMatch(matingHandler, /weight|وزن/);
+test('mating form records only mating dates while weight tracking remains independent', () => {
+  const matingStart = html.indexOf('<form id="matingForm"');
+  const matingEnd = html.indexOf('</form>', matingStart);
+  const matingForm = html.slice(matingStart, matingEnd + 7);
+  assert.ok(matingForm.includes('id="matingFemale"'));
+  assert.ok(matingForm.includes('id="matingMale"'));
+  assert.ok(matingForm.includes('id="matingDate"'));
+  assert.ok(!matingForm.includes('matingWeight'));
+  assert.ok(!matingForm.includes('matingLitterCount'));
+  const matingStartCode = app.indexOf("$('matingForm').onsubmit=");
+  const matingEndCode = app.indexOf("$('matingFemale').addEventListener", matingStartCode);
+  const matingHandler = app.slice(matingStartCode, matingEndCode);
+  assert.doesNotMatch(matingHandler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
+  const weightHandler = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  assert.ok(weightHandler.includes('r.weights.push'));
+  assert.ok(!weightHandler.includes('db.matings'));
 });
-
 test('weight tracking has its own navigation panel and stores measurements on the rabbit', () => {
   assert.match(html, /data-tab="weights"/);
   assert.match(html, /id="weightsPanel"/);

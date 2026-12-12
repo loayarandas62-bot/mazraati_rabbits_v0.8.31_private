@@ -196,10 +196,10 @@ function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activ
 function cancelPendingMatingsForRabbit(rabbit,reason,date,matings=db.matings){if(!rabbit?.id)return 0;let n=0;for(const m of matings){if(m.female!==rabbit.id||m.done||m.actualBirth||m.litterId)continue;m.cancelledAt=date||today();m.cancelReason=reason;m.cancelledDue=m.due||null;m.done=true;m.outcome=reason==='تم بيعه'?'أُلغي بسبب بيع الأنثى':'أُلغي بسبب نفوق الأنثى';n++}return n}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
-const latestUsedSerial=()=>Math.max(db.rabbits.length,...allRabbitIdentifiers().map(id=>/^[MFB](\d+)$/i.exec(id)).filter(Boolean).map(m=>Number(m[1])),0);
+const latestUsedSerial=(prefix='')=>Math.max(0,...allRabbitIdentifiers().map(id=>{const m=/^([MFB])(\d+)$/i.exec(id);return m&&(!prefix||m[1].toUpperCase()===prefix)?Number(m[2]):0;}));
 function nextLocalRabbitIds(prefix,count){
  if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
- let serial=latestUsedSerial()+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
+ let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
  while(ids.length<count){const id=prefix+serial++;if(!taken.has(id)){taken.add(id);ids.push(id)}}
  return ids;
 }
@@ -212,13 +212,13 @@ async function allocateRabbitIds(prefix,count=1){
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
- const serials=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>/^([MFB])(\d+)$/i.exec(String(id||''))).filter(Boolean);
- const serial=Math.max(rabbits.length,...serials.map(m=>Number(m[2])),0);
- if(!serial)return '—';
+ if(!Array.isArray(rabbits)||!rabbits.length)return '—';
  const hasAssignmentDates=rabbits.some(r=>r.idAssignedAt||r.createdAt);
  const latest=hasAssignmentDates?rabbits.slice().sort((a,b)=>String(b.idAssignedAt||b.createdAt||'').localeCompare(String(a.idAssignedAt||a.createdAt||'')))[0]:rabbits[rabbits.length-1];
  const prefix=/^([MFB])/i.exec(String(latest?.id||''))?.[1]?.toUpperCase()||(latest?.sex==='ذكر'?'M':latest?.sex==='أنثى'?'F':'B');
- return prefix+String(serial);
+ const ids=rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]);
+ const serial=Math.max(0,...ids.map(id=>{const m=/^([MFB])0*(\d+)$/i.exec(String(id||''));return m&&m[1].toUpperCase()===prefix?Number(m[2]):0;}));
+ return serial?prefix+String(serial):'—';
 };
 function replaceRabbitId(oldId,newId){if(oldId===newId)return;for(const r of db.rabbits){if(r.parentIds?.mother===oldId)r.parentIds.mother=newId;if(r.parentIds?.father===oldId)r.parentIds.father=newId}for(const m of db.matings){if(m.female===oldId)m.female=newId;if(m.male===oldId)m.male=newId}for(const l of db.litters){if(l.mother===oldId)l.mother=newId;if(l.father===oldId)l.father=newId}for(const sale of db.sales){if(sale.rabbitId===oldId)sale.rabbitId=newId;if(Array.isArray(sale.rabbitIds))sale.rabbitIds=sale.rabbitIds.map(id=>id===oldId?newId:id)}for(const expense of db.expenses){if(expense.rabbitId===oldId)expense.rabbitId=newId;if(Array.isArray(expense.rabbitIds))expense.rabbitIds=expense.rabbitIds.map(id=>id===oldId?newId:id)}}
 function migratePaddedRabbitIds(){
@@ -432,69 +432,70 @@ $('rabbitForm').onsubmit=async e=>{e.preventDefault();const rid=$('rabbitId').va
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
-$('seedDemoBtn').onclick=async()=>{
- if(!confirm('سيتم فحص السجل الحالي. إذا كان هو سجل التجربة القديم (50 أرنباً)، سينقله التطبيق كما هو إلى مساحة التجربة، ثم يضع سجل المزرعة الحقيقي في مساحة مستقلة. لن تُحذف بيانات التجربة. هل تريد المتابعة؟'))return;
+// Both controls switch only between the two already-separated local datasets.
+async function switchFarmDataMode(){
+ const targetMode=IS_DEMO_MODE?'real':'demo';
  try{
-  const response=await fetch('data/loay-real-herd-2026.json',{cache:'no-store'});
-  if(!response.ok)throw Error('تعذر الوصول إلى ملف سجل المزرعة');
-  const imported=normalizeImported(await response.json());
-  if(imported.rabbits.length!==28||imported.matings.length!==9||imported.litters.length!==7)throw Error('عدد سجل ملف المزرعة لا يطابق النسخة التي تمت مراجعتها');
-  const currentRaw=localStorage.getItem(REAL_DATA_KEY);
-  if(currentRaw){
-   const current=JSON.parse(currentRaw);
-   const legacyTrial=Array.isArray(current.rabbits)&&current.rabbits.length===50&&Array.isArray(current.matings)&&current.matings.length===11&&Array.isArray(current.litters)&&current.litters.length===6&&Array.isArray(current.expenses)&&current.expenses.length===8&&Array.isArray(current.sales)&&current.sales.length===9;
-   if(legacyTrial){
-    DATA_MODE.migrateLegacyDemo(localStorage,current,imported);
-    location.reload();
-    return;
+  if(targetMode==='real'){
+   const raw=localStorage.getItem(REAL_DATA_KEY);
+   if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
+   const existing=JSON.parse(raw);
+   if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
+  }else{
+   const raw=localStorage.getItem(DEMO_DATA_KEY);
+   if(raw!==null){
+    const existing=JSON.parse(raw);
+    if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||!Array.isArray(existing.litters)||!Array.isArray(existing.expenses)||!Array.isArray(existing.sales)||existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
+   }else{
+    const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
+    const response=await fetch(demoUrl,{cache:'no-store'});
+    if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
+    const demo=normalizeImported(await response.json());
+    if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة؛ لم يتم حفظها.');
+    const serialized=JSON.stringify(demo);
+    localStorage.setItem(DEMO_DATA_KEY,serialized);
+    if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم تبديل السجل.');
    }
-   if(IS_DEMO_MODE){
-    if(localStorage.getItem(REAL_DATA_KEY)){DATA_MODE.setMode(localStorage,'real');location.reload();return;}
-   }
-   alert('السجل الحالي لا يطابق سجل التجربة القديم، لذلك لم أستبدله. لم تُمس أي بيانات.');
-   return;
   }
-  localStorage.setItem(REAL_DATA_KEY,JSON.stringify(imported));
-  if(localStorage.getItem(REAL_DATA_KEY)!==JSON.stringify(imported))throw Error('تعذر التحقق من حفظ السجل الحقيقي');
-  DATA_MODE.setMode(localStorage,'real');
+  DATA_MODE.setMode(localStorage,targetMode);
   location.reload();
- }catch(error){console.error('real-herd-migration-failed',error);alert('تعذر فصل السجلين أو التحقق منهما. لم يُحذف أي سجل. '+(error.message||''));}
-};
-$('demoHerdBtn').textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+ }catch(error){
+  console.error('data-mode-switch',error);
+  alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
+ }
+}
+const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
+$('demoHerdBtn').textContent=switchButtonLabel;
+$('seedDemoBtn').textContent=switchButtonLabel;
 $('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
 $('dataModeToggleTop').setAttribute('aria-label',IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'فتح السجل التجريبي الذي يحتوي 50 أرنباً');
 $('dataModeToggleTop').onclick=()=>$('demoHerdBtn').click();
-$('demoHerdBtn').onclick=async()=>{
- if(IS_DEMO_MODE){
-  if(!confirm('ستعود إلى بيانات مزرعتك الحقيقية. ستبقى بيانات التجربة محفوظة في مساحة منفصلة ولن تُدمج معها. هل تريد المتابعة؟'))return;
-  try{DATA_MODE.setMode(localStorage,'real');location.reload()}catch(error){alert('تعذر تبديل مساحة البيانات. لم تتغير السجلات.');console.error('data-mode-switch',error)}
-  return;
- }
- if(!confirm('سيتم فتح بيئة تجريبية مستقلة تحتوي 50 أرنباً. بيانات مزرعتك الحقيقية ستبقى محفوظة كما هي ولن تختلط ببيانات التجربة. هل تريد المتابعة؟'))return;
- try{
-  let imported;
-  const savedDemo=localStorage.getItem(DEMO_DATA_KEY);
-  if(savedDemo){
-   imported=normalizeImported(JSON.parse(savedDemo));
-  }else{
-   const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
-   const response=await fetch(demoUrl,{cache:'no-store'});
-   if(!response.ok)throw Error('تعذر الوصول إلى ملف بيانات التجربة');
-   imported=normalizeImported(await response.json());
-  }
-  if(imported.rabbits.length!==50||imported.matings.length!==11||imported.litters.length!==6||imported.expenses.length!==8||imported.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة');
-  localStorage.setItem(DEMO_DATA_KEY,JSON.stringify(imported));
-  DATA_MODE.setMode(localStorage,'demo');
-  location.reload();
- }catch(error){console.error('demo-herd-load-failed',error);alert('تعذر تحميل بيانات التجربة أو التحقق منها: '+(error.message||'خطأ غير معروف')+'. بيانات مزرعتك الحقيقية لم تتغير.');}
-};
+$('demoHerdBtn').onclick=switchFarmDataMode;
+$('seedDemoBtn').onclick=switchFarmDataMode;
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
 $('farmWeightSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}const oldCage=String(r.cage||'').trim();if(oldCage!==cage){r.cageHistory||=[];r.cageHistory.push({from:oldCage,to:cage,date});r.cage=cage;}r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=r.cage||cage;alert(oldCage!==cage?'تم حفظ الوزن وتحديث القفص مع تسجيل حركة النقل.':'تم حفظ قياس الوزن في سجل الأرنب.')}};
 $('farmWeightList').onclick=e=>{const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
-setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{e.preventDefault();const female=$('matingFemale').value,male=$('matingMale').value,date=normalizeDateInput($('matingDate').value),error=matingValidation(female,male,date,db.rabbits,db.matings);if(error){alert(error);return}const existing=findReplaceableMating(female,db.matings),due=dateAdd(date,30);if(existing){if(!confirm(`لدى هذه الأنثى سجل تزاوج سابق بتاريخ ${formatDate(existing.date)}. هل أنت متأكد من استبدال تاريخ التزاوج القديم بتاريخ ${formatDate(date)}؟`))return;existing.history||=[];existing.history.push({date:existing.date,due:existing.due,male:existing.male||'',outcome:existing.outcome||'بانتظار الفحص',done:Boolean(existing.done),changedAt:today(),reason:'استبدال بمحاولة تزاوج جديدة'});existing.date=date;existing.due=due;existing.male=male;existing.done=false;existing.outcome='بانتظار الفحص';existing.seen=false;delete existing.closedAt;delete existing.actualBirth;delete existing.litterId;if(save())alert('تم استبدال سجل التزاوج السابق وحساب موعد الولادة المتوقع الجديد.');return}db.matings.push({id:uid(),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:[]});if(save())alert('تم حفظ التزاوج وحساب موعد الولادة المتوقع.')};
+setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{
+ e.preventDefault();
+ const female=$('matingFemale').value,male=$('matingMale').value,date=normalizeDateInput($('matingDate').value);
+ const error=matingValidation(female,male,date,db.rabbits,db.matings);
+ if(error){alert(error);return}
+ const due=dateAdd(date,30),existing=findReplaceableMating(female,db.matings);
+ if(existing){
+  if(!confirm(`لدى هذه الأنثى سجل تزاوج سابق بتاريخ ${formatDate(existing.date)}. هل أنت متأكد من استبدال تاريخ التزاوج القديم بتاريخ ${formatDate(date)}؟`))return;
+  existing.history||=[];
+  existing.history.push({date:existing.date,due:existing.due,male:existing.male||'',outcome:existing.outcome||'بانتظار الفحص',done:Boolean(existing.done),changedAt:today(),reason:'استبدال بمحاولة تزاوج جديدة'});
+  existing.date=date;existing.due=due;existing.male=male;existing.done=false;existing.outcome='بانتظار الفحص';existing.seen=false;
+  delete existing.closedAt;delete existing.actualBirth;delete existing.litterId;
+  if(save())alert('تم استبدال سجل التزاوج وحساب الموعد.');
+  return;
+ }
+ db.matings.push({id:uid(),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:[]});
+ if(save())alert('تم حفظ التزاوج وحساب الموعد.');
+};
 $('matingFemale').addEventListener('change',renderBirths);
 $('kitList').addEventListener('click',e=>{const b=e.target.closest('[data-kit-edit]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.kitEdit);if(rabbit)openRabbit(rabbit)}});
 let dateEditTarget=null;

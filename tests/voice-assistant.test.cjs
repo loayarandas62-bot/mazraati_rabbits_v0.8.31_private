@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v168-dev111-upcoming-births`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v170-dev113-rabbit-transaction-fixes`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,15 +91,15 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the farm import uses the reviewed real-herd fixture', () => {
+test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.match(app, /seedDemoBtn/);
-  assert.match(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(app, /imported\.rabbits\.length!==28\|\|imported\.matings\.length!==9\|\|imported\.litters\.length!==7/);
+  assert.match(app, /switchFarmDataMode/);
+  assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
 });
-
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.35-dev.111-safe-switch-demo-switch'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.36-dev.113-safe-switch'));
 });
 
 
@@ -142,9 +142,9 @@ test('AI receives the exact last serial and audited month totals instead of gues
 test('general last serial question returns one overall numeric serial, not separate sex-specific IDs', () => {
   const answer = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   const intent = answer.indexOf('latestUsedSerial()');
-  const veterinaryRoute = answer.indexOf("consultationMode:'veterinary'");
   const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext', intent);
-  assert.ok(veterinaryRoute >= 0 && intent > veterinaryRoute && rabbitContext > intent, 'veterinary mode routes first; general serial intent precedes ordinary rabbit context');
+  assert.ok(intent >= 0 && rabbitContext > intent, 'general serial intent is handled before ordinary rabbit context');
+  assert.ok(answer.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
@@ -584,7 +584,9 @@ test('dedicated veterinary button bypasses count shortcuts and sends a veterinar
   assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
   assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.match(dispatch, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)[\s\S]*consultationMode:'veterinary'[\s\S]*askMazraatiAI\(raw,vetContext\)/);
+  assert.ok(dispatch.includes("const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)"));
+  assert.ok(dispatch.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
+  assert.ok(dispatch.includes("askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'})"));
   assert.match(app, /veterinaryConsultationPending=false/);
 });
 

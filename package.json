@@ -1,6 +1,6 @@
 {
   "name": "mazraati-rabbits",
-  "version": "0.8.35-dev.112",
+  "version": "0.8.36-dev.113",
   "private": true,
   "description": "تطبيق عربي لإدارة مزرعة الأرانب",
   "scripts": {
