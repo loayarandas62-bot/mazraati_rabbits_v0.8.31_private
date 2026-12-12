@@ -25,13 +25,13 @@ test('both independent datasets are packaged as complete fixtures', () => {
   assert.equal(real.litters.length, 7);
 });
 
-test('one clear two-way switch replaces the confusing real-record import action', () => {
+test('real-record loader is restored without removing the independent two-way switch', () => {
   assert.match(html, /id="dataModeToggleTop"/);
   assert.match(html, /id="demoHerdBtn"/);
-  assert.doesNotMatch(html, /id="seedDemoBtn"/);
-  assert.doesNotMatch(html, /تحميل سجل مزرعتي الحقيقي/);
+  assert.match(html, /id="seedDemoBtn"/);
+  assert.match(html, /تحميل سجل مزرعتي الحقيقي/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
-  assert.doesNotMatch(app, /seedDemoBtn/);
+  assert.match(app, /seedDemoBtn/);\n  assert.match(app, /data\\/loay-real-herd-2026\\.json/);\n  assert.match(app, /legacyTrial/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,JSON\.stringify\(imported\)\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'demo'\)/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,'real'\)/);
@@ -40,7 +40,7 @@ test('one clear two-way switch replaces the confusing real-record import action'
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v164-dev107-single-clear-data-switch/);
+  assert.match(sw, /v165-dev108-restore-real-demo-switch/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
