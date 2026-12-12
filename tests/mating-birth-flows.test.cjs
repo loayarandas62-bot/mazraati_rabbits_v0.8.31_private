@@ -260,3 +260,14 @@ test('one female cannot have two recorded births in the same calendar month', ()
   assert.equal(hasBirthInMonth('F001','2026-11-22',litters,rabbits,'L1','2026-11-22'), false);
   assert.equal(hasBirthInMonth('F001','2026-11-29',[{id:'L1',mother:'F001',date:'2026-11-22'}],rabbits,'L1','2026-11-22'), false);
 });
+
+test('mating form captures the female weight and expected litter count', () => {
+  assert.match(html, /id="matingWeight" type="number"/);
+  assert.match(html, /id="matingLitterCount" type="number"/);
+  const handler = app.split('\\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  assert.match(handler, /femaleWeight:weight/);
+  assert.match(handler, /expectedLitterCount/);
+  assert.match(handler, /femaleRabbit\.weights/);
+  assert.match(handler, /source:'mating'/);
+  assert.match(handler, /Number\.isInteger\(expectedLitterCount\)/);
+});
