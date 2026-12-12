@@ -1222,7 +1222,9 @@ function handleVoiceGroupCageCommand(transcript){
  if(asksDisplay&&!action){speakVoiceAnswer(buildVoiceCageGroupAnswer(activeRabbits(),kind));return true;}
  if(!action)return false;
  if(!/(?:الاقفاص|اقفاص|القفص|قفص)/.test(t))return false;
- const cageMatch=t.match(/(?:ال)?قفص\s*(?:رقم\s*)?([a-z]?\s*[0-9٠-٩۰-۹]{1,5})/i);
+ const cageMentions=[...t.matchAll(/(?:ال)?قفص\s*(?:رقم\s*)?([a-z]?\s*[0-9٠-٩۰-۹]{1,5})/ig)];
+ if(cageMentions.length>1){speakVoiceAnswer('ذكرت أكثر من قفص. حدّد طريقة توزيع '+label+' بين الأقفاص، مثل عدد الأرانب في كل قفص. لم أغيّر أي سجل.');return true;}
+ const cageMatch=cageMentions[0]||null;
  if(!cageMatch){speakVoiceAnswer('حتى أنقل '+label+'، اذكر رقم القفص بوضوح، مثل: انقل '+label+' إلى القفص C1. لم أغيّر أي سجل.');return true;}
  const cageDigits=cageMatch[1].replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660));
  const next=normalizeCageId(cageDigits.replace(/\s+/g,''));
