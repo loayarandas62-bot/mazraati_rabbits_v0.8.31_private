@@ -3,7 +3,7 @@ name: dev115 regression tests
 on:
   pull_request:
     branches:
-      - main
+      - test/dev114-base-for-dev115
   push:
     branches:
       - fix/dev115-real-demo-switch-diagnostic
