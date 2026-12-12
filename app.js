@@ -191,7 +191,7 @@ function normalizeImported(d){
  const counters=d.rabbitIdCounters&&typeof d.rabbitIdCounters==='object'&&!Array.isArray(d.rabbitIdCounters)?d.rabbitIdCounters:{};
  d.rabbitIdCounters={M:0,F:0,B:0};
  for(const prefix of ['M','F','B']){const stored=Number(counters[prefix]);d.rabbitIdCounters[prefix]=Number.isSafeInteger(stored)&&stored>0?stored:0;}
- for(const rabbit of d.rabbits)for(const identifier of [rabbit.id,...(rabbit.previousIds||[])]){const match=/^([MFB])0*(\\d+)$/i.exec(String(identifier||'').trim());if(!match)continue;const prefix=match[1].toUpperCase(),serial=Number(match[2]);if(Number.isSafeInteger(serial))d.rabbitIdCounters[prefix]=Math.max(d.rabbitIdCounters[prefix],serial)}
+ for(const rabbit of d.rabbits)for(const identifier of [rabbit.id,...(rabbit.previousIds||[])]){const match=/^([MFB])0*(\d+)$/i.exec(String(identifier||'').trim());if(!match)continue;const prefix=match[1].toUpperCase(),serial=Number(match[2]);if(Number.isSafeInteger(serial))d.rabbitIdCounters[prefix]=Math.max(d.rabbitIdCounters[prefix],serial)}
  return d
 }
 function ageAtDate(b,reference){if(!b||!validDate(b)||!reference||!validDate(reference)||b>reference)return '';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=reference.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;days+=new Date(Date.UTC(ny,nm-1,0)).getUTCDate()}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
