@@ -96,7 +96,7 @@
    const available=reservedRabbitIdCounts()[prefix]||0;
    if(available<count){
     if(available>0)throw Error('تبقى '+available+' أرقام محجوزة من نوع '+prefix+'؛ استخدمها أولاً قبل حجز نطاق جديد');
-    await reserveRabbitIds(prefix,Math.max(50,count));
+    await reserveRabbitIds(prefix,count);
    }
    return takeReservedRabbitIds(prefix,count);
   }
