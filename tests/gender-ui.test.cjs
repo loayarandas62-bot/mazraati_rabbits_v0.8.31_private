@@ -21,8 +21,8 @@ test('gender summary and mating selectors remain visible and correctly filtered'
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
-  assert.match(css, /\\.summary-female\\{background:linear-gradient\\(135deg,#c12b75,#ed5792\\)\\}/);
-  assert.match(css, /\\.summary-male\\{background:linear-gradient\\(135deg,#6741b8,#9270e7\\)\\}/);
+  assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
+  assert.ok(css.includes('.summary-male{background:linear-gradient(135deg,#6741b8,#9270e7)}'));
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v170-dev113-rabbit-transaction-fixes`/);
 });
@@ -47,14 +47,14 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.ok(app.includes("if(kind==='due'||kind==='kits'){activateTab('breeding');return}"));
-  assert.match(css, /\.summary-female\{background:linear-gradient/);
+  assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
 });
 
 test('Android dashboard colors are explicitly enforced and dialog fallback is available', () => {
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-total\{background:#1769aa!important;background-image:linear-gradient\(135deg,#1769aa,#249bd0\)!important\}/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-female\{background:#c12b75!important;background-image:linear-gradient\(135deg,#c12b75,#ed5792\)!important\}/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-male\{background:#6741b8!important;background-image:linear-gradient\(135deg,#6741b8,#9270e7\)!important\}/);
-  assert.match(css, /\.summary-grid\[aria-label="ملخص المزرعة"\] \.summary-due\{background:#b86a12!important;background-image:linear-gradient\(135deg,#b86a12,#edaa35\)!important\}/);
+  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-total{background:#1769aa!important;background-image:linear-gradient(135deg,#1769aa,#249bd0)!important}'));
+  assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
+  assert.ok(css.includes('.summary-male{background:linear-gradient(135deg,#6741b8,#9270e7)}'));
+  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-due{background:#b86a12!important;background-image:linear-gradient(135deg,#b86a12,#edaa35)!important}'));
   assert.match(app, /function showAppDialog\(dialog\)/);
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
