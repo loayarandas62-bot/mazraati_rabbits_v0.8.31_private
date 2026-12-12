@@ -63,6 +63,16 @@ test('shared rabbit ID reservation migration is complete, atomic, and retry-safe
     'existing.requested_count <> p_count',
     "state_json->'rabbitIdCounters'->>p_prefix",
     "r.value->>'id'",
+    "previous_id.value #>>",
+    "identifiers.identifier ~ ('^'||p_prefix||'[0-9]+
+    'grant execute on function public.mazraati_reserve_rabbit_ids',
+    'enable row level security',
+    "||'[0-9]+$')"
+  ]) assert.ok(reservation.toLowerCase().includes(fragment.toLowerCase()),'missing SQL fragment: '+fragment);
+  assert.equal((reservation.match(/\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
+  assert.ok(!reservation.includes("[0-9]+\n\n  insert into public.farm_rabbit_id_counters"),'ID prefix expression must not be truncated');
+});
+)",
     'grant execute on function public.mazraati_reserve_rabbit_ids',
     'enable row level security',
     "||'[0-9]+$')"
