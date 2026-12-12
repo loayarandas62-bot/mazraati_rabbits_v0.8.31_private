@@ -24,8 +24,8 @@ on:
       - 'data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev111-android-apk.yml'
-      - '.github/workflows/dev111-safe-switch-apk.yml'
+      - '.github/workflows/dev111-upcoming-births-apk.yml'
+      - '.github/workflows/dev111-upcoming-births-apk.yml'
 
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
       - name: Verify dev111 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.35-dev.110'
+          test "$(node -p "require('./package.json').version")" = '0.8.35-dev.111'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
           test -s app.js
           test -s data-mode.js
@@ -87,16 +87,16 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v168-dev111-from-dev106-safe-switch' www/sw.js
-          grep -q '0.8.35-dev.110' www/index.html
+          grep -q 'v168-dev111-upcoming-births' www/sw.js
+          grep -q '0.8.35-dev.111' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
           grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
           grep -q 'data-mode.js' www/index.html
-          grep -q 'v168-dev111-from-dev106-safe-switch' www/sw.js
-          grep -q 'v168-dev111-from-dev106-safe-switch' sw.js
+          grep -q 'v168-dev111-upcoming-births' www/sw.js
+          grep -q 'v168-dev111-upcoming-births' sw.js
 
       - name: Add and synchronize Android project
         run: |
@@ -133,7 +133,7 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 110", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.35-dev.110"', s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.35-dev.111"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
@@ -167,10 +167,10 @@ jobs:
           mkdir -p /tmp/mazraati-dev111-apk
           unzip -q "$APK" -d /tmp/mazraati-dev111-apk
           BASE=/tmp/mazraati-dev111-apk/assets/public
-          grep -q '0.8.35-dev.110' "$BASE/index.html"
+          grep -q '0.8.35-dev.111' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
-          grep -q 'v168-dev111-from-dev106-safe-switch' "$BASE/sw.js"
+          grep -q 'v168-dev111-upcoming-births' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
           test -s "$BASE/test-data/herd-50-demo.json"
@@ -187,7 +187,7 @@ jobs:
           grep -q 'data-mode.js' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
-          grep -q 'v168-dev111-from-dev106-safe-switch' "$BASE/sw.js"
+          grep -q 'v168-dev111-upcoming-births' "$BASE/sw.js"
           grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
           test -s /tmp/mazraati-dev111-apk/classes.dex
@@ -200,7 +200,7 @@ jobs:
       - name: Upload dev111 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.35-dev.110-apk
+          name: mazraati-rabbits-0.8.35-dev.111-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
