@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - work/dev110-visible-demo-switch
+      - fix/dev110-from-dev106-safe-switch
     paths:
       - 'app.js'
       - 'data-mode.js'
