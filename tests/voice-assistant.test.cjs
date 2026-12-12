@@ -144,7 +144,7 @@ test('general last serial question returns one overall numeric serial, not separ
   const intent = answer.indexOf('latestUsedSerial()');
   const rabbitContext = answer.indexOf('const rabbitContext=typeof resolveVoiceRabbitContext', intent);
   assert.ok(intent >= 0 && rabbitContext > intent, 'general serial intent is handled before ordinary rabbit context');
-  assert.match(answer, /consultationMode:veterinaryMode\\?'veterinary':'general'/);
+  assert.ok(answer.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
