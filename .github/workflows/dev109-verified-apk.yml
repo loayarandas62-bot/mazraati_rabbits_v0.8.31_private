@@ -1,0 +1,217 @@
+name: Build and verify Mazraati Rabbits dev109 APK (verified)
+# Build dev109 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
+# Validation rerun after updating historical test expectations for the dev109 cache and version.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - work/dev109-restore-real-demo-switch
+    paths:
+      - 'app.js'
+      - 'data-mode.js'
+      - 'api/voice.js'
+      - 'cloudflare-worker.mjs'
+      - 'index.html'
+      - 'styles.css'
+      - 'sw.js'
+      - 'voice-bridge.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'android-resources/**'
+      - 'signing/mazraati-debug.keystore'
+      - 'test-data/**'
+      - 'data/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/dev109-android-apk.yml'
+      - '.github/workflows/dev109-verified-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev109-android-apk
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out dev109 source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;35.0.0
+
+      - name: Verify dev109 source and signing key
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = '0.8.33-dev.109'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
+          test -s app.js
+          test -s data-mode.js
+          test -s index.html
+          test -s capacitor.config.json
+          test -s signing/mazraati-debug.keystore
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const demo = JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
+          const real = JSON.parse(fs.readFileSync('data/loay-real-herd-2026.json','utf8'));
+          if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(x=>x.id)).size !== 50) throw new Error('Demo herd must contain 50 unique rabbit IDs');
+          if (demo.matings?.length !== 11 || demo.litters?.length !== 6 || demo.expenses?.length !== 8 || demo.sales?.length !== 9) throw new Error('Demo fixture counts do not match the approved test dataset');
+          if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) throw new Error('Real farm fixture counts changed unexpectedly');
+          console.log('Verified separate real and demo fixtures; no data merging.');
+          NODE
+
+      - name: Install, build voice bridge, synchronize, and run all tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+          grep -q 'id="voiceBtn"' www/index.html
+          grep -q 'id="speakerBtn"' www/index.html
+          grep -q 'v165-dev109-restore-real-demo-switch' www/sw.js
+          grep -q '0.8.33-dev.109' www/index.html
+          grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
+          grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
+          grep -q 'nativeTts.speak' www/app.js
+          grep -q 'DATA_MODE.setMode' www/app.js
+          grep -q 'id="dataModeStatus"' www/index.html
+          grep -q 'id="seedDemoBtn"' www/index.html
+          grep -q 'seedDemoBtn' www/app.js
+          grep -q 'id="seedDemoBtn"' www/index.html
+          grep -q 'legacyTrial' www/app.js
+          grep -q 'data-mode.js' www/index.html
+          grep -q 'v165-dev109-restore-real-demo-switch' www/sw.js
+          grep -q 'v165-dev109-restore-real-demo-switch' sw.js
+
+      - name: Add and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+
+      - name: Configure the existing stable signing key and dev109 version
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle android block not found")
+          s = s.replace(marker, config, 1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 108", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.33-dev.109"', s, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.v2"', s):
+              raise SystemExit("Android package identity changed unexpectedly")
+          p.write_text(s)
+          PY
+
+      - name: Set up Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build dev109 Android APK
+        working-directory: android
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            echo "Gradle build failed; retrying transient dependency/network errors (attempt $((attempt + 1))/3)."
+            sleep 25
+          done
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify APK contents and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/mazraati-dev109-apk
+          unzip -q "$APK" -d /tmp/mazraati-dev109-apk
+          BASE=/tmp/mazraati-dev109-apk/assets/public
+          grep -q '0.8.33-dev.109' "$BASE/index.html"
+          grep -q 'id="voiceBtn"' "$BASE/index.html"
+          grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'v165-dev109-restore-real-demo-switch' "$BASE/sw.js"
+          grep -q 'id="demoHerdBtn"' "$BASE/index.html"
+          grep -q 'id="seedDemoBtn"' "$BASE/index.html"
+          grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
+          test -s "$BASE/test-data/herd-50-demo.json"
+          test -s "$BASE/data/loay-real-herd-2026.json"
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const base = '/tmp/mazraati-dev109-apk/assets/public';
+          const demo = JSON.parse(fs.readFileSync(base + '/test-data/herd-50-demo.json', 'utf8'));
+          const real = JSON.parse(fs.readFileSync(base + '/data/loay-real-herd-2026.json', 'utf8'));
+          if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(r => r.id)).size !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) throw new Error('APK demo dataset is missing or incomplete');
+          if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) throw new Error('APK real dataset is missing or incomplete');
+          console.log('Verified both complete datasets are physically present inside the APK.');
+          NODE
+          grep -q 'data-mode.js' "$BASE/index.html"
+          grep -q 'id="resetDataBtn"' "$BASE/index.html"
+          grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
+          grep -q 'v165-dev109-restore-real-demo-switch' "$BASE/sw.js"
+          grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
+          test -s "$BASE/icons/loay-palestine-rabbit.svg"
+          test -s /tmp/mazraati-dev109-apk/classes.dex
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev109-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev109-cert.txt
+
+      - name: Upload dev109 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.33-dev.109-verified-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+# dev109 build verifies both data fixtures inside the packaged APK, not only their URLs.
