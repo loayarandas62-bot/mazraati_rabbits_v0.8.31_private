@@ -447,7 +447,7 @@ async function switchFarmDataMode(){
    const raw=localStorage.getItem(DEMO_DATA_KEY);
    if(raw!==null){
     const saved=JSON.parse(raw);
-    if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters)||!Array.isArray(saved.expenses)||!Array.isArray(saved.sales)||saved.rabbits.length!==50||saved.matings.length!==11||saved.litters.length!==6||saved.expenses.length!==8||saved.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
+    if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters)||!Array.isArray(saved.expenses)||!Array.isArray(saved.sales))throw Error('سجل التجربة المحفوظ تالف؛ لم يتم استبداله.');
    }else{
     const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
     const response=await fetch(demoUrl,{cache:'no-store'});
