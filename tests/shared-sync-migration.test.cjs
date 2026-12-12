@@ -62,6 +62,7 @@ test('shared rabbit ID reservation migration is complete, atomic, and retry-safe
   assert.match(reservation,/existing\\.requested_count <> p_count/i);
   assert.match(reservation,/state_json->'rabbitIdCounters'->>p_prefix/i);
   assert.match(reservation,/r\\.value->>'id'/i);
+  assert.match(reservation,/previous_id\\.value #>> '\\{\\}'/i,'previous IDs remain reserved after display-ID migration');
   assert.match(reservation,/grant execute on function public\\.mazraati_reserve_rabbit_ids/i);
   assert.match(reservation,/enable row level security/i);
   assert.equal((reservation.match(/\\bcommit;/gi)||[]).length,1,'migration has exactly one transaction terminator');
