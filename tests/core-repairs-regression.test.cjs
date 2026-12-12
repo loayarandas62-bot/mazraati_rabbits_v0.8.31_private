@@ -20,12 +20,19 @@ test('canceled expected births are removed from active due dates and remain rest
   assert.equal(mating.cancelledAt, '2026-12-12');
   assert.equal(mating.outcome, 'أُلغي بسبب بيع الأنثى');
   assert.equal(completed.actualBirth, '2026-10-30');
+  const deathMating = { id: 'pair-death', female: 'F2', due: '2027-02-01', done: false };
+  assert.equal(sandbox.cancel({ id: 'F2' }, 'نافق', '2026-12-12', [deathMating]), 1);
+  assert.equal(deathMating.due, null);
+  assert.equal(deathMating.cancelledDue, '2027-02-01');
+  assert.equal(deathMating.outcome, 'أُلغي بسبب نفوق الأنثى');
 });
 
 test('backup import validation accepts canceled mating records with preserved dates', () => {
   assert.match(source, /const validCancellation=cancelled&&validDate\(m\.cancelledAt\)&&validDate\(m\.cancelledDue\)/);
   assert.match(source, /m\.due===null\|\|m\.due===m\.cancelledDue/);
   assert.match(source, /'أُلغي بسبب بيع الأنثى','أُلغي بسبب نفوق الأنثى'/);
+  assert.match(source, /r\.archived=true;cancelPendingMatingsForRabbit\(r,value,today\(\)\);r\.archiveReason=value/);
+  assert.match(source, /selected\.forEach\(r=>\{r\.archived=true;cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
 });
 
 test('local M, F and B number sequences advance independently', () => {
