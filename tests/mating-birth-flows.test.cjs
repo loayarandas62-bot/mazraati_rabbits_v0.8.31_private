@@ -77,7 +77,7 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
 });
 
 test('mating form saves only the parents and mating dates', () => {
-  const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
+  const start = app.indexOf("$('matingForm').onsubmit=");\n  const end = app.indexOf("$('matingFemale').addEventListener", start);\n  const handler = app.slice(start, end);
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
   assert.match(handler, /existing=findReplaceableMating\(female,db\.matings\)/);
   assert.match(handler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
