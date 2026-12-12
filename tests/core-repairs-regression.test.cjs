@@ -63,3 +63,9 @@ test('last assigned ID displays the actual latest record, not the largest number
   ];
   assert.equal(sandbox.latest(rabbits), 'F2');
 });
+
+test('overdue pending births remain counted until birth or cancellation', () => {
+  assert.match(source, /\$\('dueCount'\)\.textContent=pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'\)\.length/);
+  assert.match(source, /\['الولادات المتوقعة',pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'\)\.length\]/);
+  assert.doesNotMatch(source, /pending\.filter\(m=>m\.outcome!=='لم يحدث حمل'&&m\.due>=today\(\)\)/);
+});
