@@ -76,17 +76,19 @@ test('expected birth is calculated as 30 calendar days across month, year, and l
   assert.throws(() => dateAdd('2026-02-30', 30));
 });
 
-test('mating form saves the parents, dates, weight, and expected litter count without a status workflow', () => {
+test('mating form saves only the parents and mating dates', () => {
   const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.match(handler, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/);
   assert.match(handler, /existing=findReplaceableMating\(female,db\.matings\)/);
   assert.match(handler, /هل أنت متأكد من استبدال تاريخ التزاوج القديم/);
-  assert.match(handler, /existing\.history\.push/);
-  assert.match(handler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,femaleWeight:weight,expectedLitterCount,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
-  assert.doesNotMatch(app, /data-mating-status|تحديث الحالة/);
+  assert.match(handler, /db\.matings\.push\(\{id:uid\(\),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:\[\]\}\)/);
+  assert.doesNotMatch(handler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
+  assert.doesNotMatch(html, /matingWeight|matingLitterCount/);
   assert.match(html, /id="matingFemale"/);
   assert.match(html, /id="matingMale"/);
   assert.match(html, /id="matingDate"/);
+  assert.match(html, /<label>تاريخ الولادة<input id="birthDate"/);
+  assert.match(html, /<label>عدد الخلفة<input id="birthCount"/);
 });
 
 test('birth form rejects invalid dates and counts outside 1..30', () => {
@@ -261,13 +263,10 @@ test('one female cannot have two recorded births in the same calendar month', ()
   assert.equal(hasBirthInMonth('F001','2026-11-29',[{id:'L1',mother:'F001',date:'2026-11-22'}],rabbits,'L1','2026-11-22'), false);
 });
 
-test('mating form captures the female weight and expected litter count', () => {
-  assert.match(html, /id="matingWeight" type="number"/);
-  assert.match(html, /id="matingLitterCount" type="number"/);
+test('mating form does not capture weight or expected litter count', () => {
+  assert.doesNotMatch(html, /id="matingWeight"|id="matingLitterCount"/);
   const handler = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
-  assert.match(handler, /femaleWeight:weight/);
-  assert.match(handler, /expectedLitterCount/);
-  assert.match(handler, /femaleRabbit\.weights/);
-  assert.match(handler, /source:'mating'/);
-  assert.match(handler, /Number\.isInteger\(expectedLitterCount\)/);
+  assert.doesNotMatch(handler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
 });
+
+
