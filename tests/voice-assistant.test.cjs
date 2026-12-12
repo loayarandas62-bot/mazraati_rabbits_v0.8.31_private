@@ -1041,6 +1041,8 @@ test('spoken finance questions resolve named Arabic months, including October, w
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('احسب مصاريف تشرين الثاني 2025'))), {year:2025,month:11});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('كم المبيعات في شباط'))), {year:2026,month:2});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('إجمالي المصروفات في شهر ديسمبر'))), {year:2026,month:12});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('هل يوجد سجل مصاريف نوفمبر؟'))), {year:2026,month:11});
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('مصاريف شهر 11'))), {year:2026,month:11});
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.resolve('حساب الشهر الماضي'))), {year:2026,month:11});
 });
 
@@ -1143,7 +1145,7 @@ test('zero monthly expenses are spoken as no recorded expenses without decimal z
   const end=app.indexOf('async function askMazraatiAI(raw,context)',start);
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.answer=answerVoiceFinancePeriod',context);
   assert.equal(context.answer('مصاريف ديسمبر 2026'),true);
-  assert.equal(answers[0],'ما في مصاريف مسجلة في ديسمبر 2026.');
+  assert.equal(answers[0],'لم أجد مصروفات صالحة للحساب في ديسمبر 2026.');
   assert.doesNotMatch(answers[0],/صفر|0\\.00|من 0 حركة/);
 });
 
