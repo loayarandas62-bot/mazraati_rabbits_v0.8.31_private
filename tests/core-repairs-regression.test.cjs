@@ -111,3 +111,8 @@ test('startup migration converts known-sex active B kits and preserves family li
   assert.equal(db.rabbits[0].parentIds.mother, 'F1');
   assert.equal(sandbox.saved, true);
 });
+
+test('dashboard kit card opens the active B records list', () => {
+  assert.match(source, /summaryFilter==='kits'&&isKitRecord\(r\)/);
+  assert.match(source, /function activateSummary\(card\)[\s\S]*?\['all','female','male','kits'\]\.includes\(kind\)/);
+});
