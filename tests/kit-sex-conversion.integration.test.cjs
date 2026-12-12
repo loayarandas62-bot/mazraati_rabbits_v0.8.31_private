@@ -4,13 +4,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('app.js','utf8');
-const names=['idWasUsed','allRabbitIdentifiers','latestUsedSerial','rememberRabbitIdHighWater','nextLocalRabbitIds','replaceRabbitId','allocateRabbitIds','migrateSexIdentifiedKitIds'];
-const snippets=names.map(name=>{
- const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const match=source.match(new RegExp('^(?:const|function|async function) '+escaped+'\\b[^\\n]*$','m'));
- assert.ok(match,'missing implementation: '+name);
- return match[0];
-}).join('\n');
+const start=source.indexOf('const idWasUsed=');
+const end=source.indexOf('const normalizeRabbitLookup=',start);
+assert.ok(start>=0&&end>start,'rabbit ID migration helpers must exist');
+const snippets=source.slice(start,end);
 function fixture(){
  const db={
   rabbits:[
