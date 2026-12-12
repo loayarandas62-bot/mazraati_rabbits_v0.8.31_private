@@ -1767,7 +1767,7 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev56: rebuild after aligning Android workflow with this branch.
 
 // dev78: voice test assertions synchronized with guarded dispatch and logged failures.
-).exec(String(id||'').toUpperCase());if(match){const n=Number(match[1]);if(Number.isSafeInteger(n))d.rabbitIdCounters[prefixForRabbitId(id)]=Math.max(d.rabbitIdCounters[prefixForRabbitId(id)],n)}}}
+
   let cagesChanged=false;
   d.rabbits.forEach(r=>{if(!r||typeof r!=='object'||Array.isArray(r))throw Error('invalid rabbit');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};cagesChanged=normalizeRabbitCageFields(r)||cagesChanged;});
   if(cagesChanged)cageMigrationBackup=raw;
