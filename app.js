@@ -1213,8 +1213,8 @@ function handleVoiceCageCommand(transcript){
 }
 function handleVoiceGroupCageCommand(transcript){
  const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw);
- const female=/(?:الاناث|اناث|الانثى|الانثي|الارانب الاناث)/.test(t);
- const kits=/(?:الصغار|الخلفة|الخلفه|الارانب الصغيرة|الارانب الصغيره)/.test(t);
+ const female=/(?:الاناث|اناث|الانثى|الانثي|ارانب اناث)/.test(t);
+ const kits=/(?:الصغار|صغار|الخلفة|خلفة|الخلفه|خلفه|الارانب الصغيرة|الارانب الصغيره|ارانب صغيرة|ارانب صغيره)/.test(t);
  if(female===kits)return false;
  const kind=female?'female':'kits',label=female?'الإناث':'الصغار';
  const action=/(?:وزع|وزعي|وزعلي|قسم|قسّم|قسمي|رتب|رتبي|انقل|انقلي|حول|حولي|حط|حطي|خلي)/.test(t);
