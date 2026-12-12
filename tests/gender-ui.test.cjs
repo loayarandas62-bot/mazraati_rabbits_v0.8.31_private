@@ -42,8 +42,8 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(html, /role="button" tabindex="0" data-summary="female"/);
   assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('click'/);
   assert.match(app, /querySelector\([^\n]+\)\.addEventListener\('keydown'/);
-  assert.match(app, /summaryFilter==='female'&&r\.sex==='أنثى'/);
-  assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
+  assert.match(app, /summaryFilter==='female'&&!isKitRecord\(r\)&&r\.sex==='أنثى'/);
+  assert.match(app, /summaryFilter==='male'&&!isKitRecord\(r\)&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
   assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));
