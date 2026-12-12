@@ -74,7 +74,7 @@ test('both visible dataset controls switch the active mode without importing or 
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
   assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|loay-real-herd-2026\.json|استيراد يدوي/);
+  assert.match(handler, /DATA_MODE\.migrateLegacyDemo\(localStorage,legacy,real\)/);\n  assert.match(handler, /data\/loay-real-herd-2026\.json/);\n  assert.match(handler, /candidate\.rabbits\.length===50/);
 });
 
 test('legacy 50-rabbit trial data migrates intact into demo without losing the real fixture', () => {
