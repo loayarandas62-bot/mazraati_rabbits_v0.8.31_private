@@ -25,6 +25,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/dev110-android-apk.yml'
+      - '.github/workflows/dev110-safe-switch-apk.yml'
 
 permissions:
   contents: read
