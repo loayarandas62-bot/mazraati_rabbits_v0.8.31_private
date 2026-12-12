@@ -439,9 +439,14 @@ async function switchFarmDataMode(){
   if(targetMode==='real'){
    const raw=localStorage.getItem(REAL_DATA_KEY);
    if(!raw)throw Error('السجل الحقيقي غير موجود في مساحة التخزين؛ لم يتم إنشاء سجل بديل أو استيراد أي بيانات.');
-   const existing=JSON.parse(raw);
-   if(!existing||typeof existing!=='object'||!Array.isArray(existing.rabbits)||!Array.isArray(existing.matings))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
-  }else{
+     // Saved demo data is user data after edits: validate structure, not original fixture counts.
+     const existing=JSON.parse(raw);
+     if(!existing||typeof existing!=='object'||Array.isArray(existing)||
+        !Array.isArray(existing.rabbits)||!Array.isArray(existing.matings)||
+        !Array.isArray(existing.litters)||!Array.isArray(existing.reminders)||
+        !Array.isArray(existing.alerts)||!Array.isArray(existing.expenses)||
+        !Array.isArray(existing.sales))throw Error('سجل التجربة المحفوظ تالف أو غير مكتمل؛ لم يتم استبداله.');
+    }else{
    const raw=localStorage.getItem(DEMO_DATA_KEY);
    if(raw!==null){
     const existing=JSON.parse(raw);
@@ -465,7 +470,7 @@ async function switchFarmDataMode(){
  }
 }
 const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
-$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
+$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي':'السجل الحالي: حقيقي';
 $('demoHerdBtn').textContent=switchButtonLabel;
 $('seedDemoBtn').textContent=switchButtonLabel;
 $('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
