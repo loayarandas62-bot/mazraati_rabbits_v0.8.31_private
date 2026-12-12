@@ -32,7 +32,7 @@ test('JSON import validation accepts a correctly preserved cancelled mating', ()
 });
 
 test('voice archiving a dead rabbit cancels her pending expected birth before saving',()=>{
- const start=source.indexOf("const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'',");
+ const start=source.indexOf("const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'';");
  const end=source.indexOf("if(save())speakVoiceAnswer('تمت أرشفة '",start);
  assert.ok(start>=0&&end>start,'voice death archive handler exists');
  const handler=source.slice(start,end);
