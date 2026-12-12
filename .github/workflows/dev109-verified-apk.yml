@@ -7,9 +7,10 @@ on:
   pull_request:
     branches:
       - main
+      - work/dev108-restore-real-demo-switch
   push:
     branches:
-      - work/dev109-restore-real-demo-switch
+      - work/dev109-visible-data-switch
     paths:
       - 'app.js'
       - 'data-mode.js'
