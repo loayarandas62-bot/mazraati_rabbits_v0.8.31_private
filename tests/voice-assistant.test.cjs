@@ -131,7 +131,7 @@ test('female cage distribution does not fall through to the female-count shortcu
 test('AI receives the exact last serial and audited month totals instead of guessing from partial records', () => {
   assert.match(app, /serial:\{lastUsed:latestUsedSerial\(\),latestAssignedId:latestAssignedRabbitId\(db\.rabbits\)\}/);
   assert.match(app, /financeMonths=Object\.fromEntries\(financeMonthKeys\.map/);
-  assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
+  assert.match(app, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths,sales:db\.sales\.map/);
   assert.match(worker, /serial\.lastUsed/);
   assert.match(worker, /finance\.months/);
   assert.match(app, /operationExecution:\{performed:false\}/);
