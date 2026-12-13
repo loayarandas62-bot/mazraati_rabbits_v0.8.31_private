@@ -59,7 +59,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v175-dev118-preserve-demo/);
+  assert.match(sw, /v176-dev119-safe-dataset-switch/);
   assert.match(sw, /data-mode\.js/);
 });
 
