@@ -37,15 +37,15 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.38-dev.121');
+  assert.equal(pkg.version, '0.8.38-dev.122');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v178-dev121-quarantine-recovery/);
+  assert.match(sw, /CACHE_NAME.*v180-dev122-empty-real/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev122');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
@@ -126,7 +126,7 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real fixture is packaged separately and switching never imports over saved records', () => {
+test('real registry has no bundled fixture and switching never imports over saved records', () => {
   const start = app.indexOf('async function switchFarmDataMode()');
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start);
@@ -135,8 +135,8 @@ test('real fixture is packaged separately and switching never imports over saved
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
-  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-real-herd-2026\.json/);
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /data\/loay-real-herd-2026\.json/);
+  assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
+  assert.doesNotMatch(fs.readFileSync('sw.js', 'utf8'), /loay-real-herd-2026/);
 });
 
 test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
@@ -207,7 +207,7 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.v2');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev122');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
@@ -231,11 +231,29 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
 });
 
 
-test('dev103 applies the purple palette to page, navigation, panels, finance, and production', () => {
+test('dev122 keeps the established purple palette and refreshes offline assets', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /dev101: unified purple and lavender palette/);
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v178-dev121-quarantine-recovery/);
+  assert.match(sw, /v180-dev122-empty-real/);
+});
+
+
+test('dev122 preserves an existing quarantine snapshot and locks cloud sync without touching the real registry', () => {
+  const start = app.indexOf('async function saveRealQuarantineSnapshot(raw)');
+  const end = app.indexOf("if(storageLoadError)alert(", start);
+  assert.ok(start >= 0 && end > start);
+  const quarantine = app.slice(start, end);
+  assert.match(quarantine, /if\(existing\)\{/);
+  assert.match(quarantine, /localStorage\.getItem\(key\)===null/);
+  assert.match(quarantine, /snapshotPresent:true/);
+  assert.match(quarantine, /storage:'IndexedDB'/);
+  assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
+  assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
+  assert.match(app, /if\(quarantinedReal&&!manual\)/);
+  assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /delete\(/);
 });

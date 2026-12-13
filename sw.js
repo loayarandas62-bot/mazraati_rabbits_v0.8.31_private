@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v178-dev121-quarantine-recovery`;
+const CACHE_NAME = `${CACHE_PREFIX}v180-dev122-empty-real`;
 // dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -15,7 +15,6 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './icons/loay-palestine-rabbit.svg',
   './test-data/herd-50-demo.json',
-  './data/loay-real-herd-2026.json'
 ];
 
 self.addEventListener('install', event => {
