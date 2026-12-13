@@ -13,7 +13,7 @@ test('real farm fixture is absent from a fresh APK and never auto-restored',()=>
  assert.equal(app.includes('loay-real-herd-2026'),false);
  assert.equal(app.includes('seedEmptyRealRegistry'),false);
  assert.equal(sw.includes('loay-real-herd-2026'),false);
- assert.ok(sw.includes('v181-dev123-android-uuid-fix'));
+ assert.ok(sw.includes('v181-dev124-android-uuid-fix'));
  assert.ok(workflow.includes('APK must not bundle or restore real farm data'));
 });
 test('demo fixture remains packaged and the real/demo storage keys are separate',()=>{
