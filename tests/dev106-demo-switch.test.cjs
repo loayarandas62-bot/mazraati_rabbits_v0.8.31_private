@@ -13,14 +13,17 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const sync = fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8');
 
-test('demo dataset is packaged and real registry fixture is deliberately absent', () => {
+test('demo and real datasets are packaged separately with guarded real initialization', () => {
   assert.equal(demo.rabbits.length, 50);
   assert.equal(new Set(demo.rabbits.map(r => r.id)).size, 50);
   assert.equal(demo.matings.length, 11);
   assert.equal(demo.litters.length, 6);
   assert.equal(demo.expenses.length, 8);
   assert.equal(demo.sales.length, 9);
-  assert.equal(fs.existsSync(realFixturePath), false);
+  assert.equal(fs.existsSync(realFixturePath), true);
+  assert.equal(fs.existsSync(path.join(root, 'real-herd-seed.js')), true);
+  assert.match(html, /real-herd-seed\\.js/);
+  assert.match(sync, /'real-herd-seed\\.js'/);
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
@@ -33,10 +36,12 @@ test('both visible switches use the same safe real/demo toggle', () => {
   assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
 });
 
-test('Android web synchronization packages demo data only and offline cache excludes real data', () => {
+test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.match(sw, /v185-dev128-exclude-overdue-upcoming-births/);
+  assert.match(sw, /v186-dev129-real-herd-seed/);
+  assert.match(sw, /\\.\\/real-herd-seed\\.js/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
+  assert.equal(fs.existsSync(path.join(root, 'www/data/loay-real-herd-2026.json')), false);
 });
