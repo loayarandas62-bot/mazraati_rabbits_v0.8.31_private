@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev120-editable-demo-switch
+      - fix/dev120-block-empty-real-cloud-download
     paths:
       - 'app.js'
       - 'data-mode.js'
