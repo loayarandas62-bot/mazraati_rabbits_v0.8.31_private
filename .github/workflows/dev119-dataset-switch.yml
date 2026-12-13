@@ -1,0 +1,28 @@
+name: Verify dev119 dataset switching
+
+on:
+  push:
+    branches:
+      - fix/dev119-editable-demo-switch
+  pull_request:
+    branches:
+      - fix/dev118-preserve-editable-demo-dataset
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax checks and regression tests
+        run: npm run check
