@@ -1835,7 +1835,17 @@ async function saveRealQuarantineSnapshot(raw){
     get.onerror=()=>reject(get.error||Error('تعذر قراءة النسخة السابقة'));
    })}finally{database.close()}
   })();
-  if(existing){alert('اكتُشفت بيانات تجريبية، وتوجد نسخة معزولة سابقة. لم أغيّر السجل الحالي أو النسخة السابقة.');return}
+  if(existing){
+   // Preserve the prior snapshot byte-for-byte, but ensure its presence also blocks cloud sync.
+   // The current real registry is never written, restored, or replaced here.
+   if(localStorage.getItem(key)===null){
+    const marker=JSON.stringify({createdAt:existing.createdAt||null,storage:'IndexedDB',snapshotPresent:true,verified:existing.raw===originalRaw});
+    localStorage.setItem(key,marker);
+    if(localStorage.getItem(key)!==marker)throw Error('تعذر تفعيل قفل المزامنة مع بقاء النسخة المعزولة السابقة كما هي');
+   }
+   alert('اكتُشفت بيانات تجريبية، وتوجد نسخة معزولة سابقة. لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية.');
+   return
+  }
   const snapshot=await saveRealQuarantineSnapshot(originalRaw);
   alert('اكتُشفت بيانات تجريبية داخل السجل الحقيقي. حُفظت نسخة كاملة مستقلة وتحققنا من تطابقها. لم أستعد الملف المعتمد ولم أغيّر السجل الحالي. الاستعادة تحتاج موافقة منفصلة لاحقاً.');
   console.info('real-registry-quarantined-backup',snapshot.createdAt);
