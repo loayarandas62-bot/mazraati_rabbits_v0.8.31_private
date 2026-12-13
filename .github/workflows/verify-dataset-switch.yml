@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm run sync:web
       - run: node --check data-mode.js
       - run: node --check app.js
       - run: node --test tests/*.test.cjs
