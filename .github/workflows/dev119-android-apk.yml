@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev121-block-empty-real-cloud-download
+      - fix/dev121-quarantine-demo-contamination
     paths:
       - 'app.js'
       - 'data-mode.js'
