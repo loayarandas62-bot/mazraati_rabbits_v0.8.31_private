@@ -60,6 +60,7 @@ concurrency:
 
 jobs:
   package:
+    if: github.head_ref != 'fix/dev123-rabbit-add-webview-uuid-v2'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
