@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - fix/dev122-backup-only-no-auto-restore
+      - fix/dev121-quarantine-demo-contamination
     paths:
       - 'app.js'
       - 'data-mode.js'
