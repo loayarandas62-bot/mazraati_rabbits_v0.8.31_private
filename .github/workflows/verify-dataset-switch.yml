@@ -1,7 +1,7 @@
 name: Verify isolated dataset switching
 on:
   pull_request:
-    branches: [main, fix/dev121-quarantine-demo-contamination]
+    branches: [main, fix/dev121-quarantine-demo-contamination, fix/dev122-side-by-side-install]
   push:
     branches: [fix/dataset-switch-race-guard]
 jobs:
