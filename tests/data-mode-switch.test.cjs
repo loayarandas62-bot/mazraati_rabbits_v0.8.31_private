@@ -75,7 +75,7 @@ test('app switch preserves an edited demo dataset with a changed record count', 
   const s = { getItem(k) { return values.has(k) ? values.get(k) : null; }, setItem(k,v) { values.set(k,String(v)); } };
   const context = {
     IS_DEMO_MODE: false, REAL_DATA_KEY: mode.REAL_DATA_KEY, DEMO_DATA_KEY: mode.DEMO_DATA_KEY,
-    localStorage: s, DATA_MODE: mode, save() { events.push('save'); return true; },
+    switchingDataMode: false, localStorage: s, DATA_MODE: mode, save() { events.push('save'); return true; },
     location: { reload() { events.push('reload'); } }, alert(message) { throw Error(message); },
     console: { error() {} }, document: { baseURI: 'https://example.test/' },
     URL, fetch: async () => { throw Error('fetch must not run when an editable demo dataset already exists'); },
@@ -100,7 +100,7 @@ test('app switch refuses to change mode when saving the active dataset fails', a
   let reloaded = false;
   const context = {
     IS_DEMO_MODE: false, REAL_DATA_KEY: mode.REAL_DATA_KEY, DEMO_DATA_KEY: mode.DEMO_DATA_KEY,
-    localStorage: s, DATA_MODE: mode, save() { return false; },
+    switchingDataMode: false, localStorage: s, DATA_MODE: mode, save() { return false; },
     location: { reload() { reloaded = true; } }, alert() {}, console: { error() {} },
     document: { baseURI: 'https://example.test/' }, URL, fetch: async () => { throw Error('unexpected'); },
     normalizeImported(value) { return value; }
