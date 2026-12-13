@@ -26,11 +26,11 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
+      - '.github/workflows/dev123-android-apk.yml'
       - '.github/workflows/dev119-android-apk.yml'
   push:
     branches:
-      - fix/dev123-rabbit-add-webview-uuid-v2
-      - fix/dev123-rabbit-add-webview-uuid-v2
+      - main
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -66,6 +66,8 @@ jobs:
     steps:
       - name: Check out dev123 source
         uses: actions/checkout@v4
+        with:
+          ref: fix/dev123-rabbit-add-webview-uuid-v2
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
