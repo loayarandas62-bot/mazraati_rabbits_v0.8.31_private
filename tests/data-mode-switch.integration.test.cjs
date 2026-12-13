@@ -59,7 +59,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v184-dev127-five-approved-rabbit-record-repairs/);
+  assert.match(sw, /v185-dev128-exclude-overdue-upcoming-births/);
   assert.match(sw, /data-mode\.js/);
 });
 
@@ -106,5 +106,5 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v184-dev127-five-approved-rabbit-record-repairs/);
+  assert.match(sw, /v185-dev128-exclude-overdue-upcoming-births/);
 });
