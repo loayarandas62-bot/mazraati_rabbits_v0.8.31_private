@@ -22,7 +22,6 @@ on:
       - 'android-resources/**'
       - 'signing/mazraati-debug.keystore'
       - 'test-data/**'
-      - 'data/**'
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/dev119-android-apk.yml'
@@ -94,11 +93,9 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const demo = JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
-          const real = JSON.parse(fs.readFileSync('data/loay-real-herd-2026.json','utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(x=>x.id)).size !== 50) throw new Error('Demo herd must contain 50 unique rabbit IDs');
           if (demo.matings?.length !== 11 || demo.litters?.length !== 6 || demo.expenses?.length !== 8 || demo.sales?.length !== 9) throw new Error('Demo fixture counts do not match the approved test dataset');
-          if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) throw new Error('Real farm fixture counts changed unexpectedly');
-          console.log('Verified separate real and demo fixtures; no data merging.');
+          console.log('Verified demo fixture; real registry has no bundled seed data.');
           NODE
 
       - name: Install, build voice bridge, synchronize, and run all tests
@@ -110,7 +107,7 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v179-dev122-backup-only' www/sw.js
+          grep -q 'v180-dev122-empty-real' www/sw.js
           grep -q '0.8.38-dev.122' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
@@ -205,21 +202,18 @@ jobs:
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
           test -s "$BASE/test-data/herd-50-demo.json"
-          test -s "$BASE/data/loay-real-herd-2026.json"
           node - <<'NODE'
           const fs = require('node:fs');
           const base = '/tmp/mazraati-dev122-apk/assets/public';
           const demo = JSON.parse(fs.readFileSync(base + '/test-data/herd-50-demo.json', 'utf8'));
-          const real = JSON.parse(fs.readFileSync(base + '/data/loay-real-herd-2026.json', 'utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(r => r.id)).size !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) throw new Error('APK demo dataset is missing or incomplete');
-          if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) throw new Error('APK real dataset is missing or incomplete');
-          console.log('Verified both complete datasets are physically present inside the APK.');
+          if (fs.existsSync(base + '/data/loay-real-herd-2026.json')) throw new Error('APK must not bundle or restore real farm data');
+          console.log('Verified demo fixture is packaged and real registry seed is absent.');
           NODE
           grep -q 'data-mode.js' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
           grep -q 'v179-dev122-backup-only' "$BASE/sw.js"
-          grep -q 'data/loay-real-herd-2026.json' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
           grep -q 'Larger, clearer Palestinian flag' "$BASE/icons/loay-palestine-rabbit.svg"
           test -s /tmp/mazraati-dev122-apk/classes.dex
