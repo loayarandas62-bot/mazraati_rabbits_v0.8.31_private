@@ -100,6 +100,8 @@ jobs:
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          keytool -list -v -keystore android/mazraati-debug.keystore -storepass android -alias androiddebugkey > /tmp/dev130-keystore-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/dev130-keystore-cert.txt
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -113,6 +115,11 @@ jobs:
                       storePassword "android"
                       keyAlias "androiddebugkey"
                       keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.debug
                   }
               }
           """
@@ -162,7 +169,11 @@ jobs:
           test -x "$AAPT"
           grep -q 'com.mazraati.rabbits.mohammed' <("$AAPT" dump badging "$APK")
           test -s /tmp/mazraati-dev130-check/classes.dex
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev130-cert.txt
+          cat /tmp/mazraati-dev130-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev130-cert.txt
 
       - name: Upload dev130 Mohammad APK
