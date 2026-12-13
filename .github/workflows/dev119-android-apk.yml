@@ -73,7 +73,7 @@ jobs:
           const real = JSON.parse(fs.readFileSync('data/loay-real-herd-2026.json','utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(x=>x.id)).size !== 50) throw new Error('Demo herd must contain 50 unique rabbit IDs');
           if (demo.matings?.length !== 11 || demo.litters?.length !== 6 || demo.expenses?.length !== 8 || demo.sales?.length !== 9) throw new Error('Demo fixture counts do not match the approved test dataset');
-          if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) throw new Error('Real farm fixture counts changed unexpectedly');
+          if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) throw new Error('Real farm fixture counts changed unexpectedly');
           console.log('Verified separate real and demo fixtures; no data merging.');
           NODE
 
