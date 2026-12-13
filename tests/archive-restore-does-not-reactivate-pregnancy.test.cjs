@@ -9,7 +9,7 @@ const cancelHelper = app.match(/^function cancelPendingMatingsForRabbit\(rabbit,
 assert.ok(activeHelper, 'active pending mating filter exists');
 assert.ok(cancelHelper, 'archive cancellation helper exists');
 
-const context = { db: { matings: [], rabbits: [] }, today: () => '2026-12-11' };
+const context = { db: { matings: [], rabbits: [] }, today: () => '2026-12-11', validDate: value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value || '') };
 vm.createContext(context);
 vm.runInContext(
   activeHelper + '\n' + cancelHelper +
