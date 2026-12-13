@@ -109,3 +109,12 @@ test('app switch refuses to change mode when saving the active dataset fails', a
   assert.equal(mode.readMode(s), 'real');
   assert.equal(reloaded, false);
 });
+
+test('demo contamination is detected by explicit markers and by a close fixture fingerprint', () => {
+  const demo = { rabbits: [{id:'M1',notes:'بيانات تجريبية فقط'}, {id:'F1',notes:'بيانات تجريبية فقط'}], matings:[{}], litters:[{}] };
+  assert.equal(mode.hasDemoMarkers(demo), true);
+  assert.equal(mode.looksLikeDemoDataset(demo, demo), true);
+  const clean = { rabbits: [{id:'M1',notes:'سجل حقيقي'}, {id:'F1',notes:'سجل حقيقي'}], matings:[], litters:[] };
+  assert.equal(mode.hasDemoMarkers(clean), false);
+  assert.equal(mode.looksLikeDemoDataset(clean, demo), false);
+});
