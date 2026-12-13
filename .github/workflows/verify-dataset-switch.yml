@@ -1,0 +1,17 @@
+name: Verify isolated dataset switching
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [fix/dataset-switch-race-guard]
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check data-mode.js
+      - run: node --check app.js
+      - run: node --test tests/*.test.cjs
