@@ -8,7 +8,7 @@ on:
     branches:
       - main
       - fix/dev123-rabbit-add-webview-uuid-v2
-      - fix/dev125-rabbit-add-date-save
+      - fix/dev124-rabbit-add-date-save
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -30,7 +30,7 @@ on:
       - '.github/workflows/dev125-android-apk.yml'
   push:
     branches:
-      - fix/dev125-rabbit-add-date-save
+      - fix/dev125-finance-purchase-syncid
     paths:
       - 'app.js'
       - 'data-mode.js'
