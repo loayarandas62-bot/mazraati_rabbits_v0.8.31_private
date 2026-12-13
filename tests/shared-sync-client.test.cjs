@@ -299,3 +299,13 @@ test('first sync reconciles legacy rabbit identities in both local and cloud sna
  assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
  assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
 });
+
+test('a stalled cloud request is aborted after the configured timeout',async()=>{
+ const storage=storageMock();
+ const api=MazraatiSharedSync.create(storage,(url,opts)=>new Promise((resolve,reject)=>{
+  opts.signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true});
+ }),20);
+ api.saveConfig(valid);
+ storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ await assert.rejects(()=>api.getState(),/انتهت مهلة الاتصال/);
+});

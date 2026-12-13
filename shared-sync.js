@@ -7,8 +7,20 @@
  const ID_BLOCKS_KEY='mazraati_shared_sync_id_blocks_v1';
  const BASE_KEY='mazraati_shared_sync_base_v1';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
- function create(storage,fetcher){
+ const DEFAULT_REQUEST_TIMEOUT_MS=12000;
+ function create(storage,fetcher,requestTimeoutMs=DEFAULT_REQUEST_TIMEOUT_MS){
   const request=fetcher||root.fetch.bind(root);
+  const timeoutMs=Number.isFinite(Number(requestTimeoutMs))&&Number(requestTimeoutMs)>0?Number(requestTimeoutMs):DEFAULT_REQUEST_TIMEOUT_MS;
+  async function requestWithTimeout(url,options={}){
+   if(typeof root.AbortController!=='function')throw Error('هذا الجهاز لا يدعم إيقاف طلب المزامنة العالق؛ لم يتم تبديل السجل');
+   const controller=new root.AbortController();
+   const timer=root.setTimeout(()=>controller.abort(),timeoutMs);
+   try{return await request(url,{...options,signal:controller.signal})}
+   catch(error){
+    if(controller.signal.aborted)throw Error('انتهت مهلة الاتصال بالسجل المشترك؛ بقيت بيانات الهاتف محفوظة ويمكن إعادة المحاولة.');
+    throw error;
+   }finally{root.clearTimeout(timer)}
+  }
   const read=(key,fallback=null)=>{try{return JSON.parse(storage.getItem(key)||'null')??fallback}catch{return fallback}};
   const config=()=>read(CONFIG_KEY,{});
   const session=()=>read(SESSION_KEY,null);
@@ -27,10 +39,10 @@
    const c=config();if(!c.url||!c.anonKey||!c.farmId)throw Error('أكمل إعداد اتصال المزرعة المشتركة أولاً');
    const s=session();const headers={'Content-Type':'application/json','apikey':c.anonKey,...(options.headers||{})};
    if(auth){if(!s?.access_token)throw Error('سجّل الدخول إلى حساب المزرعة أولاً');headers.Authorization='Bearer '+s.access_token}
-   let response=await request(c.url+path,{...options,headers});
+   let response=await requestWithTimeout(c.url+path,{...options,headers});
    if(response.status===401&&auth&&s?.refresh_token){
-    const refreshed=await request(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({refresh_token:s.refresh_token})});
-    if(refreshed.ok){const next=await refreshed.json();storage.setItem(SESSION_KEY,JSON.stringify({...next,expires_at:Math.floor(Date.now()/1000)+(next.expires_in||3600)}));headers.Authorization='Bearer '+next.access_token;response=await request(c.url+path,{...options,headers})}
+    const refreshed=await requestWithTimeout(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(refreshed.ok){const next=await refreshed.json();storage.setItem(SESSION_KEY,JSON.stringify({...next,expires_at:Math.floor(Date.now()/1000)+(next.expires_in||3600)}));headers.Authorization='Bearer '+next.access_token;response=await requestWithTimeout(c.url+path,{...options,headers})}
    }
    const body=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('فشل الاتصال بالخادم ('+response.status+')'));
@@ -38,7 +50,7 @@
   }
   async function signIn(email,password){
    const c=config();if(!c.url||!c.anonKey)throw Error('أدخل رابط Supabase والمفتاح العام أولاً');
-   const response=await request(c.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:String(email||'').trim(),password:String(password||'')})});
+   const response=await requestWithTimeout(c.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:String(email||'').trim(),password:String(password||'')})});
    const body=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(body.msg||body.message||body.error_description||'تعذر تسجيل الدخول؛ تحقق من الحساب وكلمة المرور');
    if(!body.access_token||!body.refresh_token||!body.user?.id)throw Error('استجابة تسجيل الدخول غير مكتملة');
