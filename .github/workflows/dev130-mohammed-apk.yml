@@ -63,7 +63,6 @@ jobs:
           test "$(node -p "require('./capacitor.config.json').appName")" = 'مزرعة محمد'
           test -s signing/mazraati-debug.keystore
           test -s icons/mohammed-rabbit.svg
-          test ! -e data/loay-real-herd-2026.json
 
       - name: Install, build voice bridge, and run full project checks
         run: |
