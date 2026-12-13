@@ -1,0 +1,2572 @@
+{
+  "rabbits": [
+    {
+      "id": "M001",
+      "name": "ذكر بالغ 01",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-05-02",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2310
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2460
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M002",
+      "name": "ذكر بالغ 02",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-05-01",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2320
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2470
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M003",
+      "name": "ذكر بالغ 03",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-04-30",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2330
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2480
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M004",
+      "name": "ذكر بالغ 04",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-04-29",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2340
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2490
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M005",
+      "name": "ذكر بالغ 05",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-04-28",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2350
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2500
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M006",
+      "name": "ذكر بالغ 06",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-04-27",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2360
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2510
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M007",
+      "name": "ذكر بالغ 07",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-04-26",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2370
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2520
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M008",
+      "name": "ذكر بالغ 08",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-04-25",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2380
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2530
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M009",
+      "name": "ذكر بالغ 09",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-04-24",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2390
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2540
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M010",
+      "name": "ذكر بالغ 10",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-04-23",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2400
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2550
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M011",
+      "name": "ذكر بالغ 11",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-04-22",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2410
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2560
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M012",
+      "name": "ذكر بالغ 12",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-04-21",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2420
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2570
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M013",
+      "name": "ذكر بالغ 13",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-04-20",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2430
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2580
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M014",
+      "name": "ذكر بالغ 14",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-04-19",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2440
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2590
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M015",
+      "name": "ذكر بالغ 15",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-04-18",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2450
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2600
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M016",
+      "name": "ذكر بالغ 16",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-04-17",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2460
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2610
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M017",
+      "name": "ذكر بالغ 17",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-04-16",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2470
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2620
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M018",
+      "name": "ذكر بالغ 18",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-04-15",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2480
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2630
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M019",
+      "name": "ذكر بالغ 19",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-04-14",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2490
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2640
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M020",
+      "name": "ذكر بالغ 20",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-04-13",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2500
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2650
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M021",
+      "name": "ذكر بالغ 21",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-04-12",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2510
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2660
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M022",
+      "name": "ذكر بالغ 22",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-04-11",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2520
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2670
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M023",
+      "name": "ذكر بالغ 23",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-04-10",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2530
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2680
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M024",
+      "name": "ذكر بالغ 24",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-04-09",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2540
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2690
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M025",
+      "name": "ذكر بالغ 25",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-04-08",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2550
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2700
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F001",
+      "name": "أنثى بالغة 01",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-05-22",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2110
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2260
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-19",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F002",
+      "name": "أنثى بالغة 02",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-05-21",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2120
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2270
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-18",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F003",
+      "name": "أنثى بالغة 03",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-05-20",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2130
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2280
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-17",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F004",
+      "name": "أنثى بالغة 04",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-05-19",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2140
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2290
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-16",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F005",
+      "name": "أنثى بالغة 05",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-05-18",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2150
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2300
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-15",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F006",
+      "name": "أنثى بالغة 06",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-05-17",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2160
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2310
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-14",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F007",
+      "name": "أنثى بالغة 07",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-05-16",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2170
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2320
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-13",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F008",
+      "name": "أنثى بالغة 08",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-05-15",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2180
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2330
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-12",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F009",
+      "name": "أنثى بالغة 09",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-05-14",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2190
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2340
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-11",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F010",
+      "name": "أنثى بالغة 10",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-05-13",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2200
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2350
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [
+        {
+          "date": "2026-11-10",
+          "count": 5
+        }
+      ],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F011",
+      "name": "أنثى بالغة 11",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-05-12",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2210
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2360
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F012",
+      "name": "أنثى بالغة 12",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-05-11",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2220
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2370
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F013",
+      "name": "أنثى بالغة 13",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-05-10",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2230
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2380
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F014",
+      "name": "أنثى بالغة 14",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-05-09",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2240
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2390
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F015",
+      "name": "أنثى بالغة 15",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-05-08",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2250
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2400
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F016",
+      "name": "أنثى بالغة 16",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-05-07",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2260
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2410
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F017",
+      "name": "أنثى بالغة 17",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-05-06",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2270
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2420
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F018",
+      "name": "أنثى بالغة 18",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-05-05",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2280
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2430
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F019",
+      "name": "أنثى بالغة 19",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-05-04",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2290
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2440
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F020",
+      "name": "أنثى بالغة 20",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-05-03",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2300
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2450
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F021",
+      "name": "أنثى بالغة 21",
+      "sex": "أنثى",
+      "status": "مريض",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-05-02",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2310
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2460
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [
+        {
+          "date": "2026-11-25",
+          "symptoms": "فقدان شهية (بيانات تجريبية)",
+          "notes": "سجل اختبار",
+          "recovered": null
+        }
+      ],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F022",
+      "name": "أنثى بالغة 22",
+      "sex": "أنثى",
+      "status": "مريض",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-05-01",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2320
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2470
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [
+        {
+          "date": "2026-11-25",
+          "symptoms": "فقدان شهية (بيانات تجريبية)",
+          "notes": "سجل اختبار",
+          "recovered": null
+        }
+      ],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F023",
+      "name": "أنثى بالغة 23",
+      "sex": "أنثى",
+      "status": "مريض",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-04-30",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2330
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2480
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [
+        {
+          "date": "2026-11-25",
+          "symptoms": "فقدان شهية (بيانات تجريبية)",
+          "notes": "سجل اختبار",
+          "recovered": null
+        }
+      ],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F024",
+      "name": "أنثى بالغة 24",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-04-29",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2340
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2490
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F025",
+      "name": "أنثى بالغة 25",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-04-28",
+      "notes": "بيانات اختبار فقط",
+      "weights": [
+        {
+          "date": "2026-11-01",
+          "value": 2350
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2500
+        }
+      ],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {},
+      "birthHistory": [],
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M026",
+      "name": "مولود 01",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F026",
+      "name": "مولود 02",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M027",
+      "name": "مولود 03",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F027",
+      "name": "مولود 04",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M028",
+      "name": "مولود 05",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C001",
+      "birth": "2026-11-19",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F001",
+        "father": "M001"
+      },
+      "litterId": "L001",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M029",
+      "name": "مولود 06",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-18",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F028",
+      "name": "مولود 07",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-18",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M030",
+      "name": "مولود 08",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-18",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F029",
+      "name": "مولود 09",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-18",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M031",
+      "name": "مولود 10",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C002",
+      "birth": "2026-11-18",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F002",
+        "father": "M002"
+      },
+      "litterId": "L002",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M032",
+      "name": "مولود 11",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F030",
+      "name": "مولود 12",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M033",
+      "name": "مولود 13",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F031",
+      "name": "مولود 14",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M034",
+      "name": "مولود 15",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C003",
+      "birth": "2026-11-17",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F003",
+        "father": "M003"
+      },
+      "litterId": "L003",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M035",
+      "name": "مولود 16",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-16",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F032",
+      "name": "مولود 17",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-16",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M036",
+      "name": "مولود 18",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-16",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F033",
+      "name": "مولود 19",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-16",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M037",
+      "name": "مولود 20",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C004",
+      "birth": "2026-11-16",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F004",
+        "father": "M004"
+      },
+      "litterId": "L004",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M038",
+      "name": "مولود 21",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F034",
+      "name": "مولود 22",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M039",
+      "name": "مولود 23",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F035",
+      "name": "مولود 24",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M040",
+      "name": "مولود 25",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C005",
+      "birth": "2026-11-15",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F005",
+        "father": "M005"
+      },
+      "litterId": "L005",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M041",
+      "name": "مولود 26",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F036",
+      "name": "مولود 27",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M042",
+      "name": "مولود 28",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F037",
+      "name": "مولود 29",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M043",
+      "name": "مولود 30",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C006",
+      "birth": "2026-11-14",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F006",
+        "father": "M006"
+      },
+      "litterId": "L006",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M044",
+      "name": "مولود 31",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-13",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F007",
+        "father": "M007"
+      },
+      "litterId": "L007",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F038",
+      "name": "مولود 32",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-13",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F007",
+        "father": "M007"
+      },
+      "litterId": "L007",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M045",
+      "name": "مولود 33",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-13",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F007",
+        "father": "M007"
+      },
+      "litterId": "L007",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F039",
+      "name": "مولود 34",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-13",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F007",
+        "father": "M007"
+      },
+      "litterId": "L007",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M046",
+      "name": "مولود 35",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C007",
+      "birth": "2026-11-13",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F007",
+        "father": "M007"
+      },
+      "litterId": "L007",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M047",
+      "name": "مولود 36",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-12",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F008",
+        "father": "M008"
+      },
+      "litterId": "L008",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F040",
+      "name": "مولود 37",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-12",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F008",
+        "father": "M008"
+      },
+      "litterId": "L008",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M048",
+      "name": "مولود 38",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-12",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F008",
+        "father": "M008"
+      },
+      "litterId": "L008",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F041",
+      "name": "مولود 39",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-12",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F008",
+        "father": "M008"
+      },
+      "litterId": "L008",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M049",
+      "name": "مولود 40",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C008",
+      "birth": "2026-11-12",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F008",
+        "father": "M008"
+      },
+      "litterId": "L008",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M050",
+      "name": "مولود 41",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-11",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F009",
+        "father": "M009"
+      },
+      "litterId": "L009",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F042",
+      "name": "مولود 42",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-11",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F009",
+        "father": "M009"
+      },
+      "litterId": "L009",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M051",
+      "name": "مولود 43",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-11",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F009",
+        "father": "M009"
+      },
+      "litterId": "L009",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F043",
+      "name": "مولود 44",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-11",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F009",
+        "father": "M009"
+      },
+      "litterId": "L009",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M052",
+      "name": "مولود 45",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C009",
+      "birth": "2026-11-11",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F009",
+        "father": "M009"
+      },
+      "litterId": "L009",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M053",
+      "name": "مولود 46",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-10",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F010",
+        "father": "M010"
+      },
+      "litterId": "L010",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F044",
+      "name": "مولود 47",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-10",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F010",
+        "father": "M010"
+      },
+      "litterId": "L010",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M054",
+      "name": "مولود 48",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-10",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F010",
+        "father": "M010"
+      },
+      "litterId": "L010",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "F045",
+      "name": "مولود 49",
+      "sex": "أنثى",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-10",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F010",
+        "father": "M010"
+      },
+      "litterId": "L010",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    },
+    {
+      "id": "M055",
+      "name": "مولود 50",
+      "sex": "ذكر",
+      "status": "سليم",
+      "breed": "بلدي",
+      "cage": "C010",
+      "birth": "2026-11-10",
+      "notes": "مولود تجريبي مرتبط بسجل الولادة",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F010",
+        "father": "M010"
+      },
+      "litterId": "L010",
+      "createdAt": "2026-11-29T08:00:00.000Z"
+    }
+  ],
+  "matings": [
+    {
+      "id": "MAT001",
+      "female": "F001",
+      "male": "M001",
+      "date": "2026-10-20",
+      "due": "2026-11-19",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-19",
+      "history": []
+    },
+    {
+      "id": "MAT002",
+      "female": "F002",
+      "male": "M002",
+      "date": "2026-10-19",
+      "due": "2026-11-18",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-18",
+      "history": []
+    },
+    {
+      "id": "MAT003",
+      "female": "F003",
+      "male": "M003",
+      "date": "2026-10-18",
+      "due": "2026-11-17",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-17",
+      "history": []
+    },
+    {
+      "id": "MAT004",
+      "female": "F004",
+      "male": "M004",
+      "date": "2026-10-17",
+      "due": "2026-11-16",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-16",
+      "history": []
+    },
+    {
+      "id": "MAT005",
+      "female": "F005",
+      "male": "M005",
+      "date": "2026-10-16",
+      "due": "2026-11-15",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-15",
+      "history": []
+    },
+    {
+      "id": "MAT006",
+      "female": "F006",
+      "male": "M006",
+      "date": "2026-10-15",
+      "due": "2026-11-14",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-14",
+      "history": []
+    },
+    {
+      "id": "MAT007",
+      "female": "F007",
+      "male": "M007",
+      "date": "2026-10-14",
+      "due": "2026-11-13",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-13",
+      "history": []
+    },
+    {
+      "id": "MAT008",
+      "female": "F008",
+      "male": "M008",
+      "date": "2026-10-13",
+      "due": "2026-11-12",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-12",
+      "history": []
+    },
+    {
+      "id": "MAT009",
+      "female": "F009",
+      "male": "M009",
+      "date": "2026-10-12",
+      "due": "2026-11-11",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-11",
+      "history": []
+    },
+    {
+      "id": "MAT010",
+      "female": "F010",
+      "male": "M010",
+      "date": "2026-10-11",
+      "due": "2026-11-10",
+      "done": true,
+      "outcome": "تمت الولادة",
+      "actualBirth": "2026-11-10",
+      "history": []
+    }
+  ],
+  "litters": [
+    {
+      "id": "L001",
+      "date": "2026-11-19",
+      "count": 5,
+      "mother": "F001",
+      "father": "M001",
+      "matingId": "MAT001",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L002",
+      "date": "2026-11-18",
+      "count": 5,
+      "mother": "F002",
+      "father": "M002",
+      "matingId": "MAT002",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L003",
+      "date": "2026-11-17",
+      "count": 5,
+      "mother": "F003",
+      "father": "M003",
+      "matingId": "MAT003",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L004",
+      "date": "2026-11-16",
+      "count": 5,
+      "mother": "F004",
+      "father": "M004",
+      "matingId": "MAT004",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L005",
+      "date": "2026-11-15",
+      "count": 5,
+      "mother": "F005",
+      "father": "M005",
+      "matingId": "MAT005",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L006",
+      "date": "2026-11-14",
+      "count": 5,
+      "mother": "F006",
+      "father": "M006",
+      "matingId": "MAT006",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L007",
+      "date": "2026-11-13",
+      "count": 5,
+      "mother": "F007",
+      "father": "M007",
+      "matingId": "MAT007",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L008",
+      "date": "2026-11-12",
+      "count": 5,
+      "mother": "F008",
+      "father": "M008",
+      "matingId": "MAT008",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L009",
+      "date": "2026-11-11",
+      "count": 5,
+      "mother": "F009",
+      "father": "M009",
+      "matingId": "MAT009",
+      "notes": "بيانات اختبار فقط"
+    },
+    {
+      "id": "L010",
+      "date": "2026-11-10",
+      "count": 5,
+      "mother": "F010",
+      "father": "M010",
+      "matingId": "MAT010",
+      "notes": "بيانات اختبار فقط"
+    }
+  ],
+  "reminders": [],
+  "alerts": [],
+  "expenses": [
+    {
+      "id": "EXP001",
+      "item": "علف تجريبي",
+      "amount": 150,
+      "date": "2026-11-28"
+    }
+  ],
+  "sales": [
+    {
+      "id": "SALE001",
+      "item": "أرنب تجريبي M025",
+      "amount": 200,
+      "date": "2026-11-29"
+    }
+  ]
+}

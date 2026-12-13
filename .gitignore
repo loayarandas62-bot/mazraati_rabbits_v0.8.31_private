@@ -1,0 +1,12 @@
+node_modules/
+android/
+dist/
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+.env.*
+.DS_Store
+Thumbs.db
