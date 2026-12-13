@@ -59,7 +59,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v178-dev121-quarantine-recovery/);
+  assert.match(sw, /v179-dev122-backup-only/);
   assert.match(sw, /data-mode\.js/);
 });
 
@@ -76,7 +76,12 @@ test('both visible dataset controls switch only the selector and never write the
   assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
-  assert.match(app, /quarantineAndOfferRealRecovery/);
+  assert.match(app, /quarantineDemoContaminationOnly/);
+  assert.match(app, /saveRealQuarantineSnapshot/);
+  assert.match(app, /indexedDB\.open\('mazraati-rabbits-protected-backups-v1'/);
+  assert.doesNotMatch(app, /const restoredRaw=JSON\.stringify\(approvedReal\)/);
+  assert.doesNotMatch(app, /هل توافق على الاستعادة\؟/);
+  assert.match(app, /لم أستعد الملف المعتمد ولم أغيّر السجل الحالي/);
   assert.match(app, /mazraati_rabbits_real_quarantine_v1/);
   assert.ok(app.includes('hasDemoMarkers(db)'));
   assert.ok(app.includes('quarantinedReal&&!manual'));
