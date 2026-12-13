@@ -24,7 +24,7 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-female{background:#c12b75!important;background-image:linear-gradient(135deg,#c12b75,#ed5792)!important}'));
   assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-male{background:#6741b8!important;background-image:linear-gradient(135deg,#6741b8,#9270e7)!important}'));
   assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v184-dev127-five-approved-rabbit-record-repairs`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v185-dev128-exclude-overdue-upcoming-births`/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -59,7 +59,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.40-dev.127-quarantine-recovery'));
+  assert.ok(html.includes('styles.css?v=0.8.40-dev.128-exclude-overdue-upcoming-births'));
 });
 
 
