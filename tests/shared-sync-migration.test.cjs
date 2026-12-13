@@ -55,22 +55,22 @@ test('migration never embeds a service-role secret', () => {
 
 
 test('shared rabbit ID reservation migration is complete and has one transaction boundary', () => {
-  assert.equal((reservationSql.match(/\\bbegin;/gi) || []).length, 1);
-  assert.equal((reservationSql.match(/\\bcommit;/gi) || []).length, 1);
-  assert.equal((reservationSql.match(/create or replace function public\\.mazraati_reserve_rabbit_ids/gi) || []).length, 1);
-  assert.match(reservationSql, /and \\(r->>'id'\\) ~ \\('\^'\\|\\|p_prefix\\|\\|'\\[0-9\\]\\+\\$'\\);/);
-  assert.doesNotMatch(reservationSql, /\\[0-9\\]\+\\s*$/m);
-  assert.doesNotMatch(reservationSql, /commit;\\s*\\);/i);
+  assert.equal((reservationSql.match(/\bbegin;/gi) || []).length, 1);
+  assert.equal((reservationSql.match(/\bcommit;/gi) || []).length, 1);
+  assert.equal((reservationSql.match(/create or replace function public\.mazraati_reserve_rabbit_ids/gi) || []).length, 1);
+  assert.match(reservationSql, /and \(r->>'id'\) ~ \('\^'\|\|p_prefix\|\|'\[0-9\]\+\$'\);/);
+  assert.doesNotMatch(reservationSql, /\[0-9\]\+\s*$/m);
+  assert.doesNotMatch(reservationSql, /commit;\s*\);/i);
 });
 
 test('shared rabbit ID reservation protects all three serial prefixes and retries', () => {
   for (const prefix of ['M','F','B']) {
     assert.match(reservationSql, new RegExp("'" + prefix + "'"));
   }
-  assert.match(reservationSql, /perform 1 from public\\.farm_state[\\s\\S]*for update/i);
+  assert.match(reservationSql, /perform 1 from public\.farm_state[\s\S]*for update/i);
   assert.match(reservationSql, /reservation ID reused with different request/i);
-  assert.match(reservationSql, /existing\\.reservation_id|where r\\.farm_id = p_farm_id and r\\.reservation_id = p_reservation_id/i);
-  assert.match(reservationSql, /alter table public\\.farm_rabbit_id_counters enable row level security/i);
-  assert.match(reservationSql, /alter table public\\.farm_rabbit_id_reservations enable row level security/i);
-  assert.match(reservationSql, /grant execute on function public\\.mazraati_reserve_rabbit_ids\\(uuid,text,integer,uuid,uuid\\) to authenticated/i);
+  assert.match(reservationSql, /existing\.reservation_id|where r\.farm_id = p_farm_id and r\.reservation_id = p_reservation_id/i);
+  assert.match(reservationSql, /alter table public\.farm_rabbit_id_counters enable row level security/i);
+  assert.match(reservationSql, /alter table public\.farm_rabbit_id_reservations enable row level security/i);
+  assert.match(reservationSql, /grant execute on function public\.mazraati_reserve_rabbit_ids\(uuid,text,integer,uuid,uuid\) to authenticated/i);
 });
