@@ -142,7 +142,7 @@ jobs:
         timeout-minutes: 25
         working-directory: android
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           chmod +x gradlew
           for attempt in 1 2 3; do
             if ./gradlew --no-daemon --console=plain --stacktrace --max-workers=2 assembleDebug; then
@@ -157,6 +157,7 @@ jobs:
           mkdir -p /tmp/mazraati-dev130-check
           unzip -q "$APK" -d /tmp/mazraati-dev130-check
           BASE=/tmp/mazraati-dev130-check/assets/public
+          echo "VERIFY web bundle and Mohammad identity"
           grep -q 'مزرعة محمد' "$BASE/index.html"
           grep -q 'icons/mohammed-rabbit.svg' "$BASE/index.html"
           test -s "$BASE/icons/mohammed-rabbit.svg"
@@ -165,16 +166,21 @@ jobs:
           grep -q 'mazraati_reserve_rabbit_ids' "$BASE/shared-sync.js"
           grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
           grep -q 'DEMO_DATA_KEY' "$BASE/app.js"
+          echo "VERIFY Android package metadata"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n1)"
           test -x "$AAPT"
-          grep -q 'com.mazraati.rabbits.mohammed' <("$AAPT" dump badging "$APK")
+          "$AAPT" dump badging "$APK" | tee /tmp/mazraati-dev130-badging.txt
+          grep -q 'com.mazraati.rabbits.mohammed' /tmp/mazraati-dev130-badging.txt
+          echo "VERIFY dex payload"
           test -s /tmp/mazraati-dev130-check/classes.dex
+          echo "VERIFY APK signature"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n1)"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev130-cert.txt
           cat /tmp/mazraati-dev130-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev130-cert.txt
+          echo "APK package, content, and signing certificate verified."
 
       - name: Upload dev130 Mohammad APK
         uses: actions/upload-artifact@v4
