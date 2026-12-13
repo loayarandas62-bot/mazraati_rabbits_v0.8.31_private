@@ -16,11 +16,10 @@ function syncFile(relativePath) {
 }
 for (const file of files) syncFile(file);
 
-// Keep the exact reviewed Loay icon and both independent data fixtures in Android.
+// Keep the reviewed Loay icon and the isolated demo fixture in Android.
 for (const file of [
   'icons/loay-palestine-rabbit.svg',
   'test-data/herd-50-demo.json',
-  'data/loay-real-herd-2026.json'
 ]) syncFile(file);
 
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
@@ -32,15 +31,11 @@ if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
 if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
   throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
 }
-if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('data/loay-real-herd-2026.json')) {
-  throw new Error('Offline Android cache is missing one of the separate data fixtures.');
+if (!sw.includes('test-data/herd-50-demo.json') || sw.includes('loay-real-herd-2026.json')) {
+  throw new Error('Offline Android cache must contain demo data only; real registry must start empty.');
 }
 const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
-const real = JSON.parse(fs.readFileSync(path.join(target, 'data/loay-real-herd-2026.json'), 'utf8'));
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
   throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
 }
-if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) {
-  throw new Error('The real-herd fixture does not match the approved reference dataset.');
-}
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and isolated demo/real-herd fixtures into www/.`);
+console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and demo fixture; fresh real registry is empty into www/.`);
