@@ -22,6 +22,11 @@ for (const file of [
   'test-data/herd-50-demo.json',
 ]) syncFile(file);
 
+const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
+if (fs.existsSync(staleRealData)) {
+  throw new Error('Stale real farm data must never be included in Android web assets.');
+}
+
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
