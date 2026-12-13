@@ -1770,39 +1770,74 @@ render();
   alert('تعذر تجهيز النسخة الحقيقية تلقائياً: '+(error.message||'خطأ غير معروف')+'. لم يتم استبدال أي سجل محفوظ.');
  }
 })();
-(async function quarantineAndOfferRealRecovery(){
+async function saveRealQuarantineSnapshot(raw){
+ const key='mazraati_rabbits_real_quarantine_v1';
+ const dbName='mazraati-rabbits-protected-backups-v1';
+ const open=indexedDB.open(dbName,1);
+ const database=await new Promise((resolve,reject)=>{
+  open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('snapshots'))open.result.createObjectStore('snapshots')};
+  open.onsuccess=()=>resolve(open.result);
+  open.onerror=()=>reject(open.error||Error('تعذر فتح مساحة النسخ المعزولة'));
+ });
+ try{
+  const existing=await new Promise((resolve,reject)=>{
+   const tx=database.transaction('snapshots','readonly');
+   const request=tx.objectStore('snapshots').get(key);
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||Error('تعذر فحص النسخة المعزولة السابقة'));
+  });
+  if(existing!==undefined&&existing!==null)throw Error('توجد نسخة معزولة سابقة؛ لن أستبدلها');
+  const snapshot={createdAt:new Date().toISOString(),reason:'نسخة كاملة من السجل الحقيقي المشتبه بتلوثه؛ محفوظة دون استعادة أو تعديل الأصل',raw};
+  await new Promise((resolve,reject)=>{
+   const tx=database.transaction('snapshots','readwrite');
+   tx.objectStore('snapshots').add(snapshot,key);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||Error('فشل حفظ النسخة المعزولة'));
+   tx.onabort=()=>reject(tx.error||Error('أُلغيت عملية حفظ النسخة المعزولة'));
+  });
+  const verified=await new Promise((resolve,reject)=>{
+   const tx=database.transaction('snapshots','readonly');
+   const request=tx.objectStore('snapshots').get(key);
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||Error('تعذر التحقق من النسخة المعزولة'));
+  });
+  if(!verified||verified.raw!==raw)throw Error('فشل التحقق من تطابق النسخة المعزولة مع السجل الأصلي');
+  return verified;
+ }finally{database.close()}
+}
+(async function quarantineDemoContaminationOnly(){
  if(IS_DEMO_MODE||storageLoadError)return;
  const originalRaw=localStorage.getItem(REAL_DATA_KEY);
  if(!originalRaw)return;
  try{
   const current=JSON.parse(originalRaw);
-  const [demoResponse,realResponse]=await Promise.all([
-   fetch('./test-data/herd-50-demo.json',{cache:'no-store'}),
-   fetch('./data/loay-real-herd-2026.json',{cache:'no-store'})
-  ]);
-  if(!demoResponse.ok||!realResponse.ok)throw Error('تعذر تحميل ملفات المقارنة والاستعادة المعتمدة');
+  const demoResponse=await fetch('./test-data/herd-50-demo.json',{cache:'no-store'});
+  if(!demoResponse.ok)throw Error('تعذر تحميل ملف المقارنة التجريبي');
   const demo=normalizeImported(await demoResponse.json());
-  const approvedReal=normalizeImported(await realResponse.json());
   if(!DATA_MODE.looksLikeDemoDataset(current,demo))return;
-  const quarantineKey='mazraati_rabbits_real_quarantine_v1';
-  if(localStorage.getItem(quarantineKey)!==null){
-   alert('تم اكتشاف بيانات تجريبية داخل السجل الحقيقي، لكن توجد نسخة معزولة سابقة. أوقفت الاستعادة حتى لا أستبدل النسخة المعزولة.');
-   return;
-  }
-  const consent=confirm('تنبيه حماية: يبدو أن السجل الحقيقي يحتوي بيانات تجريبية. قبل الإصلاح سأحفظ نسخة كاملة من السجل الحالي في مساحة عزل مستقلة، ثم أعيد ملف السجل الحقيقي المعتمد (28 أرنباً). لن تُحذف النسخة الحالية. هل توافق على الاستعادة؟');
-  if(!consent)return;
-  const quarantine=JSON.stringify({createdAt:new Date().toISOString(),reason:'سجل حقيقي مشتبه بتلوثه ببيانات تجريبية؛ نسخة أصلية قبل الاستعادة',raw:originalRaw});
-  localStorage.setItem(quarantineKey,quarantine);
-  if(localStorage.getItem(quarantineKey)!==quarantine)throw Error('تعذر التحقق من حفظ النسخة المعزولة؛ لم أغيّر السجل الحقيقي');
-  const restoredRaw=JSON.stringify(approvedReal);
-  localStorage.setItem(REAL_DATA_KEY,restoredRaw);
-  if(localStorage.getItem(REAL_DATA_KEY)!==restoredRaw)throw Error('حُفظت النسخة المعزولة، لكن تعذر التحقق من استعادة السجل المعتمد');
-  db=approvedReal;lastSavedDb=JSON.parse(restoredRaw);render();
-  if($('backupList'))renderBackups();
-  alert('تمت الاستعادة بعد موافقتك. السجل السابق محفوظ بالكامل في مساحة العزل، والسجل الحقيقي عاد إلى الملف المعتمد.');
+  const key='mazraati_rabbits_real_quarantine_v1';
+  const existing=await (async()=>{
+   if(!('indexedDB' in window))throw Error('مساحة النسخ الآمنة غير متاحة على هذا الجهاز');
+   const request=indexedDB.open('mazraati-rabbits-protected-backups-v1',1);
+   const database=await new Promise((resolve,reject)=>{
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('snapshots'))request.result.createObjectStore('snapshots')};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||Error('تعذر فتح مساحة النسخ'));
+   });
+   try{return await new Promise((resolve,reject)=>{
+    const tx=database.transaction('snapshots','readonly');
+    const get=tx.objectStore('snapshots').get(key);
+    get.onsuccess=()=>resolve(get.result);
+    get.onerror=()=>reject(get.error||Error('تعذر قراءة النسخة السابقة'));
+   })}finally{database.close()}
+  })();
+  if(existing){alert('اكتُشفت بيانات تجريبية، وتوجد نسخة معزولة سابقة. لم أغيّر السجل الحالي أو النسخة السابقة.');return}
+  const snapshot=await saveRealQuarantineSnapshot(originalRaw);
+  alert('اكتُشفت بيانات تجريبية داخل السجل الحقيقي. حُفظت نسخة كاملة مستقلة وتحققنا من تطابقها. لم أستعد الملف المعتمد ولم أغيّر السجل الحالي. الاستعادة تحتاج موافقة منفصلة لاحقاً.');
+  console.info('real-registry-quarantined-backup',snapshot.createdAt);
  }catch(error){
-  console.error('real-registry-quarantine-recovery',error);
-  alert('أوقفت إصلاح السجل الحقيقي لحمايته: '+(error.message||'خطأ غير معروف')+'. لم أحذف النسخة الأصلية.');
+  console.error('real-registry-quarantine-backup',error);
+  alert('تعذر إكمال النسخة المعزولة بأمان: '+(error.message||'خطأ غير معروف')+'. لم أستبدل أو أحذف السجل الحالي.');
  }
 })();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
