@@ -1,0 +1,164 @@
+name: Build and verify Mazraati Rabbits dev130 Mohammad APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/dev129-mohammed-shared-sync]
+    paths:
+      - '.github/workflows/dev130-mohammed-apk.yml'
+      - 'app.js'
+      - 'capacitor.config.json'
+      - 'cloudflare-worker.mjs'
+      - 'data-mode.js'
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/**'
+      - 'shared-sync.js'
+      - 'sw.js'
+      - 'styles.css'
+      - 'tests/**'
+      - 'voice-bridge.mjs'
+      - 'android-resources/**'
+      - 'icons/mohammed-rabbit.svg'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev130-mohammed-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout dev130 Mohammad branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Verify isolated Mohammad identity
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = '0.8.42-dev.130'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
+          test "$(node -p "require('./capacitor.config.json').appName")" = 'مزرعة محمد'
+          test -s signing/mazraati-debug.keystore
+          test -s icons/mohammed-rabbit.svg
+          test ! -e data/loay-real-herd-2026.json
+
+      - name: Install, build voice bridge, and run full project checks
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build:voice
+          npm run check
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const manifest = JSON.parse(fs.readFileSync('www/manifest.webmanifest', 'utf8'));
+          const sw = fs.readFileSync('www/sw.js', 'utf8');
+          const sync = fs.readFileSync('www/shared-sync.js', 'utf8');
+          if (!html.includes('مزرعة محمد') || !html.includes('icons/mohammed-rabbit.svg')) throw new Error('Mohammad branding is missing');
+          if (html.includes('icons/loay-palestine-rabbit.svg')) throw new Error('Loay icon leaked into Mohammad build');
+          if (manifest.name !== 'مزرعة محمد' || manifest.icons[0]?.src !== './icons/mohammed-rabbit.svg') throw new Error('Mohammad PWA manifest is incorrect');
+          if (!sw.includes('icons/mohammed-rabbit.svg')) throw new Error('Mohammad offline icon is not cached');
+          if (!fs.existsSync('www/icons/mohammed-rabbit.svg')) throw new Error('Mohammad icon was not synchronized');
+          if (!sync.includes('mazraati_get_shared_state') || !sync.includes('mazraati_put_shared_state') || !sync.includes('mazraati_reserve_rabbit_ids')) throw new Error('Shared farm synchronization RPCs are missing');
+          if (!html.includes('id="dataModeToggleTop"') || !html.includes('id="demoHerdBtn"')) throw new Error('Real/demo dataset switch controls are missing');
+          console.log('Verified Mohammad identity, shared-sync client, independent demo/real dataset controls, and offline icon.');
+          NODE
+
+      - name: Generate and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_mohammed_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+
+      - name: Configure stable side-by-side Android signing
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle android block not found")
+          s = s.replace(marker, config, 1)
+          s, code_count = re.subn(r"versionCode\\s+\\d+", "versionCode 130", s, count=1)
+          s, name_count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "0.8.42-dev.130"', s, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.mohammed"', s):
+              raise SystemExit("Android applicationId is not the Mohammad side-by-side package")
+          p.write_text(s)
+          PY
+
+      - name: Build and verify Mohammad APK
+        timeout-minutes: 20
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --stacktrace --max-workers=2 assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          mkdir -p /tmp/mazraati-dev130-check
+          unzip -q "$APK" -d /tmp/mazraati-dev130-check
+          BASE=/tmp/mazraati-dev130-check/assets/public
+          grep -q 'مزرعة محمد' "$BASE/index.html"
+          grep -q 'icons/mohammed-rabbit.svg' "$BASE/index.html"
+          test -s "$BASE/icons/mohammed-rabbit.svg"
+          test ! -e "$BASE/icons/loay-palestine-rabbit.svg"
+          grep -q 'mazraati_get_shared_state' "$BASE/shared-sync.js"
+          grep -q 'mazraati_reserve_rabbit_ids' "$BASE/shared-sync.js"
+          grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
+          grep -q 'DEMO_DATA_KEY' "$BASE/app.js"
+          grep -q 'com.mazraati.rabbits.mohammed' <(aapt dump badging "$APK")
+          test -s /tmp/mazraati-dev130-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev130-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev130-cert.txt
+
+      - name: Upload dev130 Mohammad APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.42-dev.130-mohammed-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
