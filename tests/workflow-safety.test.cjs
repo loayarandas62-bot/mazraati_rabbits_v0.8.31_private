@@ -239,3 +239,21 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /#39246f!important/);
   assert.match(sw, /v179-dev122-backup-only/);
 });
+
+
+test('dev122 preserves an existing quarantine snapshot and locks cloud sync without touching the real registry', () => {
+  const start = app.indexOf('async function saveRealQuarantineSnapshot(raw)');
+  const end = app.indexOf("if(storageLoadError)alert(", start);
+  assert.ok(start >= 0 && end > start);
+  const quarantine = app.slice(start, end);
+  assert.match(quarantine, /if\(existing\)\{/);
+  assert.match(quarantine, /localStorage\.getItem\(key\)===null/);
+  assert.match(quarantine, /snapshotPresent:true/);
+  assert.match(quarantine, /storage:'IndexedDB'/);
+  assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
+  assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
+  assert.match(quarantine, /if\(quarantinedReal&&!manual\)/);
+  assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /delete\(/);
+});
