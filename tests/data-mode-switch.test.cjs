@@ -50,7 +50,7 @@ test('app switch preserves an edited demo dataset with a changed record count', 
   const vm = require('node:vm');
   const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
   const start = app.indexOf('async function switchFarmDataMode(){');
-  const end = app.indexOf('\\nconst switchButtonLabel=', start);
+  const end = app.indexOf('\nconst switchButtonLabel=', start);
   assert.ok(start >= 0 && end > start, 'switch handler must remain discoverable for regression testing');
   const handler = app.slice(start, end);
   const values = new Map();
@@ -81,7 +81,7 @@ test('app switch refuses to change mode when saving the active dataset fails', a
   const vm = require('node:vm');
   const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
   const start = app.indexOf('async function switchFarmDataMode(){');
-  const end = app.indexOf('\\nconst switchButtonLabel=', start);
+  const end = app.indexOf('\nconst switchButtonLabel=', start);
   const handler = app.slice(start, end);
   const s = storage({ [mode.REAL_DATA_KEY]: JSON.stringify({ rabbits: [], matings: [], litters: [] }) });
   let reloaded = false;
