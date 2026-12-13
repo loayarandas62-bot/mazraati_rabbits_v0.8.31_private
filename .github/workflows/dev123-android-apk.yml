@@ -5,10 +5,11 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - fix/dev122-side-by-side-install
-      - fix/dev123-side-by-side-install
+      - main
+      - fix/dev123-rabbit-add-webview-uuid-v2
     paths:
       - 'app.js'
+      - 'shared-sync.js'
       - 'data-mode.js'
       - 'api/voice.js'
       - 'cloudflare-worker.mjs'
@@ -28,8 +29,8 @@ on:
       - '.github/workflows/dev119-android-apk.yml'
   push:
     branches:
-      - fix/dev123-backup-only-no-auto-restore
-      - fix/dev123-side-by-side-install
+      - fix/dev123-rabbit-add-webview-uuid-v2
+      - fix/dev123-rabbit-add-webview-uuid-v2
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -114,6 +115,8 @@ jobs:
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
+          grep -q 'cryptoApi.getRandomValues' www/shared-sync.js
+          grep -q 'function createRabbitSyncId(){return secureUuid()}' www/shared-sync.js
           grep -q 'DATA_MODE.setMode' www/app.js
           grep -q 'id="dataModeStatus"' www/index.html
           grep -q 'id="birthDate"' www/index.html
@@ -200,6 +203,8 @@ jobs:
           grep -q '0.8.38-dev.123' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
+          grep -q 'cryptoApi.getRandomValues' "$BASE/shared-sync.js"
+          grep -q 'function createRabbitSyncId(){return secureUuid()}' "$BASE/shared-sync.js"
           grep -q 'v181-dev123-android-uuid-fix' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
