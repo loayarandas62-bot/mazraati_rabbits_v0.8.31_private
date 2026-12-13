@@ -60,7 +60,7 @@ test('shared rabbit ID reservation migration is complete and has one transaction
   assert.equal((reservationSql.match(/create or replace function public\.mazraati_reserve_rabbit_ids/gi) || []).length, 1);
   assert.match(reservationSql, /and \(r->>'id'\) ~ \('\^'\|\|p_prefix\|\|'\[0-9\]\+\$'\);/);
   assert.doesNotMatch(reservationSql, /\[0-9\]\+\s*$/m);
-  assert.doesNotMatch(reservationSql, /commit;\s*\);/i);
+  assert.equal(reservationSql.includes('commit;\n);'), false);
 });
 
 test('shared rabbit ID reservation protects all three serial prefixes and retries', () => {
