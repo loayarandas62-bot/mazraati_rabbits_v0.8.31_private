@@ -769,6 +769,9 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
   if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
+  const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
+  if(quarantinedReal&&!manual){status.textContent='المزامنة التلقائية متوقفة: توجد نسخة حقيقية معزولة للمراجعة. استخدم المزامنة اليدوية فقط بعد مراجعة السجلين.';return}
+  if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
   // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
   // The packaged real registry must be initialized locally before cloud reconciliation is allowed.
   if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
