@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v183-dev126-upcoming-birth-count`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v184-dev127-five-approved-rabbit-record-repairs`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.40-dev.126-safe-dataset-toggle'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.40-dev.127-safe-dataset-toggle'));
 });
 
 

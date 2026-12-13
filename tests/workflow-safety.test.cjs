@@ -37,15 +37,15 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.40-dev.126');
+  assert.equal(pkg.version, '0.8.40-dev.127');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v183-dev126-upcoming-birth-count/);
+  assert.match(sw, /CACHE_NAME.*v184-dev127-five-approved-rabbit-record-repairs/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev126');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev127');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
@@ -207,7 +207,7 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev126');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev127');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
@@ -237,7 +237,7 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v183-dev126-upcoming-birth-count/);
+  assert.match(sw, /v184-dev127-five-approved-rabbit-record-repairs/);
 });
 
 
