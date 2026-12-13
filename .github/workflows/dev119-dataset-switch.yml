@@ -1,12 +1,12 @@
-name: Verify dev119 dataset switching
+name: Verify dev120 dataset switching
 
 on:
   push:
     branches:
-      - fix/dev119-editable-demo-switch
+      - fix/dev120-block-empty-real-cloud-download
   pull_request:
     branches:
-      - fix/dev118-preserve-editable-demo-dataset
+      - fix/dev119-editable-demo-switch
 
 permissions:
   contents: read
