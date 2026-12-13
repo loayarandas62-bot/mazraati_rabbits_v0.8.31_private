@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - fix/dev121-quarantine-demo-contamination
+      - fix/dev122-side-by-side-install
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -28,6 +29,7 @@ on:
   push:
     branches:
       - fix/dev122-backup-only-no-auto-restore
+      - fix/dev122-side-by-side-install
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -161,8 +163,9 @@ jobs:
           s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.38-dev.122"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.dev122"', s):
-              raise SystemExit("Android package identity changed unexpectedly")
+          s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev122"', s, count=1)
+          if appid_count != 1:
+              raise SystemExit("Could not set the isolated Android applicationId")
           p.write_text(s)
           PY
 
@@ -189,6 +192,9 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev122'"
           mkdir -p /tmp/mazraati-dev122-apk
           unzip -q "$APK" -d /tmp/mazraati-dev122-apk
           BASE=/tmp/mazraati-dev122-apk/assets/public
