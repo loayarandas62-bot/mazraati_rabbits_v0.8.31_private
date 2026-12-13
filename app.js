@@ -1802,6 +1802,10 @@ async function saveRealQuarantineSnapshot(raw){
    request.onerror=()=>reject(request.error||Error('تعذر التحقق من النسخة المعزولة'));
   });
   if(!verified||verified.raw!==raw)throw Error('فشل التحقق من تطابق النسخة المعزولة مع السجل الأصلي');
+  if(localStorage.getItem(key)!==null)throw Error('يوجد مؤشر عزل سابق؛ لن أستبدله');
+  const marker=JSON.stringify({createdAt:verified.createdAt,storage:'IndexedDB',verified:true});
+  localStorage.setItem(key,marker);
+  if(localStorage.getItem(key)!==marker)throw Error('تعذر تفعيل قفل المزامنة بعد حفظ النسخة المعزولة');
   return verified;
  }finally{database.close()}
 }
