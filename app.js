@@ -1745,31 +1745,7 @@ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(
 
 migratePaddedRabbitIds();
 render();
-// First launch only: populate the named real registry from its packaged fixture.
-// Never overwrite an existing real record, and never seed while the demo registry is active.
-(async function seedEmptyRealRegistry(){
- if(IS_DEMO_MODE||storageLoadError||localStorage.getItem(REAL_DATA_KEY)!==null)return;
- if(db.rabbits.length||db.matings.length||db.litters.length)return;
- try{
-  const response=await fetch('./data/loay-real-herd-2026.json',{cache:'no-store'});
-  if(!response.ok)throw Error('تعذر تحميل ملف النسخة الحقيقية');
-  const imported=normalizeImported(await response.json());
-  if(localStorage.getItem(REAL_DATA_KEY)!==null||IS_DEMO_MODE||db.rabbits.length||db.matings.length||db.litters.length)return;
-  const raw=JSON.stringify(imported);
-  makeBackup(imported,'النسخة الحقيقية الأصلية قبل بدء التسجيل');
-  localStorage.setItem(REAL_DATA_KEY,raw);
-  if(localStorage.getItem(REAL_DATA_KEY)!==raw)throw Error('تعذر التحقق من حفظ النسخة الحقيقية');
-  db=imported;
-  lastSavedDb=JSON.parse(raw);
-  render();
-  if($('backupList'))renderBackups();
-  // Start shared sync only after the approved local real fixture has been safely stored.
-  if(sharedSyncClient.session()?.access_token)queueSharedSync(false);
- }catch(error){
-  console.error('real-registry-first-launch',error);
-  alert('تعذر تجهيز النسخة الحقيقية تلقائياً: '+(error.message||'خطأ غير معروف')+'. لم يتم استبدال أي سجل محفوظ.');
- }
-})();
+// The real registry starts empty on a fresh install. Never restore bundled farm records.
 async function saveRealQuarantineSnapshot(raw){
  const key='mazraati_rabbits_real_quarantine_v1';
  const dbName='mazraati-rabbits-protected-backups-v1';
