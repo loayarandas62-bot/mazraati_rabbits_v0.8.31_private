@@ -10,6 +10,7 @@ on:
       - fix/dev123-rabbit-add-webview-uuid-v2
       - fix/dev124-rabbit-add-date-save
       - fix/dev126-upcoming-birth-count
+      - fix/dev127-five-approved-rabbit-record-repairs
     paths:
       - 'app.js'
       - 'data-mode.js'
