@@ -24,7 +24,7 @@ on:
       - 'data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev120-android-apk.yml'
+      - '.github/workflows/dev119-android-apk.yml'
 
 permissions:
   contents: read
