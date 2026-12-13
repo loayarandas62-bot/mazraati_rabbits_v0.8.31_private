@@ -438,6 +438,8 @@ async function switchFarmDataMode(){
  switchingDataMode=true;
  const targetMode=IS_DEMO_MODE?'real':'demo';
  try{
+  // Let an already-running sync settle; queued syncs see the transition guard and stop.
+  await sharedSyncQueue.catch(()=>{});
   // Flush the active dataset before changing the selector; never switch after a failed save.
   if(!save())throw Error('تعذر حفظ السجل الحالي بأمان؛ لم يتم التبديل.');
   // Switching modes must never import, merge, migrate, or replace the real dataset.
