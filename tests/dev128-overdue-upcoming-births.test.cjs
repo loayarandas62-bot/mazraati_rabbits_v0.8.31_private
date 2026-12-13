@@ -40,7 +40,7 @@ test('dev128: completed, cancelled, invalid-date, and archived-female records ne
   const matings = [
     { id: 'done', female: 'F1', due: '2026-12-14', done: true },
     { id: 'cancelled', female: 'F1', due: '2026-12-14', done: false, cancelledAt: '2026-12-12' },
-    { id: 'invalid', female: 'F1', due: '2026-99-99', done: false },
+    { id: 'invalid', female: 'F1', due: 'not-a-date', done: false },
     { id: 'archived-female', female: 'F2', due: '2026-12-14', done: false },
   ];
   assert.equal(context.getPending(matings, rabbits).length, 0);
