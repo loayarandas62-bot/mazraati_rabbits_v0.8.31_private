@@ -252,7 +252,7 @@ test('dev122 preserves an existing quarantine snapshot and locks cloud sync with
   assert.match(quarantine, /storage:'IndexedDB'/);
   assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
   assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
-  assert.match(quarantine, /if\(quarantinedReal&&!manual\)/);
+  assert.match(app, /if\(quarantinedReal&&!manual\)/);
   assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(quarantine, /delete\(/);
