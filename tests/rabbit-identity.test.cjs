@@ -82,7 +82,7 @@ test('finance purchases create a safe sync identity before adding the rabbit',()
  const end=app.indexOf("$('reminderForm').onsubmit",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
- assert.match(handler,/db\.rabbits\.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,b/, 'finance purchase must use the safe identity helper');
+ assert.match(handler,/db\.rabbits\.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,status/, 'finance purchase must use the safe identity helper');
  assert.match(app,/function createSafeRabbitSyncId\(\)[\s\S]*?if\(hasSync\)throw Error[\s\S]*?return createLocalRabbitSyncId\(\)/);
 });
 test('safe sync identity falls back only when shared sync is not configured',()=>{
