@@ -32,6 +32,19 @@ test('switching real to demo and back preserves both independent storage keys', 
   assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits[0].id, 'B1');
 });
 
+test('cloud sync is blocked until a valid local real dataset exists', () => {
+  const s = storage();
+  assert.equal(mode.hasStoredDataset(s, 'real'), false);
+  s.setItem(mode.REAL_DATA_KEY, '{broken');
+  assert.equal(mode.hasStoredDataset(s, 'real'), false);
+  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'M1' }], matings: [], litters: [] }));
+  assert.equal(mode.hasStoredDataset(s, 'real'), true);
+  assert.equal(mode.hasStoredDataset(s, 'demo'), false);
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'B1' }], matings: [], litters: [] }));
+  assert.equal(mode.hasStoredDataset(s, 'real'), true);
+  assert.equal(mode.hasStoredDataset(s, 'demo'), true);
+});
+
 test('invalid dataset names are rejected and failed persistence is surfaced', () => {
   const s = storage();
   assert.throws(() => mode.setMode(s, 'mixed'), /وضع بيانات غير معروف/);
