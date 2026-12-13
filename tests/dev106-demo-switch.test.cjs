@@ -35,8 +35,8 @@ test('both visible switches use the same safe real/demo toggle', () => {
 
 test('Android web synchronization packages demo data only and offline cache excludes real data', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
+  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.match(sw, /v180-dev122-empty-real/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
-  assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
+  assert.doesNotMatch(sw, /loay-real-herd-2026/);
 });
