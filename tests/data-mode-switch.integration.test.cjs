@@ -103,7 +103,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=\(\)=>\$\('demoHerdBtn'\)\.click\(\)/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.doesNotMatch(sync, /['\"]data\\/loay-real-herd-2026\\.json['\"]/);
+  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
   assert.match(sw, /v180-dev122-empty-real/);
 });
