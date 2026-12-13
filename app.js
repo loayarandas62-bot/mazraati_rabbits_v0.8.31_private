@@ -434,6 +434,8 @@ $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
 // Both controls switch only between the two already-separated local datasets.
 async function switchFarmDataMode(){
+ if(switchingDataMode)return;
+ switchingDataMode=true;
  const targetMode=IS_DEMO_MODE?'real':'demo';
  try{
   // Flush the active dataset before changing the selector; never switch after a failed save.
@@ -465,6 +467,7 @@ async function switchFarmDataMode(){
   if(DATA_MODE.readMode(localStorage)!==targetMode)throw Error('لم يتم تثبيت وضع السجل المطلوب؛ لم يتم التبديل.');
   location.reload();
  }catch(error){
+  switchingDataMode=false;
   console.error('data-mode-switch',error);
   alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
  }
@@ -757,6 +760,8 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
  const sharedSyncClient=MazraatiSharedSync.create(localStorage);
  let sharedSyncQueue=Promise.resolve();
+ // A dataset transition must not leave a queued cloud sync running against the old mode.
+ let switchingDataMode=false;
  function persistSharedSnapshot(state,reason){
   const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
   const raw=JSON.stringify(imported);
@@ -767,6 +772,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  }
  async function runSharedSync(manual=false){
   const status=$('sharedSyncStatus');
+  if(switchingDataMode){status.textContent='المزامنة متوقفة مؤقتاً أثناء تبديل السجل.';return}
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
   if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
   const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
@@ -801,6 +807,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   else status.textContent='حالة المزامنة: '+result.status;
  }
  function queueSharedSync(manual=false){
+  if(switchingDataMode){if(manual)$('sharedSyncStatus').textContent='انتظر انتهاء تبديل السجل قبل المزامنة.';return Promise.resolve()}
   if(IS_DEMO_MODE){if(manual)$('sharedSyncStatus').textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return Promise.resolve()}
   sharedSyncQueue=sharedSyncQueue.catch(()=>{}).then(()=>runSharedSync(manual)).catch(error=>{$('sharedSyncStatus').textContent='تعذرت المزامنة الآمنة: '+(error.message||'خطأ غير معروف')+'؛ بقيت البيانات المحلية محفوظة.'});
   return sharedSyncQueue;
