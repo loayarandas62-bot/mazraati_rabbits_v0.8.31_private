@@ -229,7 +229,7 @@ test('rabbit birth date accepts ISO and Arabic/localized calendar input on add a
   assert.equal(context.normalize('٠٣/١٢/٢٠٢٦'), '2026-12-03');
   assert.equal(context.normalize('2026/12/3'), '2026-12-03');
   const handler = app.split('\n').find(line => line.includes("$('rabbitForm').onsubmit=")) || '';
-  assert.ok(handler.includes("birth:normalizeDateInput($('rabbitBirth').value)"));
+  assert.ok(handler.includes("birth:normalizeDateInput(birthInput.value)"));
   assert.ok(handler.includes('if(data.birth&&(!validDate(data.birth)||data.birth>today()))'));
 });
 
