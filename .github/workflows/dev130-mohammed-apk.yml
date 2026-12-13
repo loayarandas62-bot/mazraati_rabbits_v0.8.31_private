@@ -110,7 +110,7 @@ jobs:
           marker = "android {"
           config = """android {
               signingConfigs {
-                  debug {
+                  mazraatiStable {
                       storeFile rootProject.file("mazraati-debug.keystore")
                       storePassword "android"
                       keyAlias "androiddebugkey"
@@ -119,7 +119,7 @@ jobs:
               }
               buildTypes {
                   debug {
-                      signingConfig signingConfigs.debug
+                      signingConfig signingConfigs.mazraatiStable
                   }
               }
           """
