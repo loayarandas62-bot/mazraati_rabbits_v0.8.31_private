@@ -33,6 +33,7 @@ on:
       - main
     paths:
       - 'app.js'
+      - 'shared-sync.js'
       - 'data-mode.js'
       - 'api/voice.js'
       - 'cloudflare-worker.mjs'
@@ -50,6 +51,7 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
+      - '.github/workflows/dev123-android-apk.yml'
       - '.github/workflows/dev119-android-apk.yml'
 
 permissions:
