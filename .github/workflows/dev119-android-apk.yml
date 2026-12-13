@@ -83,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(node -p "require('./package.json').version")" = '0.8.38-dev.122'
-          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.v2'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev122'
           test -s app.js
           test -s data-mode.js
           test -s index.html
