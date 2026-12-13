@@ -22,8 +22,8 @@ test('demo and real datasets are packaged separately with guarded real initializ
   assert.equal(demo.sales.length, 9);
   assert.equal(fs.existsSync(realFixturePath), true);
   assert.equal(fs.existsSync(path.join(root, 'real-herd-seed.js')), true);
-  assert.match(html, /real-herd-seed\\.js/);
-  assert.match(sync, /'real-herd-seed\\.js'/);
+  assert.match(html, /real-herd-seed\.js/);
+  assert.match(sync, /'real-herd-seed\.js'/);
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
@@ -40,7 +40,7 @@ test('Android web synchronization packages guarded real seed and isolated demo f
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.match(sw, /v186-dev129-real-herd-seed/);
-  assert.match(sw, /\\.\\/real-herd-seed\\.js/);
+  assert.match(sw, /\.\/real-herd-seed\.js/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
   assert.equal(fs.existsSync(path.join(root, 'www/data/loay-real-herd-2026.json')), false);
