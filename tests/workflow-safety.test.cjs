@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.equal(pkg.version, '0.8.38-dev.122');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v179-dev122-backup-only/);
+  assert.match(sw, /CACHE_NAME.*v180-dev122-empty-real/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -126,7 +126,7 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real fixture is packaged separately and switching never imports over saved records', () => {
+test('real registry has no bundled fixture and switching never imports over saved records', () => {
   const start = app.indexOf('async function switchFarmDataMode()');
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start);
@@ -231,13 +231,13 @@ test('demo backups and corrupt recovery are isolated from real farm backups', ()
 });
 
 
-test('dev103 applies the purple palette to page, navigation, panels, finance, and production', () => {
+test('dev122 keeps the established purple palette and refreshes offline assets', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
   assert.match(css, /dev101: unified purple and lavender palette/);
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v179-dev122-backup-only/);
+  assert.match(sw, /v180-dev122-empty-real/);
 });
 
 
