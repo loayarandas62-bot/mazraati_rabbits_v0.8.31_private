@@ -1,0 +1,32 @@
+name: Protect approved dev128 upcoming-birth behavior
+
+on:
+  push:
+    branches:
+      - fix/dev128-regression-lock
+    paths:
+      - 'tests/**'
+      - 'app.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dev128-regression-lock.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out protected dev128 baseline plus regression tests
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax checks and complete regression suite
+        run: npm run check
