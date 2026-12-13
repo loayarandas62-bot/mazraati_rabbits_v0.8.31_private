@@ -22,6 +22,10 @@ for (const file of [
   'test-data/herd-50-demo.json',
 ]) syncFile(file);
 
+// Remove the previous Loay launcher artwork from the Mohammad package only.
+const staleLoayIcon = path.join(target, 'icons', 'loay-palestine-rabbit.svg');
+if (fs.existsSync(staleLoayIcon)) fs.unlinkSync(staleLoayIcon);
+
 const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
 if (fs.existsSync(staleRealData)) {
   throw new Error('Stale real farm data must never be included in Android web assets.');
