@@ -207,7 +207,7 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev127');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev128');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
