@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const sync=fs.readFileSync(path.join(root,'scripts/sync-www.cjs'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-const workflow=fs.readFileSync(path.join(root,'.github/workflows/dev119-android-apk.yml'),'utf8');
+const workflow=fs.readFileSync(path.join(root,'.github/workflows/dev124-android-apk.yml'),'utf8');
 test('real farm fixture is absent from a fresh APK and never auto-restored',()=>{
  assert.equal(fs.existsSync(path.join(root,'data/loay-real-herd-2026.json')),false);
  assert.equal(app.includes('loay-real-herd-2026'),false);
