@@ -61,5 +61,5 @@ test('dev128: dashboard count equals the filtered upcoming list, including today
 test('dev128: dashboard and statistics continue to use the same filtered pending set', () => {
   assert.match(app, /\$\('dueCount'\)\.textContent=countUpcomingBirths\(pending\)/);
   assert.match(app, /\['الولادات المتوقعة',countUpcomingBirths\(pending\)\]/);
-  assert.match(app, /const pending=activePendingMatings\(\)/);
+  assert.match(app, /const active=activeRabbits\(\),pending=activePendingMatings\(\)/);
 });
