@@ -10,8 +10,8 @@ const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
 test('dev102 Loay build keeps the Palestinian identity and independent Android package', () => {
-  assert.equal(pkg.version, '0.8.39-dev.124');
-  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev124');
+  assert.equal(pkg.version, '0.8.39-dev.125');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.dev125');
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(html, /0\.8\.32-dev\.106/);
   assert.match(html, /مزرعة لؤي/);
@@ -20,7 +20,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v181-dev124-android-uuid-fix/);
+  assert.match(sw, /v182-dev125-finance-purchase-syncid/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });

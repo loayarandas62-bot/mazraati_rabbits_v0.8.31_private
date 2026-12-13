@@ -7,7 +7,7 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
- const identities=[...app.matchAll(/(?:syncId:MazraatiSharedSync\.createRabbitSyncId\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
+ const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
  assert.equal(creations.length,8,'update this assertion only when a new rabbit creation path is reviewed');
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
@@ -76,4 +76,22 @@ test('local numbering remains available before shared-sync setup, but partial se
  assert.deepEqual(await allocate('F',2),['F1','F2']);
  config={url:'https://example.supabase.co',anonKey:'',farmId:'123e4567-e89b-42d3-a456-426614174000'};
  await assert.rejects(()=>allocate('F',1),/إعداد المزامنة غير مكتمل/);
+});
+test('finance purchases create a safe sync identity before adding the rabbit',()=>{
+ const start=app.indexOf("$('financeForm').noValidate=true;$('financeForm').onsubmit=async e=>");
+ const end=app.indexOf("$('reminderForm').onsubmit",start);
+ assert.ok(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/db\.rabbits\.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,status/, 'finance purchase must use the safe identity helper');
+ assert.match(app,/function createSafeRabbitSyncId\(\)[\s\S]*?if\(hasSync\)throw Error[\s\S]*?return createLocalRabbitSyncId\(\)/);
+});
+test('safe sync identity falls back only when shared sync is not configured',()=>{
+ const start=app.indexOf('function createSafeRabbitSyncId()');
+ const end=app.indexOf('\nconst esc=',start);
+ assert.ok(start>=0&&end>start);
+ const factory=new Function('MazraatiSharedSync','sharedSyncClient','createLocalRabbitSyncId',app.slice(start,end)+';return createSafeRabbitSyncId;');
+ const offline=factory({createRabbitSyncId(){throw Error('WebView UUID unavailable')}},{config(){return {url:'',anonKey:'',farmId:''}}},()=> 'offline-uuid');
+ assert.equal(offline(),'offline-uuid');
+ const online=factory({createRabbitSyncId(){throw Error('WebView UUID unavailable')}},{config(){return {url:'https://example.test',anonKey:'key',farmId:'farm'}}},()=> 'offline-uuid');
+ assert.throws(()=>online(),/هوية المزامنة الآمنة/);
 });
