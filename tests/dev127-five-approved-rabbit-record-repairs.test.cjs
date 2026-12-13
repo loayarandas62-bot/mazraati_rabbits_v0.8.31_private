@@ -36,7 +36,8 @@ test('archived rabbits are counted in statistics and the count opens the archive
   assert.match(app, /\['الأرشيف',db\.rabbits\.filter\(r=>r\.archived\)\.length,'archived'\]/);
   assert.match(app, /kind==='archived'\)\{activateTab\('archive'\);return\}/);
   assert.match(app, /\$\('statsSummary'\)\.addEventListener\('click'/);
-  assert.match(app, /data-summary="archived"/);\n  assert.match(html, /id="archivedCount"/);
+  assert.match(app, /data-summary="archived"/);
+  assert.match(html, /id="archivedCount"/);
 });
 
 test('selling or recording the death of a female cancels pending pregnancy without erasing its history', () => {
