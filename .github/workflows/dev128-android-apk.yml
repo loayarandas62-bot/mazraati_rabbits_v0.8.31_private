@@ -31,7 +31,7 @@ on:
       - '.github/workflows/dev128-android-apk.yml'
   push:
     branches:
-      - fix/dev128-five-approved-rabbit-record-repairs
+      - fix/dev128-exclude-overdue-upcoming-births
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -112,6 +112,8 @@ jobs:
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'v185-dev128-exclude-overdue-upcoming-births' www/sw.js
+          grep -q 'm.due>=referenceDate' www/app.js
+          grep -q 'm.due>=today()' www/app.js
           grep -q '0.8.40-dev.128' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
