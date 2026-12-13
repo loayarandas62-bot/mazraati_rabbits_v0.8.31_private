@@ -29,7 +29,7 @@ test('sex conversion gives the kit the next M/F identifier without losing parent
 test('upcoming birth count uses one shared active-mating count in the dashboard and statistics', () => {
   assert.match(app, /\$\('dueCount'\)\.textContent=countUpcomingBirths\(pending\)/);
   assert.match(app, /\['الولادات المتوقعة',countUpcomingBirths\(pending\)\]/);
-  assert.match(app, /function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits\)/);
+  assert.match(app, /function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits,referenceDate=today\(\)\)/);
 });
 
 test('archived rabbits are counted in statistics and the count opens the archive list', () => {
@@ -44,4 +44,11 @@ test('selling or recording the death of a female cancels pending pregnancy witho
   assert.match(app, /cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
   assert.match(app, /cancelPendingMatingsForRabbit\(r,value,today\(\)\)/);
   assert.match(app, /m\.cancelledAt=date\|\|today\(\);m\.cancelReason=reason;m\.cancelledDue=m\.due\|\|null;m\.done=true/);
+});
+
+
+test('overdue mating dates are excluded from upcoming lists and counts while today remains due', () => {
+  assert.match(app, /activeFemales\.has\(m\.female\)&&validDate\(m\.due\)&&m\.due>=referenceDate/);
+  assert.match(app, /function countUpcomingBirths\(matings\)\{return matings\.filter\(m=>m\.outcome!==\x27لم يحدث حمل\x27&&validDate\(m\.due\)&&m\.due>=today\(\)\)\.length\}/);
+  assert.match(app, /const next=activePendingMatings\(\)\.filter\(m=>m\.female===x\.rabbit\.id&&m\.outcome!==\x27لم يحدث حمل\x27\)/);
 });
