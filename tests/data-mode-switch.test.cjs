@@ -42,3 +42,57 @@ test('invalid dataset names are rejected and failed persistence is surfaced', ()
 test('data mode is read defensively when storage is unavailable', () => {
   assert.equal(mode.readMode({ getItem() { throw Error('blocked'); } }), 'real');
 });
+
+
+// Integration regression: execute the actual app switch handler, not only the mode helper.
+test('app switch preserves an edited demo dataset with a changed record count', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode(){');
+  const end = app.indexOf('\nconst switchButtonLabel=', start);
+  assert.ok(start >= 0 && end > start, 'switch handler must remain discoverable for regression testing');
+  const handler = app.slice(start, end);
+  const values = new Map();
+  const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], expenses: [], sales: [] };
+  const demo = { rabbits: Array.from({ length: 51 }, (_, i) => ({ id: 'B' + (i + 1) })), matings: [], litters: [], expenses: [], sales: [] };
+  values.set(mode.REAL_DATA_KEY, JSON.stringify(real));
+  values.set(mode.DEMO_DATA_KEY, JSON.stringify(demo));
+  const events = [];
+  const s = { getItem(k) { return values.has(k) ? values.get(k) : null; }, setItem(k,v) { values.set(k,String(v)); } };
+  const context = {
+    IS_DEMO_MODE: false, REAL_DATA_KEY: mode.REAL_DATA_KEY, DEMO_DATA_KEY: mode.DEMO_DATA_KEY,
+    localStorage: s, DATA_MODE: mode, save() { events.push('save'); return true; },
+    location: { reload() { events.push('reload'); } }, alert(message) { throw Error(message); },
+    console: { error() {} }, document: { baseURI: 'https://example.test/' },
+    URL, fetch: async () => { throw Error('fetch must not run when an editable demo dataset already exists'); },
+    normalizeImported(value) { return value; }
+  };
+  const switchHandler = vm.runInNewContext('(' + handler + ')', context);
+  await switchHandler();
+  assert.deepEqual(events, ['save', 'reload']);
+  assert.equal(mode.readMode(s), 'demo');
+  assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits.length, 51);
+  assert.equal(JSON.parse(s.getItem(mode.REAL_DATA_KEY)).rabbits[0].id, 'F1');
+});
+
+test('app switch refuses to change mode when saving the active dataset fails', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode(){');
+  const end = app.indexOf('\nconst switchButtonLabel=', start);
+  const handler = app.slice(start, end);
+  const s = storage({ [mode.REAL_DATA_KEY]: JSON.stringify({ rabbits: [], matings: [], litters: [] }) });
+  let reloaded = false;
+  const context = {
+    IS_DEMO_MODE: false, REAL_DATA_KEY: mode.REAL_DATA_KEY, DEMO_DATA_KEY: mode.DEMO_DATA_KEY,
+    localStorage: s, DATA_MODE: mode, save() { return false; },
+    location: { reload() { reloaded = true; } }, alert() {}, console: { error() {} },
+    document: { baseURI: 'https://example.test/' }, URL, fetch: async () => { throw Error('unexpected'); },
+    normalizeImported(value) { return value; }
+  };
+  await vm.runInNewContext('(' + handler + ')', context)();
+  assert.equal(mode.readMode(s), 'real');
+  assert.equal(reloaded, false);
+});
