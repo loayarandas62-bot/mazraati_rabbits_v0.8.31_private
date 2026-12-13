@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
-const match = source.match(/function countUpcomingBirths\(matings\)\{[^}]*\}/);
+const match = source.match(/^function countUpcomingBirths\\(matings\\)\\{.*\\}$/m);
 assert.ok(match, 'countUpcomingBirths helper must exist');
 const countUpcomingBirths = vm.runInNewContext('(' + match[0].replace('function countUpcomingBirths', 'function') + ')', { today: () => '2026-12-13' });
 test('upcoming births count excludes overdue dates and failed matings', () => {
