@@ -23,3 +23,8 @@ test('demo fixture remains packaged and the real/demo storage keys are separate'
  assert.ok(sync.includes("'test-data/herd-50-demo.json'"));
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
 });
+test('stale copied web assets cannot leak real farm data into Android',()=>{
+ assert.equal(fs.existsSync(path.join(root,'www/data/loay-real-herd-2026.json')),false);
+ assert.ok(sync.includes('Stale real farm data must never be included in Android web assets.'));
+ assert.ok(workflow.includes("'www/data/**'"));
+});
