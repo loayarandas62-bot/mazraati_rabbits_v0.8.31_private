@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.equal(pkg.version, '0.8.38-dev.121');
+  assert.equal(pkg.version, '0.8.38-dev.122');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v178-dev121-quarantine-recovery/);
+  assert.match(sw, /CACHE_NAME.*v179-dev122-backup-only/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -237,5 +237,23 @@ test('dev103 applies the purple palette to page, navigation, panels, finance, an
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v178-dev121-quarantine-recovery/);
+  assert.match(sw, /v179-dev122-backup-only/);
+});
+
+
+test('dev122 preserves an existing quarantine snapshot and locks cloud sync without touching the real registry', () => {
+  const start = app.indexOf('async function saveRealQuarantineSnapshot(raw)');
+  const end = app.indexOf("if(storageLoadError)alert(", start);
+  assert.ok(start >= 0 && end > start);
+  const quarantine = app.slice(start, end);
+  assert.match(quarantine, /if\(existing\)\{/);
+  assert.match(quarantine, /localStorage\.getItem\(key\)===null/);
+  assert.match(quarantine, /snapshotPresent:true/);
+  assert.match(quarantine, /storage:'IndexedDB'/);
+  assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
+  assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
+  assert.match(app, /if\(quarantinedReal&&!manual\)/);
+  assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
+  assert.doesNotMatch(quarantine, /delete\(/);
 });
