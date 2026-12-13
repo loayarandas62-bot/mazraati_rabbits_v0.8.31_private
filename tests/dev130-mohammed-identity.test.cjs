@@ -37,6 +37,7 @@ test('dev130 keeps the shared real farm and isolated demo dataset controls', () 
   assert.match(sync, /mazraati_put_shared_state/);
   assert.match(sync, /mazraati_reserve_rabbit_ids/);
   assert.match(webSync, /icons\/mohammed-rabbit\.svg/);
+  assert.match(webSync, /unlinkSync\(staleLoayIcon\)/);
   assert.match(webSync, /Stale real farm data must never be included/);
   assert.match(sw, /icons\/mohammed-rabbit\.svg/);
 });
