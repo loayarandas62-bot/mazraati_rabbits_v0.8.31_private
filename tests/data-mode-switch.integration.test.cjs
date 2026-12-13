@@ -79,6 +79,8 @@ test('both visible dataset controls switch only the selector and never write the
   assert.match(app, /quarantineAndOfferRealRecovery/);
   assert.match(app, /mazraati_rabbits_real_quarantine_v1/);
   assert.ok(app.includes('hasDemoMarkers(db)'));
+  assert.ok(app.includes('quarantinedReal&&!manual'));
+  assert.ok(app.includes('quarantinedReal&&manual&&!confirm'));
 });
 
 test('the data-mode API cannot migrate or overwrite either dataset', () => {
