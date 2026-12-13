@@ -1,6 +1,6 @@
-name: Build and verify Mazraati Rabbits dev126 Android WebView UUID fix
+name: Build and verify Mazraati Rabbits dev126 Android upcoming birth count fix
 # Build dev126 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
-# Android WebView compatibility fix: test both secure UUID paths before APK packaging.
+# Upcoming-birth card count must match all active pending matings shown in the mating register.
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ on:
       - '.github/workflows/dev126-android-apk.yml'
   push:
     branches:
-      - fix/dev126-finance-purchase-syncid
+      - fix/dev126-upcoming-birth-count
     paths:
       - 'app.js'
       - 'data-mode.js'
