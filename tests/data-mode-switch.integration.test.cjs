@@ -99,6 +99,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   const html = fs.readFileSync('index.html', 'utf8');
   const app = fs.readFileSync('app.js', 'utf8');
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
+  const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(html, /id="dataModeToggleTop"/);
   assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=\(\)=>\$\('demoHerdBtn'\)\.click\(\)/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
