@@ -59,7 +59,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.40-dev.128-exclude-overdue-upcoming-births'));
+  assert.ok(html.includes('styles.css?v=0.8.40-dev.128-overdue-birth-fix'));
 });
 
 
