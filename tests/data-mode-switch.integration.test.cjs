@@ -57,10 +57,12 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
   assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
-  assert.match(html, /<script src="data-mode\.js/);\n  assert.match(html, /<script src="real-herd-seed\.js/);
+  assert.match(html, /<script src="data-mode\.js/);
+  assert.match(html, /<script src="real-herd-seed\.js/);
   assert.match(html, /id="dataModeStatus"/);
   assert.match(sw, /v186-dev129-real-herd-seed/);
-  assert.match(sw, /data-mode\.js/);\n  assert.match(sw, /real-herd-seed\.js/);
+  assert.match(sw, /data-mode\.js/);
+  assert.match(sw, /real-herd-seed\.js/);
 });
 
 test('both visible dataset controls switch only the selector and never write the real dataset', () => {
