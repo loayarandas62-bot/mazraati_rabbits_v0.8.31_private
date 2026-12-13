@@ -37,7 +37,7 @@ test('both visible switches use the same safe real/demo toggle', () => {
 test('Android web synchronization copies both fixtures and offline cache includes them', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.match(sync, /'data\/loay-real-herd-2026\.json'/);
-  assert.match(sw, /v177-dev120-real-sync-guard/);
+  assert.match(sw, /v178-dev121-quarantine-recovery/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.match(sw, /\.\/data\/loay-real-herd-2026\.json/);
 });
