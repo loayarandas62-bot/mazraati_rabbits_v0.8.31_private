@@ -61,7 +61,7 @@ test('finance form has no item field and validates amount plus normalized non-fu
  assert.match(html,/id="purchaseRabbitSex"/);
  assert.match(html,/id="purchaseRabbitIdPreview"[^>]*readonly/);
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
- assert.match(app,/db\.rabbits\.push\(\{id,syncId:MazraatiSharedSync.createRabbitSyncId\(\),name:id,sex,status:'سليم'/);
+ assert.match(app,/db\.rabbits\.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,status:'سليم'/);
 });
 
 test('finance tab button opens the finance panel and is wired to tab navigation',()=>{
@@ -165,7 +165,7 @@ test('rabbit purchase defaults to today and records amount, selected sex and a c
  assert.ok(app.includes("item:type==='sale'?'بيع أرانب':type==='purchase'?'شراء أرانب':'مصروف'"));
  assert.match(app,/const prefix=sex==='ذكر'\?'M':sex==='أنثى'\?'F':'B';let id;try\{id=\(await allocateRabbitIds\(prefix,1\)\)\[0\]\}/);
  assert.match(app,/item.kind='purchase';item.rabbitIds=ids;item.rabbitId=id/);
- assert.match(app,/db.rabbits.push\(\{id,syncId:MazraatiSharedSync.createRabbitSyncId\(\),name:id,sex,status:'سليم'/);
+ assert.match(app,/db.rabbits.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,status:'سليم'/);
  assert.match(app,/db.expenses.push\(item\)/);
 });
 
