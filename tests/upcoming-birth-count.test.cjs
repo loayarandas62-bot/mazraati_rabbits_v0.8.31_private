@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
 const match = source.match(/function countUpcomingBirths\(matings\)\{[^}]*\}/);
 assert.ok(match, 'countUpcomingBirths helper must exist');
-const countUpcomingBirths = vm.runInNewContext('(' + match[0].replace('function countUpcomingBirths', 'function') + ')');
+const countUpcomingBirths = vm.runInNewContext('(' + match[0].replace('function countUpcomingBirths', 'function') + ')', { today: () => '2026-12-13' });
 test('upcoming births count excludes overdue dates and failed matings', () => {
   const matings = [
     { due: '2026-12-01', outcome: '' },
