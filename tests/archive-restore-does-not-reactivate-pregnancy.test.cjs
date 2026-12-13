@@ -48,7 +48,7 @@ test('a genuinely new mating after restoration is the only one counted as upcomi
 });
 
 test('archive restore handler restores rabbit state without reopening cancelled matings', () => {
-  const handler = app.match(/\$\('archiveList'\)\.onclick=e=>\{[\s\S]*?\n\/\/ Both visible controls/s)?.[0];
+  const handler = app.match(/\$\('archiveList'\)\.onclick=e=>\{[\s\S]*?save\(\)\};/)?.[0];
   assert.ok(handler, 'archive restore handler exists');
   assert.match(handler, /item\.archived=false/);
   assert.doesNotMatch(handler, /cancelledAt\s*=\s*null|mating\.done\s*=\s*false|\.done=false/);
