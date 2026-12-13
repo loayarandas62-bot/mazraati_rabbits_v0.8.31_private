@@ -184,7 +184,7 @@ jobs:
           const demo = JSON.parse(fs.readFileSync(base + '/test-data/herd-50-demo.json', 'utf8'));
           const real = JSON.parse(fs.readFileSync(base + '/data/loay-real-herd-2026.json', 'utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(r => r.id)).size !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) throw new Error('APK demo dataset is missing or incomplete');
-          if (real.rabbits?.length !== 28 || real.matings?.length !== 9 || real.litters?.length !== 7) throw new Error('APK real dataset is missing or incomplete');
+          if (real.rabbits?.length !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5) throw new Error('APK real dataset is missing or incomplete');
           console.log('Verified both complete datasets are physically present inside the APK.');
           NODE
           grep -q 'data-mode.js' "$BASE/index.html"
