@@ -124,7 +124,7 @@ test('app switch waits for an in-flight shared sync before saving and changing m
   const vm = require('node:vm');
   const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
   const start = app.indexOf('async function switchFarmDataMode(){');
-  const end = app.indexOf('\\nconst switchButtonLabel=', start);
+  const end = app.indexOf('\nconst switchButtonLabel=', start);
   const handler = app.slice(start, end);
   const s = storage({
     [mode.REAL_DATA_KEY]: JSON.stringify({ rabbits: [{ id: 'F1' }], matings: [], litters: [] }),
