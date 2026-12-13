@@ -1746,6 +1746,7 @@ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(
 migratePaddedRabbitIds();
 render();
 // The real registry starts empty on a fresh install. Never restore bundled farm records.
+// dev122 regression guard: no bundled real-herd fixture or first-launch import.
 async function saveRealQuarantineSnapshot(raw){
  const key='mazraati_rabbits_real_quarantine_v1';
  const dbName='mazraati-rabbits-protected-backups-v1';
