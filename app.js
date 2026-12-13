@@ -768,6 +768,9 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  async function runSharedSync(manual=false){
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
+  // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
+  // The packaged real registry must be initialized locally before cloud reconciliation is allowed.
+  if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
   status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
@@ -1756,6 +1759,8 @@ render();
   lastSavedDb=JSON.parse(raw);
   render();
   if($('backupList'))renderBackups();
+  // Start shared sync only after the approved local real fixture has been safely stored.
+  if(sharedSyncClient.session()?.access_token)queueSharedSync(false);
  }catch(error){
   console.error('real-registry-first-launch',error);
   alert('تعذر تجهيز النسخة الحقيقية تلقائياً: '+(error.message||'خطأ غير معروف')+'. لم يتم استبدال أي سجل محفوظ.');
