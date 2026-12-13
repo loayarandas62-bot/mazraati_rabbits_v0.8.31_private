@@ -1,6 +1,6 @@
 name: Build and verify Mazraati Rabbits dev123 Android WebView UUID fix
 # Build dev123 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
-# Re-run after synchronizing release-specific regression expectations.
+# Re-run after synchronizing release-specific regression expectations and cache-busting assertions.
 
 on:
   workflow_dispatch:
