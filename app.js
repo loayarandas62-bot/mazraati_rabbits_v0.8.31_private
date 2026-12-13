@@ -1841,3 +1841,5 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev78: voice test assertions synchronized with guarded dispatch and logged failures.
 
 // dev114 release rebuild: cache verification now matches the v171 service-worker namespace.
+
+// dev124 build trigger: regression assertions aligned with this release's asset cache identifiers.
