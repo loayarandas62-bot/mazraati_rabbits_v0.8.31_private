@@ -78,7 +78,7 @@ test('both visible dataset controls switch only the selector and never write the
   assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
   assert.match(app, /quarantineAndOfferRealRecovery/);
   assert.match(app, /mazraati_rabbits_real_quarantine_v1/);
-  assert.match(app, /hasDemoMarkers\\(db\\)/);
+  assert.ok(app.includes('hasDemoMarkers(db)'));
 });
 
 test('the data-mode API cannot migrate or overwrite either dataset', () => {
