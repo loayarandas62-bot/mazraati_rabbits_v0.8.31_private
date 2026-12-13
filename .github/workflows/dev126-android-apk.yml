@@ -86,7 +86,7 @@ jobs:
       - name: Verify dev126 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.40-dev.125'
+          test "$(node -p "require('./package.json').version")" = '0.8.40-dev.126'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev126'
           test -s app.js
           test -s data-mode.js
@@ -111,7 +111,7 @@ jobs:
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'v182-dev126-finance-purchase-syncid' www/sw.js
-          grep -q '0.8.40-dev.125' www/index.html
+          grep -q '0.8.40-dev.126' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
@@ -160,7 +160,7 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 124", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.40-dev.125"', s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.40-dev.126"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev126"', s, count=1)
@@ -198,7 +198,7 @@ jobs:
           mkdir -p /tmp/mazraati-dev126-apk
           unzip -q "$APK" -d /tmp/mazraati-dev126-apk
           BASE=/tmp/mazraati-dev126-apk/assets/public
-          grep -q '0.8.40-dev.125' "$BASE/index.html"
+          grep -q '0.8.40-dev.126' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'v182-dev126-finance-purchase-syncid' "$BASE/sw.js"
@@ -229,7 +229,7 @@ jobs:
       - name: Upload dev126 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.40-dev.125-apk
+          name: mazraati-rabbits-0.8.40-dev.126-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
