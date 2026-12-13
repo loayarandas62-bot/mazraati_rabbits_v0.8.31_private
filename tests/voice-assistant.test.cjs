@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v181-dev123-android-uuid-fix`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v181-dev124-android-uuid-fix`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -103,13 +103,13 @@ test('mating and birth selectors remain explicit and the real fixture stays pack
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/dev103-android-apk.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/dev124-android-apk.yml'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/speech-recognition'], '^7.0.1');
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.38-dev.123-safe-dataset-toggle'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.39-dev.124-safe-dataset-toggle'));
 });
 
 
