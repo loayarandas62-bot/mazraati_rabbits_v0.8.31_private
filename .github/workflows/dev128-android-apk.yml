@@ -114,7 +114,7 @@ jobs:
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'v185-dev128-exclude-overdue-upcoming-births' www/sw.js
           grep -q 'm.due>=referenceDate' www/app.js
-          grep -q 'm.due>=today()' www/app.js
+          grep -q 'function countUpcomingBirths(matings){const referenceDate=today()' www/app.js
           grep -q '0.8.40-dev.128' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
