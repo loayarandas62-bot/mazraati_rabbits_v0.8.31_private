@@ -436,6 +436,8 @@ $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)re
 async function switchFarmDataMode(){
  const targetMode=IS_DEMO_MODE?'real':'demo';
  try{
+  // Flush the active dataset before changing the selector; never switch after a failed save.
+  if(!save())throw Error('تعذر حفظ السجل الحالي بأمان؛ لم يتم التبديل.');
   // Switching modes must never import, merge, migrate, or replace the real dataset.
   // It only validates the destination and changes the active-mode selector.
   if(targetMode==='real'){
@@ -460,6 +462,7 @@ async function switchFarmDataMode(){
    }
   }
   DATA_MODE.setMode(localStorage,targetMode);
+  if(DATA_MODE.readMode(localStorage)!==targetMode)throw Error('لم يتم تثبيت وضع السجل المطلوب؛ لم يتم التبديل.');
   location.reload();
  }catch(error){
   console.error('data-mode-switch',error);
