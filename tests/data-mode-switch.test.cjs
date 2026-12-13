@@ -118,3 +118,35 @@ test('demo contamination is detected by explicit markers and by a close fixture 
   assert.equal(mode.hasDemoMarkers(clean), false);
   assert.equal(mode.looksLikeDemoDataset(clean, demo), false);
 });
+
+test('app switch waits for an in-flight shared sync before saving and changing mode', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+  const start = app.indexOf('async function switchFarmDataMode(){');
+  const end = app.indexOf('\\nconst switchButtonLabel=', start);
+  const handler = app.slice(start, end);
+  const s = storage({
+    [mode.REAL_DATA_KEY]: JSON.stringify({ rabbits: [{ id: 'F1' }], matings: [], litters: [] }),
+    [mode.DEMO_DATA_KEY]: JSON.stringify({ rabbits: [{ id: 'B1' }], matings: [], litters: [], expenses: [], sales: [] })
+  });
+  let releaseSync;
+  const pendingSync = new Promise(resolve => { releaseSync = resolve; });
+  const events = [];
+  const context = {
+    IS_DEMO_MODE: false, REAL_DATA_KEY: mode.REAL_DATA_KEY, DEMO_DATA_KEY: mode.DEMO_DATA_KEY,
+    switchingDataMode: false, sharedSyncQueue: pendingSync, localStorage: s, DATA_MODE: mode,
+    save() { events.push('save'); return true; },
+    location: { reload() { events.push('reload'); } }, alert(message) { throw Error(message); },
+    console: { error() {} }, document: { baseURI: 'https://example.test/' }, URL,
+    fetch: async () => { throw Error('unexpected fetch'); }, normalizeImported(value) { return value; }
+  };
+  const switchHandler = vm.runInNewContext('(' + handler + ')', context);
+  const switching = switchHandler();
+  await Promise.resolve();
+  assert.deepEqual(events, [], 'save and reload must wait until the in-flight sync settles');
+  releaseSync();
+  await switching;
+  assert.deepEqual(events, ['save', 'reload']);
+  assert.equal(mode.readMode(s), 'demo');
+});
