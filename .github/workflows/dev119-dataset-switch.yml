@@ -1,9 +1,9 @@
-name: Verify dev119 dataset switching
+name: Verify dev120 dataset switching
 
 on:
   push:
     branches:
-      - fix/dev119-editable-demo-switch
+      - fix/dev120-editable-demo-switch
   pull_request:
     branches:
       - fix/dev118-preserve-editable-demo-dataset
