@@ -45,7 +45,19 @@
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
   }
-  function secureUuid(){if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');return root.crypto.randomUUID()}
+  function secureUuid(){
+   const cryptoApi=root.crypto;
+   if(!cryptoApi)throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');
+   if(typeof cryptoApi.randomUUID==='function')return cryptoApi.randomUUID();
+   // Android WebView may expose getRandomValues without randomUUID.
+   if(typeof cryptoApi.getRandomValues!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');
+   const bytes=new Uint8Array(16);
+   cryptoApi.getRandomValues(bytes);
+   bytes[6]=(bytes[6]&0x0f)|0x40;
+   bytes[8]=(bytes[8]&0x3f)|0x80;
+   const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  }
   function deviceId(){let id=String(storage.getItem(DEVICE_KEY)||'');if(!UUID.test(id)){id=secureUuid();storage.setItem(DEVICE_KEY,id)}return id}
   async function reserveRabbitIds(prefix,count=50){
    if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
@@ -104,10 +116,7 @@
    const farmBlocks=read(ID_BLOCKS_KEY,{})[config().farmId]||{};
    return Object.fromEntries(['M','F','B'].map(prefix=>{const b=farmBlocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
   }
-  function createRabbitSyncId(){
-   if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
-   return root.crypto.randomUUID();
-  }
+  function createRabbitSyncId(){return secureUuid()}
   async function ensureLegacyRabbitIdentities(state){
    validateState(state);
    const farmId=config().farmId;if(!UUID.test(farmId||''))throw Error('أكمل إعداد المزرعة المشتركة قبل توحيد هويات السجلات القديمة');
