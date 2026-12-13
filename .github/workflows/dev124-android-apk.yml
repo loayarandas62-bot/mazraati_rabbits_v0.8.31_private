@@ -26,7 +26,7 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev119-android-apk.yml'
+      - '.github/workflows/dev124-android-apk.yml'
   push:
     branches:
       - fix/dev124-rabbit-add-date-save
@@ -49,7 +49,7 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev119-android-apk.yml'
+      - '.github/workflows/dev124-android-apk.yml'
 
 permissions:
   contents: read
