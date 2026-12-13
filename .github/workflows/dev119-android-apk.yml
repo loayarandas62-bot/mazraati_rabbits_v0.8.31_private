@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev122-quarantine-demo-contamination
+      - fix/dev122-backup-only-no-auto-restore
     paths:
       - 'app.js'
       - 'data-mode.js'
