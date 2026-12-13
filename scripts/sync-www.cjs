@@ -16,9 +16,9 @@ function syncFile(relativePath) {
 }
 for (const file of files) syncFile(file);
 
-// Keep the reviewed Loay icon and the isolated demo fixture in Android.
+// Keep the Mohammad icon and the isolated demo fixture in Android.
 for (const file of [
-  'icons/loay-palestine-rabbit.svg',
+  'icons/mohammed-rabbit.svg',
   'test-data/herd-50-demo.json',
 ]) syncFile(file);
 
@@ -43,4 +43,4 @@ const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-dem
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
   throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
 }
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, demo fixture, and guarded real-herd seed.`);
+console.log(`Verified and synchronized ${files.length} web assets, the Mohammad icon, demo fixture, and guarded real-herd seed.`);
