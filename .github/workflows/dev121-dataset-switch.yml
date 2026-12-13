@@ -1,12 +1,12 @@
-name: Verify dev120 dataset switching
+name: Verify dev121 contamination recovery and dataset switching
 
 on:
   push:
     branches:
-      - fix/dev120-block-empty-real-cloud-download
+      - fix/dev121-quarantine-demo-contamination
   pull_request:
     branches:
-      - fix/dev121-editable-demo-switch
+      - fix/dev120-block-empty-real-cloud-download
 
 permissions:
   contents: read
