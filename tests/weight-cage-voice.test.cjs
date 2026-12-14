@@ -55,8 +55,8 @@ test('voice conversation waits for a new tap after each spoken answer', () => {
   assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
 });
 
-test('voice replies use clear formal Arabic guidance and grounded parentage counts', () => {
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+test('voice replies follow the requested language and keep grounded parentage counts', () => {
+  assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
   assert.match(worker, /العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
