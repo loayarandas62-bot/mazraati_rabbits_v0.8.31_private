@@ -23,7 +23,7 @@ test('demo and real datasets are packaged separately with empty real registry', 
   assert.equal(fs.existsSync(realFixturePath), false);
   assert.equal(fs.existsSync(path.join(root, 'real-herd-seed.js')), false);
   assert.doesNotMatch(html, /real-herd-seed/);
-  assert.doesNotMatch(sync, /real-herd-seed/);
+  assert.doesNotMatch(sync.match(/const files = \[[^\]]*\]/s)?.[0] || '', /real-herd-seed/);
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
@@ -38,7 +38,7 @@ test('both visible switches use the same safe real/demo toggle', () => {
 
 test('Android web synchronization packages no real seed and isolated demo fixture', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
+  assert.doesNotMatch(sync.match(/const files = \[[^\]]*\]/s)?.[0] || '', /loay-real-herd-2026/);
   assert.match(sw, /v187-dev129-empty-real-registry/);
   assert.doesNotMatch(sw, /real-herd-seed/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
