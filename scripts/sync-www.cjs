@@ -22,7 +22,7 @@ const iconPath = String(manifest.icons?.[0]?.src || '').replace(/^\.\//, '');
 if (!iconPath.startsWith('icons/') || !iconPath.endsWith('.svg')) {
   throw new Error('The selected app variant must declare a local SVG icon in its manifest.');
 }
-for (const file of [iconPath, 'test-data/herd-50-demo.json']) syncFile(file);
+for (const file of new Set([iconPath, 'icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg', 'test-data/herd-50-demo.json'])) syncFile(file);
 
 const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
 if (fs.existsSync(staleRealData)) {
