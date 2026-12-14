@@ -768,6 +768,10 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  async function runSharedSync(manual=false){
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
+  if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
+  const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
+  if(quarantinedReal&&!manual){status.textContent='المزامنة التلقائية متوقفة: توجد نسخة حقيقية معزولة للمراجعة. استخدم المزامنة اليدوية فقط بعد مراجعة السجلين.';return}
+  if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
   // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
   // The packaged real registry must be initialized locally before cloud reconciliation is allowed.
   if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
@@ -1764,6 +1768,41 @@ render();
  }catch(error){
   console.error('real-registry-first-launch',error);
   alert('تعذر تجهيز النسخة الحقيقية تلقائياً: '+(error.message||'خطأ غير معروف')+'. لم يتم استبدال أي سجل محفوظ.');
+ }
+})();
+(async function quarantineAndOfferRealRecovery(){
+ if(IS_DEMO_MODE||storageLoadError)return;
+ const originalRaw=localStorage.getItem(REAL_DATA_KEY);
+ if(!originalRaw)return;
+ try{
+  const current=JSON.parse(originalRaw);
+  const [demoResponse,realResponse]=await Promise.all([
+   fetch('./test-data/herd-50-demo.json',{cache:'no-store'}),
+   fetch('./data/loay-real-herd-2026.json',{cache:'no-store'})
+  ]);
+  if(!demoResponse.ok||!realResponse.ok)throw Error('تعذر تحميل ملفات المقارنة والاستعادة المعتمدة');
+  const demo=normalizeImported(await demoResponse.json());
+  const approvedReal=normalizeImported(await realResponse.json());
+  if(!DATA_MODE.looksLikeDemoDataset(current,demo))return;
+  const quarantineKey='mazraati_rabbits_real_quarantine_v1';
+  if(localStorage.getItem(quarantineKey)!==null){
+   alert('تم اكتشاف بيانات تجريبية داخل السجل الحقيقي، لكن توجد نسخة معزولة سابقة. أوقفت الاستعادة حتى لا أستبدل النسخة المعزولة.');
+   return;
+  }
+  const consent=confirm('تنبيه حماية: يبدو أن السجل الحقيقي يحتوي بيانات تجريبية. قبل الإصلاح سأحفظ نسخة كاملة من السجل الحالي في مساحة عزل مستقلة، ثم أعيد ملف السجل الحقيقي المعتمد (28 أرنباً). لن تُحذف النسخة الحالية. هل توافق على الاستعادة؟');
+  if(!consent)return;
+  const quarantine=JSON.stringify({createdAt:new Date().toISOString(),reason:'سجل حقيقي مشتبه بتلوثه ببيانات تجريبية؛ نسخة أصلية قبل الاستعادة',raw:originalRaw});
+  localStorage.setItem(quarantineKey,quarantine);
+  if(localStorage.getItem(quarantineKey)!==quarantine)throw Error('تعذر التحقق من حفظ النسخة المعزولة؛ لم أغيّر السجل الحقيقي');
+  const restoredRaw=JSON.stringify(approvedReal);
+  localStorage.setItem(REAL_DATA_KEY,restoredRaw);
+  if(localStorage.getItem(REAL_DATA_KEY)!==restoredRaw)throw Error('حُفظت النسخة المعزولة، لكن تعذر التحقق من استعادة السجل المعتمد');
+  db=approvedReal;lastSavedDb=JSON.parse(restoredRaw);render();
+  if($('backupList'))renderBackups();
+  alert('تمت الاستعادة بعد موافقتك. السجل السابق محفوظ بالكامل في مساحة العزل، والسجل الحقيقي عاد إلى الملف المعتمد.');
+ }catch(error){
+  console.error('real-registry-quarantine-recovery',error);
+  alert('أوقفت إصلاح السجل الحقيقي لحمايته: '+(error.message||'خطأ غير معروف')+'. لم أحذف النسخة الأصلية.');
  }
 })();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
