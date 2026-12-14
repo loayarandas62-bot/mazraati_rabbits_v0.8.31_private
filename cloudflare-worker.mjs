@@ -1,4 +1,77 @@
 // Deployment trigger: Flash Lite model and extended upstream timeout are ready for smoke testing.
+const MAZRAATI_GEMINI_TOOLS = [{
+  functionDeclarations: [
+    { name: "get_farm_data", description: "قراءة معلومات المزرعة الموجودة فقط في سياق التطبيق. استخدمها قبل الإجابة عن أعداد المزرعة أو سجل أرنب أو الولادات القادمة أو حسابات شهر.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", enum: ["overview", "upcoming_births", "rabbit", "monthly_finance"] }, rabbit_id: { type: "STRING" }, month: { type: "STRING", description: "الشهر بصيغة YYYY-MM" } }, required: ["query"] } },
+    { name: "propose_farm_action", description: "اقتراح عملية على سجل المزرعة فقط بعد أن يطلب المستخدم ذلك صراحة. هذه الأداة لا تحفظ ولا تنفذ؛ التطبيق سيعرض التفاصيل ويطلب موافقة المستخدم قبل أي تغيير.", parameters: { type: "OBJECT", properties: { action: { type: "STRING", enum: ["add_expense", "add_rabbit", "sell_rabbits", "record_birth", "update_rabbit", "archive_rabbit"] }, details: { type: "OBJECT", properties: { item: { type: "STRING" }, amount: { type: "NUMBER" }, name: { type: "STRING" }, sex: { type: "STRING", enum: ["ذكر", "أنثى"] }, cage: { type: "STRING" }, rabbit_ids: { type: "ARRAY", items: { type: "STRING" } }, mother_id: { type: "STRING" }, count: { type: "INTEGER" }, rabbit_id: { type: "STRING" }, reason: { type: "STRING", enum: ["نافق"] }, fields: { type: "OBJECT", properties: { name: { type: "STRING" }, cage: { type: "STRING" }, status: { type: "STRING", enum: ["سليم", "مريض"] }, breed: { type: "STRING" }, birth: { type: "STRING" } } } } } }, required: ["action", "details"] } }
+  ]
+}];
+
+function readFarmTool(args, context) {
+  const query = String(args?.query || "");
+  const rabbits = Array.isArray(context?.rabbits) ? context.rabbits : [];
+  if (query === "overview") return { totals: context?.totals || null, serial: context?.serial || null, currentDate: context?.currentDate || null };
+  if (query === "upcoming_births") return { expectedBirths: Array.isArray(context?.expectedBirths) ? context.expectedBirths : [] };
+  if (query === "rabbit") {
+    const id = String(args?.rabbit_id || "").trim().toUpperCase();
+    if (!id) return { found: false, reason: "rabbit_id_required" };
+    if (context?.selectedRabbit && String(context.selectedRabbit.id || "").toUpperCase() === id) return { found: true, rabbit: context.selectedRabbit };
+    const rabbit = rabbits.find(item => String(item?.id || "").toUpperCase() === id);
+    return rabbit ? { found: true, rabbit } : { found: false, reason: "not_in_supplied_active_records" };
+  }
+  if (query === "monthly_finance") {
+    const month = String(args?.month || "");
+    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { found: false, reason: "invalid_month_format" };
+    const totals = context?.finance?.months?.[month];
+    return totals ? { found: true, month, totals } : { found: false, month, reason: "month_not_in_supplied_records" };
+  }
+  return { found: false, reason: "unsupported_query" };
+}
+
+function validateFarmActionProposal(raw, context) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("مقترح العملية غير صالح");
+  const action = String(raw.action || "");
+  const details = raw.details && typeof raw.details === "object" && !Array.isArray(raw.details) ? raw.details : {};
+  const text = (value, label, max = 100) => { const result = String(value || "").trim(); if (!result || result.length > max) throw Error("بيانات " + label + " ناقصة أو غير صالحة"); return result; };
+  const amount = value => { const result = Number(value); if (!Number.isFinite(result) || result <= 0 || result > 100000000) throw Error("المبلغ غير صالح"); return result; };
+  const rabbits = Array.isArray(context?.rabbits) ? context.rabbits : [];
+  const findRabbit = id => rabbits.find(item => String(item?.id || "").toUpperCase() === String(id || "").trim().toUpperCase());
+  if (action === "add_expense") return { action, details: { item: text(details.item, "اسم المصروف", 80), amount: amount(details.amount) } };
+  if (action === "add_rabbit") {
+    const sex = String(details.sex || ""); if (!["ذكر", "أنثى"].includes(sex)) throw Error("جنس الأرنب غير صالح");
+    return { action, details: { name: text(details.name, "اسم الأرنب", 50), sex, cage: String(details.cage || "").trim().slice(0, 20) } };
+  }
+  if (action === "sell_rabbits") {
+    const ids = Array.isArray(details.rabbit_ids) ? details.rabbit_ids.map(id => String(id || "").trim().toUpperCase()) : [];
+    if (!ids.length || ids.length > 20 || new Set(ids).size !== ids.length || ids.some(id => !findRabbit(id))) throw Error("أرقام البيع ناقصة أو غير موجودة ضمن السجلات النشطة المرسلة");
+    return { action, details: { rabbit_ids: ids, amount: amount(details.amount) } };
+  }
+  if (action === "record_birth") {
+    const mother_id = text(details.mother_id, "رقم الأم", 24).toUpperCase(), mother = findRabbit(mother_id);
+    if (!mother || mother.sex !== "أنثى") throw Error("الأم غير موجودة ضمن الإناث النشطة المرسلة");
+    const count = Number(details.count); if (!Number.isInteger(count) || count < 1 || count > 30) throw Error("عدد الصغار يجب أن يكون من 1 إلى 30");
+    return { action, details: { mother_id, count, cage: String(details.cage || "").trim().slice(0, 20) } };
+  }
+  if (action === "update_rabbit") {
+    const rabbit_id = text(details.rabbit_id, "رقم الأرنب", 24).toUpperCase(); if (!findRabbit(rabbit_id)) throw Error("الأرنب غير موجود ضمن السجلات النشطة المرسلة");
+    const source = details.fields && typeof details.fields === "object" && !Array.isArray(details.fields) ? details.fields : {}, fields = {};
+    for (const key of ["name", "cage", "status", "breed", "birth"]) {
+      if (source[key] === undefined) continue;
+      fields[key] = String(source[key]).trim();
+      if (!fields[key] || fields[key].length > (key === "breed" ? 60 : key === "name" ? 50 : 20)) throw Error("قيمة الحقل " + key + " غير صالحة");
+    }
+    if (!Object.keys(fields).length) throw Error("لم يتم تحديد أي حقل للتعديل");
+    if (fields.status && !["سليم", "مريض"].includes(fields.status)) throw Error("حالة الأرنب غير صالحة");
+    if (fields.birth && !/^\\d{4}-\\d{2}-\\d{2}$/.test(fields.birth)) throw Error("تاريخ الميلاد يجب أن يكون بصيغة YYYY-MM-DD");
+    return { action, details: { rabbit_id, fields } };
+  }
+  if (action === "archive_rabbit") {
+    const rabbit_id = text(details.rabbit_id, "رقم الأرنب", 24).toUpperCase();
+    if (!findRabbit(rabbit_id) || String(details.reason || "") !== "نافق") throw Error("الأرشفة الصوتية المدعومة هنا للنفوق فقط؛ تحقق من رقم الأرنب وسبب الأرشفة");
+    return { action, details: { rabbit_id, reason: "نافق" } };
+  }
+  throw Error("نوع العملية غير مدعوم");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -90,11 +163,13 @@ export default {
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
+              systemInstruction: { parts: [{ text: systemInstruction + " عند السؤال عن بيانات المزرعة استخدم أداة get_farm_data ولا تخمّن. عند طلب حفظ أو تعديل أو بيع أو تسجيل ولادة أو أرشفة، استخدم propose_farm_action لإعداد مقترح منظم فقط؛ لا تدّع أن الأداة حفظت شيئاً، فالتطبيق سيطلب تأكيد المستخدم قبل التنفيذ." }] },
               contents: [{
                 role: "user",
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
+              tools: MAZRAATI_GEMINI_TOOLS,
+              toolConfig: { functionCallingConfig: { mode: "AUTO" } },
               generationConfig: { maxOutputTokens: 240, temperature: 0.35 }
             }),
             signal: AbortSignal.timeout(18000)
@@ -120,13 +195,41 @@ export default {
         }
         // No fixed backoff: keep a single transient retry as fast as possible.
       }
+      const candidate = result.candidates?.[0];
+      const parts = candidate?.content?.parts || [];
+      const calls = parts.map(part => part.functionCall).filter(call => call && typeof call.name === "string");
+      if (calls.length > 1) return reply(502, { error: "Multiple tool calls are not supported in one turn" });
+      if (calls.length === 1) {
+        const call = calls[0], args = call.args && typeof call.args === "object" ? call.args : {};
+        if (call.name === "propose_farm_action") {
+          try { return reply(200, { actionProposal: validateFarmActionProposal(args, context) }); }
+          catch (error) { return reply(422, { error: "Invalid farm action proposal", detail: error.message || "invalid_arguments" }); }
+        }
+        if (call.name === "get_farm_data") {
+          const toolResult = readFarmTool(args, context);
+          const followUp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [
+                { role: "user", parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }] },
+                candidate.content,
+                { role: "user", parts: [{ functionResponse: { name: call.name, response: toolResult } }] }
+              ],
+              generationConfig: { maxOutputTokens: 240, temperature: 0.35 }
+            }),
+            signal: AbortSignal.timeout(18000)
+          });
+          const followUpResult = await followUp.json().catch(() => ({}));
+          if (!followUp.ok) return reply(502, { error: "Gemini tool response failed", provider_status: followUp.status, provider_code: followUpResult.error?.status || "unknown" });
+          result = followUpResult;
+        } else return reply(502, { error: "Gemini requested an unknown tool" });
+      }
       const answer = (result.candidates || [])
-        .flatMap(candidate => candidate.content?.parts || [])
+        .flatMap(item => item.content?.parts || [])
         .filter(part => part.type !== "thought" && typeof part.text === "string")
-        .map(part => part.text.trim())
-        .filter(Boolean)
-        .join("\n")
-        .trim();
+        .map(part => part.text.trim()).filter(Boolean).join("\n").trim();
       if (!answer) {
         const finishReason = result.candidates?.[0]?.finishReason || "empty_response";
         return reply(502, { error: "Gemini returned an empty response", provider_code: finishReason });
