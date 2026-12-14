@@ -10,8 +10,8 @@ const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
 test('dev102 Loay build keeps the Palestinian identity and independent Android package', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132'].includes(pkg.version));
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132'].includes(capacitor.appId));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.133'].includes(pkg.version));
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev133'].includes(capacitor.appId));
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(html, /0\.8\.32-dev\.106/);
   assert.match(html, /مزرعة لؤي/);
@@ -20,7 +20,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v187-dev132-reconciled-real-herd/);
+  assert.match(sw, /v188-dev133-reconciled-real-herd/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
