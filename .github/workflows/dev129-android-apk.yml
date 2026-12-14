@@ -33,7 +33,7 @@ on:
       - '.github/workflows/dev131-android-apk.yml'
   push:
     branches:
-      - fix/dev131-no-real-data-autoseed
+      - fix/dev129-no-real-data-autoseed
     paths:
       - 'app.js'
       - 'data-mode.js'
