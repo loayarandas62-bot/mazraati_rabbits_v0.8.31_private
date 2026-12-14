@@ -987,8 +987,9 @@ async function executeGeminiFarmAction(proposal){
    const ids=await allocateRabbitIds('B',count);
    if(ids.some(id=>idWasUsed(id)))throw Error('تعارض في أرقام الصغار؛ لم أسجل الولادة');
    const litterId=uid(),cage=String(d.cage||mother.cage||'').trim();
+   const kits=ids.map(id=>({id,syncId:createSafeRabbitSyncId(),name:id,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بواسطة المساعد الذكي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null}));
    db.litters.push({id:litterId,matingId:mating.id,mother:mother.id,father:mating.male,date,count});
-   ids.forEach(id=>db.rabbits.push({id,syncId:createSafeRabbitSyncId(),name:id,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بواسطة المساعد الذكي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null}));
+   db.rabbits.push(...kits);
    mating.done=true;mating.outcome='تمت الولادة';mating.actualBirth=date;mating.litterId=litterId;
    mother.birthHistory ||= [];mother.birthHistory.push({date,count,litterId});mother.lastBirth=date;
   }else if(proposal.action==='update_rabbit'){
