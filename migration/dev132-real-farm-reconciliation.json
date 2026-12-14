@@ -315,8 +315,8 @@
     "archivedTotal": 13,
     "saleRevenue": 400,
     "expenseCount": 23,
-    "expenseTotal": 3874,
-    "netCashFlow": -3474,
+    "expenseTotal": 4374,
+    "netCashFlow": -3974,
     "currency": "ILS"
   },
   "reconciliationNotes": [
@@ -325,7 +325,7 @@
     "B17-B23 belong to F3 litter dated 2026-04-09; B17 died on 2026-09-06 and B18-B20 sold.",
     "The user-confirmed sale summary of 400 ILS is represented once as one linked sale, not as an expense.",
     "Expense line 12 in the user's numbered list was the sale summary and is intentionally omitted from expenses.",
-    "Expense total recalculated from the 23 actual expense entries is 3,874 ILS, not 4,374 ILS; verify against the source list before applying.",
-    "Do not invent sex, weights, cage numbers, or unprovided birth dates for archived B records; use existing litter/mother data when reconstructing."
+    "Do not invent sex, weights, cage numbers, or unprovided birth dates for archived B records; use existing litter/mother data when reconstructing.",
+    "The expense total is the verified sum of all 23 expense entries: 4,374 ILS. Sale revenue is 400 ILS, so net cash flow across these listed entries is -3,974 ILS."
   ]
 }
