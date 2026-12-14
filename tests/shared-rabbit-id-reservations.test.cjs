@@ -35,3 +35,7 @@ test('reservation tables are protected by RLS and direct access is revoked',()=>
  assert.match(sql,/revoke all on public\.farm_rabbit_id_counters,[\s\S]*from anon, authenticated/);
  assert.match(sql,/grant execute on function public\.mazraati_reserve_rabbit_ids[\s\S]*to authenticated/);
 });
+
+test('reservation migration closes the rabbit ID regex before continuing with counter initialization',()=>{
+ assert.match(sql,/and \(r->>'id'\) ~ \('\^'\|\|p_prefix\|\|'\[0-9\]\+\$'\);\s*insert into public\.farm_rabbit_id_counters/);
+});
