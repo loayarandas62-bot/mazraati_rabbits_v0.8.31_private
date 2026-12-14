@@ -27,7 +27,7 @@ test('demo and real datasets are packaged separately with guarded real initializ
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
-test('both visible switches use the same safe real/demo toggle', () => {
+test('the single visible switch uses the safe real/demo toggle', () => {
   assert.match(html, /id="dataModeToggleTop"/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,serialized\)/);
