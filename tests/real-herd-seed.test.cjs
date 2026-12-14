@@ -56,7 +56,7 @@ test('an existing partial real registry is backed up and completed additively wi
 test('running completion again does not duplicate any record',()=>{
  const original=JSON.stringify({rabbits:[{id:'CUSTOM'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
  const first=runSeed(original);
- const second=runSeed(first.values.get(KEY));
+ const second=runSeed(first.values);
  assert.equal(first.error,undefined);
  assert.equal(second.error,undefined);
  assert.equal(second.result.status,'already-reconciled');
