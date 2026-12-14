@@ -78,7 +78,7 @@ test('the single visible dataset control switches only the selector and never wr
   assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
   assert.doesNotMatch(handler, /demoHerdBtn|seedDemoBtn/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
