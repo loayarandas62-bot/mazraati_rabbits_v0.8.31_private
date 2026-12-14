@@ -5,6 +5,9 @@ const SEED={"rabbits":[{"id":"M1","name":"M1","sex":"ذكر","status":"سليم"
 function initialize(storage){
  const BACKUP_KEY='mazraati_rabbits_dev139_empty_registry_backup_v1';
  const arrays=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+ const RECONCILED_KEY='mazraati_rabbits_dev141_real_completion_v1';
+ if(storage.getItem(RECONCILED_KEY)==='1')return {status:'already-reconciled'};
+ const markReconciled=()=>{storage.setItem(RECONCILED_KEY,'1');if(storage.getItem(RECONCILED_KEY)!=='1')throw new Error('real registry reconciliation marker verification failed')};
  const existing=storage.getItem(KEY);
  let status='seeded',existingData=null;
  if(existing!==null){
@@ -43,7 +46,7 @@ function initialize(storage){
    }
   }
   const totalAdded=Object.values(added).reduce((sum,n)=>sum+n,0);
-  if(totalAdded===0)return {status:'preserved',bytes:existing.length,added};
+  if(totalAdded===0){markReconciled();return {status:'preserved',bytes:existing.length,added}}
   const backupKey='mazraati_rabbits_dev141_premerge_backup_v1';
   const priorBackup=storage.getItem(backupKey);
   if(priorBackup===null){storage.setItem(backupKey,existing);if(storage.getItem(backupKey)!==existing)throw new Error('pre-merge safety backup verification failed')}
@@ -51,11 +54,13 @@ function initialize(storage){
   const mergedSerialized=JSON.stringify(merged);
   storage.setItem(KEY,mergedSerialized);
   if(storage.getItem(KEY)!==mergedSerialized)throw new Error('real registry completion persistence verification failed');
+  markReconciled();
   return {status:'completed-missing-records',added,totalAdded,rabbits:merged.rabbits.length,matings:merged.matings.length,litters:merged.litters.length,expenses:merged.expenses.length,sales:merged.sales.length};
  }
  const serialized=JSON.stringify(data);
  storage.setItem(KEY,serialized);
  if(storage.getItem(KEY)!==serialized)throw new Error('real herd seed persistence verification failed');
+ markReconciled();
  return {status,rabbits:data.rabbits.length,activeRabbits:active.length,archivedRabbits:archived.length,matings:data.matings.length,litters:data.litters.length,expenses:data.expenses.length,sales:data.sales.length,weights};
 }
 }
