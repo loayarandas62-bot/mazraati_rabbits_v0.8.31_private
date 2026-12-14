@@ -68,7 +68,7 @@ jobs:
           set -euo pipefail
           LOG="$(wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai-dev129-preview --compatibility-date 2026-12-03 2>&1)"
           printf '%s\n' "$LOG"
-          URL="$(printf '%s\n' "$LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\.workers\\.dev' | tail -n 1 || true)"
+          URL="$(printf '%s\n' "$LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\.workers\.dev' | tail -n 1 || true)"
           test -n "$URL" || { echo 'Preview Worker URL was not returned'; exit 1; }
           echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
           echo "Preview Worker: $URL" >> "$GITHUB_STEP_SUMMARY"
