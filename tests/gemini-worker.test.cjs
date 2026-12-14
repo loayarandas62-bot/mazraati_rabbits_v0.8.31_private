@@ -161,3 +161,82 @@ test('voice endpoint rejects oversized payloads and disallowed methods', async (
   const method = await worker.fetch(new Request('https://worker.example/api/voice', { method: 'GET' }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(method.status, 405);
 });
+
+
+test('Gemini receives farm data and action function declarations in AUTO mode', async () => {
+  let firstBody = null;
+  const mockFetch = async (_url, options) => {
+    firstBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'أهلاً.' }] }, finishReason: 'STOP' }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'مرحباً', context: { totals: { active: 4 } } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(firstBody.toolConfig.functionCallingConfig.mode, 'AUTO');
+  const names = firstBody.tools.flatMap(tool => tool.functionDeclarations.map(fn => fn.name));
+  assert.deepEqual(names, ['get_farm_data', 'propose_farm_action']);
+  assert.deepEqual(await response.json(), { answer: 'أهلاً.' });
+});
+
+test('get_farm_data executes read-only context lookup and returns the result to Gemini', async () => {
+  const requests = [];
+  const mockFetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    if (requests.length === 1) return new Response(JSON.stringify({ candidates: [{
+      content: { role: 'model', parts: [{ functionCall: { name: 'get_farm_data', args: { query: 'overview' } } }] }
+    }] }), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'لديك أربعة أرانب.' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'كم عدد الأرانب؟', context: { totals: { active: 4 }, serial: { lastUsed: 8 } } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(requests.length, 2);
+  const responsePart = requests[1].contents[2].parts[0].functionResponse;
+  assert.deepEqual(responsePart.response, { totals: { active: 4 }, serial: { lastUsed: 8 }, currentDate: null });
+  assert.deepEqual(await response.json(), { answer: 'لديك أربعة أرانب.' });
+});
+
+test('propose_farm_action returns a validated proposal without saving or executing it', async () => {
+  let calls = 0;
+  const mockFetch = async (_url, options) => {
+    calls++;
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{
+      functionCall: { name: 'propose_farm_action', args: { action: 'add_expense', details: { item: 'علف', amount: 25 } } }
+    }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'سجل مصروف علف 25 شيكل', context: {} })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(calls, 1);
+  assert.deepEqual(await response.json(), { actionProposal: { action: 'add_expense', details: { item: 'علف', amount: 25 } } });
+});
+
+test('propose_farm_action rejects an expense with an invalid amount', async () => {
+  const mockFetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{
+    functionCall: { name: 'propose_farm_action', args: { action: 'add_expense', details: { item: 'علف', amount: -1 } } }
+  }] } }] }), { status: 200 });
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'سجل مصروف', context: {} })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 422);
+  assert.equal((await response.json()).error, 'Invalid farm action proposal');
+});
