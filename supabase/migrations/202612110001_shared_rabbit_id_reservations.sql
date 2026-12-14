@@ -51,7 +51,7 @@ declare
   existing public.farm_rabbit_id_reservations%rowtype;
   first_id bigint;
   last_id bigint;
-  initial_next bigint;
+  initial_next numeric;
 begin
   if actor is null or not exists (
     select 1 from public.farm_members m
@@ -93,16 +93,35 @@ begin
     );
   end if;
 
-  -- On first use, start after the highest existing visible ID in this category.
-  select coalesce(max(substring(r->>'id' from length(p_prefix)+1)::bigint), 0) + 1
+  -- Guard both the numeric conversion and bigint range. CASE is nested so
+  -- malformed or overlong legacy IDs cannot trigger an unsafe cast.
+  select coalesce(max(
+    case
+      when (r->>'id') ~ ('^'||p_prefix||'[0-9]+$') then
+        case
+          when length(substring(r->>'id' from length(p_prefix)+1)) <= 19 then
+            case
+              when substring(r->>'id' from length(p_prefix)+1)::numeric
+                   <= 9223372036854775807
+              then substring(r->>'id' from length(p_prefix)+1)::numeric
+              else null
+            end
+          else null
+        end
+      else null
+    end
+  ), 0) + 1
     into initial_next
   from public.farm_state s
   cross join lateral jsonb_array_elements(
     case when jsonb_typeof(s.state_json->'rabbits') = 'array'
       then s.state_json->'rabbits' else '[]'::jsonb end
   ) r
-  where s.farm_id = p_farm_id
-    and (r->>'id') ~ ('^'||p_prefix||'[0-9]+$');
+  where s.farm_id = p_farm_id;
+
+  if initial_next > 9223372036854775807 - p_count then
+    raise exception 'rabbit ID sequence exhausted' using errcode = '22003';
+  end if;
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
@@ -114,6 +133,10 @@ begin
   from public.farm_rabbit_id_counters c
   where c.farm_id=p_farm_id and c.prefix=p_prefix
   for update;
+
+  if first_id > 9223372036854775807 - p_count then
+    raise exception 'rabbit ID sequence exhausted' using errcode = '22003';
+  end if;
 
   last_id := first_id + p_count - 1;
   update public.farm_rabbit_id_counters
