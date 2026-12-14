@@ -818,6 +818,339 @@
         "father": "M1"
       },
       "litterId": "L005"
+    },
+    {
+      "id": "B1",
+      "name": "B1",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "سجل مولود من الخلفة L001 للأم F1 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1",
+        "father": "M1"
+      },
+      "litterId": "L001",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE001",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B2",
+      "name": "B2",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "سجل مولود من الخلفة L001 للأم F1 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1",
+        "father": "M1"
+      },
+      "litterId": "L001",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE002",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B6",
+      "name": "B6",
+      "sex": "غير محدد",
+      "status": "نافق",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "سجل مولود من الخلفة L001 للأم F1 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1",
+        "father": "M1"
+      },
+      "litterId": "L001",
+      "archived": true,
+      "archiveReason": "نافق",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-08-27",
+      "archiveDate": "2026-08-27",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B7",
+      "name": "B7",
+      "sex": "غير محدد",
+      "status": "نافق",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "سجل مولود من الخلفة L001 للأم F1 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1",
+        "father": "M1"
+      },
+      "litterId": "L001",
+      "archived": true,
+      "archiveReason": "نافق",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-08-27",
+      "archiveDate": "2026-08-27",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B8",
+      "name": "B8",
+      "sex": "غير محدد",
+      "status": "نافق",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-08-26",
+      "notes": "سجل مولود من الخلفة L001 للأم F1 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F1",
+        "father": "M1"
+      },
+      "litterId": "L001",
+      "archived": true,
+      "archiveReason": "نافق",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-08-27",
+      "archiveDate": "2026-08-27",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B13",
+      "name": "B13",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "سجل مولود من الخلفة L003 للأم F2 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2",
+        "father": "M1"
+      },
+      "litterId": "L003",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE003",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B14",
+      "name": "B14",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "سجل مولود من الخلفة L003 للأم F2 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2",
+        "father": "M1"
+      },
+      "litterId": "L003",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE004",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B15",
+      "name": "B15",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "سجل مولود من الخلفة L003 للأم F2 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2",
+        "father": "M1"
+      },
+      "litterId": "L003",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE005",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B16",
+      "name": "B16",
+      "sex": "غير محدد",
+      "status": "نافق",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-09-04",
+      "notes": "سجل مولود من الخلفة L003 للأم F2 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F2",
+        "father": "M1"
+      },
+      "litterId": "L003",
+      "archived": true,
+      "archiveReason": "نافق",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-05",
+      "archiveDate": "2026-09-05",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B17",
+      "name": "B17",
+      "sex": "غير محدد",
+      "status": "نافق",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-09",
+      "notes": "سجل مولود من الخلفة L004 للأم F3 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L004",
+      "archived": true,
+      "archiveReason": "نافق",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-06",
+      "archiveDate": "2026-09-06",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B18",
+      "name": "B18",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-09",
+      "notes": "سجل مولود من الخلفة L004 للأم F3 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L004",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE006",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B19",
+      "name": "B19",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-09",
+      "notes": "سجل مولود من الخلفة L004 للأم F3 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L004",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE007",
+      "cageBeforeArchive": ""
+    },
+    {
+      "id": "B20",
+      "name": "B20",
+      "sex": "غير محدد",
+      "status": "تم بيعه",
+      "breed": "بلدي",
+      "cage": "",
+      "birth": "2026-04-09",
+      "notes": "سجل مولود من الخلفة L004 للأم F3 والأب M1.",
+      "weights": [],
+      "cageHistory": [],
+      "healthHistory": [],
+      "statusHistory": [],
+      "parentIds": {
+        "mother": "F3",
+        "father": "M1"
+      },
+      "litterId": "L004",
+      "archived": true,
+      "archiveReason": "تم بيعه",
+      "statusBeforeArchive": "سليم",
+      "archivedAt": "2026-09-30",
+      "archiveDate": "2026-09-30",
+      "archiveSaleId": "SALE008",
+      "cageBeforeArchive": ""
     }
   ],
   "matings": [
@@ -939,13 +1272,260 @@
   ],
   "reminders": [],
   "alerts": [],
-  "expenses": [],
-  "sales": [],
+  "expenses": [
+    {
+      "id": "EXP001",
+      "item": "أقفاص",
+      "amount": 500,
+      "date": "2026-08-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP002",
+      "item": "أنثى F1",
+      "amount": 500,
+      "date": "2026-08-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP003",
+      "item": "أنثى F2",
+      "amount": 500,
+      "date": "2026-08-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP004",
+      "item": "أنثى F3",
+      "amount": 500,
+      "date": "2026-08-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP005",
+      "item": "ذكر M1",
+      "amount": 500,
+      "date": "2026-08-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP006",
+      "item": "مسامير وبراغي",
+      "amount": 20,
+      "date": "2026-08-24",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP007",
+      "item": "علف وشوادر وعلاقة",
+      "amount": 460,
+      "date": "2026-08-25",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP008",
+      "item": "أدوية",
+      "amount": 40,
+      "date": "2026-08-29",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP009",
+      "item": "شبك وقش",
+      "amount": 50,
+      "date": "2026-08-30",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP010",
+      "item": "بلاستيك أقفاص",
+      "amount": 200,
+      "date": "2026-09-15",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP011",
+      "item": "شعير وقش",
+      "amount": 30,
+      "date": "2026-09-16",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP012",
+      "item": "كيس علف",
+      "amount": 290,
+      "date": "2026-11-01",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP013",
+      "item": "مسامير وسلك",
+      "amount": 50,
+      "date": "2026-11-03",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP014",
+      "item": "مسامير وسلك",
+      "amount": 30,
+      "date": "2026-11-05",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP015",
+      "item": "قضبان",
+      "amount": 145,
+      "date": "2026-11-15",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP016",
+      "item": "إبرة طلق",
+      "amount": 25,
+      "date": "2026-11-21",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP017",
+      "item": "قش وذرة",
+      "amount": 21,
+      "date": "2026-11-23",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP018",
+      "item": "دواء",
+      "amount": 8,
+      "date": "2026-11-25",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP019",
+      "item": "شبك جديد",
+      "amount": 120,
+      "date": "2026-11-27",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP020",
+      "item": "سلك شازور",
+      "amount": 15,
+      "date": "2026-12-05",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP021",
+      "item": "علف",
+      "amount": 255,
+      "date": "2026-12-10",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP022",
+      "item": "شعير",
+      "amount": 100,
+      "date": "2026-12-10",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    },
+    {
+      "id": "EXP023",
+      "item": "سلك",
+      "amount": 15,
+      "date": "2026-12-13",
+      "notes": "مصروف مؤكد من قائمة مصروفات المزرعة الحقيقية."
+    }
+  ],
+  "sales": [
+    {
+      "id": "SALE001",
+      "item": "بيع الأرنب B1",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B1"
+      ]
+    },
+    {
+      "id": "SALE002",
+      "item": "بيع الأرنب B2",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B2"
+      ]
+    },
+    {
+      "id": "SALE003",
+      "item": "بيع الأرنب B13",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B13"
+      ]
+    },
+    {
+      "id": "SALE004",
+      "item": "بيع الأرنب B14",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B14"
+      ]
+    },
+    {
+      "id": "SALE005",
+      "item": "بيع الأرنب B15",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B15"
+      ]
+    },
+    {
+      "id": "SALE006",
+      "item": "بيع الأرنب B18",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B18"
+      ]
+    },
+    {
+      "id": "SALE007",
+      "item": "بيع الأرنب B19",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B19"
+      ]
+    },
+    {
+      "id": "SALE008",
+      "item": "بيع الأرنب B20",
+      "amount": 50,
+      "date": "2026-09-30",
+      "notes": "بيع مؤكد حسب بيانات المزرعة الحقيقية.",
+      "rabbitIds": [
+        "B20"
+      ]
+    }
+  ],
   "metadata": {
     "title": "النسخة الحقيقية — مزرعة لؤي",
     "createdFromUserStatements": true,
     "asOf": "2026-12-13",
     "independentFromDemo": true,
-    "important": "بيانات السجل الحقيقي التي زوّد بها المستخدم. لا تُخلط ببيانات التجربة. الأوزان الثلاثية بتاريخ 27/11 و4/12 و11/12/2026، وأوزان B30–B37 بتاريخ 4/12 و11/12/2026. وزن M1 الحالي 4100 غرام دون تاريخ قياس محدد."
+    "important": "بيانات السجل الحقيقي التي زوّد بها المستخدم. لا تُخلط ببيانات التجربة. الأوزان الثلاثية بتاريخ 27/11 و4/12 و11/12/2026، وأوزان B30–B37 بتاريخ 4/12 و11/12/2026. وزن M1 الحالي 4100 غرام دون تاريخ قياس محدد.",
+    "reconciledAt": "2026-12-14",
+    "reconciliation": "إضافة 23 مصروفاً و8 مبيعات و13 سجلاً مؤرشَفاً (8 بيع، 5 نفوق). لم تُسجل حالة غير مؤكدة.",
+    "activeRabbitCountExpected": 28,
+    "birthKitCountExpected": 8
   }
 }
