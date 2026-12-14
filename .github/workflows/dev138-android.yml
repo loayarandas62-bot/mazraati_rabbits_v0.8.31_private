@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev138-three-requested-fixes]
   pull_request:
-    branches: [dev137-supabase-live-preflight]
+    branches: [dev138-three-requested-fixes]
   workflow_dispatch:
 
 permissions:
@@ -71,10 +71,10 @@ jobs:
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Upload dev137 APK
+      - name: Upload dev138 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev137-debug-apk
+          name: mazraati-dev138-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
