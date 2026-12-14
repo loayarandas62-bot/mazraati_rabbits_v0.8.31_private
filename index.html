@@ -153,7 +153,7 @@
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
-      <h3>البحث في سجل الأوزان</h3><div class="form-card"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
+      <h3>البحث في سجل الأوزان</h3><div class="form-card"><div class="two-cols"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><label>ابحث برقم القفص<input id="farmWeightCageSearch" type="search" inputmode="text" placeholder="مثال C5"></label></div><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
     <section id="cagesPanel" class="panel hidden">
@@ -222,7 +222,7 @@
   <dialog id="rabbitDialog">
     <form id="rabbitForm" method="dialog" class="dialog-form">
       <div class="dialog-head"><h2 id="dialogTitle">إضافة أرنب</h2><button type="button" id="closeDialog" class="close">×</button></div>
-      <input type="hidden" id="rabbitId"><div class="two-cols rabbit-id-cage-row"><label>رقم الأرنب<input id="rabbitDisplayId" readonly></label><label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label></div>
+      <input type="hidden" id="rabbitId"><div class="two-cols rabbit-id-cage-row"><label>رقم الأرنب<input id="rabbitDisplayId" type="text" inputmode="text" autocomplete="off" readonly></label><label>رقم القفص<input id="rabbitCage" list="cageOptions" placeholder="اختياري"></label></div>
       <input type="hidden" id="rabbitName">
       <div class="two-cols">
         <label>الجنس<select id="rabbitSex"><option value="غير محدد">غير محدد</option><option value="أنثى">أنثى</option><option value="ذكر">ذكر</option></select></label>
