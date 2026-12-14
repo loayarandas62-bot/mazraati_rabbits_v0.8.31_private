@@ -983,6 +983,7 @@ async function executeGeminiFarmAction(proposal){
   }else if(proposal.action==='record_birth'){
    const mother=findRabbitByInputId(d.mother_id),count=Number(d.count);
    if(!mother||mother.archived||mother.sex!=='أنثى'||!Number.isInteger(count)||count<1||count>30)throw Error('بيانات الأم أو عدد الصغار غير صالحة');
+   if(hasBirthInMonth(mother.id,date,db.litters,db.rabbits))throw Error('تم تسجيل ولادة لهذه الأنثى في هذا الشهر؛ لا يمكن تسجيل ولادة ثانية. راجع سجل الولادات قبل المتابعة.');
    if(db.litters.some(x=>x.mother===mother.id&&x.date===date))throw Error('يوجد سجل ولادة لهذه الأم اليوم بالفعل');
    const candidates=db.matings.filter(m=>m.female===mother.id&&!m.done&&validDate(m.date)&&m.date<=date);
    if(candidates.length!==1)throw Error(candidates.length?'للأم أكثر من تزاوج مفتوح؛ لم أخمّن السجل الصحيح':'لا يوجد تزاوج مفتوح صالح لهذه الأم');
