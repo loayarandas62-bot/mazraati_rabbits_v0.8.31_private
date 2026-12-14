@@ -148,18 +148,18 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
-test('all voice service prompts use clear respectful natural Arabic close to the user dialect', () => {
+test('all voice service prompts follow the requested language without imposing a dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(fallbackApi, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(fallbackApi, /دون فرض لغة أو لهجة محددة/);
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
+  assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
+  assert.match(worker, /لا تفرض العربية أو أي لغة أو لهجة محددة/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
@@ -450,7 +450,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(api, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -1274,7 +1274,7 @@ test('voice speech rate is increased for both Android and browser speech engines
   assert.match(app, /utterance\.rate=1\.12/);
 });
 
-test('Gemini voice instructions use clear respectful natural Arabic', () => {
+test('Gemini voice instructions do not impose a response language or dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
