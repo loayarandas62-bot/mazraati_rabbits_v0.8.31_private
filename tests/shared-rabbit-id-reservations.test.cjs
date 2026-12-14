@@ -37,9 +37,9 @@ test('legacy ID extraction bounds numeric casts and ignores malformed or overflo
  assert.ok(sql.includes("when (r->>'id') ~ ('^'||p_prefix||'[0-9]+
  assert.match(sql,/length\(substring\(r->>'id' from length\(p_prefix\)\+1\)\) <= 19/);
  assert.match(sql,/substring\(r->>'id' from length\(p_prefix\)\+1\)::numeric\s+<= 9223372036854775807/);
- assert.match(sql,/then substring\(r->>'id' from length\(p_prefix\)\+1\)::bigint/);
+ assert.match(sql,/then substring\(r->>'id' from length\(p_prefix\)\+1\)::numeric/);
  assert.match(sql,/else null\s+end\s+else null\s+end\s+else null\s+end/is);
- assert.doesNotMatch(sql,/max\(substring\(r->>'id' from length\(p_prefix\)\+1\)::bigint\)/i);
+ assert.match(sql,/initial_next numeric/);\n assert.match(sql,/initial_next > 9223372036854775807 - p_count/);\n assert.match(sql,/first_id > 9223372036854775807 - p_count/);
 });
 
 test('reservation tables and RPC are not directly exposed to anonymous or authenticated table access',()=>{
