@@ -1,0 +1,27 @@
+name: dev137 legacy schema safety checks
+
+on:
+  push:
+    branches: [dev137-supabase-live-preflight]
+  pull_request:
+    branches: [dev136-supabase-sync-readiness]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax and full regression suite
+        run: npm run check
