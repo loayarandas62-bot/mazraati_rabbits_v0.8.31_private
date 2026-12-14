@@ -35,3 +35,21 @@ test('reservation tables are protected by RLS and direct access is revoked',()=>
  assert.match(sql,/revoke all on public\.farm_rabbit_id_counters,[\s\S]*from anon, authenticated/);
  assert.match(sql,/grant execute on function public\.mazraati_reserve_rabbit_ids[\s\S]*to authenticated/);
 });
+
+
+test('repaired reservation migration is one complete transaction with a closed ID pattern',()=>{
+ assert.equal((sql.match(/^begin;$/gmi)||[]).length,1,'exactly one BEGIN');
+ assert.equal((sql.match(/^commit;$/gmi)||[]).length,1,'exactly one COMMIT');
+ assert.match(sql,/\(r->>'id'\) ~ \('\^'\|\|p_prefix\|\|'\[0-9\]\+\$'\)/);
+ assert.doesNotMatch(sql,/\[0-9\]\+\s*\n\s*insert into public\.farm_rabbit_id_counters/i);
+ assert.doesNotMatch(sql,/commit;[\s\S]*insert into public\.farm_rabbit_id_counters/i);
+});
+
+test('reservation migration uses only the shared farm state and authenticated membership',()=>{
+ assert.match(sql,/references public\.farms\(id\) on delete cascade/i);
+ assert.match(sql,/references auth\.users\(id\)/i);
+ assert.match(sql,/where m\.farm_id = p_farm_id and m\.user_id = actor/i);
+ assert.match(sql,/where s\.farm_id = p_farm_id\s+for update/i);
+ assert.match(sql,/revoke all on function public\.mazraati_reserve_rabbit_ids\(uuid,text,integer,uuid,uuid\) from public/i);
+ assert.match(sql,/grant execute on function public\.mazraati_reserve_rabbit_ids\(uuid,text,integer,uuid,uuid\) to authenticated/i);
+});
