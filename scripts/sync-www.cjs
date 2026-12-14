@@ -30,7 +30,7 @@ if (fs.existsSync(staleRealData)) {
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
-if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
+if (!html.includes('data-mode.js') || !html.includes('id="dataModeToggleTop"')) {
   throw new Error('Android HTML is missing the separate demo-data controls.');
 }
 if (!app.includes('DATA_MODE.switchMode') || !app.includes('DEMO_DATA_KEY')) {
