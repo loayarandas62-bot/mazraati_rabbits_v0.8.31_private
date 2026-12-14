@@ -10,7 +10,7 @@ const seed=fs.readFileSync(path.join(root,'real-herd-seed.js'),'utf8');
 const sync=fs.readFileSync(path.join(root,'scripts/sync-www.cjs'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const workflow=fs.readFileSync(path.join(root,'.github/workflows/dev132-android.yml'),'utf8');
+const workflow=fs.readFileSync(path.join(root,'.github/workflows/dev140-android.yml'),'utf8');
 function runSeed(initial){const values=new Map(Object.entries(initial||{}));const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};const context={localStorage:storage};vm.runInNewContext(seed,context);return {values,result:context.MazraatiRealSeedResult,error:context.MazraatiRealSeedError};}
 test('reviewed Loay real fixture has exact approved record counts and unique IDs',()=>{
  assert.equal(fixture.rabbits.length,41);assert.equal(new Set(fixture.rabbits.map(r=>r.id)).size,41);
@@ -23,12 +23,14 @@ test('reviewed Loay real fixture has exact approved record counts and unique IDs
  assert.equal(fixture.matings.length,7);assert.equal(fixture.litters.length,5);
  assert.equal(fixture.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
 });
-test('dev134 starts an empty real dataset and preserves any existing local registry',()=>{
- const fresh=runSeed();assert.equal(fresh.error,undefined);assert.equal(fresh.result.status,'seeded-empty');
+test('dev140 restores the full reviewed real dataset on fresh install',()=>{
+ const fresh=runSeed();assert.equal(fresh.error,undefined);assert.equal(fresh.result.status,'seeded');
  const saved=JSON.parse(fresh.values.get('mazraati_rabbits_v1'));
- for(const key of ['rabbits','matings','litters','reminders','alerts','expenses','sales'])assert.deepEqual(saved[key],[]);
- const existing='{"rabbits":[],"matings":[],"litters":[],"reminders":[],"alerts":[],"expenses":[],"sales":[]}';
- const existingRun=runSeed({mazraati_rabbits_v1:existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
+ assert.equal(saved.rabbits.length,41);assert.equal(saved.matings.length,7);assert.equal(saved.litters.length,5);
+ assert.equal(saved.expenses.length,23);assert.equal(saved.sales.length,8);
+ assert.equal(saved.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
+ const existing=JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
+ const existingRun=runSeed({'mazraati_rabbits_v1':existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
 });
 test('real and demo datasets remain separate and real seed loads before app',()=>{
  assert.match(html,/<script src="data-mode\.js/);assert.match(html,/<script src="real-herd-seed\.js/);assert.match(html,/<script src="app\.js/);
@@ -36,5 +38,5 @@ test('real and demo datasets remain separate and real seed loads before app',()=
  assert.ok(sync.includes("'real-herd-seed.js'"));assert.ok(sync.includes("'test-data/herd-50-demo.json'"));
  assert.ok(sw.includes('real-herd-seed.js'));assert.ok(sw.includes('test-data/herd-50-demo.json'));
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
- assert.ok(workflow.includes('dev132'));assert.ok(workflow.includes('npm run check'));
+ assert.ok(workflow.includes('dev140-restore-real-farm-records'));assert.ok(workflow.includes('npm run check'));
 });

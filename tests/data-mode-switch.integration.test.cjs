@@ -64,12 +64,12 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /<script src="real-herd-seed\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v189-dev134-real-demo-isolation/);
+  assert.match(sw, /v192-dev140-real-records-restored/);
   assert.match(sw, /data-mode\.js/);
   assert.match(sw, /real-herd-seed\.js/);
 });
 
-test('both visible dataset controls switch only the selector and never write the real dataset', () => {
+test('the single visible dataset control switches only the selector and never writes the real dataset', () => {
   const app = fs.readFileSync('app.js', 'utf8');
   const start = app.indexOf('async function switchFarmDataMode()');
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
@@ -78,8 +78,8 @@ test('both visible dataset controls switch only the selector and never write the
   assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
-  assert.match(handler, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(handler, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
+  assert.doesNotMatch(handler, /demoHerdBtn|seedDemoBtn/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
   assert.match(app, /quarantineDemoContaminationOnly/);
@@ -107,12 +107,12 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(html, /id="dataModeToggleTop"/);
-  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=\(\)=>\$\('demoHerdBtn'\)\.click\(\)/);
+  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v189-dev134-real-demo-isolation/);
+  assert.match(sw, /v192-dev140-real-records-restored/);
 });
 
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {

@@ -16,11 +16,13 @@ function syncFile(relativePath) {
 }
 for (const file of files) syncFile(file);
 
-// Keep the reviewed Loay icon and the isolated demo fixture in Android.
-for (const file of [
-  'icons/loay-palestine-rabbit.svg',
-  'test-data/herd-50-demo.json',
-]) syncFile(file);
+// Keep the icon declared by this app variant's manifest and the isolated demo fixture.
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+const iconPath = String(manifest.icons?.[0]?.src || '').replace(/^\.\//, '');
+if (!iconPath.startsWith('icons/') || !iconPath.endsWith('.svg')) {
+  throw new Error('The selected app variant must declare a local SVG icon in its manifest.');
+}
+for (const file of new Set([iconPath, 'icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg', 'test-data/herd-50-demo.json'])) syncFile(file);
 
 const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
 if (fs.existsSync(staleRealData)) {
@@ -30,7 +32,7 @@ if (fs.existsSync(staleRealData)) {
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
-if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
+if (!html.includes('data-mode.js') || !html.includes('id="dataModeToggleTop"')) {
   throw new Error('Android HTML is missing the separate demo-data controls.');
 }
 if (!app.includes('DATA_MODE.switchMode') || !app.includes('DEMO_DATA_KEY')) {
@@ -43,4 +45,4 @@ const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-dem
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
   throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
 }
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, demo fixture, and guarded real-herd seed.`);
+console.log(`Verified and synchronized ${files.length} web assets, the selected variant icon, demo fixture, and guarded real-herd seed.`);

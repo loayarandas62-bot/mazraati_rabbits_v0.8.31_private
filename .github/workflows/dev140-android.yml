@@ -1,0 +1,139 @@
+name: Build dev140 real records APK
+
+on:
+  push:
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, partner/dev140-shared-herd]
+  pull_request:
+    branches: [dev139-four-requested-changes]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle and dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax, regression, and migration integrity checks
+        run: npm run check
+      - name: Build voice bridge
+        run: npm run build:voice
+      - name: Sync web assets
+        run: npm run sync:web
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android assets and plugins
+        run: npm run android:sync
+      - name: Set update-compatible Android version
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = 'android/app/build.gradle';
+          let source = fs.readFileSync(path, 'utf8');
+          if (!/versionCode\s+1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
+          source = source.replace(/versionCode\s+1\b/, 'versionCode 140');
+          if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
+          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev140'");
+          fs.writeFileSync(path, source);
+          if (!/versionCode\s+140\b/.test(source)) throw new Error('Failed to set Android versionCode 140');
+          NODE
+      - name: Configure stable Mohammad signing
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          source = p.read_text()
+          marker = "android {"
+          signing = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in source:
+              raise SystemExit("Android Gradle block not found")
+          source = source.replace(marker, signing, 1)
+          if 'applicationId = "com.mazraati.rabbits.mohammed"' not in source and 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
+              raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
+          if "versionCode 140" not in source:
+              raise SystemExit("Expected update versionCode 140")
+          p.write_text(source)
+          PY
+      - name: Apply custom Palestinian rabbit launcher icon
+        run: |
+          set -euo pipefail
+          test -s android-resources/drawable/mazraati_launcher_foreground.xml
+          test -s android-resources/mipmap-anydpi-v26/ic_launcher.xml
+          mkdir -p android/app/src/main/res
+          cp -R android-resources/. android/app/src/main/res/
+          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+      - name: Generate custom launcher PNG fallbacks
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          source = Path("android-resources/launcher-icon.svg")
+          targets = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          for density, size in targets.items():
+              folder = Path("android/app/src/main/res") / f"mipmap-{density}"
+              folder.mkdir(parents=True, exist_ok=True)
+              for name in ("ic_launcher.png", "ic_launcher_round.png"):
+                  cairosvg.svg2png(url=str(source), write_to=str(folder / name),
+                                   output_width=size, output_height=size)
+          PY
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+      - name: Build debug APK
+        timeout-minutes: 20
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --info --console=plain --max-workers=2 assembleDebug
+      - name: Verify stable Mohammad APK signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED"
+          test "$EXPECTED" = "$ACTUAL"
+      - name: Upload dev140 real-records APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev140-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
