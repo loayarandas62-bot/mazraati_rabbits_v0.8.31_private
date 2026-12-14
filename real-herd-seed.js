@@ -28,7 +28,8 @@ function initialize(storage){
  const archived=data.rabbits.filter(r=>r.archived);
  const totals=(rows)=>rows.reduce((sum,x)=>sum+Math.round(Number(x.amount)*100),0);
  const weights=data.rabbits.reduce((n,r)=>n+(Array.isArray(r.weights)?r.weights.length:0),0);
- if(data.rabbits.length!==41||new Set(ids).size!==41||ids.some(id=>!id)||active.length!==28||archived.length!==13||active.filter(r=>r.sex==='أنثى').length!==14||active.filter(r=>r.sex==='ذكر').length!==6||active.filter(r=>r.sex==='غير محدد').length!==8||data.matings.length!==7||data.litters.length!==5||data.expenses.length!==23||data.sales.length!==8||totals(data.expenses)!==437400||totals(data.sales)!==400||weights!==73)throw new Error('real herd seed validation failed');
+ const validation={rabbits:data.rabbits.length,unique:new Set(ids).size,hasBlankId:ids.some(id=>!id),active:active.length,archived:archived.length,females:active.filter(r=>r.sex==='أنثى').length,males:active.filter(r=>r.sex==='ذكر').length,unsexed:active.filter(r=>r.sex==='غير محدد').length,matings:data.matings.length,litters:data.litters.length,expenses:data.expenses.length,sales:data.sales.length,expenseCents:totals(data.expenses),salesCents:totals(data.sales),weights};
+ if(validation.rabbits!==41||validation.unique!==41||validation.hasBlankId||validation.active!==28||validation.archived!==13||validation.females!==14||validation.males!==6||validation.unsexed!==8||validation.matings!==7||validation.litters!==5||validation.expenses!==23||validation.sales!==8||validation.expenseCents!==437400||validation.salesCents!==40000||validation.weights!==73)throw new Error('real herd seed validation failed: '+JSON.stringify(validation));
  const serialized=JSON.stringify(data);
  storage.setItem(KEY,serialized);
  if(storage.getItem(KEY)!==serialized)throw new Error('real herd seed persistence verification failed');
