@@ -113,7 +113,7 @@
       </div>
       <div class="form-card">
         <h3>حساب فترة محددة</h3><p class="muted">اختر تاريخ البداية والنهاية؛ تُحسب الحركات الواقعة داخل التاريخين فقط، والفترة التي لا تحتوي حركات نتيجتها صفر.</p>
-        <div class="two-cols"><label>من تاريخ<input id="financeFrom" type="date" lang="ar-EG"></label><label>إلى تاريخ<input id="financeTo" type="date" lang="ar-EG"></label></div>
+        <div class="two-cols"><label>من تاريخ<input id="financeFrom" type="date" lang="ar-EG" lang="en-GB"></label><label>إلى تاريخ<input id="financeTo" type="date" lang="ar-EG" lang="en-GB"></label></div>
         <button id="financeApply" class="primary" type="button">احسب الفترة</button>
       </div>
       <div class="summary-grid finance-summary">
@@ -124,8 +124,8 @@
       <div id="financeAudit" class="notice finance-audit" hidden aria-live="polite"></div>
       <form id="financeForm" class="form-card" novalidate>
         <label>نوع الحركة<select id="financeType"><option value="sale">بيع أرنب</option><option value="purchase">شراء أرنب</option><option value="expense">مصروف</option></select></label>
-        <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required></label>
-        <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required></label>
+        <label>المبلغ<input id="financeAmount" type="number" min="0.01" step="0.01" required lang="en-GB"></label>
+        <label>التاريخ<input id="financeDate" type="date" lang="ar-EG" required lang="en-GB"></label>
         <div id="saleFields" class="form-card">
           <h3>الأرانب المباعة</h3>
           <label>أرقام الأرانب <input id="saleRabbitIds" placeholder="M1، F2، B12" autocomplete="off" required></label>

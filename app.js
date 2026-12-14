@@ -63,6 +63,7 @@ function financeAudit(sales=[],expenses=[],from='',to=''){
 }
 const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
 const formatFinanceDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-');return `${d}/${m}/${y}`};
+const financeEnglishDigits=value=>String(value??'').replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)>=0x06f0?d.charCodeAt(0)-0x06f0:d.charCodeAt(0)-0x0660));
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
 const validDateTime=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return false;const [date,time]=value.split('T');if(!validDate(date))return false;const [h,m]=time.split(':').map(Number);return h>=0&&h<=23&&m>=0&&m<=59};
 const dateAdd=(date,days)=>{if(!validDate(date)||!Number.isInteger(days))throw Error('تاريخ غير صالح');const [y,m,d]=date.split('-').map(Number),base=new Date(Date.UTC(y,m-1,d));base.setUTCDate(base.getUTCDate()+days);return `${base.getUTCFullYear()}-${String(base.getUTCMonth()+1).padStart(2,'0')}-${String(base.getUTCDate()).padStart(2,'0')}`};
@@ -370,17 +371,17 @@ function renderFinance(){
  const countText=x=>`الإجمالي ${x.total} · المحتسب ${x.included} · المستبعد ${x.total-x.included} (تاريخ غير صالح ${x.invalidDate}، مبلغ غير صالح ${x.invalidAmount}، مستقبلي ${x.future}، خارج الفترة ${x.outside})`;
  const auditSummary=a=>`المبيعات: ${countText(mergeStats(a.sales,a.legacySales))}. المصاريف: ${countText(a.expenses)}.`;
  $('financeAudit').hidden=true;
- $('financeAudit').textContent=`تدقيق السجل الكامل من البداية حتى اليوم — ${auditSummary(auditAll)}${auditPeriod?'\nتدقيق الفترة المختارة — '+auditSummary(auditPeriod):'\nالفترة المختارة غير صالحة؛ لم تُحتسب.'}${auditAll.duplicateCount?`\nتم منع احتساب ${auditAll.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${auditAll.excluded.length?'\nحركات غير صالحة في السجل الكامل:\n'+auditAll.excluded.join('\n'):''}${auditPeriod?.excluded.length?'\nحركات مستبعدة من الفترة:\n'+auditPeriod.excluded.join('\n'):''}`;
- $('allSalesTotal').textContent=all.sales.toFixed(2);
- $('allExpensesTotal').textContent=all.expenses.toFixed(2);
- $('allNetTotal').textContent=all.net.toFixed(2);
- $('incomeTotal').textContent=period.sales.toFixed(2);
- $('expenseTotal').textContent=period.expenses.toFixed(2);
- $('netTotal').textContent=valid?period.net.toFixed(2):'تحقق من الفترة';
+ $('financeAudit').textContent=financeEnglishDigits(`تدقيق السجل الكامل من البداية حتى اليوم — ${auditSummary(auditAll)}${auditPeriod?'\nتدقيق الفترة المختارة — '+auditSummary(auditPeriod):'\nالفترة المختارة غير صالحة؛ لم تُحتسب.'}${auditAll.duplicateCount?`\nتم منع احتساب ${auditAll.duplicateCount} حركة مكررة بالمعرّف نفسه.`:''}${auditAll.excluded.length?'\nحركات غير صالحة في السجل الكامل:\n'+auditAll.excluded.join('\n'):''}${auditPeriod?.excluded.length?'\nحركات مستبعدة من الفترة:\n'+auditPeriod.excluded.join('\n'):''}`;
+ $('allSalesTotal').textContent=financeEnglishDigits(all.sales.toFixed(2));
+ $('allExpensesTotal').textContent=financeEnglishDigits(all.expenses.toFixed(2));
+ $('allNetTotal').textContent=financeEnglishDigits(all.net.toFixed(2));
+ $('incomeTotal').textContent=financeEnglishDigits(period.sales.toFixed(2));
+ $('expenseTotal').textContent=financeEnglishDigits(period.expenses.toFixed(2));
+ $('netTotal').textContent=financeEnglishDigits(valid?period.net.toFixed(2):'تحقق من الفترة');
  const money=value=>{const n=Number(value);return Number.isFinite(n)?Math.round((n+Number.EPSILON)*100)/100:0};
  const ledger=financeLedger(db.sales,db.expenses);
  const rows=[...ledger.salesRows.map(x=>({...x,kind:'sale',label:x._legacySale?'مبيعات قديمة':'مبيعات'})),...ledger.expenseRows.map(x=>({...x,kind:x.kind==='purchase'?'purchase':'expense',label:x.kind==='purchase'?'شراء أرنب':'مصروف'}))].sort((a,b)=>String(b._financeDate||b.date).localeCompare(String(a._financeDate||a.date)));
- $('financeList').innerHTML=rows.length?rows.map(x=>`<article class="rabbit-card finance-entry"><div class="finance-entry-details"><h3>${esc(x.item||x.label)}</h3><div class="muted finance-entry-meta">${esc(formatFinanceDate(x._financeDate||x.date))} · ${x.label} · ${esc(x.notes||'—')}</div><strong class="finance-entry-amount" dir="ltr">${x.kind==='sale'?'+':'−'}${money(x.amount).toFixed(2)}</strong></div><div class="rabbit-actions"><button class="small-btn" type="button" data-finance-edit="${esc(x.id)}" data-finance-kind="${x._legacySale?'legacy-sale':x.kind}">تعديل</button><button class="small-btn" type="button" data-finance-delete="${esc(x.id)}" data-finance-kind="${x._legacySale?'legacy-sale':x.kind}">حذف</button></div></article>`).join(''):'<div class="empty">لا توجد حركات مالية مسجلة.</div>';
+ $('financeList').innerHTML=rows.length?rows.map(x=>`<article class="rabbit-card finance-entry"><div class="finance-entry-details"><h3>${esc(financeEnglishDigits(x.item||x.label))}</h3><div class="muted finance-entry-meta">${esc(formatFinanceDate(x._financeDate||x.date))} · ${x.label} · ${esc(financeEnglishDigits(x.notes||'—'))}</div><strong class="finance-entry-amount" dir="ltr">${x.kind==='sale'?'+':'−'}${financeEnglishDigits(money(x.amount).toFixed(2))}</strong></div><div class="rabbit-actions"><button class="small-btn" type="button" data-finance-edit="${esc(x.id)}" data-finance-kind="${x._legacySale?'legacy-sale':x.kind}">تعديل</button><button class="small-btn" type="button" data-finance-delete="${esc(x.id)}" data-finance-kind="${x._legacySale?'legacy-sale':x.kind}">حذف</button></div></article>`).join(''):'<div class="empty">لا توجد حركات مالية مسجلة.</div>';
 }
 
 function latestRabbitWeight(r){return (r?.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).at(-1)||null}
