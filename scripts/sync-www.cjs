@@ -33,7 +33,7 @@ const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
 if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
   throw new Error('Android HTML is missing the separate demo-data controls.');
 }
-if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
+if (!app.includes('DATA_MODE.switchMode') || !app.includes('DEMO_DATA_KEY')) {
   throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
 }
 if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {

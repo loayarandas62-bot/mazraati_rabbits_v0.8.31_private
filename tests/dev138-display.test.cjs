@@ -21,6 +21,6 @@ test('app uses guarded dataset switching', () => {
 
 test('weight ledger supports an independent cage-number search', () => {
   assert.match(app, /farmWeightCageSearch/);
-  assert.match(app, /normalizeRabbitLookup\(w\.cage\|\|''\)===cageQuery/);
+  assert.match(app, /normalizeCageId\(normalizeRabbitLookup\(w\.cage\|\|''\)\)===cageQuery/);
   assert.match(app, /farmWeightCageSearch'\)\.oninput=renderWeights/);
 });
