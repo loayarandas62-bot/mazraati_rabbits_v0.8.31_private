@@ -2,7 +2,7 @@ name: Build dev138 Supabase preflight APK
 
 on:
   push:
-    branches: [dev138-three-requested-fixes]
+    branches: [dev138-three-requested-fixes, dev139-four-requested-changes]
   pull_request:
     branches: [dev138-three-requested-fixes]
   workflow_dispatch:
@@ -74,7 +74,7 @@ jobs:
       - name: Upload dev138 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev138-debug-apk
+          name: mazraati-${{ github.ref_name }}-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

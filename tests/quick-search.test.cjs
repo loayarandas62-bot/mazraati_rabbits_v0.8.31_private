@@ -14,7 +14,7 @@ test('quick search provides a live result area and explicit rabbit/cage examples
 });
 
 test('exact cage lookup summarizes the current residents and count', () => {
-  assert.match(app, /exactCage=q\?active\.filter\(r=>String\(r\.cage\|\|''\)\.trim\(\)\.toLocaleLowerCase\(\)===q\.toLocaleLowerCase\(\)\):\[\]/);
+  assert.match(app, /exactCage=q\?active\.filter\(r=>normalizeCageId\(r\.cage\|\|''\)===cageLookup\):\[\]/);
   assert.match(app, /عدد الأرانب الموجودة حالياً/);
   assert.match(app, /exactCage\.map\(r=>esc\(r\.id\)\)/);
 });
