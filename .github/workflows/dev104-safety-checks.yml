@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - work/dev104-shared-sync-client
+      - dev134-real-demo-sync-fix
 
 permissions:
   contents: read
