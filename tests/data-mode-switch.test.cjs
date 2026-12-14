@@ -34,6 +34,14 @@ test('switching real to demo and back preserves both independent storage keys', 
   assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits[0].id, 'B1');
 });
 
+test('mode switch accepts legacy datasets with only core rabbit collections', () => {
+  const s = storage();
+  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({rabbits:[],matings:[],litters:[]}));
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[]}));
+  assert.equal(mode.switchMode(s,'demo').mode,'demo');
+  assert.equal(mode.switchMode(s,'real').mode,'real');
+});
+
 test('cloud sync is blocked until a valid local real dataset exists', () => {
   const s = storage();
   assert.equal(mode.hasStoredDataset(s, 'real'), false);
