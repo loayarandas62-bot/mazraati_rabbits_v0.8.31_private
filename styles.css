@@ -535,3 +535,12 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .data-mode-strip-label{font-weight:900;font-size:14px;color:#174b35;white-space:nowrap}
 .data-mode-strip .data-mode-toggle{display:block!important;flex:1 1 auto;min-width:0;min-height:48px;padding:11px 14px;border:2px solid #0f603b;border-radius:12px;background:#18794e;color:#fff;font:900 15px system-ui;white-space:normal;line-height:1.35;box-shadow:0 3px 9px #123c5530;visibility:visible;opacity:1}
 @media(max-width:360px){.data-mode-strip{width:calc(100% - 16px);padding:10px;gap:8px}.data-mode-strip-label{font-size:12px}.data-mode-strip .data-mode-toggle{font-size:13px;padding:10px 8px}}
+
+
+/* dev138: make each finance amount immediately visible in the ledger. */
+.finance-entry{align-items:flex-start}
+.finance-entry-details{flex:1 1 auto;min-width:0}
+.finance-entry-meta{overflow-wrap:anywhere;line-height:1.6}
+.finance-entry-amount{display:inline-block;margin-top:8px;padding:6px 11px;border-radius:9px;background:#1f6b50;color:#fff;font-size:15px;font-weight:850;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.finance-entry .rabbit-actions{flex-shrink:0;align-self:center}
+@media(max-width:390px){.finance-entry{align-items:flex-start;gap:8px}.finance-entry .rabbit-actions{flex-direction:column}.finance-entry .rabbit-actions .small-btn{padding:7px 8px}}

@@ -118,3 +118,13 @@ test('demo contamination is detected by explicit markers and by a close fixture 
   assert.equal(mode.hasDemoMarkers(clean), false);
   assert.equal(mode.looksLikeDemoDataset(clean, demo), false);
 });
+
+
+test('safe switch refuses missing destination and preserves both datasets', () => {
+  const s = storage({ [mode.REAL_DATA_KEY]: JSON.stringify({ rabbits: [], matings: [], litters: [] }) });
+  assert.throws(() => mode.switchMode(s, 'demo'), /سجل التجربة غير موجود/);
+  assert.equal(mode.readMode(s), 'real');
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [], matings: [], litters: [] }));
+  assert.equal(mode.switchMode(s, 'demo').mode, 'demo');
+  assert.equal(mode.switchMode(s, 'real').mode, 'real');
+});
