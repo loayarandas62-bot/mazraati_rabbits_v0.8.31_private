@@ -37,7 +37,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129'].includes(pkg.version));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.43-dev.131'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v187-dev129-empty-real-registry/);
@@ -45,7 +45,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129'].includes(capacitor.appId));
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev131'].includes(capacitor.appId));
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
