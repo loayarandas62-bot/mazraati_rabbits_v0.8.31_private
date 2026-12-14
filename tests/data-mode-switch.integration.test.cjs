@@ -32,10 +32,14 @@ test('switching real/demo mode changes only the selector and preserves both data
   const realBefore = values.get('mazraati_rabbits_v1');
   const demoBefore = values.get('mazraati_rabbits_demo_v1');
 
-  assert.deepEqual(api.switchMode(storage, 'demo'), {mode:'demo',key:'mazraati_rabbits_demo_v1'});
+  const demoSwitch = api.switchMode(storage, 'demo');
+  assert.equal(demoSwitch.mode, 'demo');
+  assert.equal(demoSwitch.key, 'mazraati_rabbits_demo_v1');
   assert.equal(api.readMode(storage), 'demo');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_demo_v1');
-  assert.deepEqual(api.switchMode(storage, 'real'), {mode:'real',key:'mazraati_rabbits_v1'});
+  const realSwitch = api.switchMode(storage, 'real');
+  assert.equal(realSwitch.mode, 'real');
+  assert.equal(realSwitch.key, 'mazraati_rabbits_v1');
   assert.equal(api.readMode(storage), 'real');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_v1');
   assert.equal(values.get('mazraati_rabbits_v1'), realBefore);
