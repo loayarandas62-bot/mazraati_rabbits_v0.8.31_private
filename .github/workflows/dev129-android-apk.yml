@@ -33,7 +33,7 @@ on:
       - '.github/workflows/dev129-android-apk.yml'
   push:
     branches:
-      - fix/dev129-real-herd-seed
+      - fix/dev129-no-real-data-autoseed
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -49,8 +49,6 @@ on:
       - 'android-resources/**'
       - 'signing/mazraati-debug.keystore'
       - 'test-data/**'
-      - 'data/**'
-      - 'real-herd-seed.js'
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
@@ -102,11 +100,7 @@ jobs:
           const demo = JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(x=>x.id)).size !== 50) throw new Error('Demo herd must contain 50 unique rabbit IDs');
           if (demo.matings?.length !== 11 || demo.litters?.length !== 6 || demo.expenses?.length !== 8 || demo.sales?.length !== 9) throw new Error('Demo fixture counts do not match the approved test dataset');
-          const real = JSON.parse(fs.readFileSync('data/loay-real-herd-2026.json','utf8'));
-          const weights = real.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0);
-          if (real.rabbits?.length !== 28 || new Set(real.rabbits.map(r=>r.id)).size !== 28 || real.matings?.length !== 7 || real.litters?.length !== 5 || weights !== 73) throw new Error('Reviewed real herd fixture counts mismatch');
-          if (!fs.readFileSync('real-herd-seed.js','utf8').includes('mazraati_rabbits_v1')) throw new Error('Guarded real seed script missing');
-          console.log('Verified demo fixture and reviewed 28-rabbit real herd seed (73 weight records).');
+          console.log('Verified isolated demo fixture; real registry has no embedded seed.');
           NODE
 
       - name: Install, build voice bridge, synchronize, and run all tests
@@ -118,7 +112,6 @@ jobs:
           npm run check
           grep -q 'id="voiceBtn"' www/index.html
           grep -q 'id="speakerBtn"' www/index.html
-          grep -q 'v186-dev129-real-herd-seed' www/sw.js
           grep -q 'm.due>=referenceDate' www/app.js
           grep -q 'function countUpcomingBirths(matings){const referenceDate=today()' www/app.js
           grep -q '0.8.41-dev.129' www/index.html
@@ -132,8 +125,6 @@ jobs:
           ! grep -q "matingWeight\|matingLitterCount\|source:'mating'" www/app.js
           grep -q 'latestUsedSerial=(prefix' www/app.js
           grep -q 'data-mode.js' www/index.html
-          grep -q 'v186-dev129-real-herd-seed' www/sw.js
-          grep -q 'v186-dev129-real-herd-seed' sw.js
 
       - name: Add and synchronize Android project
         run: |
@@ -211,34 +202,24 @@ jobs:
           grep -q '0.8.41-dev.129' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
-          grep -q 'v186-dev129-real-herd-seed' "$BASE/sw.js"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
           grep -q 'id="dataModeToggleTop"' "$BASE/index.html"
           test -s "$BASE/test-data/herd-50-demo.json"
-          test -s "$BASE/real-herd-seed.js"
-          grep -q 'real-herd-seed.js' "$BASE/index.html"
           node - <<'NODE'
           const fs = require('node:fs');
           const base = '/tmp/mazraati-dev129-apk/assets/public';
           const demo = JSON.parse(fs.readFileSync(base + '/test-data/herd-50-demo.json', 'utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(r => r.id)).size !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) throw new Error('APK demo dataset is missing or incomplete');
-          if (fs.existsSync(base + '/data/loay-real-herd-2026.json')) throw new Error('Raw source fixture must not be duplicated into APK assets');
-          const vm = require('node:vm');
-          const source = fs.readFileSync(base + '/real-herd-seed.js','utf8');
-          function execute(initial={}) { const values=new Map(Object.entries(initial)); const localStorage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))}; const context={localStorage}; vm.runInNewContext(source,context); return {values,result:context.MazraatiRealSeedResult,error:context.MazraatiRealSeedError}; }
-          const fresh=execute();
-          if (fresh.error || fresh.result?.status!=='seeded') throw new Error('Real herd seed did not initialize a fresh real registry');
-          const real=JSON.parse(fresh.values.get('mazraati_rabbits_v1'));
-          if (real.rabbits?.length!==28 || real.matings?.length!==7 || real.litters?.length!==5 || real.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0)!==73) throw new Error('Packaged real herd seed counts mismatch');
-          const existing='{"rabbits":[],"matings":[],"litters":[],"reminders":[],"alerts":[],"expenses":[],"sales":[]}';
-          const preserved=execute({mazraati_rabbits_v1:existing});
-          if (preserved.result?.status!=='preserved' || preserved.values.get('mazraati_rabbits_v1')!==existing) throw new Error('Existing real registry was overwritten');
-          console.log('Verified 28 real rabbits, 7 matings, 5 litters, 73 weights; existing local data is preserved.');
+          if (fs.existsSync(base + '/real-herd-seed.js')) throw new Error('Automatic real registry seed must not be packaged');
+          if (fs.existsSync(base + '/data/loay-real-herd-2026.json')) throw new Error('Real herd fixture must not be packaged');
+          const html = fs.readFileSync(base + '/index.html','utf8');
+          const sw = fs.readFileSync(base + '/sw.js','utf8');
+          if (/real-herd-seed|loay-real-herd-2026/.test(html + sw)) throw new Error('APK references an automatic real registry seed');
+          console.log('Verified demo fixture and confirmed fresh real registry is not preloaded.');
           NODE
           grep -q 'data-mode.js' "$BASE/index.html"
           grep -q 'id="resetDataBtn"' "$BASE/index.html"
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
-          grep -q 'v186-dev129-real-herd-seed' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
           grep -q 'Larger, clearer Palestinian flag' "$BASE/icons/loay-palestine-rabbit.svg"
           test -s /tmp/mazraati-dev129-apk/classes.dex
