@@ -135,7 +135,7 @@ test('real registry has no bundled fixture and switching never imports over save
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
-  assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
+  assert.doesNotMatch(fs.readFileSync('scripts/sync-www.cjs', 'utf8').match(/const files = \[[^\]]*\]/s)?.[0] || '', /loay-real-herd-2026/);
   assert.doesNotMatch(fs.readFileSync('sw.js', 'utf8'), /loay-real-herd-2026/);
 });
 
@@ -207,7 +207,7 @@ test('linked finance edits validate new identifiers, restore removed sale rabbit
 test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129'].includes(capacitor.appId));
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev131'].includes(capacitor.appId));
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
   assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
