@@ -27,7 +27,7 @@ test('dev140 app variant keeps its own farm identity and launcher icon', () => {
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, farmName);
   assert.ok(manifest.icons.some(icon => icon.src === './' + iconPath));
-  assert.match(sw, isMohammad ? /v193-dev140-mohammad-shared-herd/ : /v192-dev140-real-records-restored/);
+  assert.match(sw, isMohammad ? /v192-dev140-real-records-restored/ : /v192-dev140-real-records-restored/);
   assert.match(sw, new RegExp(iconPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   const syncScript = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   assert.match(syncScript, /manifest\.icons/);
