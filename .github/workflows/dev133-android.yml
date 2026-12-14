@@ -3,6 +3,8 @@ name: Build dev133 Android APK
 on:
   push:
     branches: [dev133-real-farm-finalization]
+  pull_request:
+    branches: [dev133-real-farm-finalization]
   workflow_dispatch:
 
 permissions:
