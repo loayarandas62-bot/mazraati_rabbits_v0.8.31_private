@@ -240,3 +240,43 @@ test('propose_farm_action rejects an expense with an invalid amount', async () =
   assert.equal(response.status, 422);
   assert.equal((await response.json()).error, 'Invalid farm action proposal');
 });
+
+
+test('Gemini monthly finance tool accepts a real YYYY-MM month key', async () => {
+  const mockFetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    if (!body.contents[1]?.parts?.[0]?.functionCall) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'تم التحقق.' }] } }] }), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'المصاريف 12.' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  let requestCount = 0;
+  isolated.fetch = async (_url, options) => {
+    requestCount++;
+    const body = JSON.parse(options.body);
+    if (requestCount === 1) return new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: 'get_farm_data', args: { query: 'monthly_finance', month: '2026-12' } } }] } }] }), { status: 200 });
+    assert.deepEqual(body.contents[2].parts[0].functionResponse.response, { found: true, month: '2026-12', totals: { expenses: 12 } });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'المصاريف 12.' }] } }] }), { status: 200 });
+  };
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'كم المصاريف هذا الشهر؟', context: { finance: { months: { '2026-12': { expenses: 12 } } } } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(requestCount, 2);
+});
+
+test('Gemini rejects malformed birth dates in proposed rabbit updates', async () => {
+  const mockFetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{
+    functionCall: { name: 'propose_farm_action', args: { action: 'update_rabbit', details: { rabbit_id: 'F1', fields: { birth: '2026-1-4' } } }
+  }] } }] }), { status: 200 });
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'عدّل تاريخ الميلاد', context: { rabbits: [{ id: 'F1', sex: 'أنثى' }] } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 422);
+});
