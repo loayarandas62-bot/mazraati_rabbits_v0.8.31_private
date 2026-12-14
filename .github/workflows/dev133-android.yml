@@ -3,6 +3,8 @@ name: Build dev134 Android APK
 on:
   push:
     branches: [dev134-real-demo-sync-fix]
+  pull_request:
+    branches: [dev132-real-farm-finalization]
   workflow_dispatch:
 
 permissions:
