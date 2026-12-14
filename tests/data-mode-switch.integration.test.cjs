@@ -32,10 +32,10 @@ test('switching real/demo mode changes only the selector and preserves both data
   const realBefore = values.get('mazraati_rabbits_v1');
   const demoBefore = values.get('mazraati_rabbits_demo_v1');
 
-  assert.equal(api.setMode(storage, 'demo'), 'demo');
+  assert.deepEqual(api.switchMode(storage, 'demo'), {mode:'demo',key:'mazraati_rabbits_demo_v1'});
   assert.equal(api.readMode(storage), 'demo');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_demo_v1');
-  assert.equal(api.setMode(storage, 'real'), 'real');
+  assert.deepEqual(api.switchMode(storage, 'real'), {mode:'real',key:'mazraati_rabbits_v1'});
   assert.equal(api.readMode(storage), 'real');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_v1');
   assert.equal(values.get('mazraati_rabbits_v1'), realBefore);
@@ -55,7 +55,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\(localStorage\)==='demo'/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /<script src="real-herd-seed\.js/);
@@ -109,4 +109,14 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
   assert.match(sw, /v188-dev133-reconciled-real-herd/);
+});
+
+test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
+  const { api, storage, values } = loadDataMode({
+    mazraati_rabbits_data_mode_v1: 'real',
+    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[],matings:[],litters:[]})
+  });
+  assert.throws(() => api.switchMode(storage, 'demo'), /غير مكتمل/);
+  assert.equal(api.readMode(storage), 'real');
+  assert.equal(values.get('mazraati_rabbits_data_mode_v1'), 'real');
 });
