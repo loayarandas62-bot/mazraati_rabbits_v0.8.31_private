@@ -38,6 +38,7 @@
       <button class="tab" data-tab="home">الرئيسية</button>
       <button class="tab active" data-tab="rabbits">الأرانب</button>
       <button class="tab" data-tab="breeding">التزاوج والولادات</button>
+      <button class="tab" data-tab="kits">سجل الصغار</button>
       <button class="tab" data-tab="alerts">التنبيهات</button>
       <button class="tab" data-tab="archive">الأرشيف</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
@@ -49,7 +50,8 @@
 
     <section id="rabbitsPanel" class="panel">
       <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">التبديل بين السجلين</button><button id="demoHerdBtn" class="secondary" type="button">التبديل بين السجلين</button><span id="dataModeStatus" role="status" aria-live="polite">السجل الحالي: حقيقي</span><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
-      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M15 أو رقم القفص مثل C5" autocomplete="off"></label>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب أو الاسم" autocomplete="off"></label>
+      <label class="search"><span>⌕</span><input id="cageSearchInput" placeholder="بحث مستقل برقم القفص مثل C5" autocomplete="off" inputmode="text"></label>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
     </section>
@@ -78,7 +80,12 @@
       </div>
       <div id="matingList" class="rabbit-list"></div>
       <h3>سجل الولادات</h3><div id="litterList" class="rabbit-list"></div>
-      <details class="kits-details"><summary>عرض سجلات الصغار الفردية</summary><p class="muted">لكل صغير معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ المعرّف السابق.</p><div id="kitList" class="rabbit-list"></div></details>
+    </section>
+
+    <section id="kitsPanel" class="panel hidden">
+      <div class="section-head"><div><h2>سجل الصغار</h2><p>سجل مستقل ومباشر للصغار؛ لا يُفتح من سجلات التزاوج والولادات.</p></div></div>
+      <div class="muted">لكل صغير معرّف مؤقت B1 وB2...؛ حدّد الجنس من التعديل ليتحول المعرّف تلقائياً مع حفظ المعرّف السابق.</div>
+      <div id="kitList" class="rabbit-list"></div>
     </section>
 
     <section id="alertsPanel" class="panel hidden">
