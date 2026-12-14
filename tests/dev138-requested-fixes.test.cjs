@@ -41,3 +41,10 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 test('dev139 advances the offline cache namespace', () => {
   assert.match(fs.readFileSync('sw.js', 'utf8'), /v191-dev139-four-requested-changes/);
 });
+
+test('dev139 has a separate Android application identity and version', () => {
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+  assert.equal(pkg.version, '0.8.43-dev.139');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.dev139');
+});
