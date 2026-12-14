@@ -20,7 +20,7 @@ function readFarmTool(args, context) {
   }
   if (query === "monthly_finance") {
     const month = String(args?.month || "");
-    if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { found: false, reason: "invalid_month_format" };
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { found: false, reason: "invalid_month_format" };
     const totals = context?.finance?.months?.[month];
     return totals ? { found: true, month, totals } : { found: false, month, reason: "month_not_in_supplied_records" };
   }
@@ -61,7 +61,7 @@ function validateFarmActionProposal(raw, context) {
     }
     if (!Object.keys(fields).length) throw Error("لم يتم تحديد أي حقل للتعديل");
     if (fields.status && !["سليم", "مريض"].includes(fields.status)) throw Error("حالة الأرنب غير صالحة");
-    if (fields.birth && !/^\\d{4}-\\d{2}-\\d{2}$/.test(fields.birth)) throw Error("تاريخ الميلاد يجب أن يكون بصيغة YYYY-MM-DD");
+    if (fields.birth && !/^\d{4}-\d{2}-\d{2}$/.test(fields.birth)) throw Error("تاريخ الميلاد يجب أن يكون بصيغة YYYY-MM-DD");
     return { action, details: { rabbit_id, fields } };
   }
   if (action === "archive_rabbit") {
