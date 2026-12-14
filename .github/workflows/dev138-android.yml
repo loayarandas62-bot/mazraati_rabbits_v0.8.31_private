@@ -2,7 +2,7 @@ name: Build dev138 Supabase preflight APK
 
 on:
   push:
-    branches: [dev137-supabase-live-preflight]
+    branches: [dev138-three-requested-fixes]
   pull_request:
     branches: [dev137-supabase-live-preflight]
   workflow_dispatch:
