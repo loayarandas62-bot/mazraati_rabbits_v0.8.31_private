@@ -157,9 +157,9 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(worker, /الشامية البيضاء المفهومة/);
+  assert.match(worker, /الشامية البيضاء المفهومة/);
+  assert.match(worker, /تجنب الركاكة والتعابير المحلية الغامضة/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
@@ -1276,9 +1276,9 @@ test('voice speech rate is increased for both Android and browser speech engines
 
 test('Gemini voice instructions use clear respectful natural Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+  assert.match(worker, /الشامية البيضاء المفهومة/);
+  assert.match(worker, /الشامية البيضاء المفهومة/);
+  assert.match(worker, /اجعل طول الإجابة مناسباً للسؤال/);
 });
 
 
