@@ -1345,3 +1345,26 @@ test('monthly finance questions without a year use the app current year and insp
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
+
+
+test('Gemini farm action proposals wait for explicit spoken confirmation before local execution', () => {
+  assert.match(app, /if\(payload\.actionProposal\)\{queueGeminiFarmAction\(payload\.actionProposal\);return;\}/);
+  assert.match(app, /pendingVoiceConfirmation=\{type:'gemini',action:proposal\}/);
+  assert.match(app, /if\(pending\?\.type==='gemini'\)\{void executeGeminiFarmAction\(pending\.action\);return;\}/);
+  assert.match(app, /async function executeGeminiFarmAction\(proposal\)/);
+  assert.match(app, /if\(save\(\)\)\{render\(\);speakVoiceAnswer\('تم تنفيذ العملية وحفظ السجل بعد موافقتك\.'/);
+  assert.match(app, /ألغيت العملية، وما تغيّر أي سجل/);
+});
+
+test('Gemini farm action executor validates locally and supports the approved farm record operations', () => {
+  const start = app.indexOf('async function executeGeminiFarmAction(proposal)');
+  const end = app.indexOf('function confirmVoiceAction(', start);
+  assert.ok(start >= 0 && end > start);
+  const executor = app.slice(start, end);
+  for (const action of ['add_expense','add_rabbit','sell_rabbits','record_birth','update_rabbit','archive_rabbit']) {
+    assert.ok(executor.includes("proposal.action==='"+action+"'"), 'executor supports '+action);
+  }
+  assert.match(executor, /await allocateRabbitIds\('B',count\)/);
+  assert.match(executor, /cancelPendingMatingsForRabbit/);
+  assert.match(executor, /if\(save\(\)\)/);
+});
