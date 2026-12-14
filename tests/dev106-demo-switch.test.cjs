@@ -31,7 +31,7 @@ test('both visible switches use the same safe real/demo toggle', () => {
   assert.match(html, /id="dataModeToggleTop"/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,serialized\)/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(app, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
   assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
 });
@@ -39,7 +39,7 @@ test('both visible switches use the same safe real/demo toggle', () => {
 test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.match(sw, /v187-dev132-reconciled-real-herd/);
+  assert.match(sw, /v189-dev134-real-demo-isolation/);
   assert.match(sw, /\.\/real-herd-seed\.js/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);

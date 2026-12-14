@@ -469,7 +469,7 @@ async function switchFarmDataMode(){
     if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم التبديل.');
    }
   }
-  DATA_MODE.setMode(localStorage,targetMode);
+  DATA_MODE.switchMode(localStorage,targetMode);
   if(DATA_MODE.readMode(localStorage)!==targetMode)throw Error('لم يتم تثبيت وضع السجل المطلوب؛ لم يتم التبديل.');
   location.reload();
  }catch(error){

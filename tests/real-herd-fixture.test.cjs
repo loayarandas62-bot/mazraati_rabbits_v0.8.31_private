@@ -23,12 +23,10 @@ test('reviewed Loay real fixture has exact approved record counts and unique IDs
  assert.equal(fixture.matings.length,7);assert.equal(fixture.litters.length,5);
  assert.equal(fixture.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
 });
-test('dev129 seeds the real dataset only when its local key is absent',()=>{
- const fresh=runSeed();assert.equal(fresh.error,undefined);assert.equal(fresh.result.status,'seeded');
+test('dev134 starts an empty real dataset and preserves any existing local registry',()=>{
+ const fresh=runSeed();assert.equal(fresh.error,undefined);assert.equal(fresh.result.status,'seeded-empty');
  const saved=JSON.parse(fresh.values.get('mazraati_rabbits_v1'));
- assert.equal(saved.rabbits.length,41);assert.equal(saved.matings.length,7);assert.equal(saved.litters.length,5);
- assert.equal(saved.expenses.length,23);assert.equal(saved.sales.length,8);
- assert.equal(saved.rabbits.filter(r=>!r.archived).length,28);assert.equal(saved.rabbits.filter(r=>r.archived).length,13);
+ for(const key of ['rabbits','matings','litters','reminders','alerts','expenses','sales'])assert.deepEqual(saved[key],[]);
  const existing='{"rabbits":[],"matings":[],"litters":[],"reminders":[],"alerts":[],"expenses":[],"sales":[]}';
  const existingRun=runSeed({mazraati_rabbits_v1:existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
 });

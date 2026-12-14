@@ -26,16 +26,20 @@ test('fresh installs default to real data without changing either dataset', () =
 
 test('switching real/demo mode changes only the selector and preserves both datasets', () => {
   const { api, storage, values } = loadDataMode({
-    mazraati_rabbits_v1: '{"rabbits":[{"id":"F1"}]}',
-    mazraati_rabbits_demo_v1: '{"rabbits":[{"id":"B1"}]}'
+    mazraati_rabbits_v1: JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}),
+    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]})
   });
   const realBefore = values.get('mazraati_rabbits_v1');
   const demoBefore = values.get('mazraati_rabbits_demo_v1');
 
-  assert.equal(api.setMode(storage, 'demo'), 'demo');
+  const demoSwitch = api.switchMode(storage, 'demo');
+  assert.equal(demoSwitch.mode, 'demo');
+  assert.equal(demoSwitch.key, 'mazraati_rabbits_demo_v1');
   assert.equal(api.readMode(storage), 'demo');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_demo_v1');
-  assert.equal(api.setMode(storage, 'real'), 'real');
+  const realSwitch = api.switchMode(storage, 'real');
+  assert.equal(realSwitch.mode, 'real');
+  assert.equal(realSwitch.key, 'mazraati_rabbits_v1');
   assert.equal(api.readMode(storage), 'real');
   assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_v1');
   assert.equal(values.get('mazraati_rabbits_v1'), realBefore);
@@ -55,12 +59,12 @@ test('app loads the selected dataset at startup and confirms before switching', 
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\(localStorage\)==='demo'/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /<script src="real-herd-seed\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v187-dev132-reconciled-real-herd/);
+  assert.match(sw, /v189-dev134-real-demo-isolation/);
   assert.match(sw, /data-mode\.js/);
   assert.match(sw, /real-herd-seed\.js/);
 });
@@ -71,7 +75,7 @@ test('both visible dataset controls switch only the selector and never write the
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
   const handler = app.slice(start, end);
-  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
@@ -108,5 +112,15 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v187-dev132-reconciled-real-herd/);
+  assert.match(sw, /v189-dev134-real-demo-isolation/);
+});
+
+test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
+  const { api, storage, values } = loadDataMode({
+    mazraati_rabbits_data_mode_v1: 'real',
+    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[],matings:[]})
+  });
+  assert.throws(() => api.switchMode(storage, 'demo'), /غير مكتمل/);
+  assert.equal(api.readMode(storage), 'real');
+  assert.equal(values.get('mazraati_rabbits_data_mode_v1'), 'real');
 });

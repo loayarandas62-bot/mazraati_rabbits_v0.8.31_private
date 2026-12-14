@@ -21,15 +21,25 @@ test('fresh install defaults to the real dataset without creating demo data', ()
 
 test('switching real to demo and back preserves both independent storage keys', () => {
   const s = storage();
-  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'F1' }] }));
-  mode.setMode(s, 'demo');
-  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'B1' }] }));
+  const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
+  const demo = { rabbits: [{ id: 'B1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
+  s.setItem(mode.REAL_DATA_KEY, JSON.stringify(real));
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify(demo));
+  mode.switchMode(s, 'demo');
   assert.equal(mode.readMode(s), 'demo');
   assert.equal(mode.dataKey(mode.readMode(s)), mode.DEMO_DATA_KEY);
-  mode.setMode(s, 'real');
+  mode.switchMode(s, 'real');
   assert.equal(mode.readMode(s), 'real');
   assert.equal(JSON.parse(s.getItem(mode.REAL_DATA_KEY)).rabbits[0].id, 'F1');
   assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits[0].id, 'B1');
+});
+
+test('mode switch accepts legacy datasets with only core rabbit collections', () => {
+  const s = storage();
+  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({rabbits:[],matings:[],litters:[]}));
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[]}));
+  assert.equal(mode.switchMode(s,'demo').mode,'demo');
+  assert.equal(mode.switchMode(s,'real').mode,'real');
 });
 
 test('cloud sync is blocked until a valid local real dataset exists', () => {
@@ -37,10 +47,10 @@ test('cloud sync is blocked until a valid local real dataset exists', () => {
   assert.equal(mode.hasStoredDataset(s, 'real'), false);
   s.setItem(mode.REAL_DATA_KEY, '{broken');
   assert.equal(mode.hasStoredDataset(s, 'real'), false);
-  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'M1' }], matings: [], litters: [] }));
+  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'M1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] }));
   assert.equal(mode.hasStoredDataset(s, 'real'), true);
   assert.equal(mode.hasStoredDataset(s, 'demo'), false);
-  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'B1' }], matings: [], litters: [] }));
+  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'B1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] }));
   assert.equal(mode.hasStoredDataset(s, 'real'), true);
   assert.equal(mode.hasStoredDataset(s, 'demo'), true);
 });
@@ -67,8 +77,8 @@ test('app switch preserves an edited demo dataset with a changed record count', 
   assert.ok(start >= 0 && end > start, 'switch handler must remain discoverable for regression testing');
   const handler = app.slice(start, end);
   const values = new Map();
-  const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], expenses: [], sales: [] };
-  const demo = { rabbits: Array.from({ length: 51 }, (_, i) => ({ id: 'B' + (i + 1) })), matings: [], litters: [], expenses: [], sales: [] };
+  const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
+  const demo = { rabbits: Array.from({ length: 51 }, (_, i) => ({ id: 'B' + (i + 1) })), matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
   values.set(mode.REAL_DATA_KEY, JSON.stringify(real));
   values.set(mode.DEMO_DATA_KEY, JSON.stringify(demo));
   const events = [];
