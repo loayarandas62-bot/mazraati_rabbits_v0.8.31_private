@@ -52,14 +52,14 @@ jobs:
           set -euo pipefail
           node - <<'NODE'
           const fs = require('node:fs');
+          const path = 'android/app/build.gradle';
+          let source = fs.readFileSync(path, 'utf8');
           if (!/versionCode\s+1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
           source = source.replace(/versionCode\s+1\b/, 'versionCode 140');
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev140'");
-          if (!/versionName\\s+['"]1\\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
-          if (!/versionCode\s+140\b/.test(source)) throw new Error('Failed to set Android versionCode 140');
           fs.writeFileSync(path, source);
-          if (!/versionCode\\s+140\\b/.test(source)) throw new Error('Failed to set Android versionCode 140');
+          if (!/versionCode\s+140\b/.test(source)) throw new Error('Failed to set Android versionCode 140');
           NODE
       - name: Apply custom Palestinian rabbit launcher icon
         run: |
