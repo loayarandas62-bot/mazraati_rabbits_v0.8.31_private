@@ -108,7 +108,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v188-dev133-reconciled-real-herd/);
+  assert.match(sw, /v189-dev134-real-demo-isolation/);
 });
 
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
