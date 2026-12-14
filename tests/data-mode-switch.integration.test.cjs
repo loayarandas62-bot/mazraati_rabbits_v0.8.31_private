@@ -118,7 +118,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
   const { api, storage, values } = loadDataMode({
     mazraati_rabbits_data_mode_v1: 'real',
-    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[],matings:[],litters:[]})
+    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[],matings:[]})
   });
   assert.throws(() => api.switchMode(storage, 'demo'), /غير مكتمل/);
   assert.equal(api.readMode(storage), 'real');
