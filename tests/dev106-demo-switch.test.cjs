@@ -32,8 +32,8 @@ test('the single visible switch uses the safe real/demo toggle', () => {
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,serialized\)/);
   assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
-  assert.match(app, /\$\('seedDemoBtn'\)\.onclick=switchFarmDataMode/);
+  assert.match(app, /\\$\\('dataModeToggleTop'\\)\\.onclick=switchFarmDataMode/);
+  assert.doesNotMatch(app, /demoHerdBtn|seedDemoBtn/);
 });
 
 test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
