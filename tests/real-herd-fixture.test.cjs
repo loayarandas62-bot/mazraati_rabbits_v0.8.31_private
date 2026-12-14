@@ -30,7 +30,7 @@ test('dev140 restores the full reviewed real dataset on fresh install',()=>{
  assert.equal(saved.expenses.length,23);assert.equal(saved.sales.length,8);
  assert.equal(saved.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
  const existing=JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
- const existingRun=runSeed({'mazraati_rabbits_v1':existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
+ const existingRun=runSeed({'mazraati_rabbits_v1':existing});assert.equal(existingRun.result.status,'completed-missing-records');assert.notEqual(existingRun.values.get('mazraati_rabbits_v1'),existing);assert.equal(existingRun.values.get('mazraati_rabbits_dev141_premerge_backup_v1'),existing);
 });
 test('real and demo datasets remain separate and real seed loads before app',()=>{
  assert.match(html,/<script src="data-mode\.js/);assert.match(html,/<script src="real-herd-seed\.js/);assert.match(html,/<script src="app\.js/);
