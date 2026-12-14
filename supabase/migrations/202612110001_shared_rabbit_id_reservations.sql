@@ -93,12 +93,21 @@ begin
     );
   end if;
 
-  -- Guard the cast with CASE: the planner may reorder WHERE predicates.
-  -- Ignore malformed legacy IDs rather than failing the whole reservation.
+  -- Guard both the numeric conversion and bigint range. CASE is nested so
+  -- malformed or overlong legacy IDs cannot trigger an unsafe cast.
   select coalesce(max(
     case
-      when (r->>'id') ~ ('^'||p_prefix||'[0-9]+$')
-      then substring(r->>'id' from length(p_prefix)+1)::bigint
+      when (r->>'id') ~ ('^'||p_prefix||'[0-9]+$') then
+        case
+          when length(substring(r->>'id' from length(p_prefix)+1)) <= 19 then
+            case
+              when substring(r->>'id' from length(p_prefix)+1)::numeric
+                   <= 9223372036854775807
+              then substring(r->>'id' from length(p_prefix)+1)::bigint
+              else null
+            end
+          else null
+        end
       else null
     end
   ), 0) + 1
@@ -129,7 +138,7 @@ begin
   insert into public.farm_rabbit_id_reservations
     (farm_id,reservation_id,actor_id,device_id,prefix,requested_count,first_number,last_number)
   values
-    (p_farm_id,p_reservation_id,actor,p_device_id,p_prefix,p_count,first_id,last_id);
+    (p_farm_id,p_reservation_id,actor,id,p_prefix,p_count,first_id,last_id);
 
   return jsonb_build_object(
     'ok', true, 'duplicate', false, 'prefix', p_prefix,
