@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v189-dev134-real-demo-isolation-v190-dev138-requested-fixes-v191-dev139-four-requested-changes`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v192-dev140-real-records-restored`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -95,7 +95,7 @@ test('mating and birth selectors remain explicit and the real fixture stays pack
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
-  assert.match(app, /seedDemoBtn/);
+  assert.match(app, /dataModeToggleTop/);
   assert.match(app, /switchFarmDataMode/);
   assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
   assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
