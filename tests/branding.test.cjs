@@ -20,7 +20,7 @@ test('dev140 app variant keeps its own farm identity and launcher icon', () => {
     'com.mazraati.rabbits.mohammed'
   ].includes(capacitor.appId));
   assert.equal(capacitor.appName, farmName);
-  assert.match(html, /0\.8\.32-dev\.106/);
+  assert.match(html, /app\.js\?v=0\.8\.45-dev\.142/);
   assert.match(html, new RegExp(farmName));
   assert.match(html, new RegExp(iconPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.equal(manifest.theme_color, '#39246f');
