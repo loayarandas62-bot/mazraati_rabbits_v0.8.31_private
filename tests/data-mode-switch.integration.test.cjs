@@ -58,11 +58,11 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
-  assert.match(html, /<script src="real-herd-seed\.js/);
+  assert.doesNotMatch(html, /real-herd-seed/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v186-dev129-real-herd-seed/);
+  assert.match(sw, /v187-dev129-empty-real-registry/);
   assert.match(sw, /data-mode\.js/);
-  assert.match(sw, /real-herd-seed\.js/);
+  assert.doesNotMatch(sw, /real-herd-seed/);
 });
 
 test('both visible dataset controls switch only the selector and never write the real dataset', () => {
@@ -106,7 +106,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=\(\)=>\$\('demoHerdBtn'\)\.click\(\)/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
+  assert.match(sync, /stale generated copy[\s\S]*data\/loay-real-herd-2026\.json/);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v186-dev129-real-herd-seed/);
+  assert.match(sw, /v187-dev129-empty-real-registry/);
 });

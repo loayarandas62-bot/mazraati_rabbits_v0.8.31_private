@@ -1,11 +1,11 @@
 {
   "name": "mazraati-rabbits",
-  "version": "0.8.41-dev.129",
+  "version": "0.8.43-dev.131",
   "private": true,
   "description": "تطبيق عربي لإدارة مزرعة الأرانب",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "check": "node --check real-herd-seed.js && node --check data-mode.js && node --check shared-sync.js && node --check app.js && node --check api/voice.js && npm run sync:web && npm test",
+    "check": "node --check data-mode.js && node --check shared-sync.js && node --check app.js && node --check api/voice.js && npm run sync:web && npm test",
     "sync:web": "node scripts/sync-www.cjs",
     "android:add": "cap add android",
     "android:sync": "npm run build:voice && npm run sync:web && cap sync android",

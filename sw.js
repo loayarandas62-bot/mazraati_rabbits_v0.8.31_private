@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v186-dev129-real-herd-seed`;
+const CACHE_NAME = `${CACHE_PREFIX}v187-dev129-empty-real-registry`;
 // dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -10,7 +10,6 @@ const APP_SHELL = [
   './styles.css',
   './app.js','./shared-sync.js',
   './data-mode.js',
-  './real-herd-seed.js',
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
