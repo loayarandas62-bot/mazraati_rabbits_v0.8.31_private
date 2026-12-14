@@ -32,8 +32,8 @@ test('dev140 app variant keeps its own farm identity and launcher icon', () => {
   const syncScript = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   assert.match(syncScript, /manifest\.icons/);
   assert.match(syncScript, /iconPath/);
-  assert.match(syncScript, /icons\\/loay-palestine-rabbit\\.svg/);
-  assert.match(syncScript, /icons\\/mohammed-rabbit\\.svg/);
+  assert.match(syncScript, /icons\/loay-palestine-rabbit\.svg/);
+  assert.match(syncScript, /icons\/mohammed-rabbit\.svg/);
 });
 
 test('web and Android launcher artwork matches the selected farm variant', () => {
