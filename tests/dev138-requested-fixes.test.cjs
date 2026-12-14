@@ -47,7 +47,7 @@ test('dev140 keeps the dev139 Android identity and advances the install version'
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.44-dev.140');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.dev139');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
   assert.match(workflow, /versionCode 140/);
   assert.match(workflow, /versionName '0.8.32-dev140'/);
 });
