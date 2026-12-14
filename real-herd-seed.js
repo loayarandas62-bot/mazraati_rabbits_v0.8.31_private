@@ -17,7 +17,20 @@ function initialize(storage){
    storage.setItem(BACKUP_KEY,existing);
    if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('empty-registry safety backup verification failed');
   }else if(priorBackup!==existing){
-   throw new Error('a different empty-registry safety backup already exists; no data was replaced');
+   // Keep both pre-existing empty snapshots; a backup-key collision must not
+   // prevent recovery of a verified empty placeholder into the packaged seed.
+   let preserved=false;
+   for(let index=1;index<=10;index++){
+    const alternateKey=BACKUP_KEY+'_conflict_'+index;
+    const alternate=storage.getItem(alternateKey);
+    if(alternate===existing){preserved=true;break;}
+    if(alternate===null){
+     storage.setItem(alternateKey,existing);
+     if(storage.getItem(alternateKey)!==existing)throw new Error('secondary empty-registry backup verification failed');
+     preserved=true;break;
+    }
+   }
+   if(!preserved)throw new Error('could not preserve the existing empty registry; no data was replaced');
   }
   status='restored-empty-placeholder';
  }
