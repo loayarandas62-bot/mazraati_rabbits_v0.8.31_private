@@ -588,7 +588,7 @@ test('home assistant button and microphone use the same general-purpose voice ro
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.ok(dispatch.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
   assert.ok(dispatch.includes("askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'})"));
-  assert.match(dispatch, /\|\|\/(?:طبيبي البيطري|الطبيب البيطري|استشارة بيطرية)/);
+  assert.match(dispatch, /const veterinaryMode=.*استشارة بيطرية/);
 });
 
 test('unknown voice questions are routed to the configured Gemini assistant', () => {
