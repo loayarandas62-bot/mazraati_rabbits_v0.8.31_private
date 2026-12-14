@@ -18,3 +18,9 @@ test('finance ledger uses English numeric dates and shows each amount in entry d
 test('app uses guarded dataset switching', () => {
   assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
 });
+
+test('weight ledger supports an independent cage-number search', () => {
+  assert.match(app, /farmWeightCageSearch/);
+  assert.match(app, /normalizeRabbitLookup\(w\.cage\|\|''\)===cageQuery/);
+  assert.match(app, /farmWeightCageSearch'\)\.oninput=renderWeights/);
+});
