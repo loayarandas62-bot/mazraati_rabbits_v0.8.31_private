@@ -24,7 +24,7 @@ test('real and demo datasets remain isolated and demo remains available offline'
  assert.ok(sync.includes("'test-data/herd-50-demo.json'"));
  assert.ok(sw.includes('test-data/herd-50-demo.json'));
  assert.match(sync,/stale generated copy/);
- assert.match(sync,/real registry must never be seeded/);
+ assert.match(sync,/real data must never be seeded/);
  assert.match(workflow,/base \+ '\/real-herd-seed\.js'/);
  assert.match(workflow,/base \+ '\/data\/loay-real-herd-2026\.json'/);
 });
