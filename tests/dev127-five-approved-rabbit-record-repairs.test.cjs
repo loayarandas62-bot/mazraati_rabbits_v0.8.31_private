@@ -48,7 +48,7 @@ test('selling or recording the death of a female cancels pending pregnancy witho
 
 
 test('overdue mating dates remain visible until birth, cancellation, or completion', () => {
-  assert.match(app, /activeFemales\\.has\\(m\\.female\\)/); assert.match(app, /validDate\\(m\\.due\\)/); assert.doesNotMatch(app, /m\\.due>=referenceDate/);
+  assert.match(app, /activeFemales\.has\(m\.female\)/); assert.match(app, /validDate\(m\.due\)/); assert.doesNotMatch(app, /m\.due>=referenceDate/);
   assert.match(app, /function countUpcomingBirths\\(matings\\)/); assert.match(app, /validDate\\(m\\.due\\)/);
   assert.match(app, /const next=activePendingMatings\(\)\.filter\(m=>m\.female===x\.rabbit\.id&&m\.outcome!==\x27لم يحدث حمل\x27\)/);
 });
