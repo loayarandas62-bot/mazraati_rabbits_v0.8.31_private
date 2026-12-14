@@ -46,7 +46,10 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
   assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
-  assert.ok(app.includes("if(kind==='due'||kind==='kits'){activateTab('breeding');return}"));
+  assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));
+  assert.match(app, /summaryFilter==='kits'&&isOffspringRecord\\(r\\)/);
+  assert.match(app, /kind==='archived'\\|\\|kind==='kits'/);
+  assert.match(app, /data-summary=\\"kits\\"/);
   assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
 });
 
@@ -59,7 +62,7 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
   assert.match(app, /typeof dialog\.showModal==='function'/);
   assert.match(app, /function closeAppDialog\(dialog\)/);
   assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.41-dev.133'));
+  assert.ok(html.includes('styles.css?v=0.8.42-dev.138'));
 });
 
 

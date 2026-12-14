@@ -21,7 +21,7 @@ function financeHarness() {
   assert.ok(totals.startsWith('function financeTotals('), 'financeTotals exists');
   assert.ok(render.startsWith('function renderFinance('), 'renderFinance exists');
   assert.ok(calculate.startsWith('function calculateFinancePeriod('), 'calculateFinancePeriod exists');
-  sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value};
+  sandbox.normalizeDateInput=s=>String(s??''); sandbox.setDateFieldValue=(el,value)=>{el.value=value}; sandbox.formatFinanceDate=date=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date||'')))return String(date||'—');const [y,m,d]=date.split('-');return `${d}/${m}/${y}`};
   vm.runInNewContext(`${ledger}; ${totals}; ${audit}; this.financeLedger=financeLedger; this.financeTotals=financeTotals; this.financeAudit=financeAudit; ${render}; this.renderFinance=renderFinance; ${calculate}; this.calculateFinancePeriod=calculateFinancePeriod;`, sandbox);
   return {values,db,sandbox,submit:()=>{},get saves(){return saves},alerts};
 }
