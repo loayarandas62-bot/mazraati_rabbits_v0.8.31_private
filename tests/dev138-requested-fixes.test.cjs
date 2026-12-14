@@ -24,3 +24,20 @@ test('dev138 allows editing a rabbit ID and keeps linked records updated', () =>
 test('dev138 keeps finance amount adjacent to each transaction title', () => {
   assert.match(app, /<h3>\$\{esc\(x\.item\|\|x\.label\)\} <span class="finance-amount">/);
 });
+
+test('dev139 normalizes cage numbers in the main rabbit search', () => {
+  assert.match(app, /const cageLookup=normalizeCageId\(q\)/);
+  assert.match(app, /normalizeCageId\(r\.cage\|\|'\'\)===cageLookup/);
+  assert.match(app, /const exactCage=q\?active\.filter\(r=>normalizeCageId\(r\.cage\|\|'\'\)===cageLookup\)/);
+});
+
+test('dev139 shows linked purchase and sale amounts in rabbit details without editing', () => {
+  assert.match(app, /const linkedSale=r\.archiveSaleId\?db\.sales\.find/);
+  assert.match(app, /مبلغ الشراء:/);
+  assert.match(app, /مبلغ البيع:/);
+  assert.match(app, /\$\{financeDetails\?/);
+});
+
+test('dev139 advances the offline cache namespace', () => {
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v191-dev139-four-requested-changes/);
+});
