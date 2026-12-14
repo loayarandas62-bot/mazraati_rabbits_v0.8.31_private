@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev136-supabase-sync-readiness]
   pull_request:
-    branches: [dev132-real-farm-finalization]
+    branches: [dev135-supabase-migration-sql-repair]
   workflow_dispatch:
 
 permissions:
