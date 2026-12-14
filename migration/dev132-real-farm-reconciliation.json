@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "target": "real-shared-farm-record",
+  "releaseTarget": "dev132",
+  "sourceBranch": "fix/dev129-real-herd-seed",
+  "safety": {
+    "applyAutomatically": false,
+    "requiresPhoneExportBackup": true,
+    "preserveExistingRecords": true,
+    "neverTouchDemoDataset": true,
+    "neverModifyDev129": true,
+    "sharedFarmSyncRequired": true,
+    "note": "Staging manifest only. Merge into the exported real record after comparing it with current phone data; do not overwrite localStorage or seed data."
+  },
+  "archiveEvents": [
+    {
+      "rabbitId": "B1",
+      "mother": "F1",
+      "birthDate": "2026-08-26",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B2",
+      "mother": "F1",
+      "birthDate": "2026-08-26",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B6",
+      "mother": "F1",
+      "birthDate": "2026-08-26",
+      "event": "death",
+      "eventDate": "2026-08-27",
+      "archiveReason": "نافق"
+    },
+    {
+      "rabbitId": "B7",
+      "mother": "F1",
+      "birthDate": "2026-08-26",
+      "event": "death",
+      "eventDate": "2026-08-27",
+      "archiveReason": "نافق"
+    },
+    {
+      "rabbitId": "B8",
+      "mother": "F1",
+      "birthDate": "2026-08-26",
+      "event": "death",
+      "eventDate": "2026-08-27",
+      "archiveReason": "نافق"
+    },
+    {
+      "rabbitId": "B13",
+      "mother": "F2",
+      "birthDate": "2026-09-04",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B14",
+      "mother": "F2",
+      "birthDate": "2026-09-04",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B15",
+      "mother": "F2",
+      "birthDate": "2026-09-04",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B16",
+      "mother": "F2",
+      "birthDate": "2026-09-04",
+      "event": "death",
+      "eventDate": "2026-09-05",
+      "archiveReason": "نافق"
+    },
+    {
+      "rabbitId": "B17",
+      "mother": "F3",
+      "birthDate": "2026-04-09",
+      "event": "death",
+      "eventDate": "2026-09-06",
+      "archiveReason": "نافق"
+    },
+    {
+      "rabbitId": "B18",
+      "mother": "F3",
+      "birthDate": "2026-04-09",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B19",
+      "mother": "F3",
+      "birthDate": "2026-04-09",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    },
+    {
+      "rabbitId": "B20",
+      "mother": "F3",
+      "birthDate": "2026-04-09",
+      "event": "sale",
+      "eventDate": "2026-09-30",
+      "unitPrice": 50,
+      "currency": "ILS"
+    }
+  ],
+  "sales": [
+    {
+      "id": "DEV132-SALE-2026-09-30",
+      "date": "2026-09-30",
+      "item": "بيع أرانب B1 وB2 وB13 وB14 وB15 وB18 وB19 وB20",
+      "amount": 400,
+      "currency": "ILS",
+      "rabbitIds": [
+        "B1",
+        "B2",
+        "B13",
+        "B14",
+        "B15",
+        "B18",
+        "B19",
+        "B20"
+      ],
+      "notes": "ثمانية أرانب × 50 شيكل. تم استبعاد سطر ملخص البيع من المصروفات منعاً للتكرار."
+    }
+  ],
+  "expenses": [
+    {
+      "id": "DEV132-EXP-01",
+      "item": "قِفاص",
+      "amount": 500,
+      "date": "2026-08-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-02",
+      "item": "أنثى F1",
+      "amount": 500,
+      "date": "2026-08-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-03",
+      "item": "أنثى F2",
+      "amount": 500,
+      "date": "2026-08-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-04",
+      "item": "أنثى F3",
+      "amount": 500,
+      "date": "2026-08-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-05",
+      "item": "ذكر M1",
+      "amount": 500,
+      "date": "2026-08-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-06",
+      "item": "مسامير وبراغي",
+      "amount": 20,
+      "date": "2026-08-24",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-07",
+      "item": "علف وشوادر وعلاقة",
+      "amount": 460,
+      "date": "2026-08-25",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-08",
+      "item": "أدوية",
+      "amount": 40,
+      "date": "2026-08-29",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-09",
+      "item": "شبك وقش",
+      "amount": 50,
+      "date": "2026-08-30",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-10",
+      "item": "بلاستيك أقفاص",
+      "amount": 200,
+      "date": "2026-09-15",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-11",
+      "item": "شعير وقش",
+      "amount": 30,
+      "date": "2026-09-16",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-12",
+      "item": "كيس علف",
+      "amount": 290,
+      "date": "2026-11-01",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-13",
+      "item": "مسامير وسلك",
+      "amount": 50,
+      "date": "2026-11-03",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-14",
+      "item": "مسامير وسلك",
+      "amount": 30,
+      "date": "2026-11-05",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-15",
+      "item": "قضبان",
+      "amount": 145,
+      "date": "2026-11-15",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-16",
+      "item": "إبرة طلق",
+      "amount": 25,
+      "date": "2026-11-21",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-17",
+      "item": "قش وذرة",
+      "amount": 21,
+      "date": "2026-11-23",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-18",
+      "item": "دواء",
+      "amount": 8,
+      "date": "2026-11-25",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-19",
+      "item": "شبك جديد",
+      "amount": 120,
+      "date": "2026-11-27",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-20",
+      "item": "سلك شازور",
+      "amount": 15,
+      "date": "2026-12-05",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-21",
+      "item": "علف",
+      "amount": 255,
+      "date": "2026-12-10",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-22",
+      "item": "شعير",
+      "amount": 100,
+      "date": "2026-12-10",
+      "currency": "ILS"
+    },
+    {
+      "id": "DEV132-EXP-23",
+      "item": "سلك",
+      "amount": 15,
+      "date": "2026-12-13",
+      "currency": "ILS"
+    }
+  ],
+  "totals": {
+    "archivedSold": 8,
+    "archivedDead": 5,
+    "archivedTotal": 13,
+    "saleRevenue": 400,
+    "expenseCount": 23,
+    "expenseTotal": 3874,
+    "netCashFlow": -3474,
+    "currency": "ILS"
+  },
+  "reconciliationNotes": [
+    "B1-B8 belong to F1 litter dated 2026-08-26; B6-B8 died on 2026-08-27.",
+    "B9-B16 belong to F2 litter dated 2026-09-04; B13-B15 sold and B16 died on 2026-09-05.",
+    "B17-B23 belong to F3 litter dated 2026-04-09; B17 died on 2026-09-06 and B18-B20 sold.",
+    "The user-confirmed sale summary of 400 ILS is represented once as one linked sale, not as an expense.",
+    "Expense line 12 in the user's numbered list was the sale summary and is intentionally omitted from expenses.",
+    "Expense total recalculated from the 23 actual expense entries is 3,874 ILS, not 4,374 ILS; verify against the source list before applying.",
+    "Do not invent sex, weights, cage numbers, or unprovided birth dates for archived B records; use existing litter/mother data when reconstructing."
+  ]
+}
