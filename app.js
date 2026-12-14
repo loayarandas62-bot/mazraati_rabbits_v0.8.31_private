@@ -491,12 +491,9 @@ async function switchFarmDataMode(){
 }
 const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
-$('demoHerdBtn').textContent=switchButtonLabel;
-
-$('dataModeToggleTop').textContent=IS_DEMO_MODE?'العودة للسجل الحقيقي':'فتح السجل التجريبي';
-$('dataModeToggleTop').setAttribute('aria-label',IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'فتح السجل التجريبي الذي يحتوي 50 أرنباً');
-$('dataModeToggleTop').onclick=()=>$('demoHerdBtn').click();
-$('demoHerdBtn').onclick=switchFarmDataMode;
+$('dataModeToggleTop').textContent=switchButtonLabel;
+$('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
+$('dataModeToggleTop').onclick=switchFarmDataMode;
 
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
