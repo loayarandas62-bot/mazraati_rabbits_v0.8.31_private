@@ -12,7 +12,7 @@ const farmName = isMohammad ? 'مزرعة محمد' : 'مزرعة لؤي';
 const iconPath = isMohammad ? 'icons/mohammed-rabbit.svg' : 'icons/loay-palestine-rabbit.svg';
 
 test('dev140 app variant keeps its own farm identity and launcher icon', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.44-dev.140','0.8.44-dev.141','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.141'].includes(pkg.version));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.45-dev.142','0.8.45-dev.142','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.45-dev.142'].includes(pkg.version));
   assert.ok([
     'com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132',
     'com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137',
@@ -27,7 +27,7 @@ test('dev140 app variant keeps its own farm identity and launcher icon', () => {
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, farmName);
   assert.ok(manifest.icons.some(icon => icon.src === './' + iconPath));
-  assert.match(sw, isMohammad ? /v193-dev141-real-demo-complete/ : /v193-dev141-real-demo-complete/);
+  assert.match(sw, isMohammad ? /v194-dev142-apk-integrity-guard/ : /v194-dev142-apk-integrity-guard/);
   assert.match(sw, new RegExp(iconPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   const syncScript = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   assert.match(syncScript, /manifest\.icons/);
