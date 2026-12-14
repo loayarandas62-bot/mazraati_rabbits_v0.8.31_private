@@ -30,7 +30,7 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev131-android-apk.yml'
+      - '.github/workflows/dev129-android-apk.yml'
   push:
     branches:
       - fix/dev129-no-real-data-autoseed
@@ -52,7 +52,7 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev131-android-apk.yml'
+      - '.github/workflows/dev129-android-apk.yml'
 
 permissions:
   contents: read
@@ -237,4 +237,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# dev131 build verifies both data fixtures inside the packaged APK, not only their URLs.
+# dev131 build verifies demo data and confirms no real-herd seed is packaged.
