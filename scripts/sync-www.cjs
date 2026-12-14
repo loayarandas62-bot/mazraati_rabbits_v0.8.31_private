@@ -33,11 +33,11 @@ const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
 if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
   throw new Error('Android HTML is missing the separate demo-data controls.');
 }
-if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
+if (!app.includes('DATA_MODE.switchMode') || !app.includes('DEMO_DATA_KEY')) {
   throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
 }
 if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {
-  throw new Error('Offline Android cache must contain the one-time real seed and isolated demo data.');
+  throw new Error('Offline Android cache must contain the empty real registry initializer and isolated demo data.');
 }
 const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
