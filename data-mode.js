@@ -41,7 +41,7 @@
   if(!hasStoredDataset(storage,mode))throw new Error(mode==='real'?'السجل الحقيقي غير موجود أو غير مكتمل':'سجل التجربة غير موجود أو غير مكتمل');
   setMode(storage,mode);
   if(readMode(storage)!==mode)throw new Error('لم يتم التحقق من وضع البيانات المطلوب');
-  return {mode,key:dataKey(mode)};
+  return {mode,key:mode==='demo'?DEMO_DATA_KEY:REAL_DATA_KEY};
  }
  root.MazraatiDataMode=Object.freeze({
   REAL_DATA_KEY,DEMO_DATA_KEY,DATA_MODE_KEY,readMode,setMode,switchMode,hasStoredDataset,hasDemoMarkers,looksLikeDemoDataset,
