@@ -20,7 +20,12 @@ table_report as (
            select jsonb_agg(c.column_name order by c.ordinal_position)
            from information_schema.columns c
            where c.table_schema='public' and c.table_name=e.table_name
-         ), '[]'::jsonb) as columns
+         ), '[]'::jsonb) as columns,
+         (
+           select s.n_live_tup
+           from pg_stat_user_tables s
+           where s.schemaname='public' and s.relname=e.table_name
+         ) as estimated_rows
   from expected e
 ),
 function_report as (
@@ -41,27 +46,5 @@ select jsonb_pretty(jsonb_build_object(
   'functions', coalesce(
     (select jsonb_agg(to_jsonb(f) order by f.function_name, f.arguments) from function_report f),
     '[]'::jsonb
-  ),
-  'auth_users_total', (select count(*) from auth.users),
-  'farm_members_rows', case
-    when exists (
-      select 1 from information_schema.tables
-      where table_schema='public' and table_name='farm_members'
-    ) then (select count(*) from public.farm_members)
-    else null
-  end,
-  'farms_rows', case
-    when exists (
-      select 1 from information_schema.tables
-      where table_schema='public' and table_name='farms'
-    ) then (select count(*) from public.farms)
-    else null
-  end,
-  'farm_state_rows', case
-    when exists (
-      select 1 from information_schema.tables
-      where table_schema='public' and table_name='farm_state'
-    ) then (select count(*) from public.farm_state)
-    else null
-  end
+  )
 )) as mazraati_supabase_preflight;
