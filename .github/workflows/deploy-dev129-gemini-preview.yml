@@ -73,6 +73,15 @@ jobs:
           echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
           echo "Preview Worker: $URL" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Enable workers.dev route on preview Worker only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ steps.account.outputs.account_id }}
+        run: |
+          set -euo pipefail
+          RESPONSE="$(curl --fail --silent --show-error -X POST "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/workers/scripts/mazraati-gemini-ai-dev129-preview/subdomain" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"enabled":true,"previews_enabled":true}')"
+          echo "$RESPONSE"
+          echo "$RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const r=JSON.parse(s);if(!r.success||r.result?.enabled!==true)throw new Error("Preview workers.dev route was not enabled");});'
       - name: Configure Gemini key on preview only
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
