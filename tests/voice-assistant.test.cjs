@@ -443,7 +443,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(app, /fetch\(endpoint/);
   assert.match(app, /async function askMazraatiAI\(raw,context\)/);
-  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai-dev129-preview\.loayarandas62\.workers\.dev\/api\/voice'/);
   assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT\)/);
   assert.match(app, /const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
@@ -857,7 +857,7 @@ test('dev65 preserves safe rabbit guidance and routes indirect questions to the 
   assert.match(html, /id="vetConsultBtn"/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
-  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai-dev129-preview\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
 
 
