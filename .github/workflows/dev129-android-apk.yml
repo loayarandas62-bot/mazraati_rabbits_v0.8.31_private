@@ -36,6 +36,7 @@ on:
     branches:
       - fix/dev129-real-herd-seed
       - fix/dev131-gemini-live-endpoint
+      - fix/dev131-assistant-mic-locked
     paths:
       - 'app.js'
       - 'data-mode.js'
