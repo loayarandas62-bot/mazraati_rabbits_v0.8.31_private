@@ -198,6 +198,7 @@ export default {
       const candidate = result.candidates?.[0];
       const parts = candidate?.content?.parts || [];
       const calls = parts.map(part => part.functionCall).filter(call => call && typeof call.name === "string");
+      let toolUsed = null;
       if (calls.length > 1) return reply(502, { error: "Multiple tool calls are not supported in one turn" });
       if (calls.length === 1) {
         const call = calls[0], args = call.args && typeof call.args === "object" ? call.args : {};
@@ -206,6 +207,7 @@ export default {
           catch (error) { return reply(422, { error: "Invalid farm action proposal", detail: error.message || "invalid_arguments" }); }
         }
         if (call.name === "get_farm_data") {
+          toolUsed = call.name;
           const toolResult = readFarmTool(args, context);
           const followUp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: "POST",
@@ -234,7 +236,7 @@ export default {
         const finishReason = result.candidates?.[0]?.finishReason || "empty_response";
         return reply(502, { error: "Gemini returned an empty response", provider_code: finishReason });
       }
-      return reply(200, { answer, toolUsed: call.name });
+      return toolUsed ? reply(200, { answer, toolUsed }) : reply(200, { answer });
     } catch (error) {
       console.error("Gemini proxy error:", error?.name || "unknown");
       return reply(502, { error: "AI service temporarily unavailable", failure_type: error?.name || "unknown" });
