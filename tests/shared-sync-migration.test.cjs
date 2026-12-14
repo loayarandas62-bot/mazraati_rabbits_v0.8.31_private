@@ -50,3 +50,30 @@ test('operation IDs are persisted for idempotent retry protection', () => {
 test('migration never embeds a service-role secret', () => {
   assert.doesNotMatch(sql, /service_role\s*[:=]\s*['"][^'"]+['"]/i);
 });
+
+const provisioningPath = path.join(__dirname, '..', 'supabase', 'migrations', '202612100002_provision_shared_farm.sql');
+const provisioningSql = fs.readFileSync(provisioningPath, 'utf8');
+
+test('shared farm provisioning assigns both known accounts to the same farm', () => {
+  const farmIds = [...provisioningSql.matchAll(/'([0-9a-f-]{36})'::uuid/g)].map(match => match[1]);
+  const uniqueFarmIds = [...new Set(farmIds)];
+  assert.deepEqual(uniqueFarmIds, ['b8f7a4d2-6c91-4e35-9a20-71d4c8e5b603']);
+  assert.match(provisioningSql, /e24cdf01-ca45-46a4-80c9-eb4396c58942/);
+  assert.match(provisioningSql, /726fd21d-331c-4542-944f-b75005308581/);
+  assert.match(provisioningSql, /'owner'/);
+  assert.match(provisioningSql, /'member'/);
+});
+
+test('provisioning creates only an empty initial state and never imports herd data', () => {
+  assert.match(provisioningSql, /'rabbits':\[\]/);
+  assert.match(provisioningSql, /'matings':\[\]/);
+  assert.match(provisioningSql, /'litters':\[\]/);
+  assert.doesNotMatch(provisioningSql, /insert into public\.farm_state[\s\S]*?data\/loay-real-herd/i);
+  assert.match(provisioningSql, /on conflict \(farm_id\) do nothing/i);
+});
+
+test('provisioning is transactional and safely repeatable', () => {
+  assert.match(provisioningSql, /^begin;/i);
+  assert.match(provisioningSql.trim(), /commit;$/i);
+  assert.match(provisioningSql, /on conflict \(farm_id, user_id\) do update/i);
+});
