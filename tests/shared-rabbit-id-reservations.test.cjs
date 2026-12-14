@@ -33,28 +33,16 @@ test('reservation allocation is serialized per farm and retries return the origi
  assert.match(sql,/check \(last_number - first_number \+ 1 = requested_count\)/);
 });
 
-test('legacy ID extraction bounds numeric casts and ignores malformed or overflowing IDs',()=>{
- assert.ok(sql.includes("when (r->>'id') ~ ('^'||p_prefix||'[0-9]+
+test('legacy ID extraction bounds numeric casts and prevents counter overflow',()=>{
+ assert.match(sql,/when \(r->>'id'\) ~ \(/);
+ assert.match(sql,/'\[0-9\]\+\$'\) then/);
  assert.match(sql,/length\(substring\(r->>'id' from length\(p_prefix\)\+1\)\) <= 19/);
  assert.match(sql,/substring\(r->>'id' from length\(p_prefix\)\+1\)::numeric\s+<= 9223372036854775807/);
  assert.match(sql,/then substring\(r->>'id' from length\(p_prefix\)\+1\)::numeric/);
  assert.match(sql,/else null\s+end\s+else null\s+end\s+else null\s+end/is);
- assert.match(sql,/initial_next numeric/);\n assert.match(sql,/initial_next > 9223372036854775807 - p_count/);\n assert.match(sql,/first_id > 9223372036854775807 - p_count/);
-});
-
-test('reservation tables and RPC are not directly exposed to anonymous or authenticated table access',()=>{
- assert.match(sql,/alter table public\.farm_rabbit_id_counters enable row level security/i);
- assert.match(sql,/alter table public\.farm_rabbit_id_reservations enable row level security/i);
- assert.match(sql,/revoke all on public\.farm_rabbit_id_counters,[\s\S]*from anon, authenticated/i);
- assert.match(sql,/revoke all on function public\.mazraati_reserve_rabbit_ids\(uuid,text,integer,uuid,uuid\) from public/i);
- assert.match(sql,/grant execute on function public\.mazraati_reserve_rabbit_ids\(uuid,text,integer,uuid,uuid\) to authenticated/i);
-});
-) then"));
- assert.match(sql,/length\(substring\(r->>'id' from length\(p_prefix\)\+1\)\) <= 19/);
- assert.match(sql,/substring\(r->>'id' from length\(p_prefix\)\+1\)::numeric\s+<= 9223372036854775807/);
- assert.match(sql,/then substring\(r->>'id' from length\(p_prefix\)\+1\)::bigint/);
- assert.match(sql,/else null\s+end\s+else null\s+end\s+else null\s+end/is);
- assert.doesNotMatch(sql,/max\(substring\(r->>'id' from length\(p_prefix\)\+1\)::bigint\)/i);
+ assert.match(sql,/initial_next numeric/);
+ assert.match(sql,/initial_next > 9223372036854775807 - p_count/);
+ assert.match(sql,/first_id > 9223372036854775807 - p_count/);
 });
 
 test('reservation tables and RPC are not directly exposed to anonymous or authenticated table access',()=>{
