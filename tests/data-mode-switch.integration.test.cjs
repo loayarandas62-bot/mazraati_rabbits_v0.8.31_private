@@ -69,7 +69,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(sw, /real-herd-seed\.js/);
 });
 
-test('both visible dataset controls switch only the selector and never write the real dataset', () => {
+test('the single visible dataset control switches only the selector and never writes the real dataset', () => {
   const app = fs.readFileSync('app.js', 'utf8');
   const start = app.indexOf('async function switchFarmDataMode()');
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
