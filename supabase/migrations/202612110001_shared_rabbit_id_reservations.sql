@@ -51,7 +51,7 @@ declare
   existing public.farm_rabbit_id_reservations%rowtype;
   first_id bigint;
   last_id bigint;
-  initial_next bigint;
+  initial_next numeric;
 begin
   if actor is null or not exists (
     select 1 from public.farm_members m
@@ -103,7 +103,7 @@ begin
             case
               when substring(r->>'id' from length(p_prefix)+1)::numeric
                    <= 9223372036854775807
-              then substring(r->>'id' from length(p_prefix)+1)::bigint
+              then substring(r->>'id' from length(p_prefix)+1)::numeric
               else null
             end
           else null
@@ -119,6 +119,10 @@ begin
   ) r
   where s.farm_id = p_farm_id;
 
+  if initial_next > 9223372036854775807 - p_count then
+    raise exception 'rabbit ID sequence exhausted' using errcode = '22003';
+  end if;
+
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
   on conflict(farm_id,prefix) do update
@@ -129,6 +133,10 @@ begin
   from public.farm_rabbit_id_counters c
   where c.farm_id=p_farm_id and c.prefix=p_prefix
   for update;
+
+  if first_id > 9223372036854775807 - p_count then
+    raise exception 'rabbit ID sequence exhausted' using errcode = '22003';
+  end if;
 
   last_id := first_id + p_count - 1;
   update public.farm_rabbit_id_counters
