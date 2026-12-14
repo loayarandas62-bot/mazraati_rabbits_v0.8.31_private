@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
-const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'data-mode.js', 'real-herd-seed.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
+const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'data-mode.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
 function syncFile(relativePath) {
   const source = path.join(root, relativePath);
@@ -36,11 +36,11 @@ if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
 if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
   throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
 }
-if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {
-  throw new Error('Offline Android cache must contain the one-time real seed and isolated demo data.');
+if (!sw.includes('test-data/herd-50-demo.json') || sw.includes('real-herd-seed.js')) {
+  throw new Error('Offline Android cache must contain demo data only; real data must never be seeded.');
 }
 const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
   throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
 }
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, demo fixture, and guarded real-herd seed.`);
+console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and isolated demo fixture; real registry remains empty on fresh install.`);
