@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev133-real-farm-finalization]
   pull_request:
-    branches: [dev133-real-farm-finalization]
+    branches: [dev132-real-farm-finalization, dev133-real-farm-finalization]
   workflow_dispatch:
 
 permissions:
