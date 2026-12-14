@@ -439,7 +439,7 @@ test('spoken assistant questions never execute rabbit, birth, or finance mutatio
   assert.match(source, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
 
-test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
+test('unknown spoken questions use the secure Gemini proxy with current Arabic guidance and no client-side API key', () => {
   const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(app, /fetch\(endpoint/);
   assert.match(app, /async function askMazraatiAI\(raw,context\)/);
