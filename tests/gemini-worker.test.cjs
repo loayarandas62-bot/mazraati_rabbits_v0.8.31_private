@@ -204,7 +204,7 @@ test('get_farm_data executes read-only context lookup and returns the result to 
   assert.equal(requests.length, 2);
   const responsePart = requests[1].contents[2].parts[0].functionResponse;
   assert.deepEqual(responsePart.response, { totals: { active: 4 }, serial: { lastUsed: 8 }, currentDate: null });
-  assert.deepEqual(await response.json(), { answer: 'لديك أربعة أرانب.' });
+  assert.deepEqual(await response.json(), { answer: 'لديك أربعة أرانب.', toolUsed: 'get_farm_data' });
 });
 
 test('propose_farm_action returns a validated proposal without saving or executing it', async () => {
@@ -288,4 +288,25 @@ test('Gemini rejects malformed birth dates in proposed rabbit updates', async ()
     body: JSON.stringify({ message: 'عدّل تاريخ الميلاد', context: { rabbits: [{ id: 'F1', sex: 'أنثى' }] } })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 422);
+});
+
+
+test('Gemini read tool can resolve the currently selected rabbit even when it is outside the first-page list', async () => {
+  let calls = 0;
+  const mockFetch = async (_url, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    if (calls === 1) return new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: 'get_farm_data', args: { query: 'rabbit', rabbit_id: 'F101' } } }] } }] }), { status: 200 });
+    assert.deepEqual(body.contents[2].parts[0].functionResponse.response, { found: true, rabbit: { id: 'F101', sex: 'أنثى', status: 'سليم' } });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'الأنثى F101 سليمة.' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'كيف حالة هذه الأنثى؟', context: { rabbits: [], selectedRabbit: { id: 'F101', sex: 'أنثى', status: 'سليم' } } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).toolUsed, 'get_farm_data');
 });
