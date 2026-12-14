@@ -3,7 +3,7 @@ name: Build and verify Mazraati Rabbits dev130 Mohammad APK
 on:
   workflow_dispatch:
   push:
-    branches: [fix/dev129-mohammed-shared-sync]
+    branches: [fix/dev129-mohammed-shared-sync, fix/dev129-gemini-natural-arabic]
     paths:
       - '.github/workflows/dev130-mohammed-apk.yml'
       - 'app.js'
