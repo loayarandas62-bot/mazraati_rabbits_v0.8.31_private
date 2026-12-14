@@ -1,0 +1,45 @@
+name: Build dev132 Android APK
+
+on:
+  push:
+    branches: [dev132-real-farm-finalization]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm ci
+      - name: Run project checks
+        run: npm run check
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android assets and plugins
+        run: npm run android:sync
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Upload dev132 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev132-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
