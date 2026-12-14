@@ -1368,3 +1368,13 @@ test('Gemini farm action executor validates locally and supports the approved fa
   assert.match(executor, /cancelPendingMatingsForRabbit/);
   assert.match(executor, /if\(save\(\)\)/);
 });
+
+
+test('Gemini birth action prepares every stable kit identity before mutating the litter or rabbit records', () => {
+  const start = app.indexOf("const litterId=uid(),cage=String(d.cage||mother.cage||'').trim();", app.indexOf('async function executeGeminiFarmAction'));
+  const end = app.indexOf('mating.done=true;', start);
+  assert.ok(start >= 0 && end > start);
+  const birth = app.slice(start, end);
+  assert.ok(birth.indexOf('ids.map(id=>({id,syncId:createSafeRabbitSyncId()') < birth.indexOf('db.litters.push('));
+  assert.ok(birth.indexOf('db.litters.push(') < birth.indexOf('db.rabbits.push(...kits)'));
+});
