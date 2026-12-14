@@ -42,12 +42,12 @@ test('dev140 advances the offline cache namespace', () => {
   assert.match(fs.readFileSync('sw.js', 'utf8'), /v192-dev140-real-records-restored/);
 });
 
-test('dev140 installs side-by-side with dev139 and uses persistent signing', () => {
+test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.44-dev.140');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.dev140');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
   assert.match(workflow, /versionCode 140/);
   assert.match(workflow, /versionName '0.8.32-dev140'/);
   assert.match(workflow, /Configure stable Loay signing/);
