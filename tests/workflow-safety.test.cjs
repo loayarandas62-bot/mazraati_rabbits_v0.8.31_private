@@ -257,3 +257,14 @@ test('dev122 preserves an existing quarantine snapshot and locks cloud sync with
   assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(quarantine, /delete\(/);
 });
+
+
+test('Gemini birth actions enforce the same one-litter-per-month guard as the birth form', () => {
+  const actionStart = app.indexOf("}else if(proposal.action==='record_birth'){");
+  assert.notEqual(actionStart, -1);
+  const actionEnd = app.indexOf("}else if(proposal.action==='update_rabbit'){", actionStart);
+  assert.notEqual(actionEnd, -1);
+  const birthAction = app.slice(actionStart, actionEnd);
+  assert.match(birthAction, /hasBirthInMonth\(mother\.id,date,db\.litters,db\.rabbits\)/);
+  assert.match(app, /hasBirthInMonth\(mating\.female,date,db\.litters,db\.rabbits\)/);
+});
