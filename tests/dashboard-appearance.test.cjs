@@ -5,14 +5,17 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const config = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
+const farmName = config.appName;
+const iconPath = config.appId === 'com.mazraati.rabbits.mohammed' ? 'icons/mohammed-rabbit.svg' : 'icons/loay-palestine-rabbit.svg';
 
 test('new farm dashboard keeps the requested Arabic RTL identity and assistant controls', () => {
   assert.match(html, /<html lang="ar" dir="rtl">/);
   assert.ok(html.includes('<title>مزرعتي للأرانب</title>'));
   assert.match(html, /class="topbar"/);
   assert.match(html, /class="brand-rabbit"/);
-  assert.match(html, /مزرعة لؤي/);
-  assert.ok(html.includes('icons/loay-palestine-rabbit.svg'));
+  assert.ok(html.includes(farmName));
+  assert.ok(html.includes(iconPath));
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(html, /id="voiceBtn"/);
   assert.match(html, /id="speakerBtn"/);
