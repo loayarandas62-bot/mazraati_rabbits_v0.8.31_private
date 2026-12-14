@@ -268,9 +268,18 @@ test('Gemini monthly finance tool accepts a real YYYY-MM month key', async () =>
 });
 
 test('Gemini rejects malformed birth dates in proposed rabbit updates', async () => {
-  const mockFetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{
-    functionCall: { name: 'propose_farm_action', args: { action: 'update_rabbit', details: { rabbit_id: 'F1', fields: { birth: '2026-1-4' } } }
-  }] } }] }), { status: 200 });
+  const mockFetch = async () => new Response(JSON.stringify({
+    candidates: [{
+      content: {
+        parts: [{
+          functionCall: {
+            name: 'propose_farm_action',
+            args: { action: 'update_rabbit', details: { rabbit_id: 'F1', fields: { birth: '2026-1-4' } } }
+          }
+        }]
+      }
+    }]
+  }), { status: 200 });
   const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
