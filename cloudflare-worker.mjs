@@ -34,7 +34,7 @@ function validateFarmActionProposal(raw, context) {
   const text = (value, label, max = 100) => { const result = String(value || "").trim(); if (!result || result.length > max) throw Error("بيانات " + label + " ناقصة أو غير صالحة"); return result; };
   const amount = value => { const result = Number(value); if (!Number.isFinite(result) || result <= 0 || result > 100000000) throw Error("المبلغ غير صالح"); return result; };
   const rabbits = Array.isArray(context?.rabbits) ? context.rabbits : [];
-  const findRabbit = id => rabbits.find(item => String(item?.id || "").toUpperCase() === String(id || "").trim().toUpperCase());
+  const findRabbit = id => { const key = String(id || "").trim().toUpperCase(); return rabbits.find(item => String(item?.id || "").toUpperCase() === key) || (context?.selectedRabbit && String(context.selectedRabbit.id || "").toUpperCase() === key ? context.selectedRabbit : null); };
   if (action === "add_expense") return { action, details: { item: text(details.item, "اسم المصروف", 80), amount: amount(details.amount) } };
   if (action === "add_rabbit") {
     const sex = String(details.sex || ""); if (!["ذكر", "أنثى"].includes(sex)) throw Error("جنس الأرنب غير صالح");
@@ -234,7 +234,7 @@ export default {
         const finishReason = result.candidates?.[0]?.finishReason || "empty_response";
         return reply(502, { error: "Gemini returned an empty response", provider_code: finishReason });
       }
-      return reply(200, { answer });
+      return reply(200, { answer, toolUsed: call.name });
     } catch (error) {
       console.error("Gemini proxy error:", error?.name || "unknown");
       return reply(502, { error: "AI service temporarily unavailable", failure_type: error?.name || "unknown" });
