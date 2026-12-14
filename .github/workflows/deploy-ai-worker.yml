@@ -11,6 +11,7 @@ on:
       - fix/voice-speaker-response-timeout-dev56
       - fix/loay-dev75-voice-finance-vet
       - fix/loay-dev84-assistant-understanding-actions
+      - fix/dev129-gemini-natural-arabic
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
