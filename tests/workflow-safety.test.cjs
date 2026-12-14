@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.ok(['0.8.40-dev.128','0.8.41-dev.129'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v186-dev129-real-herd-seed/);
+  assert.match(sw, /CACHE_NAME.*v187-dev129-assistant-entry-unified/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -237,7 +237,7 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v186-dev129-real-herd-seed/);
+  assert.match(sw, /v187-dev129-assistant-entry-unified/);
 });
 
 
@@ -256,4 +256,15 @@ test('dev122 preserves an existing quarantine snapshot and locks cloud sync with
   assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(quarantine, /delete\(/);
+});
+
+
+test('Gemini birth actions enforce the same one-litter-per-month guard as the birth form', () => {
+  const actionStart = app.indexOf("}else if(proposal.action==='record_birth'){");
+  assert.notEqual(actionStart, -1);
+  const actionEnd = app.indexOf("}else if(proposal.action==='update_rabbit'){", actionStart);
+  assert.notEqual(actionEnd, -1);
+  const birthAction = app.slice(actionStart, actionEnd);
+  assert.match(birthAction, /hasBirthInMonth\(mother\.id,date,db\.litters,db\.rabbits\)/);
+  assert.match(app, /hasBirthInMonth\(mating\.female,date,db\.litters,db\.rabbits\)/);
 });

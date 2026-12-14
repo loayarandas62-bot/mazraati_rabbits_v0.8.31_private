@@ -933,6 +933,93 @@ function parseVoiceRabbitCommand(transcript){
 }
 let pendingVoiceConfirmation=null;
 let approvedVoiceConfirmation=null;
+
+function summarizeGeminiFarmAction(proposal){
+ const d=proposal?.details||{};
+ if(proposal.action==='add_expense')return 'سأضيف مصروف '+d.item+' بمبلغ '+d.amount+'.';
+ if(proposal.action==='add_rabbit')return 'سأضيف الأرنب '+d.name+'، الجنس '+d.sex+'، القفص '+(d.cage||'غير محدد')+'.';
+ if(proposal.action==='sell_rabbits')return 'سأسجل بيع '+d.rabbit_ids.length+' أرنباً ('+d.rabbit_ids.join('، ')+') بمبلغ '+d.amount+'، وستُنقل سجلاتها إلى الأرشيف.';
+ if(proposal.action==='record_birth')return 'سأسجل ولادة للأم '+d.mother_id+' بعدد '+d.count+' صغار.';
+ if(proposal.action==='update_rabbit'){
+  const labels={name:'الاسم',cage:'القفص',status:'الحالة',breed:'السلالة',birth:'تاريخ الميلاد'};
+  const changes=Object.entries(d.fields||{}).map(([key,value])=>(labels[key]||key)+': '+String(value)).join('، ');
+  return 'سأعدّل سجل الأرنب '+d.rabbit_id+': '+changes+'.';
+ }
+ if(proposal.action==='archive_rabbit')return 'سأؤرشف الأرنب '+d.rabbit_id+' بسبب النفوق.';
+ return '';
+}
+function queueGeminiFarmAction(proposal){
+ const allowed=['add_expense','add_rabbit','sell_rabbits','record_birth','update_rabbit','archive_rabbit'];
+ if(!proposal||!allowed.includes(proposal.action)||!proposal.details||typeof proposal.details!=='object'){
+  speakVoiceAnswer('وصل مقترح غير صالح من المساعد؛ لم يتغير أي سجل.');return;
+ }
+ const summary=summarizeGeminiFarmAction(proposal);
+ if(!summary){speakVoiceAnswer('نوع العملية غير مدعوم؛ لم يتغير أي سجل.');return;}
+ pendingVoiceConfirmation={type:'gemini',action:proposal};
+ speakVoiceAnswer(summary+' هل أنت متأكد؟');
+}
+async function executeGeminiFarmAction(proposal){
+ const d=proposal?.details||{},date=today();
+ try{
+  if(proposal.action==='add_expense'){
+   const amount=Number(d.amount),item=String(d.item||'').trim();
+   if(!item||item.length>80||!Number.isFinite(amount)||amount<=0)throw Error('بيانات المصروف غير صالحة');
+   db.expenses.push({id:uid(),item,amount,date,notes:'أُدخل بواسطة المساعد الذكي'});
+  }else if(proposal.action==='add_rabbit'){
+   const name=String(d.name||'').trim(),sex=String(d.sex||''),cage=normalizeCageId(d.cage||'');
+   if(!name||name.length>50||!['ذكر','أنثى'].includes(sex))throw Error('بيانات الأرنب غير مكتملة');
+   if(db.rabbits.some(r=>!r.archived&&String(r.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error('هذا الاسم مسجل بالفعل؛ لم أضف سجلاً مكرراً');
+   const id=(await allocateRabbitIds(sex==='ذكر'?'M':'F',1))[0];
+   if(idWasUsed(id))throw Error('رقم الأرنب محجوز أو مستخدم؛ لم أضف السجل');
+   db.rabbits.push({id,syncId:createSafeRabbitSyncId(),name,sex,status:'سليم',breed:'',cage,birth:'',notes:'أُضيف بواسطة المساعد الذكي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),idAssignedAt:new Date().toISOString()});
+  }else if(proposal.action==='sell_rabbits'){
+   const ids=Array.isArray(d.rabbit_ids)?d.rabbit_ids.map(id=>String(id||'').trim().toUpperCase()):[],amount=Number(d.amount);
+   if(!ids.length||new Set(ids).size!==ids.length||!Number.isFinite(amount)||amount<=0)throw Error('بيانات البيع غير صالحة');
+   const selected=ids.map(findRabbitByInputId);
+   if(selected.some((r,i)=>!r||r.archived||selected.indexOf(r)!==i))throw Error('يوجد أرنب غير نشط أو رقم مكرر؛ لم أسجل البيع');
+   const record={id:uid(),item:'بيع أرانب: '+selected.map(r=>r.id).join('، '),amount,date,notes:'أُدخل بواسطة المساعد الذكي',rabbitIds:selected.map(r=>r.id)};
+   db.sales.push(record);
+   selected.forEach(r=>{r.archived=true;cancelPendingMatingsForRabbit(r,'تم بيعه',date);r.archiveReason='تم بيعه';r.statusBeforeArchive=r.status;r.status='تم بيعه';r.archivedAt=date;r.archiveDate=date;r.archiveSaleId=record.id;r.cageBeforeArchive=r.cage;r.cage='';});
+  }else if(proposal.action==='record_birth'){
+   const mother=findRabbitByInputId(d.mother_id),count=Number(d.count);
+   if(!mother||mother.archived||mother.sex!=='أنثى'||!Number.isInteger(count)||count<1||count>30)throw Error('بيانات الأم أو عدد الصغار غير صالحة');
+   if(hasBirthInMonth(mother.id,date,db.litters,db.rabbits))throw Error('تم تسجيل ولادة لهذه الأنثى في هذا الشهر؛ لا يمكن تسجيل ولادة ثانية. راجع سجل الولادات قبل المتابعة.');
+   if(db.litters.some(x=>x.mother===mother.id&&x.date===date))throw Error('يوجد سجل ولادة لهذه الأم اليوم بالفعل');
+   const candidates=db.matings.filter(m=>m.female===mother.id&&!m.done&&validDate(m.date)&&m.date<=date);
+   if(candidates.length!==1)throw Error(candidates.length?'للأم أكثر من تزاوج مفتوح؛ لم أخمّن السجل الصحيح':'لا يوجد تزاوج مفتوح صالح لهذه الأم');
+   const mating=candidates[0],father=db.rabbits.find(r=>r.id===mating.male);
+   if(!father||father.archived||father.sex!=='ذكر')throw Error('سجل الأب غير صالح؛ لم أسجل الولادة');
+   const ids=await allocateRabbitIds('B',count);
+   if(ids.some(id=>idWasUsed(id)))throw Error('تعارض في أرقام الصغار؛ لم أسجل الولادة');
+   const litterId=uid(),cage=String(d.cage||mother.cage||'').trim();
+   const kits=ids.map(id=>({id,syncId:createSafeRabbitSyncId(),name:id,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بواسطة المساعد الذكي',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null}));
+   db.litters.push({id:litterId,matingId:mating.id,mother:mother.id,father:mating.male,date,count});
+   db.rabbits.push(...kits);
+   mating.done=true;mating.outcome='تمت الولادة';mating.actualBirth=date;mating.litterId=litterId;
+   mother.birthHistory ||= [];mother.birthHistory.push({date,count,litterId});mother.lastBirth=date;
+  }else if(proposal.action==='update_rabbit'){
+   const rabbit=findRabbitByInputId(d.rabbit_id),fields=d.fields&&typeof d.fields==='object'?d.fields:{};
+   if(!rabbit||rabbit.archived)throw Error('الأرنب غير موجود ضمن السجلات النشطة');
+   const allowed=['name','cage','status','breed','birth'];
+   if(!Object.keys(fields).length||Object.keys(fields).some(k=>!allowed.includes(k)))throw Error('حقول التعديل غير صالحة');
+   if(fields.name){const name=String(fields.name).trim();if(!name||name.length>50||db.rabbits.some(r=>r!==rabbit&&!r.archived&&String(r.name||'').trim().toLowerCase()===name.toLowerCase()))throw Error('اسم الأرنب غير صالح أو مستخدم');}
+   if(fields.status&&!['سليم','مريض'].includes(fields.status))throw Error('حالة الأرنب غير صالحة');
+   if(fields.birth){const birth=normalizeDateInput(fields.birth);if(!validDate(birth)||birth>date)throw Error('تاريخ الميلاد غير صالح');fields.birth=birth;}
+   if(fields.cage){const cage=normalizeCageId(fields.cage);rabbit.cageHistory ||= [];rabbit.cageHistory.push({from:rabbit.cage||'',to:cage,date});fields.cage=cage;}
+   if(fields.status&&fields.status!==rabbit.status){rabbit.statusHistory ||= [];rabbit.statusHistory.push({from:rabbit.status||'',to:fields.status,date});}
+   for(const key of allowed)if(fields[key]!==undefined)rabbit[key]=String(fields[key]).trim();
+  }else if(proposal.action==='archive_rabbit'){
+   const rabbit=findRabbitByInputId(d.rabbit_id);
+   if(!rabbit||rabbit.archived||d.reason!=='نافق')throw Error('الأرنب أو سبب الأرشفة غير صالح');
+   rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,'نافق',date);rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=date;rabbit.archiveDate=date;rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
+  }else throw Error('نوع العملية غير مدعوم');
+  if(save()){render();speakVoiceAnswer('تم تنفيذ العملية وحفظ السجل بعد موافقتك.');}
+  else speakVoiceAnswer('تعذر حفظ العملية؛ لم أؤكد نجاحها.');
+ }catch(error){
+  console.error('gemini-farm-action',error);
+  speakVoiceAnswer((error.message||'تعذر تنفيذ العملية')+'؛ لم أؤكد حفظ أي تغيير.');
+ }
+}
 function confirmVoiceAction(transcript,legacyQuestion){
  const key=String(transcript||'').trim();
  // Keep direct handler tests and non-conversational callers compatible; the live voice session uses spoken confirmation.
@@ -1180,6 +1267,7 @@ async function askMazraatiAI(raw,context){
    const detail=providerStatus?' · Gemini '+providerStatus+' '+providerCode:'';
    throw new Error('HTTP '+response.status+': '+String(payload.error||'provider_error')+detail);
   }
+  if(payload.actionProposal){queueGeminiFarmAction(payload.actionProposal);return;}
   const answer=String(payload.answer||'').trim();
   if(!answer)throw new Error('وصل رد فارغ من المساعد الذكي');
   await speakVoiceAnswer(answer);
@@ -1336,7 +1424,9 @@ function answerVoiceQuestion(transcript){
  const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
   if(/^(?:نعم|اه|اي|ايوه|أيوه|موافق|موافقة|تمام|أكد|اكد|نفذ|نفّذ)$/i.test(confirmationText)){
-   const approved=pendingVoiceConfirmation.transcript;pendingVoiceConfirmation=null;approvedVoiceConfirmation=approved;
+   const pending=pendingVoiceConfirmation;pendingVoiceConfirmation=null;
+   if(pending?.type==='gemini'){void executeGeminiFarmAction(pending.action);return;}
+   const approved=pending.transcript;approvedVoiceConfirmation=approved;
    answerVoiceQuestion(approved);return;
   }
   if(/^(?:لا|لأ|الغ|الغاء|إلغاء|مش موافق|غير موافق)$/i.test(confirmationText)){
@@ -1579,8 +1669,8 @@ async function handleVoiceButton(event){
 }
 let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
+// The home assistant button shares the microphone's general-purpose route; veterinary guidance is inferred from the question.
 $('vetConsultBtn')?.addEventListener('click',()=>{
- veterinaryConsultationPending=true;
  const mic=$('voiceBtn');
  if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للمساعد الذكي…';return;}
  void handleVoiceButton();
