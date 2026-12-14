@@ -2,7 +2,7 @@ name: Build dev141 real records APK
 
 on:
   push:
-    branches: [dev141-restore-real-farm-records, dev139-four-requested-changes, partner/dev141-shared-herd]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, partner/dev140-shared-herd, partner/dev141-real-demo-complete]
   pull_request:
     branches: [dev139-four-requested-changes]
   workflow_dispatch:
