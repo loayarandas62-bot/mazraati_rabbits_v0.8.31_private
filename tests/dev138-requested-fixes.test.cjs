@@ -38,16 +38,16 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
   assert.match(app, /\$\{financeDetails\?/);
 });
 
-test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v192-dev140-real-records-restored/);
+test('dev141 advances the offline cache namespace', () => {
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v193-dev141-real-demo-complete/);
 });
 
-test('dev140 keeps the dev139 Android identity and advances the install version', () => {
+test('dev141 keeps the Mohammad Android identity and advances the install version', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.44-dev.140');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
-  assert.match(workflow, /versionCode 140/);
-  assert.match(workflow, /versionName '0.8.32-dev140'/);
+  assert.match(workflow, /versionCode 141/);
+  assert.match(workflow, /versionName '0.8.32-dev141'/);
 });
