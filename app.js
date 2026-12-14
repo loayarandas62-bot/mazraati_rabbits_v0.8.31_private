@@ -360,7 +360,6 @@ function calculateFinancePeriod(){
  return true;
 }
 
-const formatFinanceDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-');return `${d}/${m}/${y}`};
 function renderFinance(){
  if(!$('financeFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('financeFrom'),String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01');}
  if(!$('financeTo').value)setDateFieldValue($('financeTo'),today());
