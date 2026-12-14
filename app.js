@@ -1579,8 +1579,8 @@ async function handleVoiceButton(event){
 }
 let veterinaryConsultationPending=false;
 $('voiceBtn').addEventListener('click',handleVoiceButton);
+//$ The home assistant button shares the microphone's general-purpose route; veterinary guidance is inferred from the question.
 $('vetConsultBtn')?.addEventListener('click',()=>{
- veterinaryConsultationPending=true;
  const mic=$('voiceBtn');
  if(mic?.dataset.voiceListening==='true'){const label=mic.querySelector('.assistant-label');if(label)label.textContent='أكمل سؤالك للمساعد الذكي…';return;}
  void handleVoiceButton();
