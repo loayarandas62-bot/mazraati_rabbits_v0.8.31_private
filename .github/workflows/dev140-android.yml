@@ -85,9 +85,9 @@ jobs:
           if marker not in source:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
-          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.mohammed"', source):
+          if 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
-          if not re.search(r'versionCode\\s+140\\b', source):
+          if "versionCode 140" not in source:
               raise SystemExit("Expected update versionCode 140")
           p.write_text(source)
           PY
