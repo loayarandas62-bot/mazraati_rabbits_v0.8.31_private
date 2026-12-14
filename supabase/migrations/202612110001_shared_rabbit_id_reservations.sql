@@ -138,7 +138,7 @@ begin
   insert into public.farm_rabbit_id_reservations
     (farm_id,reservation_id,actor_id,device_id,prefix,requested_count,first_number,last_number)
   values
-    (p_farm_id,p_reservation_id,actor,id,p_prefix,p_count,first_id,last_id);
+    (p_farm_id,p_reservation_id,actor,p_device_id,p_prefix,p_count,first_id,last_id);
 
   return jsonb_build_object(
     'ok', true, 'duplicate', false, 'prefix', p_prefix,
