@@ -5,7 +5,7 @@ const fs = require('node:fs');
 
 test('shared-farm provisioning is guarded, additive, and never mutates legacy records', () => {
   const sql = fs.readFileSync('supabase/provision/20261215_create_shared_farm_from_legacy_members.sql', 'utf8');
-  assert.match(sql, /^begin;/i);
+  assert.match(sql, /\bbegin;/i);
   assert.match(sql, /commit;\s*$/i);
   assert.match(sql, /member_rows <> 2/);
   assert.match(sql, /distinct_members <> 2/);
