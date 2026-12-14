@@ -14,6 +14,8 @@ function runSeed(initial=null){
 }
 function assertReviewedRealData(state){
  assert.equal(state.rabbits.length,41);
+ const maleIds=state.rabbits.filter(r=>r.sex==='ذكر').map(r=>r.id).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+ assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6']);
  assert.equal(state.rabbits.filter(r=>!r.archived).length,28);
  assert.equal(state.rabbits.filter(r=>r.archived).length,13);
  assert.equal(state.matings.length,7);
