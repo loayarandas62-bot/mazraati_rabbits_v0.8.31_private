@@ -5,21 +5,26 @@ const SEED={"rabbits":[{"id":"M1","name":"M1","sex":"ذكر","status":"سليم"
 function initialize(storage){
  const BACKUP_KEY='mazraati_rabbits_dev139_empty_registry_backup_v1';
  const arrays=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+ const RECONCILED_KEY='mazraati_rabbits_dev141_real_completion_v1';
+ if(storage.getItem(RECONCILED_KEY)==='1')return {status:'already-reconciled'};
+ const markReconciled=()=>{storage.setItem(RECONCILED_KEY,'1');if(storage.getItem(RECONCILED_KEY)!=='1')throw new Error('real registry reconciliation marker verification failed')};
  const existing=storage.getItem(KEY);
- let status='seeded';
+ let status='seeded',existingData=null;
  if(existing!==null){
   let current;
   try{current=JSON.parse(existing)}catch(error){throw new Error('real registry is unreadable; preserved without replacement')}
-  if(!current||typeof current!=='object'||Array.isArray(current)||!arrays.every(name=>Array.isArray(current[name])))return {status:'preserved',bytes:existing.length,reason:'existing registry shape is not the known empty placeholder'};
-  if(arrays.some(name=>current[name].length>0))return {status:'preserved',bytes:existing.length};
-  const priorBackup=storage.getItem(BACKUP_KEY);
-  if(priorBackup===null){
-   storage.setItem(BACKUP_KEY,existing);
-   if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('empty-registry safety backup verification failed');
-  }else if(priorBackup!==existing){
-   throw new Error('a different empty-registry safety backup already exists; no data was replaced');
+  if(!current||typeof current!=='object'||Array.isArray(current)||!arrays.every(name=>Array.isArray(current[name])))return {status:'preserved',bytes:existing.length,reason:'existing registry shape is not the known supported schema'};
+  if(arrays.some(name=>current[name].length>0))existingData=current;
+  else{
+   const priorBackup=storage.getItem(BACKUP_KEY);
+   if(priorBackup===null){
+    storage.setItem(BACKUP_KEY,existing);
+    if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('empty-registry safety backup verification failed');
+   }else if(priorBackup!==existing){
+    throw new Error('a different empty-registry safety backup already exists; no data was replaced');
+   }
+   status='restored-empty-placeholder';
   }
-  status='restored-empty-placeholder';
  }
  const data=JSON.parse(JSON.stringify(SEED));
  for(const name of arrays)if(!Array.isArray(data[name]))data[name]=[];
@@ -30,9 +35,32 @@ function initialize(storage){
  const weights=data.rabbits.reduce((n,r)=>n+(Array.isArray(r.weights)?r.weights.length:0),0);
  const validation={rabbits:data.rabbits.length,unique:new Set(ids).size,hasBlankId:ids.some(id=>!id),active:active.length,archived:archived.length,females:active.filter(r=>r.sex==='أنثى').length,males:active.filter(r=>r.sex==='ذكر').length,unsexed:active.filter(r=>r.sex==='غير محدد').length,matings:data.matings.length,litters:data.litters.length,expenses:data.expenses.length,sales:data.sales.length,expenseCents:totals(data.expenses),salesCents:totals(data.sales),weights};
  if(validation.rabbits!==41||validation.unique!==41||validation.hasBlankId||validation.active!==28||validation.archived!==13||validation.females!==14||validation.males!==6||validation.unsexed!==8||validation.matings!==7||validation.litters!==5||validation.expenses!==23||validation.sales!==8||validation.expenseCents!==437400||validation.salesCents!==40000||validation.weights!==73)throw new Error('real herd seed validation failed: '+JSON.stringify(validation));
+ if(existingData){
+  const merged=JSON.parse(JSON.stringify(existingData)),added={};
+  for(const name of arrays){
+   const known=new Set(merged[name].map(row=>row&&row.id!=null?'id:'+String(row.id):'json:'+JSON.stringify(row)));
+   added[name]=0;
+   for(const row of data[name]){
+    const identity=row&&row.id!=null?'id:'+String(row.id):'json:'+JSON.stringify(row);
+    if(!known.has(identity)){merged[name].push(JSON.parse(JSON.stringify(row)));known.add(identity);added[name]++}
+   }
+  }
+  const totalAdded=Object.values(added).reduce((sum,n)=>sum+n,0);
+  if(totalAdded===0){markReconciled();return {status:'preserved',bytes:existing.length,added}}
+  const backupKey='mazraati_rabbits_dev141_premerge_backup_v1';
+  const priorBackup=storage.getItem(backupKey);
+  if(priorBackup===null){storage.setItem(backupKey,existing);if(storage.getItem(backupKey)!==existing)throw new Error('pre-merge safety backup verification failed')}
+  else if(priorBackup!==existing)throw new Error('a different pre-merge safety backup exists; no data was replaced');
+  const mergedSerialized=JSON.stringify(merged);
+  storage.setItem(KEY,mergedSerialized);
+  if(storage.getItem(KEY)!==mergedSerialized)throw new Error('real registry completion persistence verification failed');
+  markReconciled();
+  return {status:'completed-missing-records',added,totalAdded,rabbits:merged.rabbits.length,matings:merged.matings.length,litters:merged.litters.length,expenses:merged.expenses.length,sales:merged.sales.length};
+ }
  const serialized=JSON.stringify(data);
  storage.setItem(KEY,serialized);
  if(storage.getItem(KEY)!==serialized)throw new Error('real herd seed persistence verification failed');
+ markReconciled();
  return {status,rabbits:data.rabbits.length,activeRabbits:active.length,archivedRabbits:archived.length,matings:data.matings.length,litters:data.litters.length,expenses:data.expenses.length,sales:data.sales.length,weights};
 }
 root.MazraatiRealSeed=Object.freeze({initialize});

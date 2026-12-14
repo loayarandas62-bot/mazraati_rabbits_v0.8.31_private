@@ -489,7 +489,7 @@ async function switchFarmDataMode(){
   alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
  }
 }
-const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي · اضغط للتبديل':'فتح السجل التجريبي · اضغط للتبديل';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('dataModeToggleTop').textContent=switchButtonLabel;
 $('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
