@@ -78,7 +78,7 @@ test('the single visible dataset control switches only the selector and never wr
   assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /\\$\\('dataModeToggleTop'\\)\\.onclick=switchFarmDataMode/);
+  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
   assert.doesNotMatch(handler, /demoHerdBtn|seedDemoBtn/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
@@ -107,7 +107,7 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(html, /id="dataModeToggleTop"/);
-  assert.match(app, /\\$\\('dataModeToggleTop'\\)\\.onclick=switchFarmDataMode/);
+  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
   assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
