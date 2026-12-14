@@ -1,0 +1,101 @@
+name: Deploy dev129 Gemini Worker Preview
+
+on:
+  push:
+    branches:
+      - fix/dev129-gemini-function-calls-release-candidate
+    paths:
+      - 'cloudflare-worker.mjs'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-dev129-gemini-preview.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev129-gemini-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Worker source
+        run: |
+          set -euo pipefail
+          node --check cloudflare-worker.mjs
+          grep -q 'GEMINI_MODEL' wrangler.toml
+
+      - name: Verify Cloudflare and Gemini secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN'; exit 1; }
+          test -n "$GEMINI_API_KEY" || { echo 'Missing GEMINI_API_KEY'; exit 1; }
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+
+      - name: Resolve Cloudflare account
+        id: account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          WHOAMI="$(wrangler whoami 2>&1)"
+          printf '%s\\n' "$WHOAMI"
+          ACCOUNT_ID="$(printf '%s\\n' "$WHOAMI" | grep -Eo '[0-9a-fA-F]{32}' | head -n 1 || true)"
+          test -n "$ACCOUNT_ID" || { echo 'Could not resolve Cloudflare account ID'; exit 1; }
+          echo "account_id=$ACCOUNT_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy isolated preview Worker
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.account.outputs.account_id }}
+        run: |
+          set -euo pipefail
+          LOG="$(wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai-dev129-preview --compatibility-date 2026-12-03 2>&1)"
+          printf '%s\\n' "$LOG"
+          URL="$(printf '%s\\n' "$LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' | tail -n 1 || true)"
+          test -n "$URL" || { echo 'Preview Worker URL was not returned'; exit 1; }
+          echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Preview Worker: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure Gemini key on preview only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.account.outputs.account_id }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GEMINI_API_KEY" | wrangler secret put GEMINI_API_KEY --name mazraati-gemini-ai-dev129-preview
+
+      - name: Verify preview health
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$WORKER_URL/health"
+
+      - name: Smoke-test live Gemini response on preview
+        timeout-minutes: 3
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          STATUS="$(curl --max-time 120 --silent --show-error -o response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"ما عاصمة اليابان؟ أجب بالعربية باختصار.","context":{}}')"
+          cat response.json
+          test "$STATUS" = "200" || { echo "Gemini returned HTTP $STATUS"; exit 1; }
+          node -e "const r=require('./response.json');if(typeof r.answer!=='string'||!r.answer.trim()||!/طوكيو|Tokyo/i.test(r.answer))throw new Error('Live Gemini general-knowledge check failed: '+JSON.stringify(r));console.log('Live Gemini preview test passed.')"
