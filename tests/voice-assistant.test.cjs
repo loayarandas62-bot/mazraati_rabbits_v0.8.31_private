@@ -1378,3 +1378,13 @@ test('Gemini birth action prepares every stable kit identity before mutating the
   assert.ok(birth.indexOf('ids.map(id=>({id,syncId:createSafeRabbitSyncId()') < birth.indexOf('db.litters.push('));
   assert.ok(birth.indexOf('db.litters.push(') < birth.indexOf('db.rabbits.push(...kits)'));
 });
+
+
+test('Gemini rabbit edit confirmation reads back every requested field and its new value', () => {
+  const start = app.indexOf('function summarizeGeminiFarmAction(proposal)');
+  const end = app.indexOf('function queueGeminiFarmAction(proposal)', start);
+  assert.ok(start >= 0 && end > start);
+  const summary = app.slice(start, end);
+  for (const label of ["الاسم", "القفص", "الحالة", "السلالة", "تاريخ الميلاد"]) assert.ok(summary.includes(label));
+  assert.match(summary, /Object\.entries\(d\.fields\|\|\{\}\)/);
+});
