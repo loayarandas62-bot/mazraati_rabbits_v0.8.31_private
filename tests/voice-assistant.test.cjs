@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v185-dev128-exclude-overdue-upcoming-births`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v187-dev129-assistant-entry-unified`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.40-dev.127-safe-dataset-toggle'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.41-dev.129-safe-dataset-toggle'));
 });
 
 
@@ -443,7 +443,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(app, /fetch\(endpoint/);
   assert.match(app, /async function askMazraatiAI\(raw,context\)/);
-  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai-dev129-preview\.loayarandas62\.workers\.dev\/api\/voice'/);
   assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
   assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT\)/);
   assert.match(app, /const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
@@ -578,16 +578,17 @@ test('persistent home button is visible in the top bar and returns from any sect
   assert.match(app, /const isHome=String\(name\)==='home'/);
 });
 
-test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
+test('home assistant button and microphone use the same general-purpose voice route', () => {
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(html, /class="assistant-label">المساعد الذكي<\/span>/);
   assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
-  assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
+  const handler = app.slice(app.indexOf("$('vetConsultBtn')?.addEventListener"), app.indexOf("$('speakerBtn')?.addEventListener"));
+  assert.match(handler, /void handleVoiceButton\(\)/);
+  assert.doesNotMatch(handler, /veterinaryConsultationPending\s*=\s*true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.ok(dispatch.includes("const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)"));
   assert.ok(dispatch.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
   assert.ok(dispatch.includes("askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'})"));
-  assert.match(app, /veterinaryConsultationPending=false/);
+  assert.match(dispatch, /const veterinaryMode=.*استشارة بيطرية/);
 });
 
 test('unknown voice questions are routed to the configured Gemini assistant', () => {
@@ -856,7 +857,7 @@ test('dev65 preserves safe rabbit guidance and routes indirect questions to the 
   assert.match(html, /id="vetConsultBtn"/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
   assert.match(dispatch, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
-  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai-dev129-preview\.loayarandas62\.workers\.dev\/api\/voice'/);
 });
 
 
@@ -1343,4 +1344,47 @@ test('monthly finance questions without a year use the app current year and insp
 
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
+});
+
+
+test('Gemini farm action proposals wait for explicit spoken confirmation before local execution', () => {
+  assert.match(app, /if\(payload\.actionProposal\)\{queueGeminiFarmAction\(payload\.actionProposal\);return;\}/);
+  assert.match(app, /pendingVoiceConfirmation=\{type:'gemini',action:proposal\}/);
+  assert.match(app, /if\(pending\?\.type==='gemini'\)\{void executeGeminiFarmAction\(pending\.action\);return;\}/);
+  assert.match(app, /async function executeGeminiFarmAction\(proposal\)/);
+  assert.match(app, /if\(save\(\)\)\{render\(\);speakVoiceAnswer\('تم تنفيذ العملية وحفظ السجل بعد موافقتك\.'/);
+  assert.match(app, /ألغيت العملية، وما تغيّر أي سجل/);
+});
+
+test('Gemini farm action executor validates locally and supports the approved farm record operations', () => {
+  const start = app.indexOf('async function executeGeminiFarmAction(proposal)');
+  const end = app.indexOf('function confirmVoiceAction(', start);
+  assert.ok(start >= 0 && end > start);
+  const executor = app.slice(start, end);
+  for (const action of ['add_expense','add_rabbit','sell_rabbits','record_birth','update_rabbit','archive_rabbit']) {
+    assert.ok(executor.includes("proposal.action==='"+action+"'"), 'executor supports '+action);
+  }
+  assert.match(executor, /await allocateRabbitIds\('B',count\)/);
+  assert.match(executor, /cancelPendingMatingsForRabbit/);
+  assert.match(executor, /if\(save\(\)\)/);
+});
+
+
+test('Gemini birth action prepares every stable kit identity before mutating the litter or rabbit records', () => {
+  const start = app.indexOf("const litterId=uid(),cage=String(d.cage||mother.cage||'').trim();", app.indexOf('async function executeGeminiFarmAction'));
+  const end = app.indexOf('mating.done=true;', start);
+  assert.ok(start >= 0 && end > start);
+  const birth = app.slice(start, end);
+  assert.ok(birth.indexOf('ids.map(id=>({id,syncId:createSafeRabbitSyncId()') < birth.indexOf('db.litters.push('));
+  assert.ok(birth.indexOf('db.litters.push(') < birth.indexOf('db.rabbits.push(...kits)'));
+});
+
+
+test('Gemini rabbit edit confirmation reads back every requested field and its new value', () => {
+  const start = app.indexOf('function summarizeGeminiFarmAction(proposal)');
+  const end = app.indexOf('function queueGeminiFarmAction(proposal)', start);
+  assert.ok(start >= 0 && end > start);
+  const summary = app.slice(start, end);
+  for (const label of ["الاسم", "القفص", "الحالة", "السلالة", "تاريخ الميلاد"]) assert.ok(summary.includes(label));
+  assert.match(summary, /Object\.entries\(d\.fields\|\|\{\}\)/);
 });

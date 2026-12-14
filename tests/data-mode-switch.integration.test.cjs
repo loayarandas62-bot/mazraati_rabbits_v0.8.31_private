@@ -58,9 +58,11 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
   assert.match(app, /location\.reload\(\)/);
   assert.match(html, /<script src="data-mode\.js/);
+  assert.match(html, /<script src="real-herd-seed\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v185-dev128-exclude-overdue-upcoming-births/);
+  assert.match(sw, /v187-dev129-assistant-entry-unified/);
   assert.match(sw, /data-mode\.js/);
+  assert.match(sw, /real-herd-seed\.js/);
 });
 
 test('both visible dataset controls switch only the selector and never write the real dataset', () => {
@@ -106,5 +108,5 @@ test('dev106 exposes the real/demo switch in the always-visible app header', () 
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v185-dev128-exclude-overdue-upcoming-births/);
+  assert.match(sw, /v187-dev129-assistant-entry-unified/);
 });
