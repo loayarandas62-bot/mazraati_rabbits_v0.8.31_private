@@ -102,7 +102,7 @@ begin
       then s.state_json->'rabbits' else '[]'::jsonb end
   ) r
   where s.farm_id = p_farm_id
-    and (r->>'id') ~ ('^'||p_prefix||'[0-9]+
+    and (r->>'id') ~ ('^'||p_prefix||'[0-9]+$');
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
