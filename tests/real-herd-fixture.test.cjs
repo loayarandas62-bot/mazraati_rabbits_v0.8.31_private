@@ -14,7 +14,7 @@ test('fresh real registry has no embedded initializer or automatic seed',()=>{
  assert.equal(fs.existsSync(path.join(root,'data/loay-real-herd-2026.json')),false);
  assert.doesNotMatch(html,/real-herd-seed/);
  assert.doesNotMatch(sw,/real-herd-seed/);
- assert.doesNotMatch(sync,/real-herd-seed\.js'\s*,/);
+ assert.doesNotMatch(sync,/const files = \[[^\]]*real-herd-seed/);
  assert.doesNotMatch(pkg.scripts.check,/real-herd-seed/);
 });
 test('real and demo datasets remain isolated and demo remains available offline',()=>{
@@ -25,6 +25,6 @@ test('real and demo datasets remain isolated and demo remains available offline'
  assert.ok(sw.includes('test-data/herd-50-demo.json'));
  assert.match(sync,/stale generated copy/);
  assert.match(sync,/real registry must never be seeded/);
- assert.doesNotMatch(workflow,/real-herd-seed/);
- assert.doesNotMatch(workflow,/loay-real-herd-2026/);
+ assert.match(workflow,/base \+ '\/real-herd-seed\.js'/);
+ assert.match(workflow,/base \+ '\/data\/loay-real-herd-2026\.json'/);
 });
