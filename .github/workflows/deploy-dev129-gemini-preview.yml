@@ -54,8 +54,8 @@ jobs:
         run: |
           set -euo pipefail
           WHOAMI="$(wrangler whoami 2>&1)"
-          printf '%s\\n' "$WHOAMI"
-          ACCOUNT_ID="$(printf '%s\\n' "$WHOAMI" | grep -Eo '[0-9a-fA-F]{32}' | head -n 1 || true)"
+          printf '%s\n' "$WHOAMI"
+          ACCOUNT_ID="$(printf '%s\n' "$WHOAMI" | grep -Eo '[0-9a-fA-F]{32}' | head -n 1 || true)"
           test -n "$ACCOUNT_ID" || { echo 'Could not resolve Cloudflare account ID'; exit 1; }
           echo "account_id=$ACCOUNT_ID" >> "$GITHUB_OUTPUT"
 
@@ -67,8 +67,8 @@ jobs:
         run: |
           set -euo pipefail
           LOG="$(wrangler deploy cloudflare-worker.mjs --name mazraati-gemini-ai-dev129-preview --compatibility-date 2026-12-03 2>&1)"
-          printf '%s\\n' "$LOG"
-          URL="$(printf '%s\\n' "$LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' | tail -n 1 || true)"
+          printf '%s\n' "$LOG"
+          URL="$(printf '%s\n' "$LOG" | grep -Eo 'https://[A-Za-z0-9.-]+\.workers\\.dev' | tail -n 1 || true)"
           test -n "$URL" || { echo 'Preview Worker URL was not returned'; exit 1; }
           echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
           echo "Preview Worker: $URL" >> "$GITHUB_STEP_SUMMARY"
