@@ -8,13 +8,14 @@ test('rabbit number is editable only for existing records', () => {
   const field = html.match(/<input id="rabbitDisplayId"[^>]*>/)?.[0] || '';
   assert.match(field, /type="text"/);
   assert.doesNotMatch(field, /readonly/i);
-  assert.match(app, /\$\('rabbitDisplayId'\)\.readOnly=!r/);
+  assert.ok(app.includes("$('rabbitDisplayId').readOnly=!r"));
 });
 
 test('manual rabbit number changes validate format, sex prefix and duplicates', () => {
-  assert.match(app, /\^\[MFB\]\[1-9\]\[0-9\]\*\$/);
-  assert.match(app, /requestedId\[0\]!==desiredPrefix/);
-  assert.match(app, /رقم الأرنب مستخدم حالياً أو محفوظ كرقم سابق/);
-  assert.match(app, /replaceRabbitId\(oldId,requestedId\)/);
-  assert.match(app, /r\.previousIds=\[/);
+  assert.ok(app.includes("if(!/^[MFB][1-9][0-9]*$/.test(requestedId))"));
+  assert.ok(app.includes("requestedId[0]!==desiredPrefix"));
+  assert.ok(app.includes('رقم الأرنب مستخدم حالياً أو محفوظ كرقم سابق'));
+  assert.ok(app.includes('remote.state.rabbits.some'));
+  assert.ok(app.includes('replaceRabbitId(oldId,requestedId)'));
+  assert.ok(app.includes('r.previousIds=['));
 });
