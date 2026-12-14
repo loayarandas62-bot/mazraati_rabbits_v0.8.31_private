@@ -756,7 +756,7 @@ installPanelCloseButtons();
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
 $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
 // dev72: general questions always reach the AI service; the dedicated veterinary button forces a safe veterinary consultation context.
-const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
+const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai-dev129-preview.loayarandas62.workers.dev/api/voice';
 const aiEndpointInput=$('aiEndpointInput');
 aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
 try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
