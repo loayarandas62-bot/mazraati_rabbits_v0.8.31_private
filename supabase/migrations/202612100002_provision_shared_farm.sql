@@ -10,7 +10,7 @@ on conflict (id) do nothing;
 insert into public.farm_members (farm_id, user_id, role)
 values
   ('b8f7a4d2-6c91-4e35-9a20-71d4c8e5b603'::uuid, 'e24cdf01-ca45-46a4-80c9-eb4396c58942'::uuid, 'owner'),
-  ('b8f7a4d2-6c91-4e35-9a20-71d4c8e5e603'::uuid, '726fd21d-331c-4542-944f-b75005308581'::uuid, 'member')
+  ('b8f7a4d2-6c91-4e35-9a20-71d4c8e5b603'::uuid, '726fd21d-331c-4542-944f-b75005308581'::uuid, 'member')
 on conflict (farm_id, user_id) do update
 set role = excluded.role;
 
