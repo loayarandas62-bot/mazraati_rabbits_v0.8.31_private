@@ -1278,7 +1278,7 @@ test('Gemini voice instructions do not impose a response language or dialect', (
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
-  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+  assert.match(worker, /اجعل طول الإجابة مناسباً للسؤال/);
 });
 
 
