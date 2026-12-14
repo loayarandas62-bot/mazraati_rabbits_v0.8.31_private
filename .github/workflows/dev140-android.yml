@@ -2,7 +2,7 @@ name: Build dev140 real records APK
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, partner/dev140-shared-herd]
   pull_request:
     branches: [dev139-four-requested-changes]
   workflow_dispatch:
@@ -61,13 +61,14 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+140\b/.test(source)) throw new Error('Failed to set Android versionCode 140');
           NODE
-      - name: Configure stable Loay signing
+      - name: Configure stable Mohammad signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("android/app/build.gradle")
           source = p.read_text()
           marker = "android {"
@@ -84,8 +85,8 @@ jobs:
           if marker not in source:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
-          if 'applicationId = "com.mazraati.rabbits.loay"' not in source and 'applicationId "com.mazraati.rabbits.loay"' not in source:
-              raise SystemExit("Unexpected Loay applicationId; refusing to build")
+          if 'applicationId = "com.mazraati.rabbits.mohammed"' not in source and 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
+              raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
           if "versionCode 140" not in source:
               raise SystemExit("Expected update versionCode 140")
           p.write_text(source)
@@ -120,7 +121,7 @@ jobs:
       - name: Build debug APK
         timeout-minutes: 20
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --info --console=plain --max-workers=2 assembleDebug
-      - name: Verify stable Loay APK signature
+      - name: Verify stable Mohammad APK signature
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
