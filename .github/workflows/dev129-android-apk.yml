@@ -179,6 +179,14 @@ jobs:
           if appid_count != 1:
               raise SystemExit("Could not set the isolated Android applicationId")
           p.write_text(s)
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          if not strings.exists():
+              raise SystemExit("Android app labels file not found")
+          labels = strings.read_text()
+          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعتي للأرانب - اختبار المساعد\2', labels, count=1)
+          if label_count != 1:
+              raise SystemExit("Could not set the isolated dev130 launcher label")
+          strings.write_text(labels)
           PY
 
       - name: Set up Gradle dependency cache
@@ -207,6 +215,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev130.assistant'"
+          grep -q 'مزرعتي للأرانب - اختبار المساعد' android/app/src/main/res/values/strings.xml
           mkdir -p /tmp/mazraati-dev129-apk
           unzip -q "$APK" -d /tmp/mazraati-dev129-apk
           BASE=/tmp/mazraati-dev129-apk/assets/public
