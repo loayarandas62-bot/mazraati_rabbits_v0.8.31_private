@@ -26,8 +26,8 @@ test('fresh installs default to real data without changing either dataset', () =
 
 test('switching real/demo mode changes only the selector and preserves both datasets', () => {
   const { api, storage, values } = loadDataMode({
-    mazraati_rabbits_v1: '{"rabbits":[{"id":"F1"}]}',
-    mazraati_rabbits_demo_v1: '{"rabbits":[{"id":"B1"}]}'
+    mazraati_rabbits_v1: JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}),
+    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]})
   });
   const realBefore = values.get('mazraati_rabbits_v1');
   const demoBefore = values.get('mazraati_rabbits_demo_v1');
@@ -60,7 +60,7 @@ test('app loads the selected dataset at startup and confirms before switching', 
   assert.match(html, /<script src="data-mode\.js/);
   assert.match(html, /<script src="real-herd-seed\.js/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v188-dev133-reconciled-real-herd/);
+  assert.match(sw, /v189-dev134-real-demo-isolation/);
   assert.match(sw, /data-mode\.js/);
   assert.match(sw, /real-herd-seed\.js/);
 });
@@ -71,7 +71,7 @@ test('both visible dataset controls switch only the selector and never write the
   const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
   assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
   const handler = app.slice(start, end);
-  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
   assert.match(handler, /\$\('demoHerdBtn'\)\.onclick=switchFarmDataMode/);
