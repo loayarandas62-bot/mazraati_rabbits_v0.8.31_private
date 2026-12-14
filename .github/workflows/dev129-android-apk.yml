@@ -1,5 +1,5 @@
-name: Build and verify Mazraati Rabbits dev129 Android upcoming birth count fix
-# Build dev129 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
+name: Build and verify Mazraati Rabbits dev131 Android upcoming birth count fix
+# Build dev131 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
 # Upcoming-birth card count must match all active pending matings shown in the mating register.
 
 on:
@@ -30,10 +30,10 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev129-android-apk.yml'
+      - '.github/workflows/dev131-android-apk.yml'
   push:
     branches:
-      - fix/dev129-no-real-data-autoseed
+      - fix/dev131-no-real-data-autoseed
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -52,13 +52,13 @@ on:
       - 'www/data/**'
       - 'scripts/**'
       - 'tests/**'
-      - '.github/workflows/dev129-android-apk.yml'
+      - '.github/workflows/dev131-android-apk.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev129-android-apk
+  group: mazraati-dev131-android-apk
   cancel-in-progress: false
 
 jobs:
@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - name: Check out dev129 source
+      - name: Check out dev131 source
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -85,11 +85,11 @@ jobs:
         with:
           packages: platform-tools build-tools;35.0.0
 
-      - name: Verify dev129 source and signing key
+      - name: Verify dev131 source and signing key
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = '0.8.41-dev.129'
-          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev129'
+          test "$(node -p "require('./package.json').version")" = '0.8.43-dev.131'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.dev131'
           test -s app.js
           test -s data-mode.js
           test -s index.html
@@ -114,7 +114,7 @@ jobs:
           grep -q 'id="speakerBtn"' www/index.html
           grep -q 'm.due>=referenceDate' www/app.js
           grep -q 'function countUpcomingBirths(matings){const referenceDate=today()' www/app.js
-          grep -q '0.8.41-dev.129' www/index.html
+          grep -q '0.8.43-dev.131' www/index.html
           grep -q 'MAZRAATI_APPROVED_AI_ENDPOINT' www/app.js
           grep -q 'VOICE_RECOGNITION_TIMEOUT' www/app.js
           grep -q 'nativeTts.speak' www/app.js
@@ -137,7 +137,7 @@ jobs:
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npx cap sync android
 
-      - name: Configure the existing stable signing key and dev129 version
+      - name: Configure the existing stable signing key and dev131 version
         run: |
           set -euo pipefail
           cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
@@ -160,11 +160,11 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 129", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.41-dev.129"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 131", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.43-dev.131"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev129"', s, count=1)
+          s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev131"', s, count=1)
           if appid_count != 1:
               raise SystemExit("Could not set the isolated Android applicationId")
           p.write_text(s)
@@ -173,7 +173,7 @@ jobs:
       - name: Set up Gradle dependency cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build dev129 Android APK
+      - name: Build dev131 Android APK
         working-directory: android
         timeout-minutes: 25
         run: |
@@ -195,11 +195,11 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           test -n "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev129'"
-          mkdir -p /tmp/mazraati-dev129-apk
-          unzip -q "$APK" -d /tmp/mazraati-dev129-apk
-          BASE=/tmp/mazraati-dev129-apk/assets/public
-          grep -q '0.8.41-dev.129' "$BASE/index.html"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev131'"
+          mkdir -p /tmp/mazraati-dev131-apk
+          unzip -q "$APK" -d /tmp/mazraati-dev131-apk
+          BASE=/tmp/mazraati-dev131-apk/assets/public
+          grep -q '0.8.43-dev.131' "$BASE/index.html"
           grep -q 'id="voiceBtn"' "$BASE/index.html"
           grep -q 'id="speakerBtn"' "$BASE/index.html"
           grep -q 'id="demoHerdBtn"' "$BASE/index.html"
@@ -207,7 +207,7 @@ jobs:
           test -s "$BASE/test-data/herd-50-demo.json"
           node - <<'NODE'
           const fs = require('node:fs');
-          const base = '/tmp/mazraati-dev129-apk/assets/public';
+          const base = '/tmp/mazraati-dev131-apk/assets/public';
           const demo = JSON.parse(fs.readFileSync(base + '/test-data/herd-50-demo.json', 'utf8'));
           if (demo.rabbits?.length !== 50 || new Set(demo.rabbits.map(r => r.id)).size !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) throw new Error('APK demo dataset is missing or incomplete');
           if (fs.existsSync(base + '/real-herd-seed.js')) throw new Error('Automatic real registry seed must not be packaged');
@@ -222,19 +222,19 @@ jobs:
           grep -q 'test-data/herd-50-demo.json' "$BASE/sw.js"
           test -s "$BASE/icons/loay-palestine-rabbit.svg"
           grep -q 'Larger, clearer Palestinian flag' "$BASE/icons/loay-palestine-rabbit.svg"
-          test -s /tmp/mazraati-dev129-apk/classes.dex
+          test -s /tmp/mazraati-dev131-apk/classes.dex
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
-          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev129-cert.txt
-          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev129-cert.txt
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev131-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev131-cert.txt
 
-      - name: Upload dev129 APK
+      - name: Upload dev131 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.41-dev.129-apk
+          name: mazraati-rabbits-0.8.43-dev.131-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
 
-# dev129 build verifies both data fixtures inside the packaged APK, not only their URLs.
+# dev131 build verifies both data fixtures inside the packaged APK, not only their URLs.
