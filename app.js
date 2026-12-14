@@ -940,7 +940,11 @@ function summarizeGeminiFarmAction(proposal){
  if(proposal.action==='add_rabbit')return 'سأضيف الأرنب '+d.name+'، الجنس '+d.sex+'، القفص '+(d.cage||'غير محدد')+'.';
  if(proposal.action==='sell_rabbits')return 'سأسجل بيع '+d.rabbit_ids.length+' أرنباً ('+d.rabbit_ids.join('، ')+') بمبلغ '+d.amount+'، وستُنقل سجلاتها إلى الأرشيف.';
  if(proposal.action==='record_birth')return 'سأسجل ولادة للأم '+d.mother_id+' بعدد '+d.count+' صغار.';
- if(proposal.action==='update_rabbit')return 'سأعدّل سجل الأرنب '+d.rabbit_id+'.';
+ if(proposal.action==='update_rabbit'){
+  const labels={name:'الاسم',cage:'القفص',status:'الحالة',breed:'السلالة',birth:'تاريخ الميلاد'};
+  const changes=Object.entries(d.fields||{}).map(([key,value])=>(labels[key]||key)+': '+String(value)).join('، ');
+  return 'سأعدّل سجل الأرنب '+d.rabbit_id+': '+changes+'.';
+ }
  if(proposal.action==='archive_rabbit')return 'سأؤرشف الأرنب '+d.rabbit_id+' بسبب النفوق.';
  return '';
 }
