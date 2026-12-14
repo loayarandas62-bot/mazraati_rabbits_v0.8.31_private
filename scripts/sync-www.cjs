@@ -16,6 +16,12 @@ function syncFile(relativePath) {
 }
 for (const file of files) syncFile(file);
 
+// Remove any stale generated copy from earlier builds; it must never ship.
+for (const stale of ['real-herd-seed.js', 'data/loay-real-herd-2026.json']) {
+  const destination = path.join(target, stale);
+  if (fs.existsSync(destination)) fs.unlinkSync(destination);
+}
+
 // Keep the reviewed Loay icon and the isolated demo fixture in Android.
 for (const file of [
   'icons/loay-palestine-rabbit.svg',
@@ -36,7 +42,7 @@ if (!html.includes('data-mode.js') || !html.includes('id="demoHerdBtn"')) {
 if (!app.includes('DATA_MODE.setMode') || !app.includes('DEMO_DATA_KEY')) {
   throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
 }
-if (!sw.includes('test-data/herd-50-demo.json') || sw.includes('real-herd-seed.js')) {
+if (!sw.includes('test-data/herd-50-demo.json') || sw.includes('real-herd-seed.js') || html.includes('real-herd-seed.js')) {
   throw new Error('Offline Android cache must contain demo data only; real data must never be seeded.');
 }
 const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
