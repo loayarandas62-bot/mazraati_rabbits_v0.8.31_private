@@ -125,11 +125,13 @@ test('recording a birth creates individual kits linked to the litter and both pa
 
 test('birth screen lists pending matings and displays litter and parent links', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
+  const kitsRender = app.match(/function renderKits\(\)\{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(render, /activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
-  assert.match(render, /r\.parentIds\?\.mother/);
-  assert.match(render, /r\.parentIds\?\.father/);
-  assert.match(render, /data-kit-edit/);
+  assert.doesNotMatch(render, /data-kit-edit/);
+  assert.match(kitsRender, /r\.parentIds\?\.mother/);
+  assert.match(kitsRender, /r\.parentIds\?\.father/);
+  assert.match(kitsRender, /data-kit-edit/);
 });
 
 test('actual birth date editor synchronizes the litter, mating record, mother history, and individual kits', () => {
