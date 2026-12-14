@@ -35,6 +35,7 @@ on:
   push:
     branches:
       - fix/dev129-real-herd-seed
+      - fix/dev129-gemini-tool-routing
     paths:
       - 'app.js'
       - 'data-mode.js'
