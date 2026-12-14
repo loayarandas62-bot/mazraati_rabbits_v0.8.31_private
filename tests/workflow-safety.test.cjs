@@ -133,7 +133,7 @@ test('real registry has no bundled fixture and switching never imports over save
   const handler = app.slice(start, end);
   assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
   assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
   assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(fs.readFileSync('sw.js', 'utf8'), /loay-real-herd-2026/);
@@ -218,7 +218,7 @@ test('demo herd is isolated from real storage and reset remains demo-only', () =
   assert.match(app, /const REAL_DATA_KEY=DATA_MODE\.REAL_DATA_KEY/);
   assert.match(app, /const DEMO_DATA_KEY=DATA_MODE\.DEMO_DATA_KEY/);
   assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.setMode\(localStorage,targetMode\)/);
+  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
   assert.match(app, /if\(IS_DEMO_MODE\)\{db=fresh\(\);if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'\);return\}/);
   assert.match(app, /test-data\/herd-50-demo\.json/);
 });
