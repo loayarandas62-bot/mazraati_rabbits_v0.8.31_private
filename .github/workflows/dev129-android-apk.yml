@@ -1,4 +1,4 @@
-name: Build isolated dev130 Gemini assistant test APK
+name: Build isolated dev131 Gemini assistant test APK
 # Build dev129 with a visible, tested real/demo switch and isolated datasets; preserve the existing voice engine.
 # Upcoming-birth card count must match all active pending matings shown in the mating register.
 
@@ -35,7 +35,7 @@ on:
   push:
     branches:
       - fix/dev129-real-herd-seed
-      - fix/dev129-gemini-tool-routing
+      - fix/dev131-gemini-live-endpoint
     paths:
       - 'app.js'
       - 'data-mode.js'
@@ -171,11 +171,11 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 130", s, count=1)
-          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.42-dev.130"', s, count=1)
+          s, code_count = re.subn(r"versionCode\s+\d+", "versionCode 131", s, count=1)
+          s, name_count = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.43-dev.131"', s, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev130.assistant"', s, count=1)
+          s, appid_count = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.dev131.assistant"', s, count=1)
           if appid_count != 1:
               raise SystemExit("Could not set the isolated Android applicationId")
           p.write_text(s)
@@ -185,7 +185,7 @@ jobs:
           labels = strings.read_text()
           labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعتي للأرانب - اختبار المساعد\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not set the isolated dev130 launcher label")
+              raise SystemExit("Could not set the isolated dev131 launcher label")
           strings.write_text(labels)
           PY
 
@@ -214,7 +214,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           test -n "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev130.assistant'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev131.assistant'"
           grep -q 'مزرعتي للأرانب - اختبار المساعد' android/app/src/main/res/values/strings.xml
           mkdir -p /tmp/mazraati-dev129-apk
           unzip -q "$APK" -d /tmp/mazraati-dev129-apk
@@ -259,10 +259,10 @@ jobs:
           keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev129-cert.txt
           grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-dev129-cert.txt
 
-      - name: Upload isolated dev130 Gemini test APK
+      - name: Upload isolated dev131 Gemini test APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-0.8.42-dev.130-gemini-test-apk
+          name: mazraati-rabbits-0.8.43-dev.131-gemini-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
