@@ -93,16 +93,22 @@ begin
     );
   end if;
 
-  -- On first use, start after the highest existing visible ID in this category.
-  select coalesce(max(substring(r->>'id' from length(p_prefix)+1)::bigint), 0) + 1
+  -- Guard the cast with CASE: the planner may reorder WHERE predicates.
+  -- Ignore malformed legacy IDs rather than failing the whole reservation.
+  select coalesce(max(
+    case
+      when (r->>'id') ~ ('^'||p_prefix||'[0-9]+$')
+      then substring(r->>'id' from length(p_prefix)+1)::bigint
+      else null
+    end
+  ), 0) + 1
     into initial_next
   from public.farm_state s
   cross join lateral jsonb_array_elements(
     case when jsonb_typeof(s.state_json->'rabbits') = 'array'
       then s.state_json->'rabbits' else '[]'::jsonb end
   ) r
-  where s.farm_id = p_farm_id
-    and (r->>'id') ~ ('^'||p_prefix||'[0-9]+$');
+  where s.farm_id = p_farm_id;
 
   insert into public.farm_rabbit_id_counters(farm_id,prefix,next_number)
   values(p_farm_id,p_prefix,initial_next)
