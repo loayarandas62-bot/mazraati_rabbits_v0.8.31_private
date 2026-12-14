@@ -63,7 +63,6 @@ function initialize(storage){
  markReconciled();
  return {status,rabbits:data.rabbits.length,activeRabbits:active.length,archivedRabbits:archived.length,matings:data.matings.length,litters:data.litters.length,expenses:data.expenses.length,sales:data.sales.length,weights};
 }
-}
 root.MazraatiRealSeed=Object.freeze({initialize});
 try{root.MazraatiRealSeedResult=initialize(root.localStorage)}catch(error){root.MazraatiRealSeedError=String(error&&error.message||error);}
 })(globalThis);
