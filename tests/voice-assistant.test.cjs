@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v186-dev129-real-herd-seed`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v187-dev129-assistant-entry-unified`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -578,16 +578,17 @@ test('persistent home button is visible in the top bar and returns from any sect
   assert.match(app, /const isHome=String\(name\)==='home'/);
 });
 
-test('dedicated veterinary button bypasses count shortcuts and sends a veterinary consultation context', () => {
+test('home assistant button and microphone use the same general-purpose voice route', () => {
   assert.match(html, /id="vetConsultBtn"/);
   assert.match(html, /class="assistant-label">المساعد الذكي<\/span>/);
   assert.doesNotMatch(html, /class="assistant-label">طبيبي البيطري<\/span>/);
-  assert.match(app, /vetConsultBtn[\s\S]*?veterinaryConsultationPending=true/);
+  const handler = app.slice(app.indexOf("$('vetConsultBtn')?.addEventListener"), app.indexOf("$('speakerBtn')?.addEventListener"));
+  assert.match(handler, /void handleVoiceButton\(\)/);
+  assert.doesNotMatch(handler, /veterinaryConsultationPending\s*=\s*true/);
   const dispatch = app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition'));
-  assert.ok(dispatch.includes("const veterinaryMode=(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending)"));
   assert.ok(dispatch.includes("consultationMode:veterinaryMode?'veterinary':'general'"));
   assert.ok(dispatch.includes("askMazraatiAI(raw,{...aiContext,consultationMode:veterinaryMode?'veterinary':'general'})"));
-  assert.match(app, /veterinaryConsultationPending=false/);
+  assert.match(dispatch, /\|\|\/(?:طبيبي البيطري|الطبيب البيطري|استشارة بيطرية)/);
 });
 
 test('unknown voice questions are routed to the configured Gemini assistant', () => {
