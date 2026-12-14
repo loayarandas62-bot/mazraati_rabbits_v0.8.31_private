@@ -152,7 +152,7 @@ test('all voice service prompts follow the requested language without imposing a
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(fallbackApi, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
-  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(fallbackApi, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.match(fallbackApi, /دون فرض لغة أو لهجة محددة/);
   assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
   assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
@@ -1276,8 +1276,8 @@ test('voice speech rate is increased for both Android and browser speech engines
 
 test('Gemini voice instructions do not impose a response language or dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
+  assert.match(worker, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 
