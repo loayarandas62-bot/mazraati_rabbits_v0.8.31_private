@@ -12,6 +12,7 @@ on:
       - fix/dev124-rabbit-add-date-save
       - fix/dev126-upcoming-birth-count
       - fix/dev127-five-approved-rabbit-record-repairs
+      - fix/dev129-real-herd-seed
     paths:
       - 'app.js'
       - 'data-mode.js'
