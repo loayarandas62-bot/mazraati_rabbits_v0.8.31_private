@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
 
 test('home kits summary opens the rabbit list and filters kit records', () => {
-  assert.match(app, /summaryFilter==='kits'&&isKitRecord\(r\)/);
+  assert.match(app, /summaryFilter==='kits'&&isOffspringRecord\(r\)/);
   assert.match(app, /if\(kind==='due'\)\{activateTab\('breeding'\);return\}/);
   assert.doesNotMatch(app, /if\(kind==='due'\|\|kind==='kits'\)/);
 });
