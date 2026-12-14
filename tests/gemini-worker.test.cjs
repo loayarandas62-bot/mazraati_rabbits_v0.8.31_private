@@ -117,11 +117,11 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.contents[0].parts[0].text, /\"id\":\"F005\"/);
   assert.match(upstreamBody.contents[0].parts[0].text, /\"born\":6/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
-  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 240);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 700);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /استجب باللغة التي يستخدمها المستخدم أو يطلبها صراحة/);
+  assert.doesNotMatch(upstreamBody.systemInstruction.parts[0].text, /الشامية البيضاء|العربية الفصحى المعاصرة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
