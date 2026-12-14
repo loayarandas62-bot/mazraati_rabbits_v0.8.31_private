@@ -10,8 +10,8 @@ const pkg = require('../package.json');
 const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
 
 test('dev102 Loay build keeps the Palestinian identity and independent Android package', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139'].includes(pkg.version));
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139'].includes(capacitor.appId));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.44-dev.140','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140'].includes(pkg.version));
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139','com.mazraati.rabbits.dev140'].includes(capacitor.appId));
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.match(html, /0\.8\.32-dev\.106/);
   assert.match(html, /مزرعة لؤي/);
@@ -20,7 +20,7 @@ test('dev102 Loay build keeps the Palestinian identity and independent Android p
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة لؤي');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/loay-palestine-rabbit.svg'));
-  assert.match(sw, /v190-dev138-requested-fixes/);
+  assert.match(sw, /v192-dev140-real-records-restored/);
   assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /loay-palestine-rabbit\.svg/);
   assert.match(sw, /loay-palestine-rabbit\.svg/);
 });
