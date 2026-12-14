@@ -34,6 +34,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run project checks
         run: npm run check
+      - name: Build voice bridge
+        run: npm run build:voice
+      - name: Sync web assets
+        run: npm run sync:web
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Android assets and plugins
