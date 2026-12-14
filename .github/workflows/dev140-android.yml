@@ -1,5 +1,5 @@
 name: Build dev141 real records APK
-# Rebuild after seed syntax correction and final regression expectations.
+# Rebuild after aligning all historical regression tests with dev141.
 
 on:
   push:
