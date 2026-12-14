@@ -24,8 +24,8 @@ test('switching real to demo and back preserves both independent storage keys', 
   const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
   const demo = { rabbits: [{ id: 'B1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
   s.setItem(mode.REAL_DATA_KEY, JSON.stringify(real));
-  mode.switchMode(s, 'demo');
   s.setItem(mode.DEMO_DATA_KEY, JSON.stringify(demo));
+  mode.switchMode(s, 'demo');
   assert.equal(mode.readMode(s), 'demo');
   assert.equal(mode.dataKey(mode.readMode(s)), mode.DEMO_DATA_KEY);
   mode.switchMode(s, 'real');
