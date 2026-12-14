@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/dev129-real-herd-seed
       - fix/dev128-exclude-overdue-upcoming-births
       - fix/dev123-rabbit-add-webview-uuid-v2
       - fix/dev124-rabbit-add-date-save
