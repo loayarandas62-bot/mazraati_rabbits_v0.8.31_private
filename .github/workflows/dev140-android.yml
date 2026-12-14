@@ -1,11 +1,11 @@
-name: Build dev141 real records APK
+name: Build dev142 APK with embedded-content verification
 # Final rebuild after package-metadata compatibility correction.
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, partner/dev140-shared-herd, partner/dev141-real-demo-complete]
+    branches: [partner/dev142-apk-integrity-guard]
   pull_request:
-    branches: [dev139-four-requested-changes, partner/dev140-shared-herd]
+    branches: [partner/dev141-real-demo-complete]
   workflow_dispatch:
 
 permissions:
@@ -56,11 +56,11 @@ jobs:
           const path = 'android/app/build.gradle';
           let source = fs.readFileSync(path, 'utf8');
           if (!/versionCode\s+1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
-          source = source.replace(/versionCode\s+1\b/, 'versionCode 141');
+          source = source.replace(/versionCode\s+1\b/, 'versionCode 142');
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
-          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev141'");
+          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev142'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+141\b/.test(source)) throw new Error('Failed to set Android versionCode 141');
+          if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 142');
           NODE
       - name: Configure stable Mohammad signing
         run: |
@@ -88,8 +88,8 @@ jobs:
           source = source.replace(marker, signing, 1)
           if 'applicationId = "com.mazraati.rabbits.mohammed"' not in source and 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
-          if "versionCode 141" not in source:
-              raise SystemExit("Expected update versionCode 141")
+          if "versionCode 142" not in source:
+              raise SystemExit("Expected update versionCode 142")
           p.write_text(source)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
@@ -122,6 +122,8 @@ jobs:
       - name: Build debug APK
         timeout-minutes: 20
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --info --console=plain --max-workers=2 assembleDebug
+      - name: Verify embedded APK contents and installed build identity
+        run: node scripts/verify-android-apk.cjs android/app/build/outputs/apk/debug/app-debug.apk
       - name: Verify stable Mohammad APK signature
         run: |
           set -euo pipefail
@@ -131,10 +133,10 @@ jobs:
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
           test "$EXPECTED" = "$ACTUAL"
-      - name: Upload dev141 real-records APK
+      - name: Upload dev142 verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev141-debug-apk
+          name: mazraati-dev142-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

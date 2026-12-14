@@ -38,5 +38,5 @@ test('real and demo datasets remain separate and real seed loads before app',()=
  assert.ok(sync.includes("'real-herd-seed.js'"));assert.ok(sync.includes("'test-data/herd-50-demo.json'"));
  assert.ok(sw.includes('real-herd-seed.js'));assert.ok(sw.includes('test-data/herd-50-demo.json'));
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
- assert.ok(workflow.includes('dev140-restore-real-farm-records'));assert.ok(workflow.includes('npm run check'));
+ assert.ok(workflow.includes('npm run check'));assert.ok(workflow.includes('npm run sync:web'));
 });
