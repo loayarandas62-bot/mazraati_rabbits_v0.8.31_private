@@ -60,7 +60,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev142'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+141\b/.test(source)) throw new Error('Failed to set Android versionCode 141');
+          if (!/versionCode\s+141\b/.test(source)) throw new Error('Failed to set Android versionCode 142');
           NODE
       - name: Configure stable Mohammad signing
         run: |
@@ -88,8 +88,8 @@ jobs:
           source = source.replace(marker, signing, 1)
           if 'applicationId = "com.mazraati.rabbits.mohammed"' not in source and 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
-          if "versionCode 141" not in source:
-              raise SystemExit("Expected update versionCode 141")
+          if "versionCode 142" not in source:
+              raise SystemExit("Expected update versionCode 142")
           p.write_text(source)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
