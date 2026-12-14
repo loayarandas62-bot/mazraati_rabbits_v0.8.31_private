@@ -12,7 +12,7 @@
    const raw=storage.getItem(mode==='demo'?DEMO_DATA_KEY:REAL_DATA_KEY);
    if(raw===null)return false;
    const data=JSON.parse(raw);
-   return Boolean(data&&typeof data==='object'&&!Array.isArray(data)&&['rabbits','matings','litters','reminders','alerts','expenses','sales'].every(key=>Array.isArray(data[key])));
+   return Boolean(data&&typeof data==='object'&&!Array.isArray(data)&&['rabbits','matings','litters'].every(key=>Array.isArray(data[key])));
   }catch(error){return false}
  }
  function hasDemoMarkers(dataset){
