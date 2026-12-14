@@ -7,7 +7,7 @@ const KEY='mazraati_rabbits_v1';
 const BACKUP_KEY='mazraati_rabbits_dev139_empty_registry_backup_v1';
 const PRE_MERGE_BACKUP_KEY='mazraati_rabbits_dev141_premerge_backup_v1';
 function runSeed(initial=null){
- const values=new Map(initial===null?[]:[[KEY,initial]]);
+ const values=initial instanceof Map?new Map(initial):new Map(initial===null?[]:[[KEY,initial]]);
  const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
  const context={globalThis:{localStorage:storage}};
  vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
@@ -59,8 +59,19 @@ test('running completion again does not duplicate any record',()=>{
  const second=runSeed(first.values.get(KEY));
  assert.equal(first.error,undefined);
  assert.equal(second.error,undefined);
- assert.equal(second.result.status,'preserved');
+ assert.equal(second.result.status,'already-reconciled');
  assert.equal(JSON.parse(second.values.get(KEY)).rabbits.length,42);
+});
+test('records intentionally deleted after one-time completion are not re-added on later launches',()=>{
+ const first=runSeed();
+ assert.equal(first.error,undefined);
+ const state=JSON.parse(first.values.get(KEY));
+ state.rabbits=state.rabbits.filter(r=>r.id!=='B30');
+ first.values.set(KEY,JSON.stringify(state));
+ const second=runSeed(first.values);
+ assert.equal(second.error,undefined);
+ assert.equal(second.result.status,'already-reconciled');
+ assert.equal(JSON.parse(second.values.get(KEY)).rabbits.some(r=>r.id==='B30'),false);
 });
 test('unreadable existing registry is not overwritten',()=>{
  const original='{not-json';
