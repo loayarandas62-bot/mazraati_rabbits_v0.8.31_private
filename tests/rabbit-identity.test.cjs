@@ -8,7 +8,7 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
  const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
- assert.equal(creations.length,8,'update this assertion only when a new rabbit creation path is reviewed');
+ assert.equal(creations.length,10,'two reviewed Gemini action paths now create rabbits: add_rabbit and record_birth');
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
 
