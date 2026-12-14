@@ -36,6 +36,15 @@ jobs:
         run: npx cap add android
       - name: Sync Android assets and plugins
         run: npm run android:sync
+      - name: Apply custom Palestinian rabbit launcher icon
+        run: |
+          set -euo pipefail
+          test -s android-resources/drawable/mazraati_launcher_foreground.xml
+          test -s android-resources/mipmap-anydpi-v26/ic_launcher.xml
+          mkdir -p android/app/src/main/res
+          cp -R android-resources/. android/app/src/main/res/
+          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload dev132 APK
