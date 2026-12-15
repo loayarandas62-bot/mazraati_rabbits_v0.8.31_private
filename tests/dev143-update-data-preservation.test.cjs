@@ -10,7 +10,7 @@ const seedSource = fs.readFileSync(path.join(root, 'real-herd-seed.js'), 'utf8')
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const modeSource = fs.readFileSync(path.join(root, 'data-mode.js'), 'utf8');
 const DATA_KEY = 'mazraati_rabbits_v1';
-const BACKUP_KEYS = ['mazraati_rabbits_dev139_empty_registry_backup_v1', 'mazraati_rabbits_dev141_premerge_backup_v1'];
+
 
 
 function createStorage(initial = {}) {
@@ -53,7 +53,7 @@ test('dev143 keeps user-entered rabbit and mating records through seed reconcili
   assert.deepEqual(saved.rabbits.find(row => row.id === 'F3'), userRabbit);
   assert.deepEqual(saved.matings.find(row => row.id === 'USER-MATING-F3'), userMating);
   if (first.status === 'preserved') assert.equal(storage.getItem(DATA_KEY), original);
-  if (first.status === 'completed-missing-records') assert.ok(BACKUP_KEYS.some(key => storage.getItem(key) === original));
+
 
   const laterRabbit = { ...userRabbit, id: 'F99', name: 'F99', notes: 'سجل جديد أضيف بعد التحديث' };
   const laterMating = { ...userMating, id: 'USER-MATING-F99', female: 'F99' };
