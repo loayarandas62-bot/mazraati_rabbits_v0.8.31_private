@@ -27,8 +27,8 @@ test('Mohammad web artwork and native launcher preserve the rabbit identity', ()
   const svg = fs.readFileSync('icons/mohammed-rabbit.svg', 'utf8');
   const native = fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml', 'utf8');
   assert.ok(svg.includes('viewBox="0 0 512 512"'));
-  assert.ok(svg.includes('#d82935'));
-  assert.ok(svg.includes('#16834b'));
+  assert.ok(svg.includes('#49358F'));
+  assert.ok(svg.includes('#16A6A1'));
   assert.ok(svg.includes('مزرعة محمد'));
   assert.ok(native.includes('#111111'));
   assert.ok(native.includes('#FFFFFF'));
