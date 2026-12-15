@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -169,7 +169,7 @@ test('voice recognition follows the currently selected language and keeps direct
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return requestedVoiceLocale\(\);\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
-  const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function stopVoiceOutputBeforeListening'));
+  const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
   assert.match(accept, /answerVoiceQuestion\(clean\)/);
   assert.doesNotMatch(accept, /confirm\(/);
   assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
@@ -772,7 +772,7 @@ test('manual native microphone finish submits the turn; playback cancellation re
 });
 
 
-test('microphone startup uses the configured Syrian Arabic locale without a slow language discovery call', () => {
+test('microphone startup uses the requested language without a slow language discovery call', () => {
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return requestedVoiceLocale\(\);\}/);
   assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
@@ -1268,15 +1268,15 @@ test('voice output has a clear stop action and always releases the microphone UI
   assert.match(app, /button\.dataset\.voiceOutput==='true'/);
 });
 
-test('voice speech rate is increased for both Android and browser speech engines', () => {
+test('voice speech rate favors clearer pronunciation on Android and browser speech engines', () => {
   assert.match(app, /rate:0\.98/);
   assert.match(app, /utterance\.rate=0\.98/);
 });
 
-test('Gemini voice instructions use clear respectful natural Arabic', () => {
+test('Gemini voice instructions follow the user's language and dialect', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
 
