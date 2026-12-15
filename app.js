@@ -489,7 +489,7 @@ async function switchFarmDataMode(){
   alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
  }
 }
-const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي · اضغط للتبديل':'فتح السجل التجريبي · اضغط للتبديل';
+const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
 $('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
 $('dataModeToggleTop').textContent=switchButtonLabel;
 $('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
@@ -844,11 +844,92 @@ let voicePlaybackGeneration=0;
 let voiceRequestGeneration=0;
 let activeVoiceAnswerController=null;
 let voiceConversationHistory=[];
-let nativeTtsLanguage='ar-SY';let nativeTtsLanguagesPromise=null;
+
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
+// Respect a language or dialect selected by the user, and retain it for later turns.
+function requestedVoiceLocale(){
+ const history=typeof voiceConversationHistory!=='undefined'&&Array.isArray(voiceConversationHistory)?voiceConversationHistory:[];
+ const latestUser=history.slice().reverse().find(item=>item?.role==='user');
+ const userText=String(latestUser?.text||'').toLowerCase();
+ const rules=[
+  [/afrikaans|بالأفريكانية/,'af-ZA'],[/amharic|بالأمهرية/,'am-ET'],[/armenian|بالأرمنية/,'hy-AM'],
+  [/azerbaijani|بالأذربيجانية/,'az-AZ'],[/bosnian|بالبوسنية/,'bs-BA'],[/bulgarian|بالبلغارية/,'bg-BG'],
+  [/croatian|بالكرواتية/,'hr-HR'],[/estonian|بالإستونية/,'et-EE'],[/georgian|بالجورجية/,'ka-GE'],
+  [/icelandic|بالآيسلندية/,'is-IS'],[/irish|بالأيرلندية/,'ga-IE'],[/latvian|باللاتفية/,'lv-LV'],
+  [/lithuanian|بالليتوانية/,'lt-LT'],[/macedonian|بالمقدونية/,'mk-MK'],[/nepali|بالنيبالية/,'ne-NP'],
+  [/serbian|بالصربية/,'sr-RS'],[/slovak|بالسلوفاكية/,'sk-SK'],[/slovenian|بالسلوفينية/,'sl-SI'],
+  [/somali|بالصومالية/,'so-SO'],[/tamil|بالتاميلية/,'ta-IN'],[/telugu|بالتيلوغوية/,'te-IN'],
+  [/yoruba|باليوروبا/,'yo-NG'],[/zulu|بالزولو/,'zu-ZA'],[/khmer|بالخميرية/,'km-KH'],
+  [/lao|باللاوية/,'lo-LA'],[/burmese|myanmar|بالبورمية/,'my-MM'],[/mongolian|بالمنغولية/,'mn-MN'],
+  [/pashto|بالبشتوية/,'ps-AF'],[/albanian|بالألبانية/,'sq-AL'],[/catalan|بالكتالونية/,'ca-ES'],
+  [/basque|بالباسكية/,'eu-ES'],[/galician|بالجاليكية/,'gl-ES'],[/welsh|بالويلزية/,'cy-GB'],
+  [/british english|british accent|british dialect|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
+  [/american english|american accent|american dialect|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
+  [/australian english|australian accent|أسترالي|اللهجة الأسترالية/,'en-AU'],
+  [/indian english|الإنجليزية الهندية/,'en-IN'],[/south african english|الإنجليزية الجنوب أفريقية/,'en-ZA'],
+  [/canadian english|canadian accent|كندي|اللهجة الكندية/,'en-CA'],
+  [/egyptian arabic|egyptian dialect|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
+  [/palestinian arabic|palestinian dialect|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
+  [/levantine arabic|levantine dialect|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
+  [/emirati arabic|emirati dialect|إماراتي|اللهجة الإماراتية/,'ar-AE'],
+  [/kuwaiti arabic|kuwaiti dialect|كويتي|اللهجة الكويتية/,'ar-KW'],
+  [/saudi arabic|saudi dialect|سعودي|اللهجة السعودية/,'ar-SA'],
+  [/yemeni arabic|yemeni dialect|يمني|اللهجة اليمنية/,'ar-YE'],
+  [/tunisian arabic|tunisian dialect|تونسي|اللهجة التونسية/,'ar-TN'],
+  [/algerian arabic|algerian dialect|جزائري|اللهجة الجزائرية/,'ar-DZ'],
+  [/libyan arabic|libyan dialect|ليبي|اللهجة الليبية/,'ar-LY'],
+  [/gulf arabic|gulf dialect|خليجي|اللهجة الخليجية/,'ar-SA'],
+  [/moroccan arabic|moroccan dialect|مغربي|اللهجة المغربية/,'ar-MA'],
+  [/iraqi arabic|iraqi dialect|عراقي|اللهجة العراقية/,'ar-IQ'],
+  [/sudanese arabic|sudanese dialect|سوداني|اللهجة السودانية/,'ar-SD'],
+  [/modern standard arabic|العربية الفصحى|بالفصحى/,'ar'],
+  [/mexican spanish|mexican dialect|مكسيكي|اللهجة المكسيكية/,'es-MX'],
+  [/argentinian spanish|argentinian dialect|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
+  [/colombian spanish|الكولومبية/,'es-CO'],[/chilean spanish|التشيلية/,'es-CL'],[/peruvian spanish|البيروفية/,'es-PE'],
+  [/latin american spanish|أمريكا اللاتينية/,'es-419'],
+  [/spanish|بالإسبانية|بالاسبانية|إسباني|اسباني/,'es-ES'],
+  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/belgian french|الفرنسية البلجيكية/,'fr-BE'],[/swiss french|الفرنسية السويسرية/,'fr-CH'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
+  [/brazilian portuguese|البرتغالية البرازيلية/,'pt-BR'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],
+  [/german|بالألمانية|ألماني/,'de-DE'],[/italian|بالإيطالية|إيطالي/,'it-IT'],
+  [/russian|بالروسية|روسي/,'ru-RU'],[/ukrainian|بالأوكرانية|أوكراني/,'uk-UA'],
+  [/turkish|بالتركية|تركي/,'tr-TR'],[/japanese|باليابانية|ياباني/,'ja-JP'],
+  [/korean|بالكورية|كوري/,'ko-KR'],[/traditional chinese|الصينية التقليدية/,'zh-TW'],
+  [/chinese|بالصينية|صيني/,'zh-CN'],[/hindi|بالهندية|هندي/,'hi-IN'],
+  [/urdu|بالأردية|أردو/,'ur-PK'],[/persian|farsi|بالفارسية|فارسي/,'fa-IR'],
+  [/swahili|بالسواحلية|سواحلي/,'sw-KE'],[/bengali|بالبنغالية|بنغالي/,'bn-BD'],
+  [/thai|بالتايلاندية|تايلاندي/,'th-TH'],[/indonesian|بالإندونيسية|إندونيسي/,'id-ID'],
+  [/malay|بالملايوية|ملايو/,'ms-MY'],[/dutch|بالهولندية|هولندي/,'nl-NL'],
+  [/greek|باليونانية|يوناني/,'el-GR'],[/hebrew|بالعبرية|عبري/,'he-IL'],
+  [/polish|بالبولندية|بولندي/,'pl-PL'],[/swedish|بالسويدية|سويدي/,'sv-SE'],
+  [/norwegian|بالنرويجية|نرويجي/,'nb-NO'],[/danish|بالدنماركية|دنماركي/,'da-DK'],
+  [/finnish|بالفنلندية|فنلندي/,'fi-FI'],[/romanian|بالرومانية|روماني/,'ro-RO'],
+  [/czech|بالتشيكية|تشيكي/,'cs-CZ'],[/hungarian|بالمجرية|مجري/,'hu-HU'],
+  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH'],
+  [/arabic|بالعربية|عربي|العربية/,'ar'],[/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US']
+ ];
+ const explicitTag=userText.match(/(?:locale|language code|رمز اللغة)\s*[:=]?\s*([a-z]{2,3}(?:-[a-z]{2,4}){0,2})/i)?.[1]||userText.match(/\b([a-z]{2,3}(?:-[a-z]{2,4}){1,2})\b/i)?.[1];
+ const normalizeLocale=tag=>String(tag||'').split('-').map((part,index)=>index===0?part.toLowerCase():part.length===2?part.toUpperCase():part.length===4?part[0].toUpperCase()+part.slice(1).toLowerCase():part.toLowerCase()).join('-');
+ const selectedRaw=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
+ const selected=selectedRaw?normalizeLocale(selectedRaw):null;
+ if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
+ try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4}){0,2}$/i.test(saved))return normalizeLocale(saved);}catch(error){}
+ const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
+ if(/[\u0600-\u06FF]/.test(answer))return 'ar';
+ if(/[\u3040-\u30ff]/.test(answer))return 'ja-JP';
+ if(/[\uac00-\ud7af]/.test(answer))return 'ko-KR';
+ if(/[\u4e00-\u9fff]/.test(answer))return 'zh-CN';
+ if(/[\u0400-\u04ff]/.test(answer))return 'ru-RU';
+ if(/[\u0900-\u097f]/.test(answer))return 'hi-IN';
+ if(/[\u0e00-\u0e7f]/.test(answer))return 'th-TH';
+ if(/[\u0590-\u05ff]/.test(answer))return 'he-IL';
+ return 'ar';
+}
+// Kept under its established name because existing callers use this helper.
+async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
+
 async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
@@ -863,15 +944,16 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Palestinian Arabic for spoken replies; fall back immediately if the device lacks that locale.
+   // Speak using the language and locale explicitly selected by the user.
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=['ar-PS','ar-SY','ar-EG'];
+   const requestedLocale=requestedVoiceLocale();
+   const languages=[...new Set([requestedLocale,requestedLocale.split('-')[0]])];
    for(const language of languages){
     voiceOutputActive=true;
     try{
-     await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:1.12,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
+     await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.98,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
      nativeSpoken=true;break;
     }catch(error){
      lastNativeError=error;
@@ -892,9 +974,10 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
-  if(arabicVoice)utterance.voice=arabicVoice;
+  const requestedLocale=requestedVoiceLocale();
+  const selectedVoice=voices.find(v=>String(v.lang||'').toLowerCase()===requestedLocale.toLowerCase())||voices.find(v=>String(v.lang||'').toLowerCase().startsWith(requestedLocale.split('-')[0].toLowerCase()+'-'));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=selectedVoice?.lang||requestedLocale;utterance.rate=0.98;
+  if(selectedVoice)utterance.voice=selectedVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -1102,7 +1185,7 @@ function resolveVoiceFinanceMonth(transcript){
  ];
  let month=0;
  for(let i=0;i<monthAliases.length;i++){
-  if(monthAliases[i].some(name=>new RegExp('(?:^|\\s)'+name+'(?=\\s|$)').test(t))){month=i+1;break;}
+  if(monthAliases[i].some(name=>(' '+t+' ').includes(' '+name+' '))){month=i+1;break;}
  }
  const now=today().split('-').map(Number);
  const yearMatch=t.match(/(?:^|\s)((?:19|20)\d{2})(?=\s|$)/);
@@ -1167,7 +1250,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد ذكي. الحوار المفتوح في مواضيع متعددة، ولست محصوراً بموضوع واحد أو بتربية الأرانب. ناقش الموضوع الذي يختاره المستخدم، مثل العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار، ولا تحوّل السؤال العام إلى موضوع المزرعة. تابع الحديث وافهم أسئلة المتابعة والضمائر من سياق المحادثة، ويمكنك اقتراح موضوع جديد عندما يطلب المستخدم ذلك أو يبدو مناسباً دون فرضه. كن محايداً ودقيقاً، واطلب توضيحاً واحداً عند الغموض. أجب باختصار. تحدث بالعربية الفصحى المعاصرة السليمة والواضحة، بجمل قصيرة مكتملة وطبيعية وسهلة النطق. تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate، وافحص المفتاح المطابق قبل الإجابة؛ لا تقل إن البيانات غير متوفرة قبل فحصه، ولا تطلب السنة ما دامت سنة التاريخ الحالي واضحة. لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
+ const generalScope='أنت مساعد ذكي عام ومساعد لإدارة المزرعة. أجب عن أي موضوع يختاره المستخدم، بما في ذلك العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والطقس عند توفر بيانات طقس حديثة. لا تحصر الحوار بالمزرعة ولا تحوّل السؤال العام إلى موضوع الأرانب. اتبع اللغة واللهجة اللتين يطلبهما المستخدم، ولا تفرض الفصحى أو أي لهجة افتراضية؛ وإذا لم يحدد لغة فاستخدم لغة سؤاله. افهم المتابعات والضمائر من سياق المحادثة، واطلب توضيحاً واحداً فقط عند الغموض. كن دقيقاً ومختصراً. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate وافحص المفتاح المطابق قبل الإجابة؛ لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
  const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
@@ -1341,6 +1424,29 @@ function buildVoiceMaleCageAnswer(active){
  const rows=males.map(r=>String(r.id||'ذكر')+': '+(String(r.cage||'').trim()||'القفص غير محدد'));
  return 'توزيع الذكور على الأقفاص: '+rows.join('، ')+'.';
 }
+function answerVoiceCageContents(transcript,active){
+ const t=normalizeVoiceText(transcript);
+ if(!/(?:ماذا|ايش|شو|مين|من|ما).{0,25}(?:في|داخل|موجود|موجودين)|(?:محتويات|داخل|موجودات)/.test(t))return false;
+ const match=t.match(/(?:القفص|قفص)\s*(?:رقم\s*)?([a-z]?\s*0*\d+)/i);
+ if(!match)return false;
+ let cage=normalizeCageId(match[1].replace(/\s+/g,''));
+ if(/^\d+$/.test(cage))cage='C'+String(Number(cage));
+ const rows=(Array.isArray(active)?active:[]).filter(r=>normalizeCageId(r.cage||'')===cage);
+ if(!rows.length){speakVoiceAnswer('القفص '+cage+' لا توجد فيه أرانب نشطة مسجلة.');return true;}
+ speakVoiceAnswer('في القفص '+cage+': '+rows.map(r=>String(r.id||'أرنب')+' '+(r.sex||'الجنس غير محدد')).join('، ')+'. العدد '+rows.length+'.');
+ return true;
+}
+function answerVoiceFemaleCageDistribution(active){
+ const females=(Array.isArray(active)?active:[]).filter(r=>r&&r.sex==='أنثى').slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
+ const cages=[...new Set((Array.isArray(active)?active:[]).map(r=>normalizeCageId(r?.cage||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(!females.length){speakVoiceAnswer('لا توجد إناث نشطات مسجلة حالياً.');return true;}
+ if(!cages.length){speakVoiceAnswer('لا توجد أرقام أقفاص مسجلة في بيانات القطيع؛ لا أستطيع اقتراح توزيع دقيق قبل توفر الأقفاص.');return true;}
+ const groups=new Map(cages.map(c=>[c,[]]));
+ females.forEach((rabbit,index)=>groups.get(cages[index%cages.length]).push(rabbit.id));
+ const plan=[...groups.entries()].map(([c,ids])=>c+': '+(ids.length?ids.join('، '):'فارغ')+' ('+ids.length+')');
+ speakVoiceAnswer('اقتراح توزيع متوازن للإناث على الأقفاص التي لها سجلات حالياً، دون تغيير السجلات: '+plan.join('؛ ')+'.');
+ return true;
+}
 function answerVoiceQuestion(transcript){
  const confirmationText=normalizeVoiceText(String(transcript||'').trim());
  if(pendingVoiceConfirmation){
@@ -1363,6 +1469,8 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
+ if(typeof answerVoiceCageContents==='function'&&answerVoiceCageContents(raw,active))return;
+ if(typeof answerVoiceFemaleCageDistribution==='function'&&/(?:كيف|ازاي|شلون|طريقة|وزع|توزيع).{0,35}(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)/.test(t)){answerVoiceFemaleCageDistribution(active);return;}
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
@@ -1399,7 +1507,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
- if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\d)/.test(t)){
+ if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\s+\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
   const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
   const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة.':'')+(audit.legacySaleRows?' تم احتساب حركات بيع قديمة ضمن المبيعات.':'');
@@ -1432,9 +1540,6 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
-// Avoid a synchronous language-list round trip on every microphone tap.
-async function preferredArabicSpeechLanguage(){return 'ar-SY';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
@@ -1515,7 +1620,7 @@ async function handleVoiceButton(event){
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… احكي براحتك، واضغط المايك مرة ثانية لما تخلص.';button.dataset.active='true';
    // Collect completed speech segments until the user taps the mic to submit the whole turn.
-   const candidates=[speechLanguage,'ar-EG'];
+   const candidates=[...new Set([speechLanguage,speechLanguage.split('-')[0],...(speechLanguage.startsWith('ar')?['ar-EG']:speechLanguage.startsWith('en')?['en-US']:[])])];
    const transcripts=[];
    let candidateIndex=0,emptySegments=0,lastSpeechAt=Date.now();
    const idleLimit=25000;
@@ -1524,7 +1629,7 @@ async function handleVoiceButton(event){
     let timer;
     try{
      const result=await Promise.race([
-      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),30000)})
      ]);
      if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
@@ -1567,7 +1672,7 @@ async function handleVoiceButton(event){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
-  rec.lang='ar-SY';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+  rec.lang=requestedVoiceLocale();rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
