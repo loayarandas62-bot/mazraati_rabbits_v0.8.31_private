@@ -1360,7 +1360,7 @@ test('assistant instructions support several general topics and preserve convers
   assert.match(worker,/recentConversation/);
   assert.match(fallback,/مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(fallback,/استخدم recentConversation/);
-  assert.match(fallback,/لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
+  assert.match(fallback,/لا تدّع أن الحفظ أو التعديل تم قبل تأكيده/);
 });
 
 
