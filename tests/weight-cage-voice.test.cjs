@@ -51,12 +51,12 @@ test('microphone cannot start a new recognition session while the answer is pend
 
 test('voice conversation waits for a new tap after each spoken answer', () => {
   assert.match(app, /function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
-  assert.match(app, /const arabicVoice=\['ar-PS','ar-SY','ar-EG'\]/);
-  assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
+  assert.match(app, /const selectedVoice=voices\.find/);
+  assert.match(app, /const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
 });
 
 test('voice replies use clear formal Arabic guidance and grounded parentage counts', () => {
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
   assert.match(worker, /العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
