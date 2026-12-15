@@ -19,6 +19,7 @@ for (const file of files) syncFile(file);
 // Keep the reviewed Loay icon and the isolated demo fixture in Android.
 for (const file of [
   'icons/loay-palestine-rabbit.svg',
+  'icons/mohammed-rabbit.svg',
   'test-data/herd-50-demo.json',
 ]) syncFile(file);
 
