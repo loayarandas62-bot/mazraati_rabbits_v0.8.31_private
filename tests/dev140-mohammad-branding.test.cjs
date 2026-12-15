@@ -13,6 +13,7 @@ test('dev143 Mohammad variant keeps its own app identity and visible branding', 
   assert.equal(manifest.name, 'مزرعة محمد');
   assert.match(html, /<p class="brand-subtitle">مزرعة محمد<\/p>/);
   assert.match(html, /icons\/mohammed-rabbit\.svg/);
+  assert.match(html, /ربط مزرعة لؤي ومحمد/);
   assert.match(sw, /v195-dev143-aligned-twin/);
   assert.match(sw, /icons\/mohammed-rabbit\.svg/);
 });
