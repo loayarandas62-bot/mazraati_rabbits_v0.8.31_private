@@ -14,8 +14,8 @@ test('gender summary and mating selectors remain visible and correctly filtered'
   assert.match(html, /<span>الذكور<\/span><strong id="maleCount">/);
   assert.match(html, /<select id="matingFemale" required><\/select>/);
   assert.match(html, /<select id="matingMale" required><\/select>/);
-  assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
-  assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
+  assert.match(app, /femaleCount=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
+  assert.match(app, /maleCount=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\)/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\),males=active\.filter\(r=>r\.sex==='ذكر'\)/);
 });
@@ -45,7 +45,7 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
   assert.match(app, /summaryFilter==='female'&&r\.sex==='أنثى'/);
   assert.match(app, /summaryFilter==='male'&&r\.sex==='ذكر'/);
   assert.match(html, /data-summary="kits"[^>]*><span>الخلفة الصغيرة<\/span><strong id="kitCount">/);
-  assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
+  assert.match(app, /kitCount=active\.filter\(isKitRecord\)\.length/);
   assert.ok(app.includes("if(kind==='due'){activateTab('breeding');return}"));
   assert.ok(app.includes("summaryFilter==='kits'&&isKitRecord(r)"));
   assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
@@ -65,7 +65,12 @@ test('Android dashboard colors are explicitly enforced and dialog fallback is av
 
 
 test('converting an unsexed kit to a female increases females and decreases the unsexed-kit count', () => {
-  assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
-  assert.match(app, /\$\('kitCount'\)\.textContent=active\.filter\(isKitRecord\)\.length/);
+  assert.match(app, /femaleCount=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
+  assert.match(app, /kitCount=active\.filter\(isKitRecord\)\.length/);
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+});
+
+test('total dashboard count sums female, male and kit categories while archive stays separate', () => {
+  assert.match(app, /\$\('totalCount'\)\.textContent=femaleCount\+maleCount\+kitCount/);
+  assert.match(app, /\$\('archivedCount'\)\.textContent=db\.rabbits\.filter\(r=>r\.archived\)\.length/);
 });

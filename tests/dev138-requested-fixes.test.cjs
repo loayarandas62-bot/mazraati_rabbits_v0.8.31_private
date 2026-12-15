@@ -39,7 +39,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v193-dev142-multilingual-voice/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v194-dev144-dashboard-total/);
 });
 
-test('dev143 twin APK version and stable signing are configured',()=>{const pkg=require('../package.json');const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));const w=fs.readFileSync('.github/workflows/dev140-android.yml','utf8');assert.equal(pkg.version,'0.8.45-dev.142');assert.ok(['com.mazraati.rabbits.loay','com.mazraati.rabbits.mohammed'].includes(cfg.appId));assert.ok(w.includes('versionCode 144'));assert.ok(w.includes("versionName '0.8.45-dev143'"));assert.ok(w.includes('Configure isolated dev143 package and stable'));assert.ok(w.includes('Verify stable'));});
+test('dev144 twin APK version and stable signing are configured',()=>{const pkg=require('../package.json');const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));const w=fs.readFileSync('.github/workflows/dev140-android.yml','utf8');assert.equal(pkg.version,'0.8.45-dev.142');assert.ok(['com.mazraati.rabbits.loay','com.mazraati.rabbits.mohammed'].includes(cfg.appId));assert.ok(w.includes('versionCode 145'));assert.ok(w.includes("versionName '0.8.46-dev144'"));assert.ok(w.includes('Configure isolated dev144 package and stable'));assert.ok(w.includes('Verify stable'));});
