@@ -4,8 +4,8 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const apk = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
-const expectedCode = process.env.EXPECTED_VERSION_CODE || '142';
-const expectedName = process.env.EXPECTED_VERSION_NAME || '0.8.32-dev142';
+const expectedCode = process.env.EXPECTED_VERSION_CODE || '143';
+const expectedName = process.env.EXPECTED_VERSION_NAME || '0.8.32-dev143';
 const expectedAppId = 'com.mazraati.rabbits.mohammed';
 
 function entry(name) {
@@ -39,7 +39,7 @@ requireText(app, 'switchFarmDataMode', 'real/demo switch handler');
 requireText(app, 'فتح السجل التجريبي', 'real/demo switch label');
 requireText(mode, 'DEMO_DATA_KEY', 'isolated demo dataset');
 requireText(mode, 'switchMode', 'validated dataset switching');
-requireText(seed, 'mazraati_rabbits_dev141_real_completion_v1', 'real-data reconciliation marker');
+requireText(seed, 'mazraati_rabbits_dev143_archive_metadata_v1', 'real-data reconciliation marker');
 requireText(seed, 'validation.rabbits!==41', 'reviewed real-herd record-count validation');
 requireText(sync, 'mazraati_get_shared_state', 'shared-cloud read RPC');
 requireText(sync, 'mazraati_put_shared_state', 'shared-cloud write RPC');
