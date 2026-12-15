@@ -40,3 +40,12 @@ test('real and demo datasets remain separate and real seed loads before app',()=
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
  assert.ok(workflow.includes('dev140-restore-real-farm-records'));assert.ok(workflow.includes('npm run check'));
 });
+
+test('app restores the latest verified local backup when the primary registry is missing or corrupt',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/function recoverLatestStoredBackup\(\)/);
+ assert.match(app,/if\(raw===null\)\{const recovered=recoverLatestStoredBackup\(\);return recovered\|\|fresh\(\);\}/);
+ assert.match(app,/const recovered=recoverLatestStoredBackup\(\);\s*if\(recovered\)return recovered;/);
+ assert.match(app,/localStorage\.setItem\(KEY,rawBackup\)/);
+ assert.match(app,/localStorage\.getItem\(KEY\)!==rawBackup/);
+});
