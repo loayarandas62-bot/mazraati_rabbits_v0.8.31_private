@@ -849,6 +849,64 @@ function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
 }
+// Respect a language or dialect selected by the user, and retain it for later turns.
+function requestedVoiceLocale(){
+ const history=typeof voiceConversationHistory!=='undefined'&&Array.isArray(voiceConversationHistory)?voiceConversationHistory:[];
+ const latestUser=history.slice().reverse().find(item=>item?.role==='user');
+ const userText=String(latestUser?.text||'').toLowerCase();
+ const rules=[
+  [/british english|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
+  [/american english|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
+  [/australian english|أسترالي|اللهجة الأسترالية/,'en-AU'],
+  [/canadian english|كندي|اللهجة الكندية/,'en-CA'],
+  [/egyptian arabic|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
+  [/palestinian arabic|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
+  [/levantine arabic|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
+  [/gulf arabic|خليجي|اللهجة الخليجية/,'ar-SA'],
+  [/moroccan arabic|مغربي|اللهجة المغربية/,'ar-MA'],
+  [/iraqi arabic|عراقي|اللهجة العراقية/,'ar-IQ'],
+  [/sudanese arabic|سوداني|اللهجة السودانية/,'ar-SD'],
+  [/modern standard arabic|العربية الفصحى|بالفصحى/,'ar'],
+  [/mexican spanish|مكسيكي|اللهجة المكسيكية/,'es-MX'],
+  [/argentinian spanish|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
+  [/latin american spanish|أمريكا اللاتينية/,'es-419'],
+  [/spanish|بالإسبانية|بالاسبانية|إسباني|اسباني/,'es-ES'],
+  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
+  [/brazilian portuguese|البرتغالية البرازيلية/,'pt-BR'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],
+  [/german|بالألمانية|ألماني/,'de-DE'],[/italian|بالإيطالية|إيطالي/,'it-IT'],
+  [/russian|بالروسية|روسي/,'ru-RU'],[/ukrainian|بالأوكرانية|أوكراني/,'uk-UA'],
+  [/turkish|بالتركية|تركي/,'tr-TR'],[/japanese|باليابانية|ياباني/,'ja-JP'],
+  [/korean|بالكورية|كوري/,'ko-KR'],[/traditional chinese|الصينية التقليدية/,'zh-TW'],
+  [/chinese|بالصينية|صيني/,'zh-CN'],[/hindi|بالهندية|هندي/,'hi-IN'],
+  [/urdu|بالأردية|أردو/,'ur-PK'],[/persian|farsi|بالفارسية|فارسي/,'fa-IR'],
+  [/swahili|بالسواحلية|سواحلي/,'sw-KE'],[/bengali|بالبنغالية|بنغالي/,'bn-BD'],
+  [/thai|بالتايلاندية|تايلاندي/,'th-TH'],[/indonesian|بالإندونيسية|إندونيسي/,'id-ID'],
+  [/malay|بالملايوية|ملايو/,'ms-MY'],[/dutch|بالهولندية|هولندي/,'nl-NL'],
+  [/greek|باليونانية|يوناني/,'el-GR'],[/hebrew|بالعبرية|عبري/,'he-IL'],
+  [/polish|بالبولندية|بولندي/,'pl-PL'],[/swedish|بالسويدية|سويدي/,'sv-SE'],
+  [/norwegian|بالنرويجية|نرويجي/,'nb-NO'],[/danish|بالدنماركية|دنماركي/,'da-DK'],
+  [/finnish|بالفنلندية|فنلندي/,'fi-FI'],[/romanian|بالرومانية|روماني/,'ro-RO'],
+  [/czech|بالتشيكية|تشيكي/,'cs-CZ'],[/hungarian|بالمجرية|مجري/,'hu-HU'],
+  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH']
+ ];
+ const explicitTag=userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
+ const selected=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
+ if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
+ try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(saved))return saved;}catch(error){}
+ const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
+ if(/[\u0600-\u06FF]/.test(answer))return 'ar';
+ if(/[\u3040-\u30ff]/.test(answer))return 'ja-JP';
+ if(/[\uac00-\ud7af]/.test(answer))return 'ko-KR';
+ if(/[\u4e00-\u9fff]/.test(answer))return 'zh-CN';
+ if(/[\u0400-\u04ff]/.test(answer))return 'ru-RU';
+ if(/[\u0900-\u097f]/.test(answer))return 'hi-IN';
+ if(/[\u0e00-\u0e7f]/.test(answer))return 'th-TH';
+ if(/[\u0590-\u05ff]/.test(answer))return 'he-IL';
+ return 'ar';
+}
+// Kept under its established name because existing callers use this helper.
+async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
+
 async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
@@ -1434,63 +1492,6 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Respect a language or dialect selected by the user, and retain it for later turns.
-function requestedVoiceLocale(){
- const history=typeof voiceConversationHistory!=='undefined'&&Array.isArray(voiceConversationHistory)?voiceConversationHistory:[];
- const latestUser=history.slice().reverse().find(item=>item?.role==='user');
- const userText=String(latestUser?.text||'').toLowerCase();
- const rules=[
-  [/british english|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
-  [/american english|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
-  [/australian english|أسترالي|اللهجة الأسترالية/,'en-AU'],
-  [/canadian english|كندي|اللهجة الكندية/,'en-CA'],
-  [/egyptian arabic|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
-  [/palestinian arabic|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
-  [/levantine arabic|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
-  [/gulf arabic|خليجي|اللهجة الخليجية/,'ar-SA'],
-  [/moroccan arabic|مغربي|اللهجة المغربية/,'ar-MA'],
-  [/iraqi arabic|عراقي|اللهجة العراقية/,'ar-IQ'],
-  [/sudanese arabic|سوداني|اللهجة السودانية/,'ar-SD'],
-  [/modern standard arabic|العربية الفصحى|بالفصحى/,'ar'],
-  [/mexican spanish|مكسيكي|اللهجة المكسيكية/,'es-MX'],
-  [/argentinian spanish|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
-  [/latin american spanish|أمريكا اللاتينية/,'es-419'],
-  [/spanish|بالإسبانية|بالاسبانية|إسباني|اسباني/,'es-ES'],
-  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
-  [/brazilian portuguese|البرتغالية البرازيلية/,'pt-BR'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],
-  [/german|بالألمانية|ألماني/,'de-DE'],[/italian|بالإيطالية|إيطالي/,'it-IT'],
-  [/russian|بالروسية|روسي/,'ru-RU'],[/ukrainian|بالأوكرانية|أوكراني/,'uk-UA'],
-  [/turkish|بالتركية|تركي/,'tr-TR'],[/japanese|باليابانية|ياباني/,'ja-JP'],
-  [/korean|بالكورية|كوري/,'ko-KR'],[/traditional chinese|الصينية التقليدية/,'zh-TW'],
-  [/chinese|بالصينية|صيني/,'zh-CN'],[/hindi|بالهندية|هندي/,'hi-IN'],
-  [/urdu|بالأردية|أردو/,'ur-PK'],[/persian|farsi|بالفارسية|فارسي/,'fa-IR'],
-  [/swahili|بالسواحلية|سواحلي/,'sw-KE'],[/bengali|بالبنغالية|بنغالي/,'bn-BD'],
-  [/thai|بالتايلاندية|تايلاندي/,'th-TH'],[/indonesian|بالإندونيسية|إندونيسي/,'id-ID'],
-  [/malay|بالملايوية|ملايو/,'ms-MY'],[/dutch|بالهولندية|هولندي/,'nl-NL'],
-  [/greek|باليونانية|يوناني/,'el-GR'],[/hebrew|بالعبرية|عبري/,'he-IL'],
-  [/polish|بالبولندية|بولندي/,'pl-PL'],[/swedish|بالسويدية|سويدي/,'sv-SE'],
-  [/norwegian|بالنرويجية|نرويجي/,'nb-NO'],[/danish|بالدنماركية|دنماركي/,'da-DK'],
-  [/finnish|بالفنلندية|فنلندي/,'fi-FI'],[/romanian|بالرومانية|روماني/,'ro-RO'],
-  [/czech|بالتشيكية|تشيكي/,'cs-CZ'],[/hungarian|بالمجرية|مجري/,'hu-HU'],
-  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH']
- ];
- const explicitTag=userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
- const selected=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
- if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
- try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(saved))return saved;}catch(error){}
- const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
- if(/[\u0600-\u06FF]/.test(answer))return 'ar';
- if(/[\u3040-\u30ff]/.test(answer))return 'ja-JP';
- if(/[\uac00-\ud7af]/.test(answer))return 'ko-KR';
- if(/[\u4e00-\u9fff]/.test(answer))return 'zh-CN';
- if(/[\u0400-\u04ff]/.test(answer))return 'ru-RU';
- if(/[\u0900-\u097f]/.test(answer))return 'hi-IN';
- if(/[\u0e00-\u0e7f]/.test(answer))return 'th-TH';
- if(/[\u0590-\u05ff]/.test(answer))return 'he-IL';
- return 'ar';
-}
-// Kept under its established name because existing callers use this helper.
-async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
