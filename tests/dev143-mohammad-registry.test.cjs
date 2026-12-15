@@ -38,3 +38,31 @@ test('demo comparison fixture remains hidden from users and is only used by the 
  assert.equal(html.includes('dataModeToggleTop'),false);
  assert.ok(sync.includes('test-data/herd-50-demo.json'));
 });
+
+test('the exact untouched demo registry is backed up and replaced by the reviewed real registry',()=>{
+ const demo=JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
+ const raw=JSON.stringify(demo);
+ const values=new Map([['mazraati_rabbits_v1',raw]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+ const context={localStorage:storage,JSON,Set,Math,Number,String,Error};
+ vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
+ assert.equal(values.get('mazraati_rabbits_demo_quarantine_backup_v1'),raw);
+ assert.equal(context.MazraatiRealSeedResult.status,'demo-quarantined');
+ const real=JSON.parse(values.get('mazraati_rabbits_v1'));
+ assert.equal(real.rabbits.length,41);
+ assert.equal(real.expenses.length,23);
+ assert.equal(real.sales.length,8);
+});
+
+test('an edited or mixed demo-looking registry is preserved and never auto-replaced',()=>{
+ const demo=JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
+ demo.rabbits[0].weights[0].value+=1;
+ const raw=JSON.stringify(demo);
+ const values=new Map([['mazraati_rabbits_v1',raw]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+ const context={localStorage:storage,JSON,Set,Math,Number,String,Error};
+ vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
+ assert.equal(values.get('mazraati_rabbits_v1'),raw);
+ assert.equal(context.MazraatiRealSeedResult.status,'preserved');
+ assert.equal(values.has('mazraati_rabbits_demo_quarantine_backup_v1'),false);
+});
