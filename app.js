@@ -1,15 +1,13 @@
 // Re-run build after birth-date test correction.
 // Rabbit birth date inputs are normalized before validation and persistence.
 const DATA_MODE=window.MazraatiDataMode;
+// dev143: production is pinned to the existing real-farm storage namespace.
+// The mode helper remains only for read-only contamination detection; no mode switching is exposed.
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
-const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
-const DATA_MODE_KEY=DATA_MODE.DATA_MODE_KEY;
-const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
-const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
-// Keep backups and corrupt-data recovery isolated per data mode.
-// The real farm retains its existing keys so previously saved backups remain available.
-const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
-const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
+const IS_DEMO_MODE=false;
+const KEY=REAL_DATA_KEY;
+const BACKUP_KEY='mazraati_rabbits_backups_v1';
+const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Android WebView compatibility: use the native dialog API when available,
@@ -452,48 +450,8 @@ $('rabbitForm').onsubmit=async e=>{e.preventDefault();const birthInput=$('rabbit
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
-// Both controls switch only between the two already-separated local datasets.
-async function switchFarmDataMode(){
- const targetMode=IS_DEMO_MODE?'real':'demo';
- try{
-  // Flush the active dataset before changing the selector; never switch after a failed save.
-  if(!save())throw Error('تعذر حفظ السجل الحالي بأمان؛ لم يتم التبديل.');
-  // Switching modes must never import, merge, migrate, or replace the real dataset.
-  // It only validates the destination and changes the active-mode selector.
-  if(targetMode==='real'){
-   const raw=localStorage.getItem(REAL_DATA_KEY);
-   if(!raw)throw Error('السجل الحقيقي غير موجود؛ لم تتغير أي بيانات.');
-   const saved=JSON.parse(raw);
-   if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
-  }else{
-   const raw=localStorage.getItem(DEMO_DATA_KEY);
-   if(raw!==null){
-    const saved=JSON.parse(raw);
-    if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters)||!Array.isArray(saved.expenses)||!Array.isArray(saved.sales))throw Error('سجل التجربة المحفوظ تالف؛ لم يتم استبداله.');
-   }else{
-    const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
-    const response=await fetch(demoUrl,{cache:'no-store'});
-    if(!response.ok)throw Error('تعذر تحميل بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
-    const demo=normalizeImported(await response.json());
-    if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة؛ لم يتم حفظها.');
-    const serialized=JSON.stringify(demo);
-    localStorage.setItem(DEMO_DATA_KEY,serialized);
-    if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم التبديل.');
-   }
-  }
-  DATA_MODE.switchMode(localStorage,targetMode);
-  if(DATA_MODE.readMode(localStorage)!==targetMode)throw Error('لم يتم تثبيت وضع السجل المطلوب؛ لم يتم التبديل.');
-  location.reload();
- }catch(error){
-  console.error('data-mode-switch',error);
-  alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
- }
-}
-const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
-$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
-$('dataModeToggleTop').textContent=switchButtonLabel;
-$('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
-$('dataModeToggleTop').onclick=switchFarmDataMode;
+// dev143: production has no demo dataset switching control or handler.
+
 
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
@@ -687,29 +645,7 @@ $('reminderForm').onsubmit=e=>{e.preventDefault();const title=$('reminderTitle')
 $('alertList').onclick=e=>{const b=e.target.closest('[data-seen]');if(!b)return;if(b.dataset.kind==='reminder'){const r=db.reminders.find(x=>x.id===b.dataset.seen);if(r)r.seen=true}else{const m=db.matings.find(x=>x.id===b.dataset.seen);if(m)m.seen=true}save()};
 $('statsApply').onclick=calculatePeriod;$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory;$('femaleBirthSearchId').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchFemaleBirthHistory()}});$('financeApply').onclick=calculateFinancePeriod;$('backupBtn').onclick=()=>exportBackup();
 $('manualBackupBtn').onclick=()=>exportBackup();
-if(!IS_DEMO_MODE){$('resetDataBtn').disabled=true;$('resetDataBtn').textContent='السجل الحقيقي محمي'}
-$('resetDataBtn').onclick=async()=>{
- if(!IS_DEMO_MODE){alert('السجل الحقيقي محمي من المسح والتجارب. استخدم السجل التجريبي للفحص.');return}
- if(!confirm(IS_DEMO_MODE?'سيتم مسح بيانات السجل التجريبي فقط، مع إبقاء السجل الحقيقي دون تغيير. هل تريد المتابعة؟':'تحذير: سيتم إفراغ السجل الحقيقي على هذا الجهاز وفي السجل السحابي المشترك، بما يشمل الأرانب والتلقيحات والولادات والتنبيهات والمبيعات والمصاريف. ستُنشأ نسخ أمان أولاً، ولن تتأثر بيانات التجربة. هل تريد المتابعة؟'))return;
- if(storageLoadError){alert('توقف المسح لحماية البيانات: تعذرت قراءة السجل الحالي.');return}
- try{makeBackup(db,IS_DEMO_MODE?'نسخة أمان قبل مسح السجل التجريبي':'نسخة أمان قبل مسح السجل الحقيقي محلياً')}catch(err){alert('لم يتم المسح لأن إنشاء نسخة الأمان المحلية فشل.');return}
- if(IS_DEMO_MODE){db=fresh();if(save())alert('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير.');return}
- try{
-  await sharedSyncQueue.catch(()=>{});
-  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
-  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)throw Error('يجب الاتصال بالسجل السحابي وتسجيل الدخول أولاً حتى لا تعود البيانات القديمة عند المزامنة.');
-  const remote=await sharedSyncClient.getState();
-  makeBackup(remote.state,'نسخة أمان من السجل السحابي قبل إعادة ضبط السجل الحقيقي');
-  const empty=fresh();
-  const operationId=crypto.randomUUID?.();if(!operationId)throw Error('ميزة إنشاء معرّف العملية الآمن غير متاحة؛ لم نغيّر السجل السحابي.');
-  const result=await sharedSyncClient.putState(empty,remote.revision,operationId);
-  if(!result?.ok)throw Error('رفض السجل السحابي عملية الإفراغ بسبب تغيّر الإصدار؛ لم نغيّر السجل المحلي.');
-  const raw=JSON.stringify(empty);localStorage.setItem(KEY,raw);
-  if(localStorage.getItem(KEY)!==raw)throw Error('تم إفراغ السجل السحابي لكن تعذر التحقق من حفظ السجل المحلي؛ النسخ الاحتياطية محفوظة.');
-  db=empty;lastSavedDb=JSON.parse(raw);render();if($('backupList'))renderBackups();
-  alert('تم إفراغ السجل الحقيقي محلياً وسحابياً. السجل التجريبي مستقل ولم يتغير، ونسخ الأمان محفوظة.');
- }catch(err){alert('لم يكتمل مسح السجل الحقيقي: '+(err.message||'خطأ غير معروف')+'. لم تُحذف النسخ الاحتياطية.');}
-};
+// The real registry has no in-app demo/reset action.
 $('importBackupBtn').onclick=()=>$('restoreInput').click();
 async function readBackupFile(file){
  if(!file)throw Error('لم يتم اختيار ملف.');
