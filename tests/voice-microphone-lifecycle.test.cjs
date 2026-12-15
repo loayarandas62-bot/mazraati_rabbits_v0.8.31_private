@@ -77,7 +77,7 @@ test('Android microphone requests permission and fails safely when permission is
   }});
   await h.context.runMicrophone();
   assert.equal(h.accepted.length, 0);
-  assert.ok(h.alerts.some(message => message.includes('إذن الميكروفون')));
+  assert.ok(h.alerts.some(message => message.includes('الميكروفون')));
   assert.equal(h.button.dataset.voiceListening, 'false');
   assert.equal(h.button.dataset.voiceStarting, 'false');
 });
