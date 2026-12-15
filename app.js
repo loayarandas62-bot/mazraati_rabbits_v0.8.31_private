@@ -1487,7 +1487,7 @@ function requestedVoiceLocale(){
  if(/[\u0900-\u097f]/.test(answer))return 'hi-IN';
  if(/[\u0e00-\u0e7f]/.test(answer))return 'th-TH';
  if(/[\u0590-\u05ff]/.test(answer))return 'he-IL';
- return 'en';
+ return 'ar';
 }
 // Kept under its established name because existing callers use this helper.
 async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
