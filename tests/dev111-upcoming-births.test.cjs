@@ -8,11 +8,11 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 
 test('manual archive for death cancels the female pending mating and expected birth', () => {
-  assert.match(app, /r\.archived=true;cancelPendingMatingsForRabbit\(r,value,today\(\)\)/);
+  assert.match(app, /r\\.archived=true;r\\.archiveEventAt=new Date\\(\\)\\.toISOString\\(\\);cancelPendingMatingsForRabbit\\(r,value,today\\(\\)\\)/);
 });
 
 test('voice archive for death also cancels the female pending mating and expected birth', () => {
-  assert.match(app, /rabbit\.archived=true;cancelPendingMatingsForRabbit\(rabbit,'نافق',today\(\)\);rabbit\.archiveReason='نافق'/);
+  assert.match(app, /rabbit\\.archived=true;.*?cancelPendingMatingsForRabbit\\(rabbit,'نافق',today\\(\\)\\);rabbit\\.archiveReason='نافق'/);
 });
 
 test('sale flows cancel pending births for each sold rabbit', () => {
