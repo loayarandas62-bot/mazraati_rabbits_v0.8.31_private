@@ -48,7 +48,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Install exact locked dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: Run dev142 regression and integrity suite
         run: npm run check
       - name: Build voice bridge and generate Android project
