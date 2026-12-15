@@ -327,3 +327,36 @@ test('first shared sync stops on overlapping different rabbit records without wr
  assert.equal(result.status,'conflict');assert.equal(result.conflicts.length,1);assert.equal(writes,0);
  assert.equal(api.readBase(),null);
 });
+
+
+test('archived rabbits survive when one device or both devices omit the row',()=>{
+ const archived={id:'B24',syncId:rabbitSyncId,name:'B24',archived:true,archiveReason:'تم بيعه'};
+ const base=syncState([archived]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const bothMissing=api.mergeSnapshots(base,syncState([]),syncState([]));
+ assert.equal(bothMissing.ok,true);
+ assert.deepEqual(bothMissing.state.rabbits,[archived]);
+ const oneMissing=api.mergeSnapshots(base,syncState([]),syncState([archived]));
+ assert.equal(oneMissing.ok,true);
+ assert.deepEqual(oneMissing.state.rabbits,[archived]);
+});
+
+test('an archived rabbit created on one device is retained if the other device deleted its copy',()=>{
+ const archived={id:'B25',syncId:rabbitSyncId,name:'B25',archived:true,archiveReason:'نافق'};
+ const base=syncState([{id:'B25',syncId:rabbitSyncId,name:'B25',archived:false}]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,syncState([archived]),syncState([]));
+ assert.equal(merged.ok,true);
+ assert.deepEqual(merged.state.rabbits,[archived]);
+});
+
+test('restoring an archived rabbit conflicts with a deletion instead of silently losing the restore',()=>{
+ const archived={id:'B26',syncId:rabbitSyncId,name:'B26',archived:true};
+ const restored={...archived,archived:false,archiveReason:''};
+ const base=syncState([archived]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,syncState([restored]),syncState([]));
+ assert.equal(merged.ok,false);
+ assert.equal(merged.reason,'conflict');
+ assert.equal(merged.conflicts[0].reason,'archived-record-restore-vs-delete');
+});
