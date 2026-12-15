@@ -855,8 +855,6 @@ function requestedVoiceLocale(){
  const latestUser=history.slice().reverse().find(item=>item?.role==='user');
  const userText=String(latestUser?.text||'').toLowerCase();
  const rules=[
-  [/arabic|بالعربية|عربي|العربية/,'ar'],
-  [/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US'],
   [/afrikaans|بالأفريكانية/,'af-ZA'],[/amharic|بالأمهرية/,'am-ET'],[/armenian|بالأرمنية/,'hy-AM'],
   [/azerbaijani|بالأذربيجانية/,'az-AZ'],[/bosnian|بالبوسنية/,'bs-BA'],[/bulgarian|بالبلغارية/,'bg-BG'],
   [/croatian|بالكرواتية/,'hr-HR'],[/estonian|بالإستونية/,'et-EE'],[/georgian|بالجورجية/,'ka-GE'],
@@ -900,7 +898,8 @@ function requestedVoiceLocale(){
   [/norwegian|بالنرويجية|نرويجي/,'nb-NO'],[/danish|بالدنماركية|دنماركي/,'da-DK'],
   [/finnish|بالفنلندية|فنلندي/,'fi-FI'],[/romanian|بالرومانية|روماني/,'ro-RO'],
   [/czech|بالتشيكية|تشيكي/,'cs-CZ'],[/hungarian|بالمجرية|مجري/,'hu-HU'],
-  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH']
+  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH'],
+  [/arabic|بالعربية|عربي|العربية/,'ar'],[/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US']
  ];
  const explicitTag=userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
  const selected=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
