@@ -1,0 +1,152 @@
+name: Build dev142 twins (Loay + Mohammad)
+
+on:
+  push:
+    branches: [build/dev142-loay-mohammad-twins]
+    paths:
+      - '.github/workflows/dev142-twins.yml'
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Build ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: loay
+            app_id: com.mazraati.rabbits.loay.dev142
+            label: مزرعة لؤي
+            artifact: mazraati-dev142-loay-apk
+          - target: mohammad
+            app_id: com.mazraati.rabbits.mohammed
+            label: مزرعة محمد
+            artifact: mazraati-dev142-mohammad-apk
+    steps:
+      - name: Checkout exact dev142 source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run dev142 regression and integrity suite
+        run: npm run check
+      - name: Build voice bridge and generate Android project
+        run: |
+          npm run build:voice
+          npm run sync:web
+          npx cap add android
+      - name: Sync Android plugins and assets
+        run: npm run android:sync
+      - name: Set isolated twin package identity
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const p = 'android/app/build.gradle';
+          let s = fs.readFileSync(p, 'utf8');
+          if (!/versionCode\\s+1\\b/.test(s)) throw new Error('Unexpected generated versionCode');
+          s = s.replace(/versionCode\\s+1\\b/, 'versionCode 143');
+          if (!/versionName\\s+['"]1\\.0['"]/.test(s)) throw new Error('Unexpected generated versionName');
+          s = s.replace(/versionName\\s+['"]1\\.0['"]/, "versionName '0.8.45-dev142-copy'");
+          const re = /applicationId\\s*(?:=\\s*)?"[^"]+"/;
+          if (!re.test(s)) throw new Error('Missing applicationId');
+          s = s.replace(re, 'applicationId "' + process.env.APP_ID + '"');
+          fs.writeFileSync(p, s);
+          const strings = 'android/app/src/main/res/values/strings.xml';
+          let xml = fs.readFileSync(strings, 'utf8');
+          const labelRe = /(<string name="app_name">).*?(<\\/string>)/;
+          if (!labelRe.test(xml)) throw new Error('Missing app_name label');
+          xml = xml.replace(labelRe, '$1' + process.env.APP_LABEL + ' (dev142)$2');
+          fs.writeFileSync(strings, xml);
+          NODE
+      - name: Configure stable signing and original rabbit icon
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          marker='android {'
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if marker not in s: raise SystemExit('Android Gradle block missing')
+          s=s.replace(marker,signing,1)
+          p.write_text(s)
+          src=Path('android-resources')
+          if not (src/'drawable/mazraati_launcher_foreground.xml').is_file(): raise SystemExit('Original launcher resources missing')
+          import shutil
+          shutil.copytree(src,Path('android/app/src/main/res'),dirs_exist_ok=True)
+          PY
+      - name: Generate launcher PNG fallbacks
+        run: |
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          source=Path('android-resources/launcher-icon.svg')
+          if not source.is_file(): raise SystemExit('Launcher SVG missing')
+          for density,size in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              folder=Path('android/app/src/main/res')/f'mipmap-{density}'
+              folder.mkdir(parents=True,exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url=str(source),write_to=str(folder/name),output_width=size,output_height=size)
+          PY
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+      - name: Verify package, label, version and signature
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='$APP_ID' versionCode='143' versionName='0.8.45-dev142-copy'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:$APP_LABEL (dev142)"
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+          sha256sum "$APK"
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
