@@ -1,4 +1,5 @@
 name: Build isolated dev142 multilingual voice APK
+# Rebuild the corrected assistant after root-cause repair.
 
 on:
   push:
