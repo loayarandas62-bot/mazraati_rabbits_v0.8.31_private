@@ -160,7 +160,16 @@ function missingArchivedRabbitsFromBackups(rabbits,backups){
 }
 function recoverMissingArchivedRabbitsAtStartup(){
  if(IS_DEMO_MODE||storageLoadError)return 0;
- const recovered=missingArchivedRabbitsFromBackups(db.rabbits,readBackups());
+ const recoveredById=new Map();
+ for(const rabbit of missingArchivedRabbitsFromBackups(db.rabbits,readBackups()))recoveredById.set(String(rabbit.id||'').trim().toUpperCase(),rabbit);
+ const seedRecovery=globalThis.MazraatiRealSeed?.recoverMissingArchivedRabbits?.(db)||[];
+ for(const rabbit of seedRecovery){const id=String(rabbit.id||'').trim().toUpperCase();if(id&&!recoveredById.has(id))recoveredById.set(id,rabbit)}
+ const existingIds=new Set(db.rabbits.map(r=>String(r?.id||'').trim().toUpperCase()));
+ const existingSyncIds=new Set(db.rabbits.map(r=>String(r?.syncId||'').trim().toLowerCase()).filter(Boolean));
+ const recovered=[...recoveredById.values()].filter(r=>{
+  const id=String(r.id||'').trim().toUpperCase(),syncId=String(r.syncId||'').trim().toLowerCase();
+  return id&&!existingIds.has(id)&&(!syncId||!existingSyncIds.has(syncId));
+ });
  if(!recovered.length)return 0;
  try{
   // Keep the current registry byte-for-byte recoverable before appending any missing archive rows.
