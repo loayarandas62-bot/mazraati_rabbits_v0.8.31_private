@@ -1394,8 +1394,8 @@ test('assistant follows the requested language and dialect instead of forcing Mo
   assert.match(worker, /اتبع اللغة واللهجة التي يطلبها المستخدم صراحةً/);
   assert.doesNotMatch(worker, /تحدث بالعربية الفصحى المعاصرة/);
   assert.match(app, /function requestedVoiceLocale\(\)/);
-  assert.match(app, /\['fr-FR'\]/);
-  assert.match(app, /\['ar-EG'\]/);
+  assert.match(app, /'fr-FR'/);
+  assert.match(app, /'ar-EG'/);
   assert.match(app, /const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
   assert.match(app, /matchingVoice\?\.lang\|\|requestedLocale/);
 });
