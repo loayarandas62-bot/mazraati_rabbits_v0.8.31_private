@@ -887,9 +887,10 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
-  if(arabicVoice)utterance.voice=arabicVoice;
+  const languageMatch=String(lastVoiceAnswer||'').match(/[\\u0600-\\u06FF]/)?'ar':/[\\u0400-\\u04FF]/.test(lastVoiceAnswer)?'ru':/[\\u4E00-\\u9FFF]/.test(lastVoiceAnswer)?'zh':/[\\u3040-\\u30FF]/.test(lastVoiceAnswer)?'ja':/[\\uAC00-\\uD7AF]/.test(lastVoiceAnswer)?'ko':/[\\u0590-\\u05FF]/.test(lastVoiceAnswer)?'he':/[\\u0900-\\u097F]/.test(lastVoiceAnswer)?'hi':'en';
+  const preferredVoice=voices.find(v=>String(v.lang||'').toLowerCase().startsWith(languageMatch));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=preferredVoice?.lang||({ar:'ar',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',he:'he-IL',hi:'hi-IN',en:'en-US'}[languageMatch]);utterance.rate=1.12;
+  if(preferredVoice)utterance.voice=preferredVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -1427,9 +1428,8 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
-// Avoid a synchronous language-list round trip on every microphone tap.
-async function preferredArabicSpeechLanguage(){return 'ar-SY';}
+// Use the device's configured recognition language instead of forcing Syrian Arabic.
+async function preferredArabicSpeechLanguage(){const lang=String(navigator.language||navigator.languages?.[0]||'ar').trim();return /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(lang)?lang:'ar';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
@@ -1519,7 +1519,7 @@ async function handleVoiceButton(event){
     let timer;
     try{
      const result=await Promise.race([
-      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'Speak now in your preferred language',partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),30000)})
      ]);
      if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
@@ -1562,7 +1562,7 @@ async function handleVoiceButton(event){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
-  rec.lang='ar-SY';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+  rec.lang=String(navigator.language||navigator.languages?.[0]||'ar');rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
