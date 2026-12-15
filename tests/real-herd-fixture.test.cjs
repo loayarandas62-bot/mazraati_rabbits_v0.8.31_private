@@ -59,3 +59,33 @@ test('dev143 always opens the real farm registry and cannot silently switch to t
  assert.match(app,/\$\('dataModeToggleTop'\)\.hidden=true/);
  assert.match(app,/\$\('dataModeToggleTop'\)\.disabled=true/);
 });
+
+test('local registry recovers from the newest valid backup without replacing healthy records',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ const start=app.indexOf('function recoverLatestStoredBackup(){');
+ const end=app.indexOf('let db=load();',start);
+ assert.ok(start>=0&&end>start);
+ const source=app.slice(start,end);
+ function boot(initial){
+  const values=new Map(Object.entries(initial||{}));
+  const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+  const context={localStorage:storage,KEY:'mazraati_rabbits_v1',BACKUP_KEY:'mazraati_rabbits_backups_v1',CORRUPT_KEY:'mazraati_rabbits_corrupt_recovery_v1',storageLoadError:null,cageMigrationBackup:null,fresh:()=>({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}),normalizeRabbitCageFields:()=>false};
+  vm.createContext(context);
+  vm.runInContext(source+'; result=load();',context);
+  return {values,result:context.result,error:context.storageLoadError};
+ }
+ const old={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const newer={...old,rabbits:[{id:'F1'},{id:'B37'}]};
+ const backups=[old,newer].map((data,i)=>({id:'b'+i,data:JSON.stringify(data)}));
+ const missing=boot({'mazraati_rabbits_backups_v1':JSON.stringify(backups)});
+ assert.equal(missing.result.rabbits.length,2);
+ assert.equal(missing.values.get('mazraati_rabbits_v1'),JSON.stringify(newer));
+ const healthy=boot({'mazraati_rabbits_v1':JSON.stringify(old),'mazraati_rabbits_backups_v1':JSON.stringify(backups)});
+ assert.equal(healthy.result.rabbits.length,1);
+ assert.equal(healthy.values.get('mazraati_rabbits_v1'),JSON.stringify(old));
+ const corruptRaw='{broken';
+ const corrupt=boot({'mazraati_rabbits_v1':corruptRaw,'mazraati_rabbits_backups_v1':JSON.stringify(backups)});
+ assert.equal(corrupt.result.rabbits.length,2);
+ assert.equal(corrupt.values.get('mazraati_rabbits_corrupt_recovery_v1'),corruptRaw);
+ assert.equal(corrupt.values.get('mazraati_rabbits_v1'),JSON.stringify(newer));
+});
