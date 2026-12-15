@@ -1,0 +1,44 @@
+name: Verify dev143 assistant voice and general understanding
+
+on:
+  push:
+    branches:
+      - work/dev143-assistant-voice-batch1
+      - work/dev143-assistant-general-batch2
+      - work/dev143-assistant-farm-context-batch3
+      - work/dev143-assistant-confirmation-batch4
+      - work/dev143-assistant-output-batch5
+    paths:
+      - 'app.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dev143-mic-lifecycle-tests.yml'
+  pull_request:
+    branches:
+      - fix/dev142-assistant-root-cause
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev143-assistant-regressions
+  cancel-in-progress: true
+
+jobs:
+  microphone-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run microphone and general-assistant simulations
+        run: node --test tests/voice-microphone-lifecycle.test.cjs tests/cloudflare-worker-general-assistant.test.cjs tests/dev143-assistant-farm-context.test.cjs tests/dev143-assistant-confirmation-gates.test.cjs tests/dev143-assistant-output-integration.test.cjs
+      - name: Run full regression suite
+        run: npm run check
