@@ -1305,7 +1305,7 @@ test("Gemini voice instructions follow the user's language and dialect", () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(worker, /لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
-  assert.match(worker, /لا تطل في الإجابة الصوتية/);
+  assert.match(worker, /طابق اللغة واللهجة المطلوبتين في النص والصوت معاً/);
 });
 
 
