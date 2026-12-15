@@ -58,7 +58,7 @@ test('veterinary conversation mode also answers general topics without restricti
   assert.equal(response.status, 200);
   const prompt = upstreamBody.systemInstruction.parts[0].text;
   assert.match(prompt, /تجيب عن أي موضوع عام/);
-  assert.match(prompt, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
+  assert.match(prompt, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);\n  assert.match(prompt, /باللغة واللهجة اللتين اختارهما/);
   assert.match(prompt, /لا تصف أدوية أو جرعات/);
   assert.match(upstreamBody.contents[0].parts[0].text, /كيف أتعلم اللغة الإنجليزية/);
 });
