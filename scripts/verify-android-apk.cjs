@@ -36,7 +36,7 @@ requireText(html, 'مزرعة محمد', 'Mohammad app identity');
 requireText(html, 'id="dataModeToggleTop"', 'visible real/demo switch');
 requireText(html, 'app.js?v=0.8.45-dev.143', 'versioned app asset reference');
 requireText(app, 'switchFarmDataMode', 'real/demo switch handler');
-requireText(app, 'فتح السجل التجريبي', 'real/demo switch label');
+requireText(html, 'فتح السجل التجريبي', 'real/demo switch label');
 requireText(app, 'requestedVoiceLocale', 'requested language and dialect voice selection');
 requireText(mode, 'DEMO_DATA_KEY', 'isolated demo dataset');
 requireText(mode, 'switchMode', 'validated dataset switching');
