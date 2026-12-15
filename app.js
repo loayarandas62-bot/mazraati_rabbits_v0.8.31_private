@@ -858,11 +858,14 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Palestinian Arabic for spoken replies; fall back immediately if the device lacks that locale.
+   // Select spoken output language from the assistant answer.
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=['ar-PS','ar-SY','ar-EG'];
+   const answerScript=String(lastVoiceAnswer||'');
+   const answerLanguage=/[\\u0600-\\u06FF]/.test(answerScript)?'ar':/[\\u0400-\\u04FF]/.test(answerScript)?'ru':/[\\u4E00-\\u9FFF]/.test(answerScript)?'zh':/[\\u3040-\\u30FF]/.test(answerScript)?'ja':/[\\uAC00-\\uD7AF]/.test(answerScript)?'ko':/[\\u0590-\\u05FF]/.test(answerScript)?'he':/[\\u0900-\\u097F]/.test(answerScript)?'hi':'en';
+   const languageDefaults={ar:['ar-PS','ar-SY','ar-EG'],ru:['ru-RU'],zh:['zh-CN'],ja:['ja-JP'],ko:['ko-KR'],he:['he-IL'],hi:['hi-IN'],en:['en-US']};
+   const languages=languageDefaults[answerLanguage]||['en-US'];
    for(const language of languages){
     voiceOutputActive=true;
     try{
