@@ -70,8 +70,8 @@ jobs:
           let s = fs.readFileSync(p, 'utf8');
           if (!/versionCode\s+1\b/.test(s)) throw new Error('Unexpected generated versionCode');
           s = s.replace(/versionCode\s+1\b/, 'versionCode 143');
-          if (!/versionName\s+['"]1\\.0['"]/.test(s)) throw new Error('Unexpected generated versionName');
-          s = s.replace(/versionName\s+['"]1\\.0['"]/, "versionName '0.8.45-dev142-copy'");
+          if (!/versionName\s+['"]1[.]0['"]/.test(s)) throw new Error('Unexpected generated versionName');
+          s = s.replace(/versionName\s+['"]1[.]0['"]/, "versionName '0.8.45-dev142-copy'");
           const re = /applicationId\s*(?:=\s*)?"[^"]+"/;
           if (!re.test(s)) throw new Error('Missing applicationId');
           s = s.replace(re, 'applicationId "' + process.env.APP_ID + '"');
