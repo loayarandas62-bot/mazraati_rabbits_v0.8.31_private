@@ -61,7 +61,7 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 142');
           NODE
-      - name: Configure stable Loay signing
+      - name: Configure isolated dev142 package and stable Loay signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -84,11 +84,19 @@ jobs:
           if marker not in source:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
-          if 'applicationId = "com.mazraati.rabbits.loay.dev142"' not in source and 'applicationId "com.mazraati.rabbits.loay.dev142"' not in source:
-              raise SystemExit("Unexpected isolated dev142 applicationId; refusing to build")
+          import re
+          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev142"' not in source:
+              raise SystemExit("Could not set isolated dev142 applicationId")
           if "versionCode 142" not in source:
               raise SystemExit("Expected isolated dev142 versionCode 142")
           p.write_text(source)
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          labels = strings.read_text()
+          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي (dev142)\2', labels, count=1)
+          if label_count != 1:
+              raise SystemExit("Could not label the isolated dev142 app")
+          strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
         run: |
