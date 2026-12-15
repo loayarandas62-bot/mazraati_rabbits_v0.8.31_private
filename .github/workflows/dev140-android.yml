@@ -2,9 +2,9 @@ name: Build twin dev143 APK (مزرعة لؤي)
 
 on:
   push:
-    branches: [release/twin-dev143-loay]
+    branches: [release/twin-dev143-loay-v2]
   pull_request:
-    branches: [release/twin-dev143-loay]
+    branches: [release/twin-dev143-loay-v2]
   workflow_dispatch:
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+143/.test(source)) throw new Error('Failed to set Android versionCode 143');
           NODE
-      - name: Configure isolated dev142 package and stable Loay signing
+      - name: Configure isolated dev143 package and stable Loay signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -95,7 +95,7 @@ jobs:
           labels = strings.read_text()
           labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي (dev143)\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not label the isolated dev142 app")
+              raise SystemExit("Could not label the isolated dev143 app")
           strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
