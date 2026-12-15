@@ -7,7 +7,7 @@ test('dev142 multilingual APK uses a separate package and persistent Loay signin
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(config.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /applicationId "com\\.mazraati\\.rabbits\\.loay\\.dev142"/);
+  assert.match(workflow, /applicationId "com\.mazraati\.rabbits\.loay\.dev142"/);
   assert.equal(config.appName, 'مزرعة لؤي');
   assert.match(workflow, /Configure isolated dev142 package and stable Loay signing/);
   assert.match(workflow, /signing\/mazraati-debug\.keystore/);
