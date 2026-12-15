@@ -1,0 +1,107 @@
+name: Build dev143 Mohammad APK
+
+on:
+  push:
+    branches: [fix/dev143-mohammad-real-registry-only]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install and verify sources
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          node --check app.js
+          node --check data-mode.js
+          node --check shared-sync.js
+          node --check real-herd-seed.js
+          node --test tests/dev143-mohammad-registry.test.cjs
+          test "$(node -p "require('./package.json').version")" = '0.8.46-dev.143'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammad'
+          test -s signing/mazraati-debug.keystore
+      - name: Add Android project and sync web assets
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+      - name: Configure stable signing and version
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle android block not found")
+          s = s.replace(marker, config, 1)
+          s, vc = re.subn(r"versionCode\s+\d+", "versionCode 143", s, count=1)
+          s, vn = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.46-dev.143"', s, count=1)
+          if vc != 1 or vn != 1:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammad"', s):
+              raise SystemExit("Unexpected Mohammad applicationId")
+          p.write_text(s)
+          PY
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify packaged real-registry path
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dev143-mohammad
+          unzip -q android/app/build/outputs/apk/debug/app-debug.apk -d /tmp/dev143-mohammad
+          BASE=/tmp/dev143-mohammad/assets/public
+          grep -q 'const KEY=REAL_DATA_KEY' "$BASE/app.js"
+          grep -q 'mazraati_rabbits_v1' "$BASE/data-mode.js"
+          ! grep -q 'switchFarmDataMode' "$BASE/app.js"
+          ! grep -q 'dataModeToggleTop' "$BASE/index.html"
+          grep -q 'مزرعة محمد' "$BASE/index.html"
+          grep -q '0.8.46-dev.143' "$BASE/index.html"
+      - name: Upload dev143 Mohammad APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-dev143-mohammad-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
