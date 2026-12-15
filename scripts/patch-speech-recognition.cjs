@@ -13,7 +13,7 @@ const autoSwitchCode = [
 '        if (Build.VERSION.SDK_INT >= 34) {',
 '            intent.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED);',
 '        }'
-].join('\\n');
+].join('\n');
 if (!source.includes('MAZRAATI_AUTO_LANGUAGE_SWITCH')) {
   if (!source.includes(autoSwitchAnchor)) { console.error('Expected RecognizerIntent language line was not found; refusing an unsafe auto-language patch.'); process.exit(1); }
   source = source.replace(autoSwitchAnchor, autoSwitchAnchor + '\n' + autoSwitchCode);
