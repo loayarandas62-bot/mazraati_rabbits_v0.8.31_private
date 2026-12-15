@@ -49,3 +49,13 @@ test('app restores the latest verified local backup when the primary registry is
  assert.match(app,/localStorage\.setItem\(KEY,rawBackup\)/);
  assert.match(app,/localStorage\.getItem\(KEY\)!==rawBackup/);
 });
+
+test('dev143 always opens the real farm registry and cannot silently switch to the retired trial dataset',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/const IS_DEMO_MODE=false;/);
+ assert.match(app,/const KEY=REAL_DATA_KEY;/);
+ assert.match(app,/const BACKUP_KEY='mazraati_rabbits_backups_v1';/);
+ assert.match(app,/const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';/);
+ assert.match(app,/\$\('dataModeToggleTop'\)\.hidden=true/);
+ assert.match(app,/\$\('dataModeToggleTop'\)\.disabled=true/);
+});
