@@ -1,0 +1,32 @@
+name: dev143 Mohammad real-registry validation
+
+on:
+  push:
+    branches: [fix/dev143-mohammad-real-registry-only]
+  pull_request:
+    branches: [partner/dev142-mohammad-from-loay-source]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate protected real registry and production bundle
+        run: |
+          set -euo pipefail
+          node --check real-herd-seed.js
+          node --check data-mode.js
+          node --check shared-sync.js
+          node --check app.js
+          npm run sync:web
+          node --test tests/dev143-mohammad-registry.test.cjs
+          test "$(node -p "require('./package.json').version")" = '0.8.46-dev.143'
