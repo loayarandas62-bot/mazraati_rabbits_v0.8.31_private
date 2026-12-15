@@ -42,14 +42,14 @@ jobs:
           import re
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text()
-          source, vc = re.subn(r"versionCode\\s+1\\b", "versionCode 143", source, count=1)
-          source, vn = re.subn(r"""versionName\\s+['"]1\\.0['"]""", "versionName '0.8.45-dev.143'", source, count=1)
-          source, app = re.subn(r"""applicationId\\s*(?:=\\s*)?['"][^'"]+['"]""", 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
+          source, vc = re.subn(r"versionCode\s+1\b", "versionCode 143", source, count=1)
+          source, vn = re.subn(r"""versionName\s+['"]1\.0['"]""", "versionName '0.8.45-dev.143'", source, count=1)
+          source, app = re.subn(r"""applicationId\s*(?:=\s*)?['"][^'"]+['"]""", 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
           if (vc, vn, app) != (1, 1, 1):
               raise SystemExit("Could not preserve the installed Loay package identity while setting dev143")
           gradle.write_text(source)
           labels = Path("android/app/src/main/res/values/strings.xml")
-          label_text, count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\\1مزرعة لؤي (dev143)\\2', labels.read_text(), count=1)
+          label_text, count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي (dev143)\2', labels.read_text(), count=1)
           if count != 1:
               raise SystemExit("Could not set the visible dev143 app label")
           labels.write_text(label_text)
