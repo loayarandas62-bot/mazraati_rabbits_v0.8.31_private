@@ -32,10 +32,10 @@ const autoSwitchCode = [
 '            autoSwitchLanguages.add("ko-KR");',
 '            intent.putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, autoSwitchLanguages);',
 '        }'
-].join('\\n');
+].join('\n');
 if (!source.includes('MAZRAATI_AUTO_LANGUAGE_SWITCH')) {
   if (!source.includes(autoSwitchAnchor)) { console.error('Expected RecognizerIntent language line was not found; refusing an unsafe auto-language patch.'); process.exit(1); }
-  source = source.replace(autoSwitchAnchor, autoSwitchAnchor + '\\n' + autoSwitchCode);
+  source = source.replace(autoSwitchAnchor, autoSwitchAnchor + '\n' + autoSwitchCode);
 }
 
 const oldLifecycle = [
