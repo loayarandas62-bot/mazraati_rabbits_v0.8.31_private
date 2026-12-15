@@ -1427,10 +1427,10 @@ function buildVoiceMaleCageAnswer(active){
 function answerVoiceCageContents(transcript,active){
  const t=normalizeVoiceText(transcript);
  if(!/(?:ماذا|ايش|شو|مين|من|ما).{0,25}(?:في|داخل|موجود|موجودين)|(?:محتويات|داخل|موجودات)/.test(t))return false;
- const match=t.match(/(?:القفص|قفص)\s*(?:رقم\s*)?([a-z]?\s*0*\\d+)/i);
+ const match=t.match(/(?:القفص|قفص)\s*(?:رقم\s*)?([a-z]?\s*0*\d+)/i);
  if(!match)return false;
  let cage=normalizeCageId(match[1].replace(/\s+/g,''));
- if(/^\\d+$/.test(cage))cage='C'+String(Number(cage));
+ if(/^\d+$/.test(cage))cage='C'+String(Number(cage));
  const rows=(Array.isArray(active)?active:[]).filter(r=>normalizeCageId(r.cage||'')===cage);
  if(!rows.length){speakVoiceAnswer('القفص '+cage+' لا توجد فيه أرانب نشطة مسجلة.');return true;}
  speakVoiceAnswer('في القفص '+cage+': '+rows.map(r=>String(r.id||'أرنب')+' '+(r.sex||'الجنس غير محدد')).join('، ')+'. العدد '+rows.length+'.');
