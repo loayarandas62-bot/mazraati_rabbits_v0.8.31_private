@@ -80,11 +80,29 @@ function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase()
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let storageLoadError=null;
+function recoverLatestStoredBackup(){
+ try{
+  const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
+  if(!Array.isArray(backups))return null;
+  for(let i=backups.length-1;i>=0;i--){
+   const rawBackup=backups[i]?.data;
+   if(typeof rawBackup!=='string')continue;
+   try{
+    const candidate=JSON.parse(rawBackup);
+    if(!candidate||typeof candidate!=='object'||Array.isArray(candidate)||!Object.keys(fresh()).every(k=>Array.isArray(candidate[k])))continue;
+    localStorage.setItem(KEY,rawBackup);
+    if(localStorage.getItem(KEY)!==rawBackup)continue;
+    return candidate;
+   }catch(_){}
+  }
+ }catch(_){}
+ return null;
+}
 function load(){
  let raw=null;
  try{
   raw=localStorage.getItem(KEY);
-  if(raw===null)return fresh();
+  if(raw===null){const recovered=recoverLatestStoredBackup();return recovered||fresh();}
   const d=JSON.parse(raw);
   if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid stored data');
   for(const k of Object.keys(fresh()))if(d[k]===undefined)d[k]=[];else if(!Array.isArray(d[k]))throw Error('invalid collection: '+k);
@@ -94,8 +112,10 @@ function load(){
   return d;
  }catch(err){
   cageMigrationBackup=null;
-  storageLoadError=err;
   if(raw!==null){try{if(localStorage.getItem(CORRUPT_KEY)===null)localStorage.setItem(CORRUPT_KEY,raw)}catch(_){} }
+  const recovered=recoverLatestStoredBackup();
+  if(recovered)return recovered;
+  storageLoadError=err;
   return fresh();
  }
 }
