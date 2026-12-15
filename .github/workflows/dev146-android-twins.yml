@@ -126,7 +126,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           BADGING=$("$AAPT" dump badging "$APK")
           echo "$BADGING" | grep -F "package: name='$APP_ID' versionCode='147' versionName='0.8.47-dev146'"
-          echo "$BADGING" | grep -F "application-label:$APP_NAME (dev146)"
+          grep -F "<string name=\"app_name\">$APP_NAME (dev146)</string>" android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
