@@ -66,5 +66,5 @@ test('voice replies use clear formal Arabic guidance and grounded parentage coun
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v194-dev142-apk-integrity-guard`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v195-dev143-aligned-twin`/);
 });
