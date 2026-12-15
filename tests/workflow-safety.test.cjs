@@ -67,7 +67,7 @@ test('test-data reset requires confirmation, backs up first, and clears only app
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
-  assert.match(app, /const CORRUPT_KEY=IS_DEMO_MODE\?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'/);
+  assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
   assert.match(app, /storageLoadError=err/);
   assert.match(app, /localStorage\.setItem\(CORRUPT_KEY,raw\)/);
   assert.match(app, /if\(storageLoadError\)\{alert\(/);
