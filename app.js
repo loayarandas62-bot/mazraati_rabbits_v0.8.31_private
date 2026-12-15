@@ -901,7 +901,7 @@ function requestedVoiceLocale(){
   [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH'],
   [/arabic|بالعربية|عربي|العربية/,'ar'],[/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US']
  ];
- const explicitTag=userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
+ const explicitTag=userText.match(/(?:locale|language code|رمز اللغة)\s*[:=]?\s*([a-z]{2,3}(?:-[a-z]{2,4})?)/i)?.[1]||userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
  const selected=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
  if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
  try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(saved))return saved;}catch(error){}
@@ -1593,7 +1593,7 @@ async function handleVoiceButton(event){
     let timer;
     try{
      const result=await Promise.race([
-      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,prompt:'تحدث الآن بالعربية',partialResults:false}),
+      native.start({language:candidates[candidateIndex],maxResults:3,popup:false,partialResults:false}),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('VOICE_RECOGNITION_TIMEOUT')),30000)})
      ]);
      if(button.dataset.voiceCancelled==='true'){if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;return;}
