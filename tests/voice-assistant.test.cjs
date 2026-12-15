@@ -1301,7 +1301,7 @@ test('voice speech rate favors clearer pronunciation on Android and browser spee
   assert.match(app, /utterance\.rate=0\.98/);
 });
 
-test('Gemini voice instructions follow the user's language and dialect', () => {
+test("Gemini voice instructions follow the user's language and dialect", () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(worker, /لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
