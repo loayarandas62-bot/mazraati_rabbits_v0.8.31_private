@@ -45,9 +45,9 @@ test('dev141 advances the offline cache namespace', () => {
 test('dev141 keeps the Mohammad Android identity and advances the install version', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/dev143-mohammad-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.45-dev.143');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
-  assert.match(workflow, /versionCode 142/);
-  assert.match(workflow, /versionName '0.8.32-dev142'/);
+  assert.match(workflow, /versionCode 143/);
+  assert.match(workflow, /versionName '0.8.45-dev.143'/);
 });
