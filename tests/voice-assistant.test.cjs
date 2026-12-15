@@ -73,7 +73,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[speechLanguage,'ar-EG'\]/);
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,speechLanguage\.split\('-'\)\[0\]/);
   assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
@@ -148,35 +148,33 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
-test('all voice service prompts use clear respectful natural Arabic close to the user dialect', () => {
+test('voice services honor the language and dialect selected by the user', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(fallbackApi, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
-  assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
-  assert.ok(app.includes("const arabicVoice=['ar-PS','ar-SY','ar-EG']"));
-  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(fallbackApi, /مساعد صوتي متعدد اللغات واللهجات/);
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
+  assert.match(worker, /لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
+  assert.match(app, /function requestedVoiceLocale\(\)/);
+  assert.match(app, /const requestedLocale=requestedVoiceLocale\(\)/);
+  assert.match(app, /utterance\.lang=selectedVoice\?\.lang\|\|requestedLocale/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
+  assert.doesNotMatch(worker, /تحدث بالعربية الفصحى المعاصرة/);
 });
-
-test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
-  assert.match(app, /rec\.lang='ar-SY'/);
+ 
+test('voice recognition follows the currently selected language and keeps direct transcript routing', () => {
+  assert.match(app, /rec\.lang=requestedVoiceLocale\(\)/);
   assert.match(app, /native\.start\(\{language:candidates\[candidateIndex\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
-  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return requestedVoiceLocale\(\);\}/);
   assert.match(app, /function acceptVoiceTranscript\(transcript\)/);
-  const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function voiceCallWithTimeout'));
+  const accept = app.slice(app.indexOf('function acceptVoiceTranscript(transcript)'), app.indexOf('async function stopVoiceOutputBeforeListening'));
   assert.match(accept, /answerVoiceQuestion\(clean\)/);
   assert.doesNotMatch(accept, /confirm\(/);
-  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/); // voice writes require spoken confirmation
+  assert.match(app, /function confirmVoiceAction\(transcript,legacyQuestion\)/);
 });
-
+ 
 test('voice rabbit parser and confirmation handler dispatch only after confirmation', () => {
   assert.match(app, /function parseVoiceRabbitCommand\(transcript\)/);
   assert.match(app, /async function handleVoiceRabbitCommand\(transcript\)/);
@@ -355,8 +353,9 @@ test('voice control stays in the top bar and never covers the app screen', () =>
 });
 
 
-test('native Arabic speech prefers Palestinian and falls back without language-list delay', () => {
-  assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
+test('native speech output uses the requested locale with a base-language fallback and no discovery delay', () => {
+  assert.match(app, /const requestedLocale=requestedVoiceLocale\(\)/);
+  assert.match(app, /const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
   assert.match(app, /for\(const language of languages\)/);
   assert.doesNotMatch(app, /preferredNativeTtsLanguages/);
   assert.doesNotMatch(app, /nativeTts\.getSupportedLanguages\(\)/);
@@ -450,7 +449,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
   assert.match(api, /env\.GEMINI_API_KEY/);
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(api, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(api, /Cache-Control.*no-store/);
   assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
@@ -522,7 +521,7 @@ test('native Android speaker sends Arabic text to the Capacitor text-to-speech p
   await context.speak('عدد الإناث ثلاثة');
   assert.equal(context.last(), 'عدد الإناث ثلاثة');
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar-PS', rate: 1.12, pitch: 1, volume: 1 });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { text: 'عدد الإناث ثلاثة', lang: 'ar', rate: 0.98, pitch: 1, volume: 1 });
 });
 
 test('speaker does not block playback when Android reports no installed Arabic locale', async () => {
@@ -537,7 +536,7 @@ test('speaker does not block playback when Android reports no installed Arabic l
   vm.runInContext(app.slice(start, end) + ';this.speak=speakVoiceAnswer', context);
   await context.speak('أهلاً بك');
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls.map(call=>call.lang), ['ar-PS']);
+  assert.deepEqual(calls.map(call=>call.lang), ['ar']);
 });
 
 test('speaker falls back to browser speech synthesis if the native plugin rejects playback', async () => {
@@ -559,7 +558,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   await context.speak('تم تسجيل الولادة');
   assert.equal(spoken.length, 1);
   assert.equal(spoken[0].text, 'تم تسجيل الولادة');
-  assert.equal(spoken[0].lang, 'ar-PS');
+  assert.equal(spoken[0].lang, 'ar-SA');
 });
 
 test('Android speech plugin reuses healthy recognizer and recreates it after native errors', () => {
@@ -728,7 +727,7 @@ test('first microphone tap automatically retries Android Did not understand erro
   vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceButton',context);
   await context.handle();
   assert.equal(starts,2,'the first tap should retry without requiring another user tap');
-  assert.deepEqual(attemptedLanguages,['ar-SY','ar-EG'],'a no-match switches from Syrian to Egyptian recognition');
+  assert.deepEqual(attemptedLanguages,['ar','ar-EG'],'a no-match falls back from generic Arabic to Egyptian Arabic');
   assert.deepEqual(answers,['كم عدد الإناث؟']);
   assert.equal(alerts.length,0);
 });
@@ -774,7 +773,7 @@ test('manual native microphone finish submits the turn; playback cancellation re
 
 
 test('microphone startup uses the configured Syrian Arabic locale without a slow language discovery call', () => {
-  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return 'ar-SY';\}/);
+  assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{return requestedVoiceLocale\(\);\}/);
   assert.doesNotMatch(app, /native\.getSupportedLanguages\(\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.checkPermissions\(\),7000,'VOICE_PERMISSION_TIMEOUT'\)/);
   assert.match(app, /voiceCallWithTimeout\(\(\)=>native\.requestPermissions\(\),10000,'VOICE_PERMISSION_TIMEOUT'\)/);
@@ -1164,8 +1163,8 @@ test('microphone does not automatically reopen after an answer; next turn requir
   assert.match(app,/function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
-  assert.match(app,/const languages=\['ar-PS','ar-SY','ar-EG'\]/);
-  assert.match(app,/const arabicVoice=\['ar-PS','ar-SY','ar-EG'\]/);
+  assert.match(app,/const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
+  assert.match(app,/const selectedVoice=voices\.find/);
 });
 
 
@@ -1270,13 +1269,13 @@ test('voice output has a clear stop action and always releases the microphone UI
 });
 
 test('voice speech rate is increased for both Android and browser speech engines', () => {
-  assert.match(app, /rate:1\.12/);
-  assert.match(app, /utterance\.rate=1\.12/);
+  assert.match(app, /rate:0\.98/);
+  assert.match(app, /utterance\.rate=0\.98/);
 });
 
 test('Gemini voice instructions use clear respectful natural Arabic', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
   assert.match(worker, /لا تطل في الإجابة الصوتية/);
 });
