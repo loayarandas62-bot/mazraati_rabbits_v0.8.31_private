@@ -61,7 +61,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.46-dev145'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s*145\b/.test(source)) throw new Error('Failed to set Android versionCode 145');
+          if (!/versionCode\s*146\b/.test(source)) throw new Error('Failed to set Android versionCode 146');
           NODE
       - name: Configure matched dev145 Mohammad package and stable signing
         run: |
@@ -89,15 +89,15 @@ jobs:
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammed"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
-              raise SystemExit("Could not set matched dev144 Mohammad applicationId")
-          if "versionCode 145" not in source:
+              raise SystemExit("Could not set matched dev145 Mohammad applicationId")
+          if "versionCode 146" not in source:
               raise SystemExit("Expected isolated dev144 versionCode 146")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
           labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev145)\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not label the matched dev144 app")
+              raise SystemExit("Could not label the matched dev145 app")
           strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
@@ -142,7 +142,7 @@ jobs:
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
           test "$EXPECTED" = "$ACTUAL"
-      - name: Upload matched dev144 Mohammad APK
+      - name: Upload matched dev145 Mohammad APK
         uses: actions/upload-artifact@v4
         with:
           name: mazraati-dev145-mohammad-apk
