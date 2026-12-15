@@ -863,7 +863,7 @@ async function speakVoiceAnswer(message){
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
    const answerScript=String(lastVoiceAnswer||'');
-   const answerLanguage=/[\\u0600-\\u06FF]/.test(answerScript)?'ar':/[\\u0400-\\u04FF]/.test(answerScript)?'ru':/[\\u4E00-\\u9FFF]/.test(answerScript)?'zh':/[\\u3040-\\u30FF]/.test(answerScript)?'ja':/[\\uAC00-\\uD7AF]/.test(answerScript)?'ko':/[\\u0590-\\u05FF]/.test(answerScript)?'he':/[\\u0900-\\u097F]/.test(answerScript)?'hi':'en';
+   const answerLanguage=/[\u0600-\u06FF]/.test(answerScript)?'ar':/[\u0400-\u04FF]/.test(answerScript)?'ru':/[\u4E00-\u9FFF]/.test(answerScript)?'zh':/[\u3040-\u30FF]/.test(answerScript)?'ja':/[\uAC00-\uD7AF]/.test(answerScript)?'ko':/[\u0590-\u05FF]/.test(answerScript)?'he':/[\u0900-\u097F]/.test(answerScript)?'hi':'en';
    const languageDefaults={ar:['ar-PS','ar-SY','ar-EG'],ru:['ru-RU'],zh:['zh-CN'],ja:['ja-JP'],ko:['ko-KR'],he:['he-IL'],hi:['hi-IN'],en:['en-US']};
    const languages=languageDefaults[answerLanguage]||['en-US'];
    for(const language of languages){
@@ -890,7 +890,7 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const languageMatch=String(lastVoiceAnswer||'').match(/[\\u0600-\\u06FF]/)?'ar':/[\\u0400-\\u04FF]/.test(lastVoiceAnswer)?'ru':/[\\u4E00-\\u9FFF]/.test(lastVoiceAnswer)?'zh':/[\\u3040-\\u30FF]/.test(lastVoiceAnswer)?'ja':/[\\uAC00-\\uD7AF]/.test(lastVoiceAnswer)?'ko':/[\\u0590-\\u05FF]/.test(lastVoiceAnswer)?'he':/[\\u0900-\\u097F]/.test(lastVoiceAnswer)?'hi':'en';
+  const languageMatch=String(lastVoiceAnswer||'').match(/[\u0600-\u06FF]/)?'ar':/[\u0400-\u04FF]/.test(lastVoiceAnswer)?'ru':/[\u4E00-\u9FFF]/.test(lastVoiceAnswer)?'zh':/[\u3040-\u30FF]/.test(lastVoiceAnswer)?'ja':/[\uAC00-\uD7AF]/.test(lastVoiceAnswer)?'ko':/[\u0590-\u05FF]/.test(lastVoiceAnswer)?'he':/[\u0900-\u097F]/.test(lastVoiceAnswer)?'hi':'en';
   const preferredVoice=voices.find(v=>String(v.lang||'').toLowerCase().startsWith(languageMatch));
   const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=preferredVoice?.lang||({ar:'ar',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',he:'he-IL',hi:'hi-IN',en:'en-US'}[languageMatch]);utterance.rate=1.12;
   if(preferredVoice)utterance.voice=preferredVoice;
