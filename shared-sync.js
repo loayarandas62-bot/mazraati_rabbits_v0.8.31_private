@@ -244,17 +244,8 @@
      if(result?.ok){writeBase(localState,Number(result.revision));return {status:'uploaded',state:localState,revision:Number(result.revision)}}
      return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
     }
-    const emptyBase={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
-    const initial=mergeSnapshots(emptyBase,localState,remoteState);
-    if(!initial.ok)return {status:initial.reason,conflicts:initial.conflicts||[],localIdentity:initial.localIdentity,cloudIdentity:initial.cloudIdentity,revision:remote.revision};
-    if(canonicalState(initial.state)===canonicalState(remoteState)){
-     writeBase(remoteState,remote.revision);
-     return {status:canonicalState(initial.state)===canonicalState(localState)?'equal':'download',state:initial.state,revision:remote.revision};
-    }
-    const result=await putState(initial.state,remote.revision,operationId||secureUuid());
-    if(!result?.ok)return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
-    writeBase(initial.state,Number(result.revision));
-    return {status:'synced',state:initial.state,revision:Number(result.revision),initialMerge:true};
+    const counts=state=>Object.fromEntries(['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>[key,state[key].length]));
+    return {status:'needs-reconciliation',revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remoteState)};
    }
    const merged=mergeSnapshots(baseRecord.state,localState,remoteState);
    if(!merged.ok)return {status:merged.reason,conflicts:merged.conflicts||[],localIdentity:merged.localIdentity,cloudIdentity:merged.cloudIdentity,revision:remote.revision};
