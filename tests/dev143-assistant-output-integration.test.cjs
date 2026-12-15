@@ -42,7 +42,8 @@ test('assistant keeps spoken answers available for replay and does not expose a 
   assert.match(app, /storeLastVoiceAnswer\(message\)/);
   assert.match(app, /voiceConversationHistory\.push\(\{role:'assistant',text:lastVoiceAnswer\}\)/);
   assert.match(app, /const speakVoiceAnswerOnce=speakVoiceAnswer/);
-  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click'/);\n  assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
+  assert.match(app, /\$\('speakerBtn'\)\?\.addEventListener\('click'/);
+  assert.match(app, /void speakVoiceAnswer\(lastVoiceAnswer\)/);
   assert.doesNotMatch(html, /id=["']voiceTranscript["']/);
   assert.doesNotMatch(html, /id=["']voiceTranscriptPanel["']/);
 });
