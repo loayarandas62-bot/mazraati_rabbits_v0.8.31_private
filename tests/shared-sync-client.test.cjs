@@ -379,3 +379,17 @@ test('archive state is monotonic when a stale device still marks an archived rab
  assert.equal(revertedOnBothDevices.ok,true);
  assert.equal(revertedOnBothDevices.state.rabbits[0].archived,true);
 });
+
+
+test('explicit later restore event wins over an archived snapshot while stale active copies do not',()=>{
+ const archived={id:'F91',syncId:rabbitSyncId,name:'F91',archived:true,archiveEventAt:'2026-12-15T10:00:00.000Z'};
+ const restored={...archived,archived:false,restoreEventAt:'2026-12-15T11:00:00.000Z'};
+ const stale={...archived,archived:false,restoreEventAt:undefined};
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const intentional=api.mergeSnapshots(syncState([archived]),syncState([restored]),syncState([archived]));
+ assert.equal(intentional.ok,true);
+ assert.equal(intentional.state.rabbits[0].archived,false);
+ const staleCopy=api.mergeSnapshots(syncState([archived]),syncState([stale]),syncState([archived]));
+ assert.equal(staleCopy.ok,true);
+ assert.equal(staleCopy.state.rabbits[0].archived,true);
+});
