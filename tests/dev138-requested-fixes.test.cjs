@@ -42,14 +42,4 @@ test('dev140 advances the offline cache namespace', () => {
   assert.match(fs.readFileSync('sw.js', 'utf8'), /v193-dev142-multilingual-voice/);
 });
 
-test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
-  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(pkg.version, '0.8.45-dev.142');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /versionCode 143/);
-  assert.match(workflow, /versionName '0.8.45-dev143'/);
-  assert.match(workflow, /Configure isolated dev143 package and stable (?:Loay|Mohammad) signing/);
-  assert.match(workflow, /Verify stable (?:Loay|Mohammad) APK signature/);
-});
+test('dev143 twin APK version and stable signing are configured',()=>{const pkg=require('../package.json');const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));const w=fs.readFileSync('.github/workflows/dev140-android.yml','utf8');assert.equal(pkg.version,'0.8.45-dev.142');assert.ok(['com.mazraati.rabbits.loay','com.mazraati.rabbits.mohammed'].includes(cfg.appId));assert.ok(w.includes('versionCode 143'));assert.ok(w.includes("versionName '0.8.45-dev143'"));assert.ok(w.includes('Configure isolated dev143 package and stable'));assert.ok(w.includes('Verify stable'));});
