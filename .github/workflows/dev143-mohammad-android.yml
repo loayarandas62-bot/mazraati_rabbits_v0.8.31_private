@@ -4,8 +4,6 @@ name: Build dev143 Mohammad twin APK with embedded-content verification
 on:
   push:
     branches: [partner/dev143-aligned]
-  pull_request:
-    branches: [partner/dev143-aligned]
   workflow_dispatch:
 
 permissions:
