@@ -49,13 +49,13 @@ test('microphone cannot start a new recognition session while the answer is pend
   assert.match(app, /انقطع اتصال خدمة التعرّف على الصوت/);
 });
 
-test('voice conversation waits for a new tap after each spoken answer', () => {
+test('voice conversation waits for a new tap and uses the selected language', () => {
   assert.match(app, /function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app, /const selectedVoice=voices\.find/);
   assert.match(app, /const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
 });
 
-test('voice replies use clear formal Arabic guidance and grounded parentage counts', () => {
+test('voice replies follow the requested language while preserving grounded parentage counts', () => {
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
