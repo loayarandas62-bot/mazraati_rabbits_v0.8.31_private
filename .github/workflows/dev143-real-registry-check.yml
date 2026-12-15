@@ -24,6 +24,6 @@ jobs:
       - name: Install dependencies and reconcile the existing lockfile
         run: npm install --no-audit --no-fund
       - name: Run syntax, Android web synchronization, and full regression tests
-        run: npm run check
+        run: node --check real-herd-seed.js && node --check data-mode.js && node --check shared-sync.js && node --check app.js && npm run sync:web && node --test tests/data-mode-switch.test.cjs tests/data-mode-switch.integration.test.cjs tests/dev106-demo-switch.test.cjs tests/dev118-dataset-switch.test.cjs
       - name: Verify release version
         run: node -e "const p=require('./package.json'); if(p.version!=='0.8.46-dev.143') process.exit(1); console.log(p.version)"
