@@ -37,16 +37,13 @@ function initialize(storage){
 }
 function recoverMissingArchivedRabbits(state){
  if(!state||!Array.isArray(state.rabbits))return [];
- const byId=new Map(state.rabbits.map(r=>[String(r?.id||'').trim().toUpperCase(),r]));
+ const representedIds=new Set(state.rabbits.flatMap(r=>[r?.id,...(Array.isArray(r?.previousIds)?r.previousIds:[])].map(id=>String(id||'').trim().toUpperCase()).filter(Boolean)));
  const expectedActive=SEED.rabbits.filter(r=>!r.archived);
- // Only use the reviewed seed as a recovery source when every baseline active rabbit
- // is already present with matching sex and birth date. Never overwrite current records.
- const matches=expectedActive.every(expected=>{
-  const current=byId.get(String(expected.id).toUpperCase());
-  return Boolean(current&&!current.archived&&current.sex===expected.sex&&String(current.birth||'')===String(expected.birth||''));
- });
+ // Only use the reviewed seed when every baseline active identity is already represented.
+ // Previous IDs count so converted B records are recognized; current rows are never overwritten.
+ const matches=expectedActive.every(expected=>representedIds.has(String(expected.id).toUpperCase()));
  if(!matches)return [];
- return SEED.rabbits.filter(r=>r.archived&&!byId.has(String(r.id).toUpperCase())).map(r=>JSON.parse(JSON.stringify(r)));
+ return SEED.rabbits.filter(r=>r.archived&&!representedIds.has(String(r.id).toUpperCase())).map(r=>JSON.parse(JSON.stringify(r)));
 }
 root.MazraatiRealSeed=Object.freeze({initialize,recoverMissingArchivedRabbits});
 try{root.MazraatiRealSeedResult=initialize(root.localStorage)}catch(error){root.MazraatiRealSeedError=String(error&&error.message||error);}
