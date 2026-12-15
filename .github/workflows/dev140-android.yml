@@ -1,10 +1,12 @@
-name: Build twin dev143 APK (مزرعة محمد)
+name: Build isolated dev142 multilingual voice APK
+# Rebuild the corrected assistant after root-cause repair.
+# Validate the month parser and cage intent regression tests.
 
 on:
   push:
-    branches: [release/twin-dev143-mohammad-v2]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev143-mohammad-v2]
   pull_request:
-    branches: [release/twin-dev143-mohammad-v2]
+    branches: [dev139-four-requested-changes, dev141-assistant-understanding]
   workflow_dispatch:
 
 permissions:
@@ -59,9 +61,9 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.45-dev143'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+143/.test(source)) throw new Error('Failed to set Android versionCode 143');
+          if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 143');
           NODE
-      - name: Configure isolated dev143 package and stable Mohammad signing
+      - name: Configure isolated dev143 package and stable Loay signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -88,8 +90,8 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammed"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Could not set isolated dev143 applicationId")
-          if "versionCode 143" not in source:
-              raise SystemExit("Expected isolated dev143 versionCode 143")
+          if "versionCode 142" not in source:
+              raise SystemExit("Expected isolated dev142 versionCode 142")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
@@ -98,7 +100,7 @@ jobs:
               raise SystemExit("Could not label the isolated dev143 app")
           strings.write_text(labels)
           PY
-      - name: Apply custom Mohammad rabbit launcher icon
+      - name: Apply custom Palestinian rabbit launcher icon
         run: |
           set -euo pipefail
           test -s android-resources/drawable/mazraati_launcher_foreground.xml
