@@ -217,6 +217,16 @@
     const keys=new Set([...maps[0].keys(),...maps[1].keys(),...maps[2].keys()]),out=[];
     for(const key of keys){
      const [b,l,r]=maps.map(map=>map.get(key));
+     // Archived rabbits are retained records, not disposable rows. A missing copy on
+     // either device must not erase an archived rabbit from the shared farm.
+     if(collection==='rabbits'&&(!l||!r)){
+      const survivor=l||r;
+      if(survivor?.archived===true){out.push(survivor);continue}
+      if(b?.archived===true){
+       if(!survivor){out.push(b);continue}
+       conflicts.push({collection,key,reason:'archived-record-restore-vs-delete'});continue;
+      }
+     }
      const lc=!sameValue(l,b),rc=!sameValue(r,b);
      if(lc&&rc&&!sameValue(l,r)){conflicts.push({collection,key});continue}
      const chosen=lc?l:r;
