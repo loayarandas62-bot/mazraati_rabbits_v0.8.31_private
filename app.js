@@ -4,12 +4,12 @@ const DATA_MODE=window.MazraatiDataMode;
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
 const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
 const DATA_MODE_KEY=DATA_MODE.DATA_MODE_KEY;
-const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
-const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
-// Keep backups and corrupt-data recovery isolated per data mode.
-// The real farm retains its existing keys so previously saved backups remain available.
-const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
-const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
+// The trial dataset is retired: always open and save the real farm registry.
+const IS_DEMO_MODE=false;
+const KEY=REAL_DATA_KEY;
+// Keep the established real-farm backup and corruption-recovery keys unchanged.
+const BACKUP_KEY='mazraati_rabbits_backups_v1';
+const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Android WebView compatibility: use the native dialog API when available,
@@ -509,11 +509,10 @@ async function switchFarmDataMode(){
   alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
  }
 }
-const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
-$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
-$('dataModeToggleTop').textContent=switchButtonLabel;
-$('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
-$('dataModeToggleTop').onclick=switchFarmDataMode;
+$('dataModeStatus').textContent='السجل الحالي: حقيقي';
+$('dataModeToggleTop').hidden=true;
+$('dataModeToggleTop').disabled=true;
+$('dataModeToggleTop').onclick=null;
 
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
