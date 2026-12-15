@@ -1185,7 +1185,7 @@ function resolveVoiceFinanceMonth(transcript){
  ];
  let month=0;
  for(let i=0;i<monthAliases.length;i++){
-  if(monthAliases[i].some(name=>new RegExp('(?:^|\s)'+name+'(?=\s|$)').test(t))){month=i+1;break;}
+  if(monthAliases[i].some(name=>(' '+t+' ').includes(' '+name+' '))){month=i+1;break;}
  }
  const now=today().split('-').map(Number);
  const yearMatch=t.match(/(?:^|\s)((?:19|20)\d{2})(?=\s|$)/);
