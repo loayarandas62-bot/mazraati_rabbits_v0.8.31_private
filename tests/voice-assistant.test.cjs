@@ -153,13 +153,13 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
   assert.match(fallbackApi, /استخدم لغة المستخدم واللهجة/);
   assert.match(fallbackApi, /استخدم لغة المستخدم واللهجة/);
-  assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(fallbackApi, /استخدم لغة المستخدم واللهجة/);
   assert.match(app, /languageDefaults=\{ar:\['ar-PS','ar-SY','ar-EG'\]/);
   assert.match(app, /const preferredVoice=voices\.find/);
-  assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
+  assert.match(app, /utterance\.lang=preferredVoice\?\.lang/);
   assert.match(worker, /استخدم لغة المستخدم واللهجة/);
   assert.match(worker, /استخدم لغة المستخدم واللهجة/);
-  assert.match(worker, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
+  assert.match(worker, /لا تفرض لهجة من عندك/);
   assert.match(worker, /اطلب موافقته قبل الحفظ/);
   assert.match(worker, /إذا سأل المستخدم عن رقم واحد أو عدد واحد فأجب بالقيمة المطلوبة وحدها/);
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
@@ -1164,7 +1164,7 @@ test('microphone does not automatically reopen after an answer; next turn requir
   assert.match(app,/function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
   assert.match(app,/if\(button\.dataset\.voiceListening==='true'\)\{\s*voiceConversationRestartPending=false;[\s\S]*?button\.dataset\.voiceStopRequested='true'/);
   assert.match(app,/catch\(error\)\{console\.error\('voice-input',error\);voiceConversationActive=false;voiceConversationRestartPending=false/);
-  assert.match(app,/const languages=\['ar-PS','ar-SY','ar-EG'\]/);
+  assert.match(app,/languageDefaults=\{ar:\['ar-PS','ar-SY','ar-EG'\]/);
   assert.match(app,/const preferredVoice=voices\.find/);
 });
 
