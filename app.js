@@ -735,7 +735,7 @@ $('financeForm').noValidate=true;$('financeForm').onsubmit=async e=>{e.preventDe
   const message=canonicalIds.length===1?`تأكيد بيع الأرنب ${canonicalIds[0]} بمبلغ ${item.amount}؟ سيُنقل سجله إلى الأرشيف ويُخصم من العدد.`:`تأكيد بيع ${canonicalIds.length} أرانب (${canonicalIds.join('، ')}) بإجمالي ${item.amount}؟ ستُنقل سجلاتها إلى الأرشيف وتُخصم من العدد.`;
   if(!confirm(message))return;
   item.item='بيع أرانب: '+canonicalIds.join('، ');item.rabbitIds=canonicalIds;db.sales.push(item);
-  selected.forEach(r=>{r.archived=true;cancelPendingMatingsForRabbit(r,'تم بيعه',item.date);r.archiveReason='تم بيعه';r.statusBeforeArchive=r.status;r.status='تم بيعه';r.archivedAt=item.date;r.archiveDate=item.date;r.archiveSaleId=item.id;r.cageBeforeArchive=r.cage;r.cage=''});
+  selected.forEach(r=>{r.archived=true;r.archiveEventAt=new Date().toISOString();cancelPendingMatingsForRabbit(r,'تم بيعه',item.date);r.archiveReason='تم بيعه';r.statusBeforeArchive=r.status;r.status='تم بيعه';r.archivedAt=item.date;r.archiveDate=item.date;r.archiveSaleId=item.id;r.cageBeforeArchive=r.cage;r.cage=''});
  }else if(type==='expense')db.expenses.push(item);
  if(save()){e.target.reset();setDateFieldValue($('financeDate'),today());$('purchaseFields').classList.add('hidden');$('saleFields').classList.remove('hidden');$('saleRabbitIds').required=true;$('purchaseRabbitSex').value='غير محدد';updatePurchaseRabbitId();$('saleRabbitIds').value='';setDateFieldValue($('purchaseRabbitBirth'),'');$('purchaseRabbitCage').value='';$('purchaseRabbitBreed').value='';}
 };
@@ -1207,7 +1207,7 @@ async function handleVoiceFinance(transcript){
   const question=canonicalIds.length===1?'تأكيد بيع الأرنب '+canonicalIds[0]+' بمبلغ '+parsed.amount+'؟ سينتقل سجله إلى الأرشيف.':'تأكيد بيع '+canonicalIds.length+' أرانب ('+canonicalIds.join('، ')+') بإجمالي '+parsed.amount+'؟ ستنتقل سجلاتها إلى الأرشيف.';
   if(!confirmVoiceAction(transcript,question))return true;
   db.sales.push(record);
-  selected.forEach(rabbit=>{rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,'تم بيعه',record.date);rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.archivedAt=record.date;rabbit.archiveDate=record.date;rabbit.archiveSaleId=record.id;rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';});
+  selected.forEach(rabbit=>{rabbit.archived=true;rabbit.archiveEventAt=new Date().toISOString();cancelPendingMatingsForRabbit(rabbit,'تم بيعه',record.date);rabbit.archiveReason='تم بيعه';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='تم بيعه';rabbit.archivedAt=record.date;rabbit.archiveDate=record.date;rabbit.archiveSaleId=record.id;rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';});
   if(save())speakVoiceAnswer('تم تسجيل البيع وأرشفة '+canonicalIds.length+' أرنباً.');
   return true;
  }
@@ -1375,7 +1375,7 @@ function handleVoiceArchiveCommand(transcript){
   const reason=/(?:نافق|ميت|مات)/.test(t)?'نافق':'';
   if(!reason){speakVoiceAnswer('حدد سبب الأرشفة: نافق. أما البيع فيجب تسجيله من قسم المال والإنتاج.');return true;}
   if(!confirmVoiceAction(transcript,'تأكيد أرشفة الأرنب '+rabbit.id+' بسبب النفوق؟ سيُزال من عدد الأرانب النشطة.'))return true;
-  rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,'نافق',today());rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
+  rabbit.archived=true;rabbit.archiveEventAt=new Date().toISOString();cancelPendingMatingsForRabbit(rabbit,'نافق',today());rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
   if(save())speakVoiceAnswer('تمت أرشفة '+rabbit.id+' بسبب النفوق.');
   return true;
  }
