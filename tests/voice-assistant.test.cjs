@@ -294,7 +294,7 @@ test('spoken birth refuses ambiguous mating history without mutating records', (
 
 test('spoken question "هل في ولادات متوقعة؟" is recognized without requiring the definite article', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   assert.ok(start >= 0 && end > start);
   const answers = [];
@@ -322,7 +322,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
 
 test('spoken female-count question is answered directly and not sent to the generic fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
@@ -458,7 +458,7 @@ test('Arabic speech finance period understands الشهر اللي فات', () =
 
 
 test('spoken assistant questions never execute rabbit, birth, or finance mutations', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition', start);
   const source = app.slice(start, end);
   assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
@@ -710,7 +710,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
 
 test('active rabbit count question is answered from live records without the AI fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const herd = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'},{id:'B1',sex:'غير محدد'}];
@@ -923,7 +923,7 @@ test('native TTS uses a duration-aware timeout above the former 12-second limit'
 
 test('common Arabic greetings are answered immediately without a Gemini round trip', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {
@@ -946,7 +946,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
 
 test('spoken questions about kits and total rabbits return concise direct counts', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const rabbits = [
@@ -1231,7 +1231,7 @@ test('native voice collects speech segments across pauses and has a 30-second sa
 
 
 test('lactating-mother questions never fall through to total female count', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('\nlet activeVoiceRecognition', start);
   const body = app.slice(start, end);
   const guardAt = body.indexOf('الامهات المرضعات');
@@ -1370,4 +1370,35 @@ test('monthly finance questions without a year use the app current year and insp
 
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
+});
+
+test('voice cage intents answer from active records without mutating them', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
+  const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const answers = [];
+  const context = {
+    normalizeVoiceText: value => String(value || '').replace(/[؟،]/g, ' ').replace(/\s+/g, ' ').trim(),
+    normalizeCageId: value => String(value || '').trim().toUpperCase(),
+    speakVoiceAnswer: value => answers.push(value)
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) +
+    ';this.cageContents=answerVoiceCageContents;this.femaleDistribution=answerVoiceFemaleCageDistribution;', context);
+  const rabbits = [
+    {id:'F1',sex:'أنثى',cage:'C1'},
+    {id:'F2',sex:'أنثى',cage:'C1'},
+    {id:'F3',sex:'أنثى',cage:'C2'},
+    {id:'M1',sex:'ذكر',cage:'C1'}
+  ];
+  const before = JSON.stringify(rabbits);
+  assert.equal(context.cageContents('شو في بالقفص C1؟', rabbits), true);
+  assert.match(answers.at(-1), /F1/);
+  assert.match(answers.at(-1), /M1/);
+  assert.match(answers.at(-1), /العدد 3/);
+  context.femaleDistribution(rabbits);
+  assert.match(answers.at(-1), /C1: F1، F3/);
+  assert.match(answers.at(-1), /C2: F2/);
+  assert.equal(JSON.stringify(rabbits), before);
 });
