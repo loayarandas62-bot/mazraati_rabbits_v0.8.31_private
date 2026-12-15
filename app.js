@@ -855,6 +855,19 @@ function requestedVoiceLocale(){
  const latestUser=history.slice().reverse().find(item=>item?.role==='user');
  const userText=String(latestUser?.text||'').toLowerCase();
  const rules=[
+  [/arabic|بالعربية|عربي|العربية/,'ar'],
+  [/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US'],
+  [/afrikaans|بالأفريكانية/,'af-ZA'],[/amharic|بالأمهرية/,'am-ET'],[/armenian|بالأرمنية/,'hy-AM'],
+  [/azerbaijani|بالأذربيجانية/,'az-AZ'],[/bosnian|بالبوسنية/,'bs-BA'],[/bulgarian|بالبلغارية/,'bg-BG'],
+  [/croatian|بالكرواتية/,'hr-HR'],[/estonian|بالإستونية/,'et-EE'],[/georgian|بالجورجية/,'ka-GE'],
+  [/icelandic|بالآيسلندية/,'is-IS'],[/irish|بالأيرلندية/,'ga-IE'],[/latvian|باللاتفية/,'lv-LV'],
+  [/lithuanian|بالليتوانية/,'lt-LT'],[/macedonian|بالمقدونية/,'mk-MK'],[/nepali|بالنيبالية/,'ne-NP'],
+  [/serbian|بالصربية/,'sr-RS'],[/slovak|بالسلوفاكية/,'sk-SK'],[/slovenian|بالسلوفينية/,'sl-SI'],
+  [/somali|بالصومالية/,'so-SO'],[/tamil|بالتاميلية/,'ta-IN'],[/telugu|بالتيلوغوية/,'te-IN'],
+  [/yoruba|باليوروبا/,'yo-NG'],[/zulu|بالزولو/,'zu-ZA'],[/khmer|بالخميرية/,'km-KH'],
+  [/lao|باللاوية/,'lo-LA'],[/burmese|myanmar|بالبورمية/,'my-MM'],[/mongolian|بالمنغولية/,'mn-MN'],
+  [/pashto|بالبشتوية/,'ps-AF'],[/albanian|بالألبانية/,'sq-AL'],[/catalan|بالكتالونية/,'ca-ES'],
+  [/basque|بالباسكية/,'eu-ES'],[/galician|بالجاليكية/,'gl-ES'],[/welsh|بالويلزية/,'cy-GB'],
   [/british english|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
   [/american english|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
   [/australian english|أسترالي|اللهجة الأسترالية/,'en-AU'],
