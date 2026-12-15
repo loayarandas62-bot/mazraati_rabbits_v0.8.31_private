@@ -1,5 +1,6 @@
 name: Build isolated dev142 multilingual voice APK
 # Rebuild the corrected assistant after root-cause repair.
+# Validate the month parser and cage intent regression tests.
 
 on:
   push:
