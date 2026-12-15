@@ -98,6 +98,7 @@ function load(){
  }
 }
 let db=load();
+if(window.MazraatiRealSeedResult?.status==='demo-quarantined')alert('تم استبعاد سجل التجربة المطابق وحفظ نسخة كاملة منه بأمان. تم فتح السجل الحقيقي المعتمد دون حذف النسخة المحفوظة.');
 let summaryFilter='all';
 let lastSavedDb=JSON.parse(JSON.stringify(db));
 function readBackups(){try{const x=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');return Array.isArray(x)?x.filter(b=>b&&typeof b.data==='string'&&b.id):[]}catch{return []}}
