@@ -48,6 +48,6 @@ test('dev141 keeps the Mohammad Android identity and advances the install versio
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.45-dev.142');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
-  assert.match(workflow, /versionCode 142/);
-  assert.match(workflow, /versionName '0.8.32-dev142'/);
+  assert.match(workflow, /versionCode 143/);
+  assert.match(workflow, /versionName '0.8.32-dev143'/);
 });
