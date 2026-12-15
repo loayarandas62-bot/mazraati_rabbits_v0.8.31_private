@@ -59,7 +59,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !data.answer.trim() || /[\\u0600-\\u06FF]/.test(data.answer)) {
+              if (typeof data.answer !== "string" || !data.answer.trim() || /[\u0600-\u06FF]/.test(data.answer)) {
                 throw new Error("English language selection test failed");
               }
               console.log("English language selection test passed.");
@@ -75,7 +75,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !data.answer.trim() || /[\\u0600-\\u06FF]/.test(data.answer)) {
+              if (typeof data.answer !== "string" || !data.answer.trim() || /[\u0600-\u06FF]/.test(data.answer)) {
                 throw new Error("French veterinary language selection test failed");
               }
               console.log("French veterinary language selection test passed.");
@@ -91,7 +91,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !/^\\s*إزيك/.test(data.answer)) {
+              if (typeof data.answer !== "string" || !/^\s*إزيك/.test(data.answer)) {
                 throw new Error("Egyptian dialect selection test failed");
               }
               console.log("Egyptian dialect selection test passed.");
