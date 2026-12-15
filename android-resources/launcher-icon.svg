@@ -1,15 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-<rect width="108" height="108" fill="#111111"/>
-<path fill="#ffffff" d="M0 36H108V72H0Z"/>
-<path fill="#16834b" d="M0 72H108V108H0Z"/>
-<path fill="#d82935" d="M0 0L45 54L0 108Z"/>
-<g transform="translate(24 24) scale(.56)">
-<path fill="#fff" stroke="#111" stroke-width="3.2" stroke-linejoin="round" d="M38 47C29 23 34 6 44 8C55 10 56 35 57 48Z"/>
-<path fill="#fff" stroke="#111" stroke-width="3.2" stroke-linejoin="round" d="M59 49C60 24 71 7 80 13C90 19 77 42 67 55Z"/>
-<path fill="#e6a2c1" d="M37 30Q45 43 46 53L42 54Q40 42 37 30ZM70 31Q66 43 64 54L60 53Q63 41 70 31Z"/>
-<path fill="#fff" stroke="#111" stroke-width="3.2" d="M26 65C26 46 38 37 54 37C70 37 82 47 82 66C82 83 70 94 54 94C38 94 26 82 26 65Z"/>
-<path fill="#30264c" d="M42 61C42 57 44 55 47 55C50 55 51 58 51 61C51 64 49 66 47 66C44 66 42 64 42 61ZM57 61C57 57 59 55 62 55C65 55 66 58 66 61C66 64 64 66 62 66C59 66 57 64 57 61Z"/>
-<path fill="#d982a0" d="M51 69Q54 64 57 69Q54 76 51 69Z"/>
-<path fill="none" stroke="#806a8c" stroke-width="1.8" stroke-linecap="round" d="M54 75Q49 81 44 78M54 75Q59 81 64 78"/>
-<path fill="#16834b" d="M35 87H73L68 96H40Z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#49358F"/><stop offset=".55" stop-color="#268FAD"/><stop offset="1" stop-color="#F0B94B"/></linearGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E5F7"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#21183D" flood-opacity=".24"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="235" r="194" fill="#F8F4FF"/>
+<g filter="url(#shadow)">
+ <path d="M183 221C140 113 158 48 200 55c44 8 55 105 55 176Z" fill="url(#fur)" stroke="#49358F" stroke-width="13" stroke-linejoin="round"/>
+ <path d="M275 229C275 119 319 53 358 78c40 26-8 120-48 169Z" fill="url(#fur)" stroke="#49358F" stroke-width="13" stroke-linejoin="round"/>
+ <path d="M192 153c15 31 24 64 29 99M328 159c-14 30-24 61-31 94" fill="none" stroke="#E6A2C1" stroke-width="15" stroke-linecap="round"/>
+ <ellipse cx="256" cy="285" rx="142" ry="132" fill="url(#fur)" stroke="#49358F" stroke-width="13"/>
+ <ellipse cx="256" cy="326" rx="81" ry="62" fill="#FFFFFF"/>
+ <ellipse cx="211" cy="269" rx="12" ry="17" fill="#30264C"/><ellipse cx="301" cy="269" rx="12" ry="17" fill="#30264C"/>
+ <path d="M242 304q14-17 28 0q-14 24-28 0" fill="#D982A0"/>
+ <path d="M256 322q-16 22-38 11m38-11q16 22 38 11" fill="none" stroke="#806A8C" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="153" cy="306" r="18" fill="#E8A3BA" opacity=".55"/><circle cx="359" cy="306" r="18" fill="#E8A3BA" opacity=".55"/>
+</g>
+<path d="M130 392h252l-22 38H152Z" fill="#16A6A1"/>
+<path d="M130 392h252" stroke="#F7D77A" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="474" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">مزرعة محمد</text>
+<path d="M390 91l7 17 18 7-18 7-7 17-7-17-18-7 18-7Z" fill="#FFE08A"/>
+</svg>
