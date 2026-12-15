@@ -15,10 +15,8 @@ test('Gemini follows the language and dialect used or requested by the user', ()
 test('Android 14+ speech recognizer enables best-effort automatic language detection and switching', () => {
   assert.match(patch, /Build\.VERSION\.SDK_INT >= 34/);
   assert.match(patch, /EXTRA_ENABLE_LANGUAGE_SWITCH/);
-  assert.match(patch, /EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES/);
-  for (const locale of ['ar-SA', 'en-US', 'es-ES', 'fr-FR', 'de-DE', 'ru-RU', 'zh-CN', 'ja-JP']) {
-    assert.ok(patch.includes(locale), `automatic language list includes ${locale}`);
-  }
+  assert.doesNotMatch(patch, /EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES/);
+  assert.match(patch, /Do not pass an allow-list/);
 });
 
 test('speech output selects a voice based on the language of the generated answer', () => {
