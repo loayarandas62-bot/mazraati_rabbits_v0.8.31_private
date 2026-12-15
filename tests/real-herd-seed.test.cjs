@@ -64,7 +64,7 @@ test('reviewed archived rabbits can be recovered only when all baseline active r
  const before=JSON.stringify(state);
  const recovered=seed.recoverMissingArchivedRabbits(state);
  assert.equal(recovered.length,13);
- assert.deepEqual(recovered.map(r=>r.id).sort(),['B1','B2','B6','B7','B8','B13','B14','B15','B16','B17','B18','B19','B20'].sort());
+ assert.deepEqual(Array.from(recovered,r=>r.id).sort(),['B1','B2','B6','B7','B8','B13','B14','B15','B16','B17','B18','B19','B20'].sort());
  assert.equal(JSON.stringify(state),before,'recovery returns copies and does not mutate the existing registry');
 });
 
@@ -72,5 +72,5 @@ test('reviewed seed recovery refuses a partial or different active registry',()=
  const {values,seed}=runSeed();
  const state=JSON.parse(values.get(KEY));
  state.rabbits=state.rabbits.filter(r=>!r.archived&&r.id!=='F1');
- assert.deepEqual(seed.recoverMissingArchivedRabbits(state),[]);
+ assert.deepEqual(Array.from(seed.recoverMissingArchivedRabbits(state)),[]);
 });
