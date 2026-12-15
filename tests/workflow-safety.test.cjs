@@ -237,7 +237,7 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
+  assert.match(sw, /v194-dev145-archive-recovery/);
 });
 
 
