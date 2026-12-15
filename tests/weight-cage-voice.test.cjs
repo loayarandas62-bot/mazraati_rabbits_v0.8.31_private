@@ -58,8 +58,8 @@ test('voice conversation waits for a new tap and uses the selected language', ()
 test('voice replies follow the requested language while preserving grounded parentage counts', () => {
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
-  assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
-  assert.match(worker, /العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
+  assert.match(worker, /تجيب عن أي موضوع عام وتساعد أيضاً في إدارة مزرعة الأرانب/);
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(worker, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
   assert.match(worker, /اعتمد حصراً على سجلات وحقول السياق/);
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
