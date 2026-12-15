@@ -52,7 +52,7 @@ test('assistant receives expected birth dates and finance totals grouped by exac
   assert.match(context, /female:db\.rabbits\.find\(r=>r\.id===m\.female\)/);
   assert.match(context, /due:m\.due/);
   assert.match(context, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
-  assert.match(context, /financeMonthKeys=\[\.\.\.new Set\(\[\.\.\.db\.sales,\.\.\.db\.expenses\]/);
+  assert.match(app, /financeMonthKeys=\[\.\.\.new Set\(\[\.\.\.db\.sales,\.\.\.db\.expenses\]/);
   assert.match(worker, /استخدم recentConversation في بيانات السياق كسجل للمحادثة الحالية/);
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب أو أمهات أو آباء أو ولادات/);
 });
