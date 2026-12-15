@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const vm=require('node:vm');
 
 test('production app is pinned to the existing real registry and backup keys',()=>{
  const app=fs.readFileSync('app.js','utf8');
@@ -23,4 +24,27 @@ test('production app has no demo selector, switch handler, or demo storage key',
 test('real seed preserves every existing non-empty real registry',()=>{
  const seed=fs.readFileSync('real-herd-seed.js','utf8');
  assert.ok(seed.includes("if(arrays.some(name=>current[name].length>0))return {status:'preserved'"));
+});
+
+test('upgrade preserves a non-empty real registry byte-for-byte',()=>{
+ const raw=JSON.stringify({rabbits:[{id:'F900',notes:'بيانات أدخلها المستخدم'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
+ const values=new Map([['mazraati_rabbits_v1',raw]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+ const context={localStorage:storage,JSON,Set,Math,Number,String,Error};
+ vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
+ assert.equal(values.get('mazraati_rabbits_v1'),raw);
+ assert.equal(context.MazraatiRealSeedResult.status,'preserved');
+});
+
+test('an empty placeholder is backed up before the reviewed real registry is initialized',()=>{
+ const raw=JSON.stringify({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
+ const values=new Map([['mazraati_rabbits_v1',raw]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))};
+ const context={localStorage:storage,JSON,Set,Math,Number,String,Error};
+ vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
+ assert.equal(values.get('mazraati_rabbits_dev139_empty_registry_backup_v1'),raw);
+ const real=JSON.parse(values.get('mazraati_rabbits_v1'));
+ assert.equal(real.rabbits.length,41);
+ assert.equal(real.expenses.length,23);
+ assert.equal(real.sales.length,8);
 });
