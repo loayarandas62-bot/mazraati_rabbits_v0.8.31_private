@@ -85,7 +85,7 @@ jobs:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
           s, vc = re.subn(r"versionCode\s+\d+", "versionCode 143", s, count=1)
-          s, vn = re.subn(r'versionName\\s+"[^"]+"', 'versionName "0.8.46-dev.143"', s, count=1)
+          s, vn = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.46-dev.143"', s, count=1)
           if vc != 1 or vn != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.loay"', s):
