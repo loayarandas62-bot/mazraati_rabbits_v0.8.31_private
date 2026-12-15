@@ -64,7 +64,7 @@ test('dev143 always loads the real dataset and retires the demo selector', () =>
   assert.match(app, /dataModeToggleTop.*disabled=true/);
   assert.doesNotMatch(app, /dataModeToggleTop.*onclick=switchFarmDataMode/);
   assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
+  assert.match(sw, /v194-dev143-data-safe-update/);
   assert.match(sw, /real-herd-seed\.js/);
 });
 test('retired demo selector cannot redirect records away from the real farm registry', () => {
@@ -95,7 +95,7 @@ test('dev143 keeps the retired demo control hidden and keeps real fixture out of
   assert.match(app, /dataModeToggleTop.*hidden=true/);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
+  assert.match(sw, /v194-dev143-data-safe-update/);
 });
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
   const { api, storage, values } = loadDataMode({
