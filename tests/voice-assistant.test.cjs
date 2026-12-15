@@ -1402,3 +1402,17 @@ test('voice cage intents answer from active records without mutating them', () =
   assert.match(answers.at(-1), /C2: F2/);
   assert.equal(JSON.stringify(rabbits), before);
 });
+
+
+test('Egyptian dialect requests receive specific natural colloquial guidance without malformed wording', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  assert.match(worker, /function requestedDialectGuidance\(message\)/);
+  assert.match(fallback, /function requestedDialectGuidance\(message\)/);
+  assert.match(worker, /عامل إيه، دلوقتي، عايز، مش، كده، ليه، أي حاجة/);
+  assert.match(worker, /لا تخلطها بالفصحى أو الشامية أو الخليجية/);
+  assert.match(worker, /بأي ناردة/);
+  assert.match(fallback, /عامل إيه، دلوقتي، عايز، مش، كده، ليه، أي حاجة/);
+  assert.match(fallback, /لا تخلطها بالفصحى أو الشامية أو الخليجية/);
+  assert.match(fallback, /بأي ناردة/);
+});
