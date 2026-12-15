@@ -1404,15 +1404,16 @@ test('voice cage intents answer from active records without mutating them', () =
 });
 
 
-test('Egyptian dialect requests receive specific natural colloquial guidance without malformed wording', () => {
+test('assistant supports unrestricted language and dialect switching without privileging a specific locale', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
-  assert.match(worker, /function requestedDialectGuidance\(message\)/);
-  assert.match(fallback, /function requestedDialectGuidance\(message\)/);
-  assert.match(worker, /عامل إيه، دلوقتي، عايز، مش، كده، ليه، أي حاجة/);
-  assert.match(worker, /لا تخلطها بالفصحى أو الشامية أو الخليجية/);
-  assert.match(worker, /بأي ناردة/);
-  assert.match(fallback, /عامل إيه، دلوقتي، عايز، مش، كده، ليه، أي حاجة/);
-  assert.match(fallback, /لا تخلطها بالفصحى أو الشامية أو الخليجية/);
-  assert.match(fallback, /بأي ناردة/);
+  for (const source of [worker, fallback]) {
+    assert.match(source, /function requestedLanguageDialectGuidance\(\)/);
+    assert.match(source, /التبديل الحر بين جميع اللغات واللهجات/);
+    assert.match(source, /انتقل فوراً إلى الاختيار الجديد في الرد النصي والصوتي معاً/);
+    assert.match(source, /لا تحصر الدعم في قائمة لغات أو لهجات محددة/);
+    assert.match(source, /لا تفرض لغة أو لهجة افتراضية/);
+    assert.match(source, /لا تدّع إتقان النطق إذا كان محرك الصوت لا يدعم اللغة/);
+    assert.doesNotMatch(source, /اللهجة المصرية تحديداً|إزيك، عامل إيه|المصري العادي/);
+  }
 });
