@@ -360,3 +360,19 @@ test('restoring an archived rabbit conflicts with a deletion instead of silently
  assert.equal(merged.reason,'conflict');
  assert.equal(merged.conflicts[0].reason,'archived-record-restore-vs-delete');
 });
+
+
+test('archive state is monotonic when a stale device still marks an archived rabbit active',()=>{
+ const archived={id:'F90',syncId:rabbitSyncId,name:'F90',archived:true,archiveReason:'تم بيعه'};
+ const active={...archived,archived:false,archiveReason:''};
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const staleLocal=api.mergeSnapshots(syncState([archived]),syncState([active]),syncState([archived]));
+ assert.equal(staleLocal.ok,true);
+ assert.equal(staleLocal.state.rabbits[0].archived,true);
+ const staleCloud=api.mergeSnapshots(syncState([archived]),syncState([archived]),syncState([active]));
+ assert.equal(staleCloud.ok,true);
+ assert.equal(staleCloud.state.rabbits[0].archived,true);
+ const concurrentArchive=api.mergeSnapshots(syncState([active]),syncState([archived]),syncState([active]));
+ assert.equal(concurrentArchive.ok,true);
+ assert.equal(concurrentArchive.state.rabbits[0].archived,true);
+});
