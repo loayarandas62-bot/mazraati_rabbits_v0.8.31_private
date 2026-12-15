@@ -854,11 +854,12 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Palestinian Arabic for spoken replies; fall back immediately if the device lacks that locale.
+   // Use the requested language/locale, then its base language as a device-supported fallback.
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=['ar-PS','ar-SY','ar-EG'];
+   const requestedLocale=requestedVoiceLocale();
+   const languages=[...new Set([requestedLocale,requestedLocale.split('-')[0]])];
    for(const language of languages){
     voiceOutputActive=true;
     try{
@@ -883,9 +884,10 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
-  if(arabicVoice)utterance.voice=arabicVoice;
+  const requestedLocale=requestedVoiceLocale();
+  const matchingVoice=voices.find(v=>String(v.lang||'').toLowerCase()===requestedLocale.toLowerCase())||voices.find(v=>String(v.lang||'').toLowerCase().startsWith(requestedLocale.split('-')[0].toLowerCase()+'-'));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=matchingVoice?.lang||requestedLocale;utterance.rate=1;
+  if(matchingVoice)utterance.voice=matchingVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -1513,9 +1515,28 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
-// Avoid a synchronous language-list round trip on every microphone tap.
-async function preferredArabicSpeechLanguage(){return 'ar-SY';}
+// Follow the user's explicit language or dialect request; otherwise infer the latest spoken turn.
+function requestedVoiceLocale(){
+ const userText=String([...voiceConversationHistory].reverse().find(item=>item?.role==='user')?.text||'').toLowerCase();
+ const rules=[
+  [/british english|بريطاني|اللهجة البريطانية/,'en-GB'],[/english|بالإنجليزية|بالانجليزية|إنجليزي|انجليزي/,'en-US'],
+  [/french|بالفرنسية|فرنسي/,'fr-FR'],[/spanish|بالإسبانية|اسباني/,'es-ES'],[/german|بالألمانية|ألماني/,'de-DE'],
+  [/italian|بالإيطالية|إيطالي/,'it-IT'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],[/russian|بالروسية|روسي/,'ru-RU'],
+  [/turkish|بالتركية|تركي/,'tr-TR'],[/japanese|باليابانية|ياباني/,'ja-JP'],[/korean|بالكورية|كوري/,'ko-KR'],
+  [/chinese|بالصينية|صيني/,'zh-CN'],[/hindi|بالهندية|هندي/,'hi-IN'],[/dutch|بالهولندية/,'nl-NL'],
+  [/egyptian|مصري|اللهجة المصرية/,'ar-EG'],[/levantine|شامي|سوري|لبناني|أردني/,'ar-LB'],
+  [/palestinian|فلسطيني|اللهجة الفلسطينية/,'ar-PS'],[/فصحى|العربية الفصحى/,'ar']
+ ];
+ const selected=rules.find(([pattern])=>pattern.test(userText))?.[1];
+ if(selected)return selected;
+ const answer=String(lastVoiceAnswer||'');
+ if(/[\\u0600-\\u06FF]/.test(answer))return 'ar';
+ if(/[\\u3040-\\u30ff]/.test(answer))return 'ja-JP';
+ if(/[\\uac00-\\ud7af]/.test(answer))return 'ko-KR';
+ if(/[\\u4e00-\\u9fff]/.test(answer))return 'zh-CN';
+ return 'en';
+}
+async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
@@ -1596,7 +1617,7 @@ async function handleVoiceButton(event){
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… احكي براحتك، واضغط المايك مرة ثانية لما تخلص.';button.dataset.active='true';
    // Collect completed speech segments until the user taps the mic to submit the whole turn.
-   const candidates=[speechLanguage,'ar-EG'];
+   const candidates=[...new Set([speechLanguage,speechLanguage.split('-')[0]])];
    const transcripts=[];
    let candidateIndex=0,emptySegments=0,lastSpeechAt=Date.now();
    const idleLimit=25000;
