@@ -7,7 +7,7 @@ const app=fs.readFileSync('app.js','utf8');
 
 function recoveryHelper(){
  const start=app.indexOf('function missingArchivedRabbitsFromBackups(');
- const end=app.indexOf('\\nfunction recoverMissingArchivedRabbitsAtStartup',start);
+ const end=app.indexOf('function recoverMissingArchivedRabbitsAtStartup',start);
  assert.ok(start>=0&&end>start);
  const context={};
  vm.runInNewContext(app.slice(start,end)+';this.recover=missingArchivedRabbitsFromBackups;',context);
@@ -53,7 +53,7 @@ test('startup runs archive recovery only in the real dataset and updates the las
  assert.match(app,/const recoveredArchivedAtStartup=recoverMissingArchivedRabbitsAtStartup\(\)/);
  assert.match(app,/if\(IS_DEMO_MODE\|\|storageLoadError\)return 0/);
  const start=app.indexOf('const latestAssignedRabbitId=');
- const end=app.indexOf('\\nfunction replaceRabbitId',start);
+ const end=app.indexOf('function replaceRabbitId',start);
  const context={};
  vm.runInNewContext(app.slice(start,end)+';this.latest=latestAssignedRabbitId;',context);
  assert.equal(context.latest([{id:'B24'},{id:'B25',archived:true},{id:'B37',archived:true}]),'B37');
