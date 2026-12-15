@@ -39,7 +39,7 @@ test('the single visible switch uses the safe real/demo toggle', () => {
 test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
   assert.match(sync, /'test-data\/herd-50-demo\.json'/);
   assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.match(sw, /v194-dev142-apk-integrity-guard/);
+  assert.match(sw, /v195-dev143-aligned-twin/);
   assert.match(sw, /\.\/real-herd-seed\.js/);
   assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
