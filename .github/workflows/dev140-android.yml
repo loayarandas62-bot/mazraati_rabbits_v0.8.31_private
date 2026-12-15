@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.45-dev143'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 142');
+          if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 143');
           NODE
       - name: Configure isolated dev142 package and stable Loay signing
         run: |
@@ -88,7 +88,7 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev142"' not in source:
               raise SystemExit("Could not set isolated dev143 applicationId")
-          if "versionCode 142" not in source:
+          if "versionCode 143" not in source:
               raise SystemExit("Expected isolated dev143 versionCode 143")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
@@ -135,7 +135,7 @@ jobs:
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay.dev142'"
-          grep -q 'مزرعة لؤي (dev142)' android/app/src/main/res/values/strings.xml
+          grep -q 'مزرعة لؤي (dev143)' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
