@@ -1469,8 +1469,8 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer(String(latestUsedSerial()));return;
  }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
- if(answerVoiceCageContents(raw,active))return;
- if(/(?:كيف|ازاي|شلون|طريقة|وزع|توزيع).{0,35}(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)/.test(t)){answerVoiceFemaleCageDistribution(active);return;}
+ if(typeof answerVoiceCageContents==='function'&&answerVoiceCageContents(raw,active))return;
+ if(typeof answerVoiceFemaleCageDistribution==='function'&&/(?:كيف|ازاي|شلون|طريقة|وزع|توزيع).{0,35}(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)/.test(t)){answerVoiceFemaleCageDistribution(active);return;}
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
