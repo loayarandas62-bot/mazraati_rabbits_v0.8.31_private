@@ -41,7 +41,7 @@ test('general assistant forwards non-farm questions without converting them to r
   assert.match(result.payload.answer, /الثقب الأسود/);
   const prompt = result.upstreamRequest.body.systemInstruction.parts[0].text;
   assert.match(prompt, /أي موضوع عام/);
-  assert.match(prompt, /لا تحصر الحوار بالمزرعة/);
+  assert.match(prompt, /تجيب عن أي موضوع عام/);
   assert.match(prompt, /اللغة واللهجة اللتين يطلبهما المستخدم/);
   assert.match(result.upstreamRequest.body.contents[0].parts[0].text, /الثقوب السوداء/);
 });
