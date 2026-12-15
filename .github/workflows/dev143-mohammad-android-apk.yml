@@ -77,7 +77,7 @@ jobs:
           s, vn = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.46-dev.143"', s, count=1)
           if vc != 1 or vn != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
-          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammad"', s):
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"', s):
               raise SystemExit("Unexpected Mohammad applicationId")
           p.write_text(s)
           PY
