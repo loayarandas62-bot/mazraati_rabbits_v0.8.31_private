@@ -23,7 +23,7 @@ test('missing archived rabbits are recovered from local backups without replacin
   {id:'B26',name:'B26',archived:true,syncId:'archive-26'}
  ]})};
  const restored=recover(current,[backup]);
- assert.deepEqual(restored.map(r=>r.id),['B25','B26']);
+ assert.deepEqual(Array.from(restored,r=>r.id),['B25','B26']);
  assert.equal(restored[0].archived,true);
  assert.equal(current[0].name,'edited B24');
 });
@@ -39,13 +39,13 @@ test('recovery avoids duplicates by rabbit ID and stable sync identity',()=>{
   {id:'B99',archived:true,syncId:'same-sync'},
   {id:'B26',archived:true,syncId:'new-sync'}
  ]})}];
- assert.deepEqual(recover(current,backups).map(r=>r.id),['B26']);
+ assert.deepEqual(Array.from(recover(current,backups),r=>r.id),['B26']);
 });
 
 test('invalid backups are ignored and the current registry is never changed',()=>{
  const recover=recoveryHelper();
  const current=[{id:'F1',archived:false}];
- assert.deepEqual(recover(current,[{data:'{broken'},{data:'{}'}]),[]);
+ assert.deepEqual(Array.from(recover(current,[{data:'{broken'},{data:'{}'}])),[]);
  assert.deepEqual(current,[{id:'F1',archived:false}]);
 });
 
