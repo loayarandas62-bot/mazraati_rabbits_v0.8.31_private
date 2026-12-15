@@ -31,17 +31,17 @@ if (fs.existsSync(staleRealData)) {
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
-if (!html.includes('data-mode.js') || !html.includes('id="dataModeToggleTop"')) {
-  throw new Error('Android HTML is missing the separate demo-data controls.');
+if (!html.includes('data-mode.js') || html.includes('dataModeToggleTop')) {
+  throw new Error('Android HTML must retain read-only contamination checks without exposing a demo switch.');
 }
-if (!app.includes('DATA_MODE.switchMode') || !app.includes('DEMO_DATA_KEY')) {
-  throw new Error('Android app bundle is missing the isolated real/demo data-mode logic.');
+if (!app.includes("const KEY=REAL_DATA_KEY") || app.includes('switchFarmDataMode') || app.includes('DEMO_DATA_KEY')) {
+  throw new Error('Android app must use only the real farm registry and expose no demo switch.');
 }
 if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {
-  throw new Error('Offline Android cache must contain the empty real registry initializer and isolated demo data.');
+  throw new Error('Offline Android cache must retain read-only demo-contamination detection and the protected real-herd seed.');
 }
 const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
-  throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
+  throw new Error('The read-only contamination comparison fixture is incomplete.');
 }
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, demo fixture, and guarded real-herd seed.`);
+console.log(`Verified and synchronized ${files.length} web assets, Mohammad icon, read-only contamination checks, and protected real-herd seed.`);
