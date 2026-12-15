@@ -375,4 +375,7 @@ test('archive state is monotonic when a stale device still marks an archived rab
  const concurrentArchive=api.mergeSnapshots(syncState([active]),syncState([archived]),syncState([active]));
  assert.equal(concurrentArchive.ok,true);
  assert.equal(concurrentArchive.state.rabbits[0].archived,true);
+ const revertedOnBothDevices=api.mergeSnapshots(syncState([archived]),syncState([active]),syncState([active]));
+ assert.equal(revertedOnBothDevices.ok,true);
+ assert.equal(revertedOnBothDevices.state.rabbits[0].archived,true);
 });
