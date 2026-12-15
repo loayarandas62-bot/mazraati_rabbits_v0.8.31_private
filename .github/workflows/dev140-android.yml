@@ -91,7 +91,7 @@ jobs:
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Could not set matched dev145 Mohammad applicationId")
           if "versionCode 146" not in source:
-              raise SystemExit("Expected isolated dev144 versionCode 146")
+              raise SystemExit("Expected isolated dev145 versionCode 146")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
