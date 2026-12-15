@@ -1,9 +1,10 @@
-name: Verify dev143 microphone lifecycle tests
+name: Verify dev143 assistant voice and general understanding
 
 on:
   push:
     branches:
       - work/dev143-assistant-voice-batch1
+      - work/dev143-assistant-general-batch2
     paths:
       - 'app.js'
       - 'tests/**'
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-dev143-microphone-lifecycle
+  group: mazraati-dev143-assistant-regressions
   cancel-in-progress: true
 
 jobs:
@@ -34,7 +35,7 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm install --no-audit --no-fund
-      - name: Run microphone lifecycle simulation
-        run: node --test tests/voice-microphone-lifecycle.test.cjs
+      - name: Run microphone and general-assistant simulations
+        run: node --test tests/voice-microphone-lifecycle.test.cjs tests/cloudflare-worker-general-assistant.test.cjs
       - name: Run full regression suite
         run: npm run check
