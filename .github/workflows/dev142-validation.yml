@@ -44,14 +44,14 @@ jobs:
           import re
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text()
-          source, version_count = re.subn(r"versionCode\\s+1\\b", "versionCode 142", source, count=1)
-          source, name_count = re.subn(r'versionName\\s+[\'"]1\\.0[\'"]', "versionName '0.8.32-dev142'", source, count=1)
-          source, app_count = re.subn(r'applicationId\\s*(?:=\\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
+          source, version_count = re.subn(r"versionCode\s+1\b", "versionCode 142", source, count=1)
+          source, name_count = re.subn(r'versionName\s+[\'"]1\.0[\'"]', "versionName '0.8.32-dev142'", source, count=1)
+          source, app_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev142"', source, count=1)
           if (version_count, name_count, app_count) != (1, 1, 1):
               raise SystemExit("Could not set the isolated dev142 Android identity")
           gradle.write_text(source)
           labels = Path("android/app/src/main/res/values/strings.xml")
-          label_text, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\\1مزرعة لؤي (dev142)\\2', labels.read_text(), count=1)
+          label_text, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي (dev142)\2', labels.read_text(), count=1)
           if label_count != 1:
               raise SystemExit("Could not label the isolated dev142 app")
           labels.write_text(label_text)
