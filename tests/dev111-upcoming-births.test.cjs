@@ -16,7 +16,7 @@ test('voice archive for death also cancels the female pending mating and expecte
 });
 
 test('sale flows cancel pending births for each sold rabbit', () => {
-  assert.match(app, /selected\.forEach\(r=>\{r\.archived=true;cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
+  assert.match(app, /selected\.forEach\(r=>\{r\.archived=true;r\.archiveEventAt=new Date\(\)\.toISOString\(\);cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
   assert.match(app, /cancelPendingMatingsForRabbit\(rabbit,'تم بيعه',record\.date\)/);
 });
 
