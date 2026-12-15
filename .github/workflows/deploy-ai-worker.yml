@@ -11,6 +11,7 @@ on:
       - fix/voice-speaker-response-timeout-dev56
       - fix/loay-dev75-voice-finance-vet
       - fix/loay-dev84-assistant-understanding-actions
+      - dev133-real-farm-finalization
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
