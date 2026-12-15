@@ -1,5 +1,5 @@
 name: Build dev143 APK with embedded-content verification
-# Final rebuild after package-metadata compatibility correction.
+# dev143 release build: archive metadata migration with verified local backup.
 
 on:
   push:
