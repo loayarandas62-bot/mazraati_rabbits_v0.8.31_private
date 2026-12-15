@@ -231,7 +231,9 @@
      // must never reactivate a rabbit that is archived in either snapshot or base.
      if(collection==='rabbits'&&l&&r&&(b?.archived===true||l.archived===true||r.archived===true)){
       const archivedRecord=l.archived===true?l:r.archived===true?r:b;
-      out.push(archivedRecord);continue;
+      const restoredRecord=[l,r].find(item=>item?.archived!==true&&item?.restoreEventAt&&
+       (!archivedRecord?.archiveEventAt||Date.parse(item.restoreEventAt)>Date.parse(archivedRecord.archiveEventAt)));
+      out.push(restoredRecord||archivedRecord);continue;
      }
      const lc=!sameValue(l,b),rc=!sameValue(r,b);
      if(lc&&rc&&!sameValue(l,r)){conflicts.push({collection,key});continue}
