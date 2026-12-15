@@ -27,13 +27,14 @@ test('demo and real datasets are packaged separately with guarded real initializ
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
-test('the single visible switch uses the safe real/demo toggle', () => {
+test('dev143 retires the demo switch and always selects the real farm registry', () => {
   assert.match(html, /id="dataModeToggleTop"/);
-  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
-  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,serialized\)/);
-  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
-  assert.doesNotMatch(app, /demoHerdBtn|seedDemoBtn/);
+  assert.match(app, /const IS_DEMO_MODE=false/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
+  assert.match(app, /dataModeToggleTop.*hidden=true/);
+  assert.match(app, /dataModeToggleTop.*disabled=true/);
+  assert.doesNotMatch(app, /dataModeToggleTop.*onclick=switchFarmDataMode/);
+  assert.match(app, /const BACKUP_KEY='mazraati_rabbits_backups_v1'/);
 });
 
 test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
