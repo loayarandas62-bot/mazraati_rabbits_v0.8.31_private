@@ -59,7 +59,8 @@ test('veterinary conversation mode also answers general topics without restricti
   const prompt = upstreamBody.systemInstruction.parts[0].text;
   assert.match(prompt, /تجيب عن أي موضوع عام/);
   assert.match(prompt, /هذا الوضع لا يقيّد الحوار بالطب البيطري/);
-  assert.match(prompt, /لا تصف دواءً أو جرعة/);
+  assert.match(prompt, /باللغة واللهجة اللتين اختارهما/);
+  assert.match(prompt, /لا تصف أدوية أو جرعات/);
   assert.match(upstreamBody.contents[0].parts[0].text, /كيف أتعلم اللغة الإنجليزية/);
 });
 
@@ -120,8 +121,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.equal(upstreamBody.generationConfig.maxOutputTokens, 240);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /مساعد صوتي متعدد اللغات واللهجات/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
