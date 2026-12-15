@@ -1,4 +1,4 @@
-name: Build dev140 real records APK
+name: Build isolated dev142 multilingual voice APK
 
 on:
   push:
@@ -84,10 +84,10 @@ jobs:
           if marker not in source:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
-          if 'applicationId = "com.mazraati.rabbits.loay"' not in source and 'applicationId "com.mazraati.rabbits.loay"' not in source:
-              raise SystemExit("Unexpected Loay applicationId; refusing to build")
-          if "versionCode 140" not in source:
-              raise SystemExit("Expected update versionCode 140")
+          if 'applicationId = "com.mazraati.rabbits.loay.dev142"' not in source and 'applicationId "com.mazraati.rabbits.loay.dev142"' not in source:
+              raise SystemExit("Unexpected isolated dev142 applicationId; refusing to build")
+          if "versionCode 142" not in source:
+              raise SystemExit("Expected isolated dev142 versionCode 142")
           p.write_text(source)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
