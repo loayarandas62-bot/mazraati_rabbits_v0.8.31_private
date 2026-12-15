@@ -154,7 +154,7 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   assert.match(fallbackApi, /استخدم لغة المستخدم واللهجة/);
   assert.match(fallbackApi, /استخدم لغة المستخدم واللهجة/);
   assert.match(fallbackApi, /تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة/);
-  assert.ok(app.includes("const languages=['ar-PS','ar-SY','ar-EG']"));
+  assert.match(app, /languageDefaults=\{ar:\['ar-PS','ar-SY','ar-EG'\]/);
   assert.match(app, /const preferredVoice=voices\.find/);
   assert.match(app, /utterance\.lang=arabicVoice\?\.lang\|\|'ar-PS'/);
   assert.match(worker, /استخدم لغة المستخدم واللهجة/);
