@@ -51,12 +51,12 @@ test('microphone cannot start a new recognition session while the answer is pend
 
 test('voice conversation waits for a new tap after each spoken answer', () => {
   assert.match(app, /function resumeVoiceConversation\(\)\{voiceConversationActive=false;voiceConversationRestartPending=false;\}/);
-  assert.match(app, /const arabicVoice=\['ar-PS','ar-SY','ar-EG'\]/);
-  assert.match(app, /const languages=\['ar-PS','ar-SY','ar-EG'\]/);
+  assert.match(app, /const preferredVoice=voices\.find/);
+  assert.match(app, /languageDefaults=\{ar:\['ar-PS','ar-SY','ar-EG'\]/);
 });
 
 test('voice replies use clear formal Arabic guidance and grounded parentage counts', () => {
-  assert.match(worker, /العربية الفصحى المعاصرة السليمة والواضحة/);
+  assert.match(worker, /استخدم لغة المستخدم واللهجة/);
   assert.doesNotMatch(worker, /قريبة من لهجة المستخدم الفلسطينية الغزّية/);
   assert.match(worker, /تجيب عن أي موضوع عام وتدير حواراً مفتوحاً في مواضيع متعددة/);
   assert.match(worker, /العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
@@ -66,5 +66,5 @@ test('voice replies use clear formal Arabic guidance and grounded parentage coun
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v187-dev132-reconciled-real-herd`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v188-dev133-reconciled-real-herd`/);
 });

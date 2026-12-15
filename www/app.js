@@ -826,9 +826,10 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
-  if(arabicVoice)utterance.voice=arabicVoice;
+  const languageMatch=String(lastVoiceAnswer||'').match(/[\\u0600-\\u06FF]/)?'ar':/[\\u0400-\\u04FF]/.test(lastVoiceAnswer)?'ru':/[\\u4E00-\\u9FFF]/.test(lastVoiceAnswer)?'zh':/[\\u3040-\\u30FF]/.test(lastVoiceAnswer)?'ja':/[\\uAC00-\\uD7AF]/.test(lastVoiceAnswer)?'ko':/[\\u0590-\\u05FF]/.test(lastVoiceAnswer)?'he':/[\\u0900-\\u097F]/.test(lastVoiceAnswer)?'hi':'en';
+  const preferredVoice=voices.find(v=>String(v.lang||'').toLowerCase().startsWith(languageMatch));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=preferredVoice?.lang||({ar:'ar',ru:'ru-RU',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',he:'he-IL',hi:'hi-IN',en:'en-US'}[languageMatch]);utterance.rate=1.12;
+  if(preferredVoice)utterance.voice=preferredVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -1101,7 +1102,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد ذكي. الحوار المفتوح في مواضيع متعددة، ولست محصوراً بموضوع واحد أو بتربية الأرانب. ناقش الموضوع الذي يختاره المستخدم، مثل العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار، ولا تحوّل السؤال العام إلى موضوع المزرعة. تابع الحديث وافهم أسئلة المتابعة والضمائر من سياق المحادثة، ويمكنك اقتراح موضوع جديد عندما يطلب المستخدم ذلك أو يبدو مناسباً دون فرضه. كن محايداً ودقيقاً، واطلب توضيحاً واحداً عند الغموض. أجب باختصار. تحدث بالعربية الفصحى المعاصرة السليمة والواضحة، بجمل قصيرة مكتملة وطبيعية وسهلة النطق. تجنّب اللهجات العامية والمكسّرة وخلط اللهجات والتراكيب الركيكة. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate، وافحص المفتاح المطابق قبل الإجابة؛ لا تقل إن البيانات غير متوفرة قبل فحصه، ولا تطلب السنة ما دامت سنة التاريخ الحالي واضحة. لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
+ const generalScope='أنت مساعد ذكي. الحوار المفتوح في مواضيع متعددة، ولست محصوراً بموضوع واحد أو بتربية الأرانب. ناقش الموضوع الذي يختاره المستخدم، مثل العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والتخطيط والهوايات والأفكار، ولا تحوّل السؤال العام إلى موضوع المزرعة. تابع الحديث وافهم أسئلة المتابعة والضمائر من سياق المحادثة، ويمكنك اقتراح موضوع جديد عندما يطلب المستخدم ذلك أو يبدو مناسباً دون فرضه. كن محايداً ودقيقاً، واطلب توضيحاً واحداً عند الغموض. أجب باختصار. استخدم لغة المستخدم واللهجة التي يتحدث بها أو يطلبها في كل رسالة. اكتشف اللغة واللهجة تلقائياً من نص رسالته، وبدّل إليهما فور تغيّرهما دون التقيّد بالعربية أو بالفصحى أو بأي لهجة ثابتة. إذا طلب لغة أو لهجة بعينها فالتزم بها، وإذا انتقل إلى أخرى فانتقل معه مباشرة. لا تفرض لهجة من عندك ولا تخلط اللهجات. اجعل الرد طبيعياً وسليماً وواضحاً، وبنفس لغة المستخدم ما لم يطلب غير ذلك. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate، وافحص المفتاح المطابق قبل الإجابة؛ لا تقل إن البيانات غير متوفرة قبل فحصه، ولا تطلب السنة ما دامت سنة التاريخ الحالي واضحة. لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
  const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
@@ -1369,9 +1370,9 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
-// Avoid a synchronous language-list round trip on every microphone tap.
-async function preferredArabicSpeechLanguage(){return 'ar-SY';}
+// Speech recognition must be initialized with a language. Use the device's configured language
+// rather than forcing Syrian Arabic; the AI response and speech output follow the detected text language.
+async function preferredArabicSpeechLanguage(){const lang=String(navigator.language||navigator.languages?.[0]||'ar').trim();return /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(lang)?lang:'ar';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
@@ -1504,7 +1505,7 @@ async function handleVoiceButton(event){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
-  rec.lang='ar-SY';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+  rec.lang=String(navigator.language||navigator.languages?.[0]||'ar');rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};

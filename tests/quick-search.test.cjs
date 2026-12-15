@@ -10,7 +10,8 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
 test('quick search provides a live result area and explicit rabbit/cage examples', () => {
   assert.match(html, /id="searchSummary"[^>]*aria-live="polite"/);
-  assert.match(html, /M15.*C5/);
+  assert.match(html, /placeholder="ابحث برقم الأرنب أو الاسم"/);
+  assert.match(html, /id="cageSearchInput"[^>]*placeholder="بحث مستقل برقم القفص مثل C5"/);
 });
 
 test('exact cage lookup summarizes the current residents and count', () => {
@@ -54,6 +55,7 @@ test('main rabbit search filters and summarizes matches by current or previous r
   assert.match(app, /\(r\.previousIds\|\|\[\]\)\.some\(id=>rabbitIdMatchesQuery\(id,q\)\)/);
   assert.match(app, /rabbitMatches=q\?active\.filter\(r=>rabbitIdMatchesQuery\(r\.id,q\)/);
   assert.match(html, /placeholder="ابحث برقم الأرنب/);
+  assert.match(html, /id="cageSearchInput"/);
 });
 
 test('rabbit list shows cage number beside weight for quick identification', () => {
