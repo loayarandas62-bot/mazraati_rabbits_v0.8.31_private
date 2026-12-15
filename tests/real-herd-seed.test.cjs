@@ -79,3 +79,26 @@ test('unreadable existing registry is not overwritten',()=>{
  assert.match(error,/unreadable/);
  assert.equal(values.get(KEY),original);
 });
+
+test('dev143 repairs legacy sold/dead status rows missing archive metadata without re-archiving restored rabbits',()=>{
+ const seeded=runSeed();
+ assert.equal(seeded.error,undefined);
+ const legacy=JSON.parse(seeded.values.get(KEY));
+ for(const rabbit of legacy.rabbits.filter(r=>r.archived)){
+  rabbit.archived=false;
+  delete rabbit.archiveReason;delete rabbit.statusBeforeArchive;delete rabbit.archivedAt;
+  delete rabbit.archiveDate;delete rabbit.archiveSaleId;delete rabbit.cageBeforeArchive;
+ }
+ const restored=legacy.rabbits.find(r=>r.id==='B20');
+ restored.status='سليم';
+ const original=JSON.stringify(legacy);
+ const values=new Map([[KEY,original]]);
+ const migrated=runSeed(values);
+ assert.equal(migrated.error,undefined);
+ const state=JSON.parse(migrated.values.get(KEY));
+ assert.equal(state.rabbits.filter(r=>r.archived).length,12);
+ assert.equal(state.rabbits.find(r=>r.id==='B1').archived,true);
+ assert.equal(state.rabbits.find(r=>r.id==='B6').archiveReason,'نافق');
+ assert.equal(state.rabbits.find(r=>r.id==='B20').archived,false);
+ assert.equal(migrated.values.get('mazraati_rabbits_dev143_prearchive_reconcile_backup_v1'),original);
+});

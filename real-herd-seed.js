@@ -5,6 +5,52 @@ const SEED={"rabbits":[{"id":"M1","name":"M1","sex":"ذكر","status":"سليم"
 function initialize(storage){
  const BACKUP_KEY='mazraati_rabbits_dev139_empty_registry_backup_v1';
  const arrays=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+ const ARCHIVE_MIGRATION_KEY='mazraati_rabbits_dev143_archive_metadata_v1';
+ // Repair legacy records that already carry an explicit sold/dead status but missed archive metadata.
+ // Run before the dev141 completion short-circuit so previously reconciled installs are covered.
+ if(storage.getItem(ARCHIVE_MIGRATION_KEY)!=='1'){
+  const archiveRaw=storage.getItem(KEY);
+  if(archiveRaw!==null){
+   let archiveState;
+   try{archiveState=JSON.parse(archiveRaw)}catch(error){throw new Error('real registry is unreadable; archive migration preserved without replacement')}
+   if(!archiveState||typeof archiveState!=='object'||Array.isArray(archiveState)||!Array.isArray(archiveState.rabbits)||!Array.isArray(archiveState.sales))throw new Error('real registry schema is not safe for archive migration');
+   const candidates=SEED.rabbits.filter(r=>r&&r.archived===true);
+   const changed=[];
+   for(const seedRabbit of candidates){
+    const current=archiveState.rabbits.find(r=>r&&String(r.id)===String(seedRabbit.id));
+    if(!current||current.archived===true||current.status!==seedRabbit.archiveReason)continue;
+    if(current.sex!==seedRabbit.sex||String(current.birth||'')!==String(seedRabbit.birth||''))continue;
+    if(current.litterId&&current.litterId!==seedRabbit.litterId)continue;
+    const parents=current.parentIds||{};
+    const seedParents=seedRabbit.parentIds||{};
+    if((parents.mother&&parents.mother!==seedParents.mother)||(parents.father&&parents.father!==seedParents.father))continue;
+    current.archived=true;
+    current.archiveReason=seedRabbit.archiveReason;
+    if(current.statusBeforeArchive===undefined)current.statusBeforeArchive=seedRabbit.statusBeforeArchive||'سليم';
+    if(!current.archivedAt)current.archivedAt=seedRabbit.archivedAt||seedRabbit.archiveDate||'';
+    if(!current.archiveDate)current.archiveDate=seedRabbit.archiveDate||seedRabbit.archivedAt||'';
+    if(current.cageBeforeArchive===undefined)current.cageBeforeArchive=current.cage||seedRabbit.cageBeforeArchive||'';
+    current.cage='';
+    if(seedRabbit.archiveSaleId&&!current.archiveSaleId){
+     const sale=archiveState.sales.find(s=>s&&s.id===seedRabbit.archiveSaleId&&
+      (Array.isArray(s.rabbitIds)?s.rabbitIds.includes(current.id):s.rabbitId===current.id));
+     if(sale)current.archiveSaleId=seedRabbit.archiveSaleId;
+    }
+    changed.push(current.id);
+   }
+   if(changed.length){
+    const backupKey='mazraati_rabbits_dev143_prearchive_reconcile_backup_v1';
+    const priorBackup=storage.getItem(backupKey);
+    if(priorBackup===null){storage.setItem(backupKey,archiveRaw);if(storage.getItem(backupKey)!==archiveRaw)throw new Error('pre-archive migration backup verification failed')}
+    else if(priorBackup!==archiveRaw)throw new Error('a different pre-archive migration backup exists; no archive data was changed');
+    const migrated=JSON.stringify(archiveState);
+    storage.setItem(KEY,migrated);
+    if(storage.getItem(KEY)!==migrated)throw new Error('archive migration persistence verification failed');
+   }
+   storage.setItem(ARCHIVE_MIGRATION_KEY,'1');
+   if(storage.getItem(ARCHIVE_MIGRATION_KEY)!=='1')throw new Error('archive migration marker verification failed');
+  }
+ }
  const RECONCILED_KEY='mazraati_rabbits_dev141_real_completion_v1';
  if(storage.getItem(RECONCILED_KEY)==='1')return {status:'already-reconciled'};
  const markReconciled=()=>{storage.setItem(RECONCILED_KEY,'1');if(storage.getItem(RECONCILED_KEY)!=='1')throw new Error('real registry reconciliation marker verification failed')};
