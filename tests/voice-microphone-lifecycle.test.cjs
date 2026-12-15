@@ -86,7 +86,7 @@ test('Android microphone retries with a language fallback after an unsupported l
   const h = createHarness({
     locale: 'en-GB',
     start: async (options, button) => {
-      if (h.languages.length === 0) throw new Error('language unsupported');
+      if (h.languages.length === 1) throw new Error('language unsupported');
       button.dataset.voiceStopRequested = 'true';
       return { matches: ['Hello there'] };
     }
