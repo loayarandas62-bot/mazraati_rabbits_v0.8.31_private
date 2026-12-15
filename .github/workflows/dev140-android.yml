@@ -61,7 +61,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.45-dev143'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s*144\b/.test(source)) throw new Error('Failed to set Android versionCode 143');
+          if (!/versionCode\s*144\b/.test(source)) throw new Error('Failed to set Android versionCode 144');
           NODE
       - name: Configure isolated dev143 package and stable Mohammad signing
         run: |
