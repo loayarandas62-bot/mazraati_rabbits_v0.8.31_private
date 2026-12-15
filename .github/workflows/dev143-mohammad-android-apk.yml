@@ -26,7 +26,9 @@ jobs:
           packages: platform-tools
       - name: Install and verify sources
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          pwd
+          ls -la signing || true
           npm install --no-audit --no-fund
           npm run build:voice
           npm run sync:web
