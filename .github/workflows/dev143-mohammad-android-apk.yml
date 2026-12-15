@@ -38,7 +38,7 @@ jobs:
           node --check real-herd-seed.js
           node --test tests/dev143-mohammad-registry.test.cjs
           test "$(node -p "require('./package.json').version")" = '0.8.46-dev.143'
-          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammad'
+          test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
           test -s signing/mazraati-debug.keystore
       - name: Add Android project and sync web assets
         run: |
