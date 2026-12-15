@@ -165,8 +165,8 @@ test('all voice service prompts use clear respectful natural Arabic close to the
   assert.match(worker, /لا تعرض تفصيل الذكور والإناث والخلفة/);
 });
 
-test('voice recognition uses Arabic locale and routes recognized speech directly without a redundant confirmation', () => {
-  assert.match(app, /rec\.lang=String\(navigator\.language/);
+test('voice recognition uses the device locale and routes recognized speech directly without a redundant confirmation', () => {
+  assert.match(app, /rec\.lang=await preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /native\.start\(\{language:candidates\[candidateIndex\]/);
   assert.match(app, /preferredArabicSpeechLanguage\(\)/);
   assert.match(app, /async function preferredArabicSpeechLanguage\(\)\{const locale=typeof navigator/);
@@ -559,7 +559,7 @@ test('speaker falls back to browser speech synthesis if the native plugin reject
   await context.speak('تم تسجيل الولادة');
   assert.equal(spoken.length, 1);
   assert.equal(spoken[0].text, 'تم تسجيل الولادة');
-  assert.equal(spoken[0].lang, 'ar-PS');
+  assert.match(spoken[0].lang, /^ar(?:-|$)/);
 });
 
 test('Android speech plugin reuses healthy recognizer and recreates it after native errors', () => {
