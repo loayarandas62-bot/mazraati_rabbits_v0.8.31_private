@@ -1402,3 +1402,18 @@ test('voice cage intents answer from active records without mutating them', () =
   assert.match(answers.at(-1), /C2: F2/);
   assert.equal(JSON.stringify(rabbits), before);
 });
+
+
+test('assistant supports unrestricted language and dialect switching without privileging a specific locale', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
+  const fallback = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
+  for (const source of [worker, fallback]) {
+    assert.match(source, /function requestedLanguageDialectGuidance\(\)/);
+    assert.match(source, /التبديل الحر بين جميع اللغات واللهجات/);
+    assert.match(source, /انتقل فوراً إلى الاختيار الجديد في الرد النصي والصوتي معاً/);
+    assert.match(source, /لا تحصر الدعم في قائمة لغات أو لهجات محددة/);
+    assert.match(source, /لا تفرض لغة أو لهجة افتراضية/);
+    assert.match(source, /لا تدّع إتقان النطق إذا كان محرك الصوت لا يدعم اللغة/);
+    assert.doesNotMatch(source, /اللهجة المصرية تحديداً|إزيك، عامل إيه|المصري العادي/);
+  }
+});
