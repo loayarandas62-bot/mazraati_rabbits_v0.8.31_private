@@ -4,9 +4,9 @@ name: Build isolated Mohammad dev144 dashboard-count APK
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev144-mohammad-v2, fix/dev144-dashboard-total-count]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev143-mohammad-v2, fix/dev144-dashboard-total-count]
   pull_request:
-    branches: [dev139-four-requested-changes, dev141-assistant-understanding]
+    branches: [dev139-four-requested-changes, dev141-assistant-understanding, release/twin-dev143-mohammad-v2]
   workflow_dispatch:
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.46-dev144'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s*144\b/.test(source)) throw new Error('Failed to set Android versionCode 145');
+          if (!/versionCode\s*145\b/.test(source)) throw new Error('Failed to set Android versionCode 145');
           NODE
       - name: Configure isolated dev144 package and stable Mohammad signing
         run: |
