@@ -21,8 +21,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Install dependencies and reconcile the existing lockfile
+        run: npm install --no-audit --no-fund
       - name: Run syntax, Android web synchronization, and full regression tests
         run: npm run check
       - name: Verify release version
