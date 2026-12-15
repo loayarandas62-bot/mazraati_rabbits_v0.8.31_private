@@ -50,7 +50,7 @@ jobs:
           const c = JSON.parse(fs.readFileSync(p, 'utf8'));
           c.appId = process.env.APP_ID;
           c.appName = process.env.APP_NAME;
-          fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\\n');
+          fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
           NODE
       - name: Build voice and web assets
         run: npm run build:voice && npm run sync:web
@@ -70,9 +70,9 @@ jobs:
           import os, re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          s,n=re.subn(r'versionCode\\s*(?:=\\s*)?1\\b','versionCode 147',s,count=1)
+          s,n=re.subn(r'versionCode\s*(?:=\s*)?1\b','versionCode 147',s,count=1)
           if n != 1: raise SystemExit('Unexpected generated versionCode')
-          s,n=re.subn(r'versionName\\s+[\'"]1\\.0[\'"]', "versionName '0.8.47-dev146'",s,count=1)
+          s,n=re.subn(r'versionName\s+[\'"]1\.0[\'"]', "versionName '0.8.47-dev146'",s,count=1)
           if n != 1: raise SystemExit('Unexpected generated versionName')
           marker='android {'
           signing='''android {
@@ -87,12 +87,12 @@ jobs:
           '''
           if marker not in s: raise SystemExit('Android Gradle block missing')
           s=s.replace(marker,signing,1)
-          s,n=re.subn(r'applicationId\\s*(?:=\\s*)?"[^"]+"', 'applicationId "'+os.environ['APP_ID']+'"',s,count=1)
+          s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "'+os.environ['APP_ID']+'"',s,count=1)
           if n != 1: raise SystemExit('Could not set selected package ID')
           p.write_text(s)
           strings=Path('android/app/src/main/res/values/strings.xml')
           labels=strings.read_text()
-          labels,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\\1'+os.environ['APP_NAME']+' (dev146)'+r'\\2',labels,count=1)
+          labels,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1'+os.environ['APP_NAME']+' (dev146)'+r'\2',labels,count=1)
           if n != 1: raise SystemExit('Could not set app label')
           strings.write_text(labels)
           PY
