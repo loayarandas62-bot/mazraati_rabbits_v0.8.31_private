@@ -4,8 +4,8 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const apk = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
-const expectedCode = process.env.EXPECTED_VERSION_CODE || '142';
-const expectedName = process.env.EXPECTED_VERSION_NAME || '0.8.32-dev142';
+const expectedCode = process.env.EXPECTED_VERSION_CODE || '143';
+const expectedName = process.env.EXPECTED_VERSION_NAME || '0.8.45-dev.143';
 const expectedAppId = 'com.mazraati.rabbits.mohammed';
 
 function entry(name) {
@@ -34,9 +34,10 @@ const demo = JSON.parse(entry('test-data/herd-50-demo.json'));
 
 requireText(html, 'مزرعة محمد', 'Mohammad app identity');
 requireText(html, 'id="dataModeToggleTop"', 'visible real/demo switch');
-requireText(html, 'app.js?v=0.8.45-dev.142', 'versioned app asset reference');
+requireText(html, 'app.js?v=0.8.45-dev.143', 'versioned app asset reference');
 requireText(app, 'switchFarmDataMode', 'real/demo switch handler');
 requireText(app, 'فتح السجل التجريبي', 'real/demo switch label');
+requireText(app, 'requestedVoiceLocale', 'requested language and dialect voice selection');
 requireText(mode, 'DEMO_DATA_KEY', 'isolated demo dataset');
 requireText(mode, 'switchMode', 'validated dataset switching');
 requireText(seed, 'mazraati_rabbits_dev141_real_completion_v1', 'real-data reconciliation marker');
@@ -44,7 +45,7 @@ requireText(seed, 'validation.rabbits!==41', 'reviewed real-herd record-count va
 requireText(sync, 'mazraati_get_shared_state', 'shared-cloud read RPC');
 requireText(sync, 'mazraati_put_shared_state', 'shared-cloud write RPC');
 requireText(css, '.data-mode-strip{display:flex!important', 'visible switch styling');
-requireText(sw, 'v194-dev142', 'new service-worker cache namespace');
+requireText(sw, 'v195-dev143', 'new service-worker cache namespace');
 if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6 ||
     demo.expenses?.length !== 8 || demo.sales?.length !== 9) {
   throw new Error('APK integrity check failed: demo dataset counts do not match the approved fixture');
