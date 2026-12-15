@@ -1,6 +1,6 @@
 {
-  "appId": "com.mazraati.rabbits.loay",
-  "appName": "مزرعة لؤي",
+  "appId": "com.mazraati.rabbits.loay.dev142",
+  "appName": "مزرعة لؤي (dev142)",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
