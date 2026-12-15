@@ -1,10 +1,10 @@
-name: Build matched dev144 Mohammad APK from Loay source # rerun after package-test correction
+name: Build matched dev145 Mohammad APK with archive recovery and sync protection
 # Rebuild the corrected assistant after root-cause repair.
 # Validate the month parser and cage intent regression tests.
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev143-loay-v2, release/dev144-mohammad-matches-loay]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev143-loay-v2, release/dev144-mohammad-matches-loay, fix/dev145-archive-recovery-and-serial]
   pull_request:
     branches: [dev139-four-requested-changes, dev141-assistant-understanding]
   workflow_dispatch:
@@ -57,13 +57,13 @@ jobs:
           const path = 'android/app/build.gradle';
           let source = fs.readFileSync(path, 'utf8');
           if (!/versionCode\s*(?:=\s*)?1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
-          source = source.replace(/versionCode\s*(?:=\s*)?1\b/, 'versionCode 145');
+          source = source.replace(/versionCode\s*(?:=\s*)?1\b/, 'versionCode 146');
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
-          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.46-dev144'");
+          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.46-dev145'");
           fs.writeFileSync(path, source);
           if (!/versionCode\s*145\b/.test(source)) throw new Error('Failed to set Android versionCode 145');
           NODE
-      - name: Configure matched dev144 Mohammad package and stable signing
+      - name: Configure matched dev145 Mohammad package and stable signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -91,11 +91,11 @@ jobs:
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Could not set matched dev144 Mohammad applicationId")
           if "versionCode 145" not in source:
-              raise SystemExit("Expected isolated dev143 versionCode 145")
+              raise SystemExit("Expected isolated dev144 versionCode 146")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
-          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev144)\2', labels, count=1)
+          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev145)\2', labels, count=1)
           if label_count != 1:
               raise SystemExit("Could not label the matched dev144 app")
           strings.write_text(labels)
@@ -137,7 +137,7 @@ jobs:
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammed'"
-          grep -q 'مزرعة محمد (dev144)' android/app/src/main/res/values/strings.xml
+          grep -q 'مزرعة محمد (dev145)' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
@@ -145,7 +145,7 @@ jobs:
       - name: Upload matched dev144 Mohammad APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev144-mohammad-apk
+          name: mazraati-dev145-mohammad-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
