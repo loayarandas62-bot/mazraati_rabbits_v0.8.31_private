@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v194-dev142-apk-integrity-guard`;
+const CACHE_NAME = `${CACHE_PREFIX}v195-dev143-aligned-twin`;
 // dev102 speaker gesture and visible background repair: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -14,7 +14,6 @@ const APP_SHELL = [
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
-  './icons/loay-palestine-rabbit.svg',
   './icons/mohammed-rabbit.svg',
   './test-data/herd-50-demo.json',
 ];
