@@ -227,6 +227,12 @@
        conflicts.push({collection,key,reason:'archived-record-restore-vs-delete'});continue;
       }
      }
+     // Archiving is a one-way historical event: an older or stale active copy
+     // must never reactivate a rabbit that is archived in either snapshot or base.
+     if(collection==='rabbits'&&l&&r&&(b?.archived===true||l.archived===true||r.archived===true)){
+      const archivedRecord=l.archived===true?l:r.archived===true?r:b;
+      out.push(archivedRecord);continue;
+     }
      const lc=!sameValue(l,b),rc=!sameValue(r,b);
      if(lc&&rc&&!sameValue(l,r)){conflicts.push({collection,key});continue}
      const chosen=lc?l:r;
