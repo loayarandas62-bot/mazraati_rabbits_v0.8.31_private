@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v193-dev142-multilingual-voice/);
+  assert.match(sw, /CACHE_NAME.*v194-dev143-data-safe-update/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -126,15 +126,14 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real registry has no bundled fixture and switching never imports over saved records', () => {
-  const start = app.indexOf('async function switchFarmDataMode()');
-  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
-  assert.ok(start >= 0 && end > start);
-  const handler = app.slice(start, end);
-  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
+test('dev143 pins all app activity to the real farm registry without a demo selector', () => {
+  assert.match(app, /const IS_DEMO_MODE=false/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
+  assert.match(app, /const BACKUP_KEY='mazraati_rabbits_backups_v1'/);
+  assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
+  assert.match(app, /dataModeToggleTop.*hidden=true/);
+  assert.match(app, /dataModeToggleTop.*disabled=true/);
+  assert.doesNotMatch(app, /dataModeToggleTop.*onclick=switchFarmDataMode/);
   assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(fs.readFileSync('sw.js', 'utf8'), /loay-real-herd-2026/);
 });
@@ -214,22 +213,14 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
   assert.match(partnerWorkflow, /mazraati-rabbits-dev100-grass-green-loay-palestinian-apk/);
 });
 
-test('demo herd is isolated from real storage and reset remains demo-only', () => {
-  assert.match(app, /const REAL_DATA_KEY=DATA_MODE\.REAL_DATA_KEY/);
-  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE\.DEMO_DATA_KEY/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /if\(IS_DEMO_MODE\)\{db=fresh\(\);if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'\);return\}/);
-  assert.match(app, /test-data\/herd-50-demo\.json/);
+test('dev143 protects the real farm from the retired trial reset control', () => {
+  assert.match(app, /const IS_DEMO_MODE=false/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
+  assert.match(app, /if\(!IS_DEMO_MODE\)\{\$\('resetDataBtn'\)\.disabled=true/);
+  assert.match(app, /if\(!IS_DEMO_MODE\)\{alert\('السجل الحقيقي محمي من المسح والتجارب/);
+  assert.match(app, /const BACKUP_KEY='mazraati_rabbits_backups_v1'/);
+  assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
 });
-
-test('demo backups and corrupt recovery are isolated from real farm backups', () => {
-  assert.match(app, /mazraati_rabbits_demo_backups_v1/);
-  assert.match(app, /mazraati_rabbits_demo_corrupt_recovery_v1/);
-  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_backups_v1['"]:['"]mazraati_rabbits_backups_v1['"]/);
-  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_corrupt_recovery_v1['"]:['"]mazraati_rabbits_corrupt_recovery_v1['"]/);
-});
-
 
 test('dev122 keeps the established purple palette and refreshes offline assets', () => {
   const css = fs.readFileSync('styles.css', 'utf8');
@@ -237,7 +228,7 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
+  assert.match(sw, /v194-dev143-data-safe-update/);
 });
 
 
