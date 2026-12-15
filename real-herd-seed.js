@@ -11,7 +11,21 @@ function initialize(storage){
   let current;
   try{current=JSON.parse(existing)}catch(error){throw new Error('real registry is unreadable; preserved without replacement')}
   if(!current||typeof current!=='object'||Array.isArray(current)||!arrays.every(name=>Array.isArray(current[name])))return {status:'preserved',bytes:existing.length,reason:'existing registry shape is not the known empty placeholder'};
-  if(arrays.some(name=>current[name].length>0))return {status:'preserved',bytes:existing.length};
+  // Only quarantine the exact, untouched demo fixture. Any edited or mixed registry is preserved.
+  const canonical=value=>Array.isArray(value)?'['+value.map(canonical).join(',')+']':value&&typeof value==='object'?'{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}':JSON.stringify(value);
+  let fingerprint=2166136261;
+  for(const character of canonical(current)){fingerprint^=character.charCodeAt(0);fingerprint=Math.imul(fingerprint,16777619);}
+  if((fingerprint>>>0).toString(16)==='781657cd'){
+   const quarantineKey='mazraati_rabbits_demo_quarantine_backup_v1';
+   const previous=storage.getItem(quarantineKey);
+   if(previous===null){
+    storage.setItem(quarantineKey,existing);
+    if(storage.getItem(quarantineKey)!==existing)throw new Error('demo quarantine backup verification failed; original registry was not changed');
+   }else if(previous!==existing){
+    throw new Error('a different demo quarantine snapshot already exists; original registry was not changed');
+   }
+   status='demo-quarantined';
+  }else if(arrays.some(name=>current[name].length>0))return {status:'preserved',bytes:existing.length};
   const priorBackup=storage.getItem(BACKUP_KEY);
   if(priorBackup===null){
    storage.setItem(BACKUP_KEY,existing);
