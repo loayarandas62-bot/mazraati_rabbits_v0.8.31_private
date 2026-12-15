@@ -60,14 +60,14 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.45-dev.143'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+142\b/.test(source)) throw new Error('Failed to set Android versionCode 142');
+          if (!/versionCode\s+143\b/.test(source)) throw new Error('Failed to set Android versionCode 143');
           NODE
           python3 - <<'PY'
           from pathlib import Path
           import re
           labels = Path('android/app/src/main/res/values/strings.xml')
           text = labels.read_text()
-          text, count = re.subn(r'(<string name=\"app_name\">).*?(</string>)', r'\\1مزرعة محمد (dev143)\\2', text, count=1)
+          text, count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev143)\2', text, count=1)
           if count != 1:
               raise SystemExit('Could not set the visible Mohammad dev143 app label')
           labels.write_text(text)
@@ -98,7 +98,7 @@ jobs:
           source = source.replace(marker, signing, 1)
           if 'applicationId = "com.mazraati.rabbits.mohammed"' not in source and 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Unexpected Mohammad applicationId; refusing to build")
-          if "versionCode 142" not in source:
+          if "versionCode 143" not in source:
               raise SystemExit("Expected update versionCode 143")
           p.write_text(source)
           PY
