@@ -148,6 +148,31 @@ test('general last serial question returns one overall numeric serial, not separ
   assert.match(answer, /speakVoiceAnswer\(String\(latestUsedSerial\(\)\)\);return/);
 });
 
+test('voice locale selection supports named languages, regional dialects, locale tags, and persistence', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('// Respect a language or dialect selected by the user, and retain it for later turns.');
+  const end=app.indexOf('async function speakVoiceAnswer(message)',start);
+  assert.ok(start>=0&&end>start);
+  const values=new Map();
+  const context={
+    voiceConversationHistory:[{role:'user',text:'تحدث معي بالفرنسية'}],
+    lastVoiceAnswer:'Bonjour',
+    localStorage:{getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,String(value))}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.getLocale=requestedVoiceLocale;',context);
+  assert.equal(context.getLocale(),'fr-FR');
+  context.voiceConversationHistory.push({role:'user',text:'What would you recommend next?'});
+  assert.equal(context.getLocale(),'fr-FR');
+  context.voiceConversationHistory.push({role:'user',text:'تكلم باللهجة المصرية'});
+  assert.equal(context.getLocale(),'ar-EG');
+  context.voiceConversationHistory.push({role:'user',text:'Please use locale en-AU'});
+  assert.equal(context.getLocale(),'en-AU');
+  context.voiceConversationHistory=[];
+  context.localStorage.getItem=()=>null;
+  assert.equal(context.getLocale(),'en-AU');
+});
+ 
 test('voice services honor the language and dialect selected by the user', () => {
   const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   const fallbackApi = fs.readFileSync(path.join(root, 'api/voice.js'), 'utf8');
