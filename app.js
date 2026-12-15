@@ -844,7 +844,7 @@ let voicePlaybackGeneration=0;
 let voiceRequestGeneration=0;
 let activeVoiceAnswerController=null;
 let voiceConversationHistory=[];
-let nativeTtsLanguage='ar-SY';let nativeTtsLanguagesPromise=null;
+
 function storeLastVoiceAnswer(message){
  lastVoiceAnswer=String(message||'');
  try{if(lastVoiceAnswer)localStorage.setItem(LAST_VOICE_ANSWER_STORAGE_KEY,lastVoiceAnswer);else localStorage.removeItem(LAST_VOICE_ANSWER_STORAGE_KEY)}catch(error){console.warn('voice-answer-storage-unavailable',error)}
@@ -869,20 +869,29 @@ function requestedVoiceLocale(){
   [/british english|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
   [/american english|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
   [/australian english|أسترالي|اللهجة الأسترالية/,'en-AU'],
+  [/indian english|الإنجليزية الهندية/,'en-IN'],[/south african english|الإنجليزية الجنوب أفريقية/,'en-ZA'],
   [/canadian english|كندي|اللهجة الكندية/,'en-CA'],
-  [/egyptian arabic|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
-  [/palestinian arabic|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
-  [/levantine arabic|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
-  [/gulf arabic|خليجي|اللهجة الخليجية/,'ar-SA'],
-  [/moroccan arabic|مغربي|اللهجة المغربية/,'ar-MA'],
-  [/iraqi arabic|عراقي|اللهجة العراقية/,'ar-IQ'],
-  [/sudanese arabic|سوداني|اللهجة السودانية/,'ar-SD'],
+  [/egyptian arabic|egyptian dialect|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
+  [/palestinian arabic|palestinian dialect|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
+  [/levantine arabic|levantine dialect|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
+  [/emirati arabic|emirati dialect|إماراتي|اللهجة الإماراتية/,'ar-AE'],
+  [/kuwaiti arabic|kuwaiti dialect|كويتي|اللهجة الكويتية/,'ar-KW'],
+  [/saudi arabic|saudi dialect|سعودي|اللهجة السعودية/,'ar-SA'],
+  [/yemeni arabic|yemeni dialect|يمني|اللهجة اليمنية/,'ar-YE'],
+  [/tunisian arabic|tunisian dialect|تونسي|اللهجة التونسية/,'ar-TN'],
+  [/algerian arabic|algerian dialect|جزائري|اللهجة الجزائرية/,'ar-DZ'],
+  [/libyan arabic|libyan dialect|ليبي|اللهجة الليبية/,'ar-LY'],
+  [/gulf arabic|gulf dialect|خليجي|اللهجة الخليجية/,'ar-SA'],
+  [/moroccan arabic|moroccan dialect|مغربي|اللهجة المغربية/,'ar-MA'],
+  [/iraqi arabic|iraqi dialect|عراقي|اللهجة العراقية/,'ar-IQ'],
+  [/sudanese arabic|sudanese dialect|سوداني|اللهجة السودانية/,'ar-SD'],
   [/modern standard arabic|العربية الفصحى|بالفصحى/,'ar'],
-  [/mexican spanish|مكسيكي|اللهجة المكسيكية/,'es-MX'],
-  [/argentinian spanish|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
+  [/mexican spanish|mexican dialect|مكسيكي|اللهجة المكسيكية/,'es-MX'],
+  [/argentinian spanish|argentinian dialect|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
+  [/colombian spanish|الكولومبية/,'es-CO'],[/chilean spanish|التشيلية/,'es-CL'],[/peruvian spanish|البيروفية/,'es-PE'],
   [/latin american spanish|أمريكا اللاتينية/,'es-419'],
   [/spanish|بالإسبانية|بالاسبانية|إسباني|اسباني/,'es-ES'],
-  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
+  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/belgian french|الفرنسية البلجيكية/,'fr-BE'],[/swiss french|الفرنسية السويسرية/,'fr-CH'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
   [/brazilian portuguese|البرتغالية البرازيلية/,'pt-BR'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],
   [/german|بالألمانية|ألماني/,'de-DE'],[/italian|بالإيطالية|إيطالي/,'it-IT'],
   [/russian|بالروسية|روسي/,'ru-RU'],[/ukrainian|بالأوكرانية|أوكراني/,'uk-UA'],
