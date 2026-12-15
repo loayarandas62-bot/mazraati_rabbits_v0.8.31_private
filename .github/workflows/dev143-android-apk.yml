@@ -41,7 +41,9 @@ jobs:
           node --test tests/data-mode-switch.test.cjs tests/data-mode-switch.integration.test.cjs tests/dev106-demo-switch.test.cjs tests/dev118-dataset-switch.test.cjs
       - name: Verify app identity and protected data path
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          pwd
+          ls -la signing || true
           test "$(node -p "require('./package.json').version")" = '0.8.46-dev.143'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.loay'
           grep -q 'const KEY=REAL_DATA_KEY' app.js
