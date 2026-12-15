@@ -73,7 +73,7 @@ test('spoken finance parser extracts expense and sale details and Arabic-Indic d
 
 
 test('Android voice retries speech-service network and no-match errors across Arabic locales', () => {
-  assert.match(app, /const candidates=\[speechLanguage,'ar-EG'\]/);
+  assert.match(app, /const candidates=\[\.\.\.new Set\(\[speechLanguage,speechLanguage\.split\('-'\)\[0\]\]\)\]/);
   assert.match(app, /while\(button\.dataset\.voiceListening==='true'&&button\.dataset\.voiceStopRequested!=='true'\)/);
   assert.match(app, /didn't understand/);
   assert.match(app, /server disconnected/);
@@ -1387,4 +1387,15 @@ test('Gemini rabbit edit confirmation reads back every requested field and its n
   const summary = app.slice(start, end);
   for (const label of ["الاسم", "القفص", "الحالة", "السلالة", "تاريخ الميلاد"]) assert.ok(summary.includes(label));
   assert.match(summary, /Object\.entries\(d\.fields\|\|\{\}\)/);
+});
+
+test('assistant follows the requested language and dialect instead of forcing Modern Standard Arabic', () => {
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
+  assert.match(worker, /اتبع اللغة واللهجة التي يطلبها المستخدم صراحةً/);
+  assert.doesNotMatch(worker, /تحدث بالعربية الفصحى المعاصرة/);
+  assert.match(app, /function requestedVoiceLocale\(\)/);
+  assert.match(app, /\['fr-FR'\]/);
+  assert.match(app, /\['ar-EG'\]/);
+  assert.match(app, /const languages=\[\.\.\.new Set\(\[requestedLocale,requestedLocale\.split\('-'\)\[0\]\]\)\]/);
+  assert.match(app, /matchingVoice\?\.lang\|\|requestedLocale/);
 });
