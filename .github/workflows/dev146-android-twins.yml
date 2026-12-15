@@ -1,0 +1,138 @@
+name: Build dev146 Loay and Mohammad APKs
+on:
+  push:
+    branches: [fix/dev146-monotonic-archive-and-loay]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - farm: loay
+            app_id: com.mazraati.rabbits.loay.dev142
+            app_name: "مزرعة لؤي"
+          - farm: mohammad
+            app_id: com.mazraati.rabbits.mohammed
+            app_name: "مزرعة محمد"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install and validate
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+      - name: Configure selected farm identity before Capacitor generation
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_NAME: ${{ matrix.app_name }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const p = 'capacitor.config.json';
+          const c = JSON.parse(fs.readFileSync(p, 'utf8'));
+          c.appId = process.env.APP_ID;
+          c.appName = process.env.APP_NAME;
+          fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\\n');
+          NODE
+      - name: Build voice and web assets
+        run: npm run build:voice && npm run sync:web
+      - name: Generate and sync Android project
+        run: npx cap add android && npm run android:sync
+      - name: Set version and stable signing identity
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_NAME: ${{ matrix.app_name }}
+          FARM: ${{ matrix.farm }}
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          s,n=re.subn(r'versionCode\\s*(?:=\\s*)?1\\b','versionCode 147',s,count=1)
+          if n != 1: raise SystemExit('Unexpected generated versionCode')
+          s,n=re.subn(r'versionName\\s+[\'"]1\\.0[\'"]', "versionName '0.8.47-dev146'",s,count=1)
+          if n != 1: raise SystemExit('Unexpected generated versionName')
+          marker='android {'
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if marker not in s: raise SystemExit('Android Gradle block missing')
+          s=s.replace(marker,signing,1)
+          s,n=re.subn(r'applicationId\\s*(?:=\\s*)?"[^"]+"', 'applicationId "'+os.environ['APP_ID']+'"',s,count=1)
+          if n != 1: raise SystemExit('Could not set selected package ID')
+          p.write_text(s)
+          strings=Path('android/app/src/main/res/values/strings.xml')
+          labels=strings.read_text()
+          labels,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\\1'+os.environ['APP_NAME']+' (dev146)'+r'\\2',labels,count=1)
+          if n != 1: raise SystemExit('Could not set app label')
+          strings.write_text(labels)
+          PY
+      - name: Apply Palestinian rabbit launcher icon
+        run: |
+          set -euo pipefail
+          test -s android-resources/drawable/mazraati_launcher_foreground.xml
+          test -s android-resources/mipmap-anydpi-v26/ic_launcher.xml
+          cp -R android-resources/. android/app/src/main/res/
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          src=Path('android-resources/launcher-icon.svg')
+          for density,size in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              d=Path('android/app/src/main/res')/f'mipmap-{density}'
+              d.mkdir(parents=True,exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url=str(src),write_to=str(d/name),output_width=size,output_height=size)
+          PY
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
+      - name: Verify APK identity, version, and signature
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_NAME: ${{ matrix.app_name }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          BADGING=$("$AAPT" dump badging "$APK")
+          echo "$BADGING" | grep -F "package: name='$APP_ID' versionCode='147' versionName='0.8.47-dev146'"
+          echo "$BADGING" | grep -F "application-label:$APP_NAME (dev146)"
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev146-${{ matrix.farm }}-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
