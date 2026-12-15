@@ -94,7 +94,7 @@ jobs:
           echo "$BADGING" | grep -F "package: name='com.mazraati.rabbits.loay.dev142' versionCode='143' versionName='0.8.45-dev.143'"
           unzip -p "$APK" assets/public/index.html | grep -F 'app.js?v=0.8.45-dev.143'
           unzip -p "$APK" assets/public/app.js | grep -F 'requestedVoiceLocale'
-          unzip -p "$APK" assets/public/real-herd-seed.js | grep -F 'mazraati_rabbits_dev141_real_completion_v1'
+          unzip -p "$APK" assets/public/real-herd-seed.js | grep -F 'mazraati_rabbits_dev139_empty_registry_backup_v1'
           unzip -p "$APK" assets/public/sw.js | grep -F 'v195-dev143-aligned-twin'
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
