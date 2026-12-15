@@ -1,4 +1,4 @@
-name: Deploy and smoke-test Mazraati Gemini Worker
+name: Deploy and smoke-test multilingual Mazraati Gemini Worker
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - fix/loay-dev83-voice-stop-recovery
       - fix/loay-dev86-four-assistant-pillars
       - fix/loay-dev87-voice-accuracy-cages
+      - dev141-assistant-understanding
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
@@ -17,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mazraati-gemini-worker-dev87
+  group: mazraati-gemini-worker-dev142
   cancel-in-progress: false
 
 jobs:
@@ -34,14 +35,14 @@ jobs:
           grep -q 'GEMINI_MODEL = "gemini-3.5-flash-lite"' wrangler.toml
           node --check cloudflare-worker.mjs
 
-      - name: Deploy the dev87 Gemini Worker
+      - name: Deploy the multilingual Gemini Worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
-      - name: Verify Worker health and Gemini responses
+      - name: Verify Worker health and requested languages and dialects
         env:
           WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
         run: |
@@ -49,34 +50,50 @@ jobs:
           health="$(curl --fail --silent --show-error "$WORKER_URL/health")"
           echo "$health" | grep -q '"ok":true'
 
-          general="$(curl --fail --silent --show-error \
+          english="$(curl --fail --silent --show-error \
             -H 'Content-Type: application/json' \
-            -d '{"message":"حيّيني بجملة قصيرة باللهجة السورية الشامية الطبيعية.","context":{}}' \
+            -d '{"message":"Please answer only in English, using one short sentence: say hello.","context":{}}' \
             "$WORKER_URL/api/voice")"
-          echo "$general" | node -e '
+          echo "$english" | node -e '
             let raw = "";
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !data.answer.trim() || /فلسطيني|غزّي|غزي|أنا فلسطيني/i.test(data.answer)) {
-                throw new Error("Gemini general conversation test failed");
+              if (typeof data.answer !== "string" || !data.answer.trim() || /[\\u0600-\\u06FF]/.test(data.answer)) {
+                throw new Error("English language selection test failed");
               }
-              console.log("Gemini general conversation test passed.");
+              console.log("English language selection test passed.");
             });
           '
 
-          veterinary="$(curl --fail --silent --show-error \
+          french="$(curl --fail --silent --show-error \
             -H 'Content-Type: application/json' \
-            -d '{"message":"استشارة بيطرية: أرنب توقف عن الأكل. اذكر علامات الخطر وما الإجراء الآمن الأولي.","context":{"consultationMode":"veterinary"}}' \
+            -d '{"message":"Réponds uniquement en français. Un lapin a cessé de manger; indique brièvement le niveau d’urgence.","context":{"consultationMode":"veterinary"}}' \
             "$WORKER_URL/api/voice")"
-          echo "$veterinary" | node -e '
+          echo "$french" | node -e '
             let raw = "";
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
-              if (typeof data.answer !== "string" || !data.answer.trim()) {
-                throw new Error("Gemini veterinary consultation test failed");
+              if (typeof data.answer !== "string" || !data.answer.trim() || /[\\u0600-\\u06FF]/.test(data.answer)) {
+                throw new Error("French veterinary language selection test failed");
               }
-              console.log("Gemini veterinary consultation test passed.");
+              console.log("French veterinary language selection test passed.");
+            });
+          '
+
+          egyptian="$(curl --fail --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d '{"message":"رد باللهجة المصرية العامية وابدأ إجابتك حرفياً بكلمة إزيك ثم أضف ثلاث كلمات.","context":{}}' \
+            "$WORKER_URL/api/voice")"
+          echo "$egyptian" | node -e '
+            let raw = "";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              const data = JSON.parse(raw);
+              if (typeof data.answer !== "string" || !/^\\s*إزيك/.test(data.answer)) {
+                throw new Error("Egyptian dialect selection test failed");
+              }
+              console.log("Egyptian dialect selection test passed.");
             });
           '
