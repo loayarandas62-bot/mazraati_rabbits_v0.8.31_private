@@ -3,7 +3,7 @@ name: Build dev143 APK with embedded-content verification
 
 on:
   push:
-    branches: [partner/dev143-apk-integrity-guard]
+    branches: [partner/dev143-archive-metadata-reconcile]
   pull_request:
     branches: [partner/dev141-real-demo-complete]
   workflow_dispatch:
