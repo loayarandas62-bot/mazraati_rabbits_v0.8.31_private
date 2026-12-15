@@ -7,6 +7,7 @@ on:
       - work/dev143-assistant-general-batch2
       - work/dev143-assistant-farm-context-batch3
       - work/dev143-assistant-confirmation-batch4
+      - work/dev143-assistant-output-batch5
     paths:
       - 'app.js'
       - 'tests/**'
@@ -38,6 +39,6 @@ jobs:
       - name: Install locked dependencies
         run: npm install --no-audit --no-fund
       - name: Run microphone and general-assistant simulations
-        run: node --test tests/voice-microphone-lifecycle.test.cjs tests/cloudflare-worker-general-assistant.test.cjs tests/dev143-assistant-farm-context.test.cjs tests/dev143-assistant-confirmation-gates.test.cjs
+        run: node --test tests/voice-microphone-lifecycle.test.cjs tests/cloudflare-worker-general-assistant.test.cjs tests/dev143-assistant-farm-context.test.cjs tests/dev143-assistant-confirmation-gates.test.cjs tests/dev143-assistant-output-integration.test.cjs
       - name: Run full regression suite
         run: npm run check
