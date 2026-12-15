@@ -4,6 +4,40 @@ const path = require('node:path');
 const target = path.join(process.cwd(), 'node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java');
 if (!fs.existsSync(target)) { console.error('Speech recognition Android source was not found; refusing to build with an unpatched recognizer.'); process.exit(1); }
 let source = fs.readFileSync(target, 'utf8');
+
+const autoSwitchAnchor = '        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);';
+const autoSwitchCode = [
+'        // MAZRAATI_AUTO_LANGUAGE_SWITCH: allow Android 14+ recognizers to detect and switch languages.',
+'        // This is best-effort: the recognition provider must support the API and have language models available.',
+'        if (Build.VERSION.SDK_INT >= 34) {',
+'            intent.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED);',
+'            ArrayList<String> autoSwitchLanguages = new ArrayList<>();',
+'            autoSwitchLanguages.add("ar-SA");',
+'            autoSwitchLanguages.add("ar-EG");',
+'            autoSwitchLanguages.add("ar-AE");',
+'            autoSwitchLanguages.add("en-US");',
+'            autoSwitchLanguages.add("en-GB");',
+'            autoSwitchLanguages.add("es-ES");',
+'            autoSwitchLanguages.add("es-US");',
+'            autoSwitchLanguages.add("fr-FR");',
+'            autoSwitchLanguages.add("de-DE");',
+'            autoSwitchLanguages.add("it-IT");',
+'            autoSwitchLanguages.add("pt-BR");',
+'            autoSwitchLanguages.add("ru-RU");',
+'            autoSwitchLanguages.add("tr-TR");',
+'            autoSwitchLanguages.add("hi-IN");',
+'            autoSwitchLanguages.add("ur-PK");',
+'            autoSwitchLanguages.add("zh-CN");',
+'            autoSwitchLanguages.add("ja-JP");',
+'            autoSwitchLanguages.add("ko-KR");',
+'            intent.putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, autoSwitchLanguages);',
+'        }'
+].join('\\n');
+if (!source.includes('MAZRAATI_AUTO_LANGUAGE_SWITCH')) {
+  if (!source.includes(autoSwitchAnchor)) { console.error('Expected RecognizerIntent language line was not found; refusing an unsafe auto-language patch.'); process.exit(1); }
+  source = source.replace(autoSwitchAnchor, autoSwitchAnchor + '\\n' + autoSwitchCode);
+}
+
 const oldLifecycle = [
 '                        if (speechRecognizer != null) {',
 '                            speechRecognizer.cancel();',
