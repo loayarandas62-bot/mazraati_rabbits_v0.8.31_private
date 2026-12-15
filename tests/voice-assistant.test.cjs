@@ -169,8 +169,11 @@ test('voice locale selection supports named languages, regional dialects, locale
   context.voiceConversationHistory.push({role:'user',text:'Please use locale en-AU'});
   assert.equal(context.getLocale(),'en-AU');
   context.voiceConversationHistory=[];
-  context.localStorage.getItem=()=>null;
   assert.equal(context.getLocale(),'en-AU');
+  const defaultContext={voiceConversationHistory:[],lastVoiceAnswer:'',localStorage:{getItem:()=>null,setItem(){}}};
+  vm.createContext(defaultContext);
+  vm.runInContext(app.slice(start,end)+';this.getLocale=requestedVoiceLocale;',defaultContext);
+  assert.equal(defaultContext.getLocale(),'ar');
 });
  
 test('voice services honor the language and dialect selected by the user', () => {
@@ -476,7 +479,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
   assert.match(api, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(api, /Cache-Control.*no-store/);
-  assert.match(api, /gemini-3\.5-flash-lite/);
+  assert.match(api, /gemini-3\.8-flash/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
 
