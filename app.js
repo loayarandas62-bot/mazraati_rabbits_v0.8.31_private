@@ -1432,7 +1432,7 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
  }finally{if(timer)clearTimeout(timer)}
 }
 // Use the device's configured recognition language instead of forcing Syrian Arabic.
-async function preferredArabicSpeechLanguage(){const lang=String(navigator.language||navigator.languages?.[0]||'ar').trim();return /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(lang)?lang:'ar';}
+async function preferredArabicSpeechLanguage(){const locale=typeof navigator!=='undefined'?(navigator.language||navigator.languages?.[0]||'ar'):'ar';const lang=String(locale).trim();return /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(lang)?lang:'ar';}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
