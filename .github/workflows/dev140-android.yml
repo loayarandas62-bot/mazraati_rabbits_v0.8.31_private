@@ -1,10 +1,10 @@
-name: Build isolated dev142 multilingual voice APK
+name: Build isolated Mohammad dev144 dashboard-count APK
 # Rebuild the corrected assistant after root-cause repair.
 # Validate the month parser and cage intent regression tests.
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev143-mohammad-v2]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, dev141-assistant-understanding, fix/dev142-dynamic-language-voice, fix/dev142-assistant-root-cause, release/twin-dev144-mohammad-v2, fix/dev144-dashboard-total-count]
   pull_request:
     branches: [dev139-four-requested-changes, dev141-assistant-understanding]
   workflow_dispatch:
@@ -57,13 +57,13 @@ jobs:
           const path = 'android/app/build.gradle';
           let source = fs.readFileSync(path, 'utf8');
           if (!/versionCode\s*(?:=\s*)?1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
-          source = source.replace(/versionCode\s*(?:=\s*)?1\b/, 'versionCode 144');
+          source = source.replace(/versionCode\s*(?:=\s*)?1\b/, 'versionCode 145');
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
-          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.45-dev143'");
+          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.46-dev144'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s*144\b/.test(source)) throw new Error('Failed to set Android versionCode 144');
+          if (!/versionCode\s*144\b/.test(source)) throw new Error('Failed to set Android versionCode 145');
           NODE
-      - name: Configure isolated dev143 package and stable Mohammad signing
+      - name: Configure isolated dev144 package and stable Mohammad signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -89,15 +89,15 @@ jobs:
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammed"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
-              raise SystemExit("Could not set isolated dev143 applicationId")
-          if "versionCode 144" not in source:
-              raise SystemExit("Expected isolated dev143 versionCode 144")
+              raise SystemExit("Could not set isolated dev144 applicationId")
+          if "versionCode 145" not in source:
+              raise SystemExit("Expected isolated dev144 versionCode 145")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
-          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev143)\2', labels, count=1)
+          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد (dev144)\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not label the isolated dev143 app")
+              raise SystemExit("Could not label the isolated dev144 app")
           strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
@@ -137,15 +137,15 @@ jobs:
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammed'"
-          grep -q 'مزرعة محمد (dev143)' android/app/src/main/res/values/strings.xml
+          grep -q 'مزرعة محمد (dev144)' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
           test "$EXPECTED" = "$ACTUAL"
-      - name: Upload twin dev143 APK
+      - name: Upload twin dev144 APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev143-mohammad-apk
+          name: mazraati-dev144-mohammad-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
