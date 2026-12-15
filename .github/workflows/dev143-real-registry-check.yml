@@ -1,0 +1,29 @@
+name: dev143 Loay real-registry validation
+
+on:
+  push:
+    branches: [fix/dev143-loay-real-registry-only]
+  pull_request:
+    branches: [restore/dev142-loay-source-baseline]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run syntax, Android web synchronization, and full regression tests
+        run: npm run check
+      - name: Verify release version
+        run: node -e "const p=require('./package.json'); if(p.version!=='0.8.46-dev.143') process.exit(1); console.log(p.version)"
