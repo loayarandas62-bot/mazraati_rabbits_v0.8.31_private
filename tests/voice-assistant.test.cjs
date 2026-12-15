@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -109,7 +109,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.41-dev.134-reconciled'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.45-dev.142-multilingual'));
 });
 
 
@@ -479,7 +479,7 @@ test('unknown spoken questions use a secure server-side AI proxy, never a client
   assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
   assert.match(api, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(api, /Cache-Control.*no-store/);
-  assert.match(api, /gemini-3\.8-flash/);
+  assert.match(api, /gemini-3\.5-flash-lite/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
 
@@ -871,7 +871,7 @@ test('dev65 keeps the dedicated speaker control wired to the latest spoken answe
 
 test('dev65 preserves safe rabbit guidance and routes indirect questions to the concise assistant', () => {
   const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(api, /أنت مساعد صوتي شخصي للمستخدم/);
+  assert.match(api, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(api, /لا تصف نفسك بطبيب أو مستشار/);
   assert.match(api, /افهم السؤال حتى لو صيغ بصورة غير مباشرة/);
   for (const topic of ['التغذية المتوازنة','التزاوج والحمل والولادة','رعاية الخلفة','للمشكلات الصحية']) {
@@ -1355,12 +1355,12 @@ test('voice finance recording accepts natural commands and Arabic or Persian num
 test('assistant instructions support several general topics and preserve conversational follow-ups', () => {
   const worker=fs.readFileSync(path.join(root,'cloudflare-worker.mjs'),'utf8');
   const fallback=fs.readFileSync(path.join(root,'api/voice.js'),'utf8');
-  assert.match(app,/الحوار المفتوح في مواضيع متعددة/);
-  assert.match(worker,/لا تحصر الحوار بموضوع المزرعة ولا تفرض موضوعاً واحداً/);
+  assert.match(worker,/مساعد صوتي متعدد اللغات واللهجات/);
+  assert.match(worker,/لا تفرض العربية أو الفصحى أو لهجة افتراضية/);
   assert.match(worker,/recentConversation/);
-  assert.match(fallback,/العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم/);
+  assert.match(fallback,/مساعد صوتي متعدد اللغات واللهجات/);
   assert.match(fallback,/استخدم recentConversation/);
-  assert.match(fallback,/لا تدّع أن الحفظ أو التعديل تم قبل تأكيده/);
+  assert.match(fallback,/لا تدّع أن تعديلاً أو حفظاً أو بيعاً أو شراءً تم/);
 });
 
 
