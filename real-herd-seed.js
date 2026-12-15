@@ -26,14 +26,16 @@ function initialize(storage){
    }
    status='demo-quarantined';
   }else if(arrays.some(name=>current[name].length>0))return {status:'preserved',bytes:existing.length};
-  const priorBackup=storage.getItem(BACKUP_KEY);
-  if(priorBackup===null){
-   storage.setItem(BACKUP_KEY,existing);
-   if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('empty-registry safety backup verification failed');
-  }else if(priorBackup!==existing){
-   throw new Error('a different empty-registry safety backup already exists; no data was replaced');
+  if(status!=='demo-quarantined'){
+   const priorBackup=storage.getItem(BACKUP_KEY);
+   if(priorBackup===null){
+    storage.setItem(BACKUP_KEY,existing);
+    if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('empty-registry safety backup verification failed');
+   }else if(priorBackup!==existing){
+    throw new Error('a different empty-registry safety backup already exists; no data was replaced');
+   }
+   status='restored-empty-placeholder';
   }
-  status='restored-empty-placeholder';
  }
  const data=JSON.parse(JSON.stringify(SEED));
  for(const name of arrays)if(!Array.isArray(data[name]))data[name]=[];
