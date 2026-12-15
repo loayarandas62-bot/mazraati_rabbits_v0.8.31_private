@@ -120,8 +120,8 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.equal(upstreamBody.generationConfig.maxOutputTokens, 240);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /العربية الفصحى المعاصرة السليمة والواضحة/);
-  assert.match(upstreamBody.systemInstruction.parts[0].text, /تجنّب اللهجة المصطنعة أو المكسّرة أو خلط اللهجات/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /استخدم لغة المستخدم واللهجة/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تفرض لهجة من عندك/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /السؤال حتى لو صيغ بصورة غير مباشرة/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /من كلمتين إلى خمس كلمات/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف دواءً أو جرعة/);
