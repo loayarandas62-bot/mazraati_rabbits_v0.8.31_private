@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('dev140 Mohammad variant keeps its own app identity and visible branding', () => {
+test('dev143 Mohammad variant keeps its own app identity and visible branding', () => {
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
   const html = fs.readFileSync('index.html', 'utf8');
