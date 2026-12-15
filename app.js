@@ -1185,7 +1185,7 @@ function resolveVoiceFinanceMonth(transcript){
  ];
  let month=0;
  for(let i=0;i<monthAliases.length;i++){
-  if(monthAliases[i].some(name=>new RegExp('(?:^|\\s)'+name+'(?=\\s|$)').test(t))){month=i+1;break;}
+  if(monthAliases[i].some(name=>new RegExp('(?:^|\s)'+name+'(?=\s|$)').test(t))){month=i+1;break;}
  }
  const now=today().split('-').map(Number);
  const yearMatch=t.match(/(?:^|\s)((?:19|20)\d{2})(?=\s|$)/);
@@ -1427,9 +1427,9 @@ function buildVoiceMaleCageAnswer(active){
 function answerVoiceCageContents(transcript,active){
  const t=normalizeVoiceText(transcript);
  if(!/(?:ماذا|ايش|شو|مين|من|ما).{0,25}(?:في|داخل|موجود|موجودين)|(?:محتويات|داخل|موجودات)/.test(t))return false;
- const match=t.match(/(?:القفص|قفص)\\s*(?:رقم\\s*)?([a-z]?\\s*0*\\d+)/i);
+ const match=t.match(/(?:القفص|قفص)\s*(?:رقم\s*)?([a-z]?\s*0*\\d+)/i);
  if(!match)return false;
- let cage=normalizeCageId(match[1].replace(/\\s+/g,''));
+ let cage=normalizeCageId(match[1].replace(/\s+/g,''));
  if(/^\\d+$/.test(cage))cage='C'+String(Number(cage));
  const rows=(Array.isArray(active)?active:[]).filter(r=>normalizeCageId(r.cage||'')===cage);
  if(!rows.length){speakVoiceAnswer('القفص '+cage+' لا توجد فيه أرانب نشطة مسجلة.');return true;}
@@ -1444,7 +1444,7 @@ function answerVoiceFemaleCageDistribution(active){
  const groups=new Map(cages.map(c=>[c,[]]));
  females.forEach((rabbit,index)=>groups.get(cages[index%cages.length]).push(rabbit.id));
  const plan=[...groups.entries()].map(([c,ids])=>c+': '+(ids.length?ids.join('، '):'فارغ')+' ('+ids.length+')');
- speakVoiceAnswer('اقتراح توزيع متوازن للإناث على الأقفاص المسجلة، دون تغيير السجلات: '+plan.join('؛ ')+'.');
+ speakVoiceAnswer('اقتراح توزيع متوازن للإناث على الأقفاص التي لها سجلات حالياً، دون تغيير السجلات: '+plan.join('؛ ')+'.');
  return true;
 }
 function answerVoiceQuestion(transcript){
@@ -1507,7 +1507,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
- if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\d)/.test(t)){
+ if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\s+\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
   const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
   const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة.':'')+(audit.legacySaleRows?' تم احتساب حركات بيع قديمة ضمن المبيعات.':'');
