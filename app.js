@@ -863,15 +863,16 @@ async function speakVoiceAnswer(message){
  });
  if(nativeTts?.speak){
   try{
-   // Prefer Palestinian Arabic for spoken replies; fall back immediately if the device lacks that locale.
+   // Speak using the language and locale explicitly selected by the user.
    if(playbackGeneration!==voicePlaybackGeneration)return;
    const playbackTimeout=Math.min(180000,Math.max(45000,lastVoiceAnswer.length*300+30000));
    let nativeSpoken=false,lastNativeError=null;
-   const languages=['ar-PS','ar-SY','ar-EG'];
+   const requestedLocale=requestedVoiceLocale();
+   const languages=[...new Set([requestedLocale,requestedLocale.split('-')[0]])];
    for(const language of languages){
     voiceOutputActive=true;
     try{
-     await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:1.12,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
+     await withTimeout(nativeTts.speak({text:lastVoiceAnswer,lang:language,rate:0.98,pitch:1,volume:1}),playbackTimeout,'TTS_PLAYBACK_TIMEOUT');
      nativeSpoken=true;break;
     }catch(error){
      lastNativeError=error;
@@ -892,9 +893,10 @@ async function speakVoiceAnswer(message){
  try{
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices?.()||[];
-  const arabicVoice=['ar-PS','ar-SY','ar-EG'].map(code=>voices.find(v=>String(v.lang||'').toLowerCase()===code.toLowerCase())).find(Boolean);
-  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=arabicVoice?.lang||'ar-PS';utterance.rate=1.12;
-  if(arabicVoice)utterance.voice=arabicVoice;
+  const requestedLocale=requestedVoiceLocale();
+  const selectedVoice=voices.find(v=>String(v.lang||'').toLowerCase()===requestedLocale.toLowerCase())||voices.find(v=>String(v.lang||'').toLowerCase().startsWith(requestedLocale.split('-')[0].toLowerCase()+'-'));
+  const utterance=new SpeechSynthesisUtterance(lastVoiceAnswer);utterance.lang=selectedVoice?.lang||requestedLocale;utterance.rate=0.98;
+  if(selectedVoice)utterance.voice=selectedVoice;
   // Wait for actual playback completion before the listening loop restarts.
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -1432,9 +1434,63 @@ async function voiceCallWithTimeout(operation,milliseconds,code){
   ]);
  }finally{if(timer)clearTimeout(timer)}
 }
-// Prefer Syrian Arabic recognition; use Egyptian Arabic or generic Arabic only as fallbacks.
-// Avoid a synchronous language-list round trip on every microphone tap.
-async function preferredArabicSpeechLanguage(){return 'ar-SY';}
+// Respect a language or dialect selected by the user, and retain it for later turns.
+function requestedVoiceLocale(){
+ const history=typeof voiceConversationHistory!=='undefined'&&Array.isArray(voiceConversationHistory)?voiceConversationHistory:[];
+ const latestUser=history.slice().reverse().find(item=>item?.role==='user');
+ const userText=String(latestUser?.text||'').toLowerCase();
+ const rules=[
+  [/british english|english \(uk\)|بريطاني|اللهجة البريطانية|الإنجليزية البريطانية/,'en-GB'],
+  [/american english|english \(us\)|أمريكي|اللهجة الأمريكية|الإنجليزية الأمريكية/,'en-US'],
+  [/australian english|أسترالي|اللهجة الأسترالية/,'en-AU'],
+  [/canadian english|كندي|اللهجة الكندية/,'en-CA'],
+  [/egyptian arabic|مصري|مصرية|اللهجة المصرية/,'ar-EG'],
+  [/palestinian arabic|فلسطيني|فلسطينية|اللهجة الفلسطينية/,'ar-PS'],
+  [/levantine arabic|شامي|سوري|لبناني|أردني|اللهجة الشامية/,'ar-LB'],
+  [/gulf arabic|خليجي|اللهجة الخليجية/,'ar-SA'],
+  [/moroccan arabic|مغربي|اللهجة المغربية/,'ar-MA'],
+  [/iraqi arabic|عراقي|اللهجة العراقية/,'ar-IQ'],
+  [/sudanese arabic|سوداني|اللهجة السودانية/,'ar-SD'],
+  [/modern standard arabic|العربية الفصحى|بالفصحى/,'ar'],
+  [/mexican spanish|مكسيكي|اللهجة المكسيكية/,'es-MX'],
+  [/argentinian spanish|أرجنتيني|اللهجة الأرجنتينية/,'es-AR'],
+  [/latin american spanish|أمريكا اللاتينية/,'es-419'],
+  [/spanish|بالإسبانية|بالاسبانية|إسباني|اسباني/,'es-ES'],
+  [/canadian french|الفرنسية الكندية/,'fr-CA'],[/french|بالفرنسية|فرنسي/,'fr-FR'],
+  [/brazilian portuguese|البرتغالية البرازيلية/,'pt-BR'],[/portuguese|بالبرتغالية|برتغالي/,'pt-PT'],
+  [/german|بالألمانية|ألماني/,'de-DE'],[/italian|بالإيطالية|إيطالي/,'it-IT'],
+  [/russian|بالروسية|روسي/,'ru-RU'],[/ukrainian|بالأوكرانية|أوكراني/,'uk-UA'],
+  [/turkish|بالتركية|تركي/,'tr-TR'],[/japanese|باليابانية|ياباني/,'ja-JP'],
+  [/korean|بالكورية|كوري/,'ko-KR'],[/traditional chinese|الصينية التقليدية/,'zh-TW'],
+  [/chinese|بالصينية|صيني/,'zh-CN'],[/hindi|بالهندية|هندي/,'hi-IN'],
+  [/urdu|بالأردية|أردو/,'ur-PK'],[/persian|farsi|بالفارسية|فارسي/,'fa-IR'],
+  [/swahili|بالسواحلية|سواحلي/,'sw-KE'],[/bengali|بالبنغالية|بنغالي/,'bn-BD'],
+  [/thai|بالتايلاندية|تايلاندي/,'th-TH'],[/indonesian|بالإندونيسية|إندونيسي/,'id-ID'],
+  [/malay|بالملايوية|ملايو/,'ms-MY'],[/dutch|بالهولندية|هولندي/,'nl-NL'],
+  [/greek|باليونانية|يوناني/,'el-GR'],[/hebrew|بالعبرية|عبري/,'he-IL'],
+  [/polish|بالبولندية|بولندي/,'pl-PL'],[/swedish|بالسويدية|سويدي/,'sv-SE'],
+  [/norwegian|بالنرويجية|نرويجي/,'nb-NO'],[/danish|بالدنماركية|دنماركي/,'da-DK'],
+  [/finnish|بالفنلندية|فنلندي/,'fi-FI'],[/romanian|بالرومانية|روماني/,'ro-RO'],
+  [/czech|بالتشيكية|تشيكي/,'cs-CZ'],[/hungarian|بالمجرية|مجري/,'hu-HU'],
+  [/vietnamese|بالفيتنامية|فيتنامي/,'vi-VN'],[/filipino|tagalog|بالفلبينية|فلبيني/,'fil-PH']
+ ];
+ const explicitTag=userText.match(/\b([a-z]{2,3}-[a-z]{2,4})\b/i)?.[1];
+ const selected=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
+ if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
+ try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(saved))return saved;}catch(error){}
+ const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
+ if(/[\u0600-\u06FF]/.test(answer))return 'ar';
+ if(/[\u3040-\u30ff]/.test(answer))return 'ja-JP';
+ if(/[\uac00-\ud7af]/.test(answer))return 'ko-KR';
+ if(/[\u4e00-\u9fff]/.test(answer))return 'zh-CN';
+ if(/[\u0400-\u04ff]/.test(answer))return 'ru-RU';
+ if(/[\u0900-\u097f]/.test(answer))return 'hi-IN';
+ if(/[\u0e00-\u0e7f]/.test(answer))return 'th-TH';
+ if(/[\u0590-\u05ff]/.test(answer))return 'he-IL';
+ return 'en';
+}
+// Kept under its established name because existing callers use this helper.
+async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 async function stopVoiceOutputBeforeListening(){
  const nativeTts=window.MazraatiTextToSpeech;
  if(typeof voiceOutputActive==='undefined'||!voiceOutputActive)return;
@@ -1515,7 +1571,7 @@ async function handleVoiceButton(event){
    const speechLanguage=await preferredArabicSpeechLanguage();
    label.textContent='أسمعك الآن… احكي براحتك، واضغط المايك مرة ثانية لما تخلص.';button.dataset.active='true';
    // Collect completed speech segments until the user taps the mic to submit the whole turn.
-   const candidates=[speechLanguage,'ar-EG'];
+   const candidates=[...new Set([speechLanguage,speechLanguage.split('-')[0],...(speechLanguage.startsWith('ar')?['ar-EG']:speechLanguage.startsWith('en')?['en-US']:[])])];
    const transcripts=[];
    let candidateIndex=0,emptySegments=0,lastSpeechAt=Date.now();
    const idleLimit=25000;
@@ -1567,7 +1623,7 @@ async function handleVoiceButton(event){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)throw new Error('التعرف على الكلام غير مدعوم هنا بعد. استخدم نسخة أندرويد الأصلية أو الكتابة مؤقتاً.');
   const rec=new SR();activeVoiceRecognition=rec;
-  rec.lang='ar-SY';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+  rec.lang=requestedVoiceLocale();rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
   label.textContent='أسمعك الآن… اضغط المايك مرة ثانية لما تخلص كلامك.';button.dataset.active='true';
   let receivedResult=false,reportedError=false,transcripts=[];
   rec.onresult=e=>{if(activeVoiceRecognition!==rec)return;for(let i=Number.isInteger(e.resultIndex)?e.resultIndex:Math.max(0,e.results.length-1);i<e.results.length;i++){const result=e.results[i];if(result.isFinal){const phrase=String(result[0]?.transcript||'').trim();if(phrase)transcripts.push(phrase);}}receivedResult=transcripts.length>0;};
