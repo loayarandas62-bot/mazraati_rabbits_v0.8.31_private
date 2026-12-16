@@ -182,12 +182,7 @@
 
     <section id="settingsPanel" class="panel hidden">
       <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد المساعد الذكي والمزامنة المشتركة</p></div></div>
-      <div class="form-card">
-        <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
-        <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice" autocomplete="url" readonly></label>
-        <button id="saveAiEndpointBtn" class="primary" type="button">تثبيت الرابط المعتمد</button>
-        <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
-      </div>
+      <div class="form-card"><p class="muted">المساعد الذكي متصل ومهيأ تلقائياً، ولا يحتاج إلى إدخال رابط أو مفتاح داخل التطبيق.</p></div>
       <div class="form-card">
         <h3>ربط مزرعة محمد ومحمد</h3>
         <p class="muted">هذه إعدادات الاتصال الآمن. استخدم رابط مشروع Supabase والمفتاح العام فقط، وليس مفتاح service_role. يلزم تجهيز حساب لكل مستخدم وعضويتهما في معرّف المزرعة نفسه قبل تفعيل تبادل البيانات.</p>
