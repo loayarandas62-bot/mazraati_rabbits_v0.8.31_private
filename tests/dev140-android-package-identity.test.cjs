@@ -14,5 +14,5 @@ test('dev152 real-only APK uses a separate package and persistent Loay signing k
   assert.match(workflow, /storeFile rootProject\.file\("mazraati-debug\.keystore"\)/);
   assert.match(workflow, /Verify stable Loay APK signature/);
   assert.match(workflow, /com\.mazraati\.rabbits\.loay\.dev152/);
-  assert.match(workflow, /مزرعة لؤي \(dev142\)/);
+  assert.match(workflow, /مزرعة لؤي \(dev152\)/);
 });
