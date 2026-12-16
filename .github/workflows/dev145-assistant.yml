@@ -6,6 +6,11 @@ on:
     paths:
       - '.github/workflows/dev142-twins.yml'
       - '**'
+  pull_request:
+    branches: [build/dev142-loay-mohammad-twins]
+    paths:
+      - '.github/workflows/dev145-assistant.yml'
+      - '**'
   workflow_dispatch:
 
 permissions:
