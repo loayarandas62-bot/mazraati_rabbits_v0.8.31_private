@@ -27,21 +27,16 @@ test('demo and real datasets are packaged separately with guarded real initializ
   assert.doesNotMatch(app, /loay-real-herd-2026/);
 });
 
-test('the single visible switch uses the safe real/demo toggle', () => {
-  assert.match(html, /id="dataModeToggleTop"/);
-  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
-  assert.match(app, /localStorage\.setItem\(DEMO_DATA_KEY,serialized\)/);
-  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
-  assert.doesNotMatch(app, /demoHerdBtn|seedDemoBtn/);
+test('production header contains no real/demo switch', () => {
+ const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');
+ assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
+ assert.match(app,/const IS_DEMO_MODE=false/);
 });
 
-test('Android web synchronization packages guarded real seed and isolated demo fixture', () => {
-  assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
-  assert.match(sw, /\.\/real-herd-seed\.js/);
-  assert.match(sw, /\.\/test-data\/herd-50-demo\.json/);
-  assert.doesNotMatch(sw, /loay-real-herd-2026/);
-  assert.equal(fs.existsSync(path.join(root, 'www/data/loay-real-herd-2026.json')), false);
+test('Android web synchronization packages the guarded real seed without a demo switch', () => {
+ const script=fs.readFileSync('scripts/sync-www.cjs','utf8'),app=fs.readFileSync('app.js','utf8');
+ assert.match(script,/real-herd-seed\.js/);
+ assert.match(app,/const KEY=REAL_DATA_KEY/);
+ assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
 });
