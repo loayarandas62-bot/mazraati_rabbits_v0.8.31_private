@@ -2,7 +2,6 @@
 // Rabbit birth date inputs are normalized before validation and persistence.
 const DATA_MODE=window.MazraatiDataMode;
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
-const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
 // This Loay build is permanently pinned to the real farm registry.
 const IS_DEMO_MODE=false;
 const KEY=REAL_DATA_KEY;
