@@ -65,6 +65,6 @@ test('voice replies follow the requested language while preserving grounded pare
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v193-dev142-multilingual-voice`/);
+test('dev146 advances the offline cache', () => {
+ assert.match(fs.readFileSync('sw.js','utf8'),/CACHE_NAME.*dev146-mohammad-build-parity/);
 });
