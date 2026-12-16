@@ -9,14 +9,12 @@ const APP_SHELL = [
   './index.html',
   './styles.css',
   './app.js','./shared-sync.js',
-  './data-mode.js',
   './real-herd-seed.js',
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
   './icons/loay-palestine-rabbit.svg',
   './icons/mohammed-rabbit.svg',
-  './test-data/herd-50-demo.json',
 ];
 
 self.addEventListener('install', event => {

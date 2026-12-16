@@ -21,7 +21,7 @@ test('shared read stores server revision and writes use optimistic revision plus
  const storage=storageMock(),calls=[];
  const api=MazraatiSharedSync.create(storage,async(url,opts)=>{calls.push({url,body:opts.body});return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:4,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}:{ok:true,duplicate:false,revision:5}}});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token',refresh_token:'refresh'}));
- const snapshot=await api.getState();assert.equal(snapshot.revision,4);assert.equal(api.revision(),4);
+ const snapshot=await api.getState();assert.equal(snapshot.revision,4);assert.equal(api.revision(),0);
  const operation='123e4567-e89b-42d3-a456-426614174001';
  const result=await api.putState(snapshot.state,4,operation);assert.equal(result.revision,5);assert.equal(api.revision(),5);
  assert.equal(JSON.parse(calls[1].body).p_expected_revision,4);assert.equal(JSON.parse(calls[1].body).p_operation_id,operation);

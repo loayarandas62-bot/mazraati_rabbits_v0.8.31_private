@@ -51,7 +51,7 @@ test('invalid backups are ignored and the current registry is never changed',()=
 
 test('startup runs archive recovery only in the real dataset and updates the last serial from recovered IDs',()=>{
  assert.match(app,/const recoveredArchivedAtStartup=recoverMissingArchivedRabbitsAtStartup\(\)/);
- assert.match(app,/if\(IS_DEMO_MODE\|\|storageLoadError\)return 0/);
+ assert.match(app,/if\(storageLoadError\)return 0/);
  const start=app.indexOf('const latestAssignedRabbitId=');
  const end=app.indexOf('function replaceRabbitId',start);
  const context={};
