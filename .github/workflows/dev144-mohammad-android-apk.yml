@@ -54,10 +54,10 @@ jobs:
           import re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          if not re.search(r'applicationId\\s+"com\\.mazraati\\.rabbits\\.mohammed"',s):
+          if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"',s):
               raise SystemExit('Unexpected Mohammad applicationId')
-          s,n1=re.subn(r'versionCode\\s+\\d+','versionCode 146',s,count=1)
-          s,n2=re.subn(r'versionName\\s+["\\'][^"\\']+["\\']','versionName "0.8.47-dev.146"',s,count=1)
+          s,n1=re.subn(r'versionCode\s+\d+','versionCode 146',s,count=1)
+          s,n2=re.subn(r'versionName\s+["\'][^"\']+["\']','versionName "0.8.47-dev.146"',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit('Could not set APK version')
           marker='android {'
           signing='''android {
@@ -105,9 +105,9 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           BADGING="$("$AAPT" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | grep -F "package: name='com.mazraati.rabbits.mohammed' versionCode='146' versionName='0.8.47-dev.146'"
-          printf '%s\\n' "$BADGING" | grep -E "^sdkVersion:'[0-9]+'$"
-          printf '%s\\n' "$BADGING" | grep -E "^targetSdkVersion:'[0-9]+'$"
+          printf '%s\n' "$BADGING" | grep -F "package: name='com.mazraati.rabbits.mohammed' versionCode='146' versionName='0.8.47-dev.146'"
+          printf '%s\n' "$BADGING" | grep -E "^sdkVersion:'[0-9]+'$"
+          printf '%s\n' "$BADGING" | grep -E "^targetSdkVersion:'[0-9]+'$"
           grep -F '<string name="app_name">مزرعة محمد</string>' android/app/src/main/res/values/strings.xml
           EXPECTED="$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')"
           ACTUAL="$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')"
