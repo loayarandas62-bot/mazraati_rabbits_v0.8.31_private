@@ -43,5 +43,5 @@ test('real seed loads before app and demo resources are excluded from packaging'
  assert.equal(sw.includes('real-herd-seed.js'),true);
  assert.equal(sw.includes('test-data/herd-50-demo.json'),false);
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
- assert.ok(workflow.includes('dev140-restore-real-farm-records'));assert.ok(workflow.includes('npm run check'));
+ assert.ok(workflow.includes('npm run check'));assert.ok(workflow.includes('npm run android:sync'));assert.ok(workflow.includes('assembleDebug'));
 });
