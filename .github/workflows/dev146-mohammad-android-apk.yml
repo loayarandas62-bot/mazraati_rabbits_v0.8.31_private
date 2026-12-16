@@ -2,7 +2,7 @@ name: Build dev146 Mohammad APK
 
 on:
   push:
-    branches: [fix/dev146-mohammad-real-registry-only]
+    branches: [fix/dev146-mohammad-archive-and-kit-conversion]
   workflow_dispatch:
 
 permissions:
