@@ -70,9 +70,11 @@ jobs:
           from pathlib import Path
           p = Path("android/app/build.gradle")
           source = p.read_text()
-          marker = "android {"
-          signing = """android {
-              signingConfigs {
+          import re
+          match = re.search(r"(?m)^\\s*android\\s*\\{", source)
+          if not match:
+              raise SystemExit("Android Gradle block not found")
+          signing = """    signingConfigs {
                   debug {
                       storeFile rootProject.file("mazraati-debug.keystore")
                       storePassword "android"
@@ -81,9 +83,7 @@ jobs:
                   }
               }
           """
-          if marker not in source:
-              raise SystemExit("Android Gradle block not found")
-          source = source.replace(marker, signing, 1)
+          source = source[:match.end()] + "\\n" + signing + source[match.end():]
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad.dev153"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad.dev153"' not in source:
