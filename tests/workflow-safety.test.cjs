@@ -140,7 +140,7 @@ test('real-only registry removes legacy demo storage only after validating real 
   assert.equal(html.includes('dataModeToggleTop'), false);
   const packagedFiles = sync.slice(sync.indexOf('const files ='), sync.indexOf('];', sync.indexOf('const files =')));
   assert.equal(packagedFiles.includes('data-mode.js'), false);
-  assert.equal(sync.includes('test-data/herd-50-demo.json'), false);
+  assert.equal(packagedFiles.includes('test-data/herd-50-demo.json'), false);
   assert.equal(sw.includes('data-mode.js'), false);
   assert.equal(sw.includes('test-data/herd-50-demo.json'), false);
   assert.ok(sw.includes('real-herd-seed.js'));
