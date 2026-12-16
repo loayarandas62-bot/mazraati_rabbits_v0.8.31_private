@@ -3,7 +3,7 @@
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
 const CACHE_NAME = `${CACHE_PREFIX}v193-dev142-multilingual-voice`;
-// dev102 speaker gesture and visible background repair: reinstall changed app assets.
+// dev145 assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
