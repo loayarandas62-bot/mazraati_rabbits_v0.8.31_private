@@ -915,6 +915,26 @@ function requestedVoiceLocale(){
  const selectedRaw=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
  const selected=selectedRaw?normalizeLocale(selectedRaw):null;
  if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
+ // Follow the language actually spoken by the user instead of silently defaulting to Arabic.
+ const spoken=userText;
+ if(/[\\u0600-\\u06FF]/.test(spoken))return 'ar';
+ if(/[\\u3040-\\u30ff]/.test(spoken))return 'ja-JP';
+ if(/[\\uac00-\\ud7af]/.test(spoken))return 'ko-KR';
+ if(/[\\u4e00-\\u9fff]/.test(spoken))return 'zh-CN';
+ if(/[\\u0400-\\u04ff]/.test(spoken))return 'ru-RU';
+ if(/[\\u0900-\\u097f]/.test(spoken))return 'hi-IN';
+ if(/[\\u0e00-\\u0e7f]/.test(spoken))return 'th-TH';
+ if(/[\\u0590-\\u05ff]/.test(spoken))return 'he-IL';
+ if(/[\\u0370-\\u03ff]/.test(spoken))return 'el-GR';
+ if(/[a-z]/i.test(spoken)){
+  if(/\\b(hola|gracias|buenos|buenas|por favor|como estas)\\b/i.test(spoken))return 'es-ES';
+  if(/\\b(bonjour|merci|salut|comment allez)\\b/i.test(spoken))return 'fr-FR';
+  if(/\\b(hallo|danke|guten|bitte)\\b/i.test(spoken))return 'de-DE';
+  if(/\\b(ol[aá]|obrigado|obrigada|por favor)\\b/i.test(spoken))return 'pt-PT';
+  if(/\\b(ciao|grazie|buongiorno|per favore)\\b/i.test(spoken))return 'it-IT';
+  if(/\\b(merhaba|tesekkür|teşekkür|nasilsin|nasılsın)\\b/i.test(spoken))return 'tr-TR';
+  return 'en-US';
+ }
  try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4}){0,2}$/i.test(saved))return normalizeLocale(saved);}catch(error){}
  const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
  if(/[\u0600-\u06FF]/.test(answer))return 'ar';
