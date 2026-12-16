@@ -1,27 +1,14 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-
-test('switching back to an edited demo dataset validates its structure, not fixture counts', () => {
-  const source = fs.readFileSync('app.js', 'utf8');
-  const start = source.indexOf("const raw=localStorage.getItem(DEMO_DATA_KEY);");
-  assert.notEqual(start, -1, 'demo dataset branch must exist');
-  const end = source.indexOf("\n   }else{", start);
-  assert.notEqual(end, -1, 'demo dataset validation branch must end before fixture initialization');
-  const savedDatasetCheck = source.slice(start, end);
-  assert.match(savedDatasetCheck, /Array\.isArray\(saved\.rabbits\)/);
-  assert.match(savedDatasetCheck, /Array\.isArray\(saved\.sales\)/);
-  assert.doesNotMatch(savedDatasetCheck, /saved\.(rabbits|matings|litters|expenses|sales)\.length\s*!==/);
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
+test('dev152 has no selectable demo dataset or switching code',()=>{
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+ assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
+ assert.doesNotMatch(app,/switchFarmDataMode|new URL\('\.\/test-data\/herd-50-demo\.json'/);
+ assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
 });
-
-test('first-time demo fixture still enforces the approved fixture counts', () => {
-  const source = fs.readFileSync('app.js', 'utf8');
-  const start = source.indexOf("const demo=normalizeImported(await response.json());");
-  assert.notEqual(start, -1, 'first-time fixture loading must exist');
-  const end = source.indexOf("const serialized=JSON.stringify(demo);", start);
-  assert.notEqual(end, -1, 'fixture validation must precede storage');
-  const fixtureCheck = source.slice(start, end);
-  assert.match(fixtureCheck, /demo\.rabbits\.length!==50/);
-  assert.match(fixtureCheck, /demo\.matings\.length!==11/);
-  assert.match(fixtureCheck, /demo\.litters\.length!==6/);
+test('demo fixture remains only as a read-only contamination safeguard',()=>{
+ const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('scripts/sync-www.cjs','utf8'),fixture=JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
+ assert.match(app,/hasDemoMarkers\(db\)/);assert.match(app,/quarantineDemoContaminationOnly/);
+ assert.match(sync,/'test-data\/herd-50-demo\.json'/);
+ assert.equal(fixture.rabbits.length,50);assert.equal(fixture.matings.length,11);assert.equal(fixture.litters.length,6);
+ assert.doesNotMatch(app,/localStorage\.setItem\(DEMO_DATA_KEY/);
 });
