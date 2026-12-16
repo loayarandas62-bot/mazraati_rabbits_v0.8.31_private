@@ -71,10 +71,10 @@ test('Loay app switches between separate real and demo registries', () => {
   const fs = require('node:fs');
   const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\\.readMode\\(localStorage\\)==='demo'/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\\(localStorage\\)==='demo'/);
+  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
   assert.match(app, /switchFarmDataMode/);
-  assert.match(app, /DATA_MODE\\.setMode\\(localStorage,targetMode\\)/);
+  assert.match(app, /DATA_MODE\.setMode\\(localStorage,targetMode\\)/);
   assert.match(html, /id="dataModeToggle"/);
   assert.match(html, /id="dataModeStatus"/);
 });
