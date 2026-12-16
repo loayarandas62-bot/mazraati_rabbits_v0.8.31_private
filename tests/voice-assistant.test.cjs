@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v193-dev142-multilingual-voice`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v195-dev150-loay-real-only`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,15 +91,16 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
+test('mating and birth selectors remain explicit and no farm fixture is bundled', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
-  assert.match(app, /dataModeToggleTop/);
-  assert.match(app, /switchFarmDataMode/);
-  assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
-});
+  assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode|DEMO_DATA_KEY/);
+  assert.doesNotMatch(html, /real-herd-seed\.js|loay-real-herd-2026\.json/);
+  assert.doesNotMatch(sw, /real-herd-seed\.js|loay-real-herd-2026\.json/);
+  const sync = fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8');
+  assert.match(sync, /fs\.rmSync\(path\.join\(target, stalePath\)/);
+});;
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -109,7 +110,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.45-dev.142-multilingual'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.46-dev150-loay'));
 });
 
 
@@ -294,7 +295,7 @@ test('spoken birth refuses ambiguous mating history without mutating records', (
 
 test('spoken question "هل في ولادات متوقعة؟" is recognized without requiring the definite article', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   assert.ok(start >= 0 && end > start);
   const answers = [];
@@ -322,7 +323,7 @@ test('spoken question "هل في ولادات متوقعة؟" is recognized with
 
 test('spoken female-count question is answered directly and not sent to the generic fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {db:{rabbits:[],matings:[]},activeRabbits:()=>[{id:'f1',sex:'أنثى'},{id:'m1',sex:'ذكر'}],parseVoiceBirthCommand:()=>null,parseVoiceRabbitCommand:()=>null,parseVoiceFinanceCommand:()=>null,handleVoiceRabbitCommand:()=>false,handleVoiceBirthCommand:()=>false,handleVoiceArchiveCommand:()=>false,handleVoiceCageCommand:()=>false,handleVoiceFinance:()=>false,answerVoiceFinanceLifetime:()=>false,answerVoiceFinancePeriod:()=>false,normalizeVoiceText:value=>String(value||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[؟،]/g,' ').replace(/\s+/g,' ').trim(),speakVoiceAnswer:x=>answers.push(x)};
@@ -458,7 +459,7 @@ test('Arabic speech finance period understands الشهر اللي فات', () =
 
 
 test('spoken assistant questions never execute rabbit, birth, or finance mutations', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition', start);
   const source = app.slice(start, end);
   assert.doesNotMatch(source, /handleVoiceRabbitCommand\(t\)|handleVoiceBirthCommand\(t\)|handleVoiceFinance\(t\)/);
@@ -710,7 +711,7 @@ test('voice cage transfer confirms and preserves the dated cage history', () => 
 
 test('active rabbit count question is answered from live records without the AI fallback', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const herd = [{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'},{id:'B1',sex:'غير محدد'}];
@@ -923,7 +924,7 @@ test('native TTS uses a duration-aware timeout above the former 12-second limit'
 
 test('common Arabic greetings are answered immediately without a Gemini round trip', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const context = {
@@ -946,7 +947,7 @@ test('common Arabic greetings are answered immediately without a Gemini round tr
 
 test('spoken questions about kits and total rabbits return concise direct counts', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('let activeVoiceRecognition=null;', start);
   const answers = [];
   const rabbits = [
@@ -1231,7 +1232,7 @@ test('native voice collects speech segments across pauses and has a 30-second sa
 
 
 test('lactating-mother questions never fall through to total female count', () => {
-  const start = app.indexOf('function answerVoiceQuestion(transcript)');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('\nlet activeVoiceRecognition', start);
   const body = app.slice(start, end);
   const guardAt = body.indexOf('الامهات المرضعات');
@@ -1371,3 +1372,21 @@ test('monthly finance questions without a year use the app current year and insp
   assert.match(worker, /استخدم سنة currentDate من السياق أولاً وابحث عن المفتاح المطابق/);
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
+
+test('dev142 male cage answer reads active records without mutating them', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
+  const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.answer=buildVoiceMaleCageAnswer;', context);
+  const rabbits = [
+    {id:'F1',sex:'أنثى',cage:'C1'},
+    {id:'M1',sex:'ذكر',cage:'C1'},
+    {id:'M2',sex:'ذكر',cage:'C2'}
+  ];
+  const before = JSON.stringify(rabbits);
+  assert.equal(context.answer(rabbits), 'توزيع الذكور على الأقفاص: M1: C1، M2: C2.');
+  assert.equal(JSON.stringify(rabbits), before);
+});;

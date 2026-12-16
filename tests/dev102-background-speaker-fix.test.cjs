@@ -6,7 +6,6 @@ const app = fs.readFileSync('app.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const dataMode = fs.readFileSync('data-mode.js', 'utf8');
 
 test('speaker starts playback directly from the tap when microphone is idle', () => {
   const start = app.indexOf("$('speakerBtn')?.addEventListener");
@@ -26,14 +25,12 @@ test('page and visible panels use clearly tinted backgrounds instead of white', 
   assert.ok(css.includes('.form-card{background:linear-gradient(145deg,#eee8f7 0%,#e1edf2 100%)!important'));
 });
 
-test('real and demo records remain isolated and service worker refreshes changed assets', () => {
-  assert.ok(dataMode.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
-  assert.ok(dataMode.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
-  assert.ok(app.includes('DATA_MODE.switchMode(localStorage,targetMode)'));
-  assert.ok(app.includes('DATA_MODE.switchMode(localStorage,targetMode)'));
-  assert.ok(html.includes('id="dataModeStatus"'));
-  assert.ok(html.includes('data-mode.js'));
-  assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v193-dev142-multilingual-voice'));
-  assert.ok(html.includes('0.8.32-dev.106-rabbit-identity'));
+test('real-only app removes demo resources and refreshes changed assets', () => {
+  assert.equal(fs.existsSync('data-mode.js'), false);
+  assert.equal(fs.existsSync('test-data/herd-50-demo.json'), false);
+  assert.equal(html.includes('data-mode.js'), false);
+  assert.equal(html.includes('dataModeStatus'), false);
+  assert.equal(app.includes('DEMO_DATA_KEY'), false);
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.ok(sw.includes('v195-dev150-loay-real-only'));
 });

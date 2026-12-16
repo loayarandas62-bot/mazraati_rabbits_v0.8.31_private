@@ -163,7 +163,7 @@
    const revision=Number(body?.revision);
    if(!body||body.farm_id!==c.farmId||!Number.isSafeInteger(revision)||revision<0)throw Error('هوية المزرعة أو رقم إصدار السجل السحابي غير صالح');
    validateState(body.state);
-   storage.setItem(REVISION_KEY,String(revision));
+   // Read-only fetch: do not mutate local sync metadata.
    return body;
   }
   function canonicalState(state){
@@ -217,6 +217,24 @@
     const keys=new Set([...maps[0].keys(),...maps[1].keys(),...maps[2].keys()]),out=[];
     for(const key of keys){
      const [b,l,r]=maps.map(map=>map.get(key));
+     // Archived rabbits are retained records, not disposable rows. A missing copy on
+     // either device must not erase an archived rabbit from the shared farm.
+     if(collection==='rabbits'&&(!l||!r)){
+      const survivor=l||r;
+      if(survivor?.archived===true){out.push(survivor);continue}
+      if(b?.archived===true){
+       if(!survivor){out.push(b);continue}
+       conflicts.push({collection,key,reason:'archived-record-restore-vs-delete'});continue;
+      }
+     }
+     // Archiving is a one-way historical event: an older or stale active copy
+     // must never reactivate a rabbit that is archived in either snapshot or base.
+     if(collection==='rabbits'&&l&&r&&(b?.archived===true||l.archived===true||r.archived===true)){
+      const archivedRecord=l.archived===true?l:r.archived===true?r:b;
+      const restoredRecord=[l,r].find(item=>item?.archived!==true&&item?.restoreEventAt&&
+       (!archivedRecord?.archiveEventAt||Date.parse(item.restoreEventAt)>Date.parse(archivedRecord.archiveEventAt)));
+      out.push(restoredRecord||archivedRecord);continue;
+     }
      const lc=!sameValue(l,b),rc=!sameValue(r,b);
      if(lc&&rc&&!sameValue(l,r)){conflicts.push({collection,key});continue}
      const chosen=lc?l:r;
@@ -244,8 +262,17 @@
      if(result?.ok){writeBase(localState,Number(result.revision));return {status:'uploaded',state:localState,revision:Number(result.revision)}}
      return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
     }
-    const counts=state=>Object.fromEntries(['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>[key,state[key].length]));
-    return {status:'needs-reconciliation',revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remoteState)};
+    const emptyBase={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+    const initial=mergeSnapshots(emptyBase,localState,remoteState);
+    if(!initial.ok)return {status:initial.reason,conflicts:initial.conflicts||[],localIdentity:initial.localIdentity,cloudIdentity:initial.cloudIdentity,revision:remote.revision};
+    if(canonicalState(initial.state)===canonicalState(remoteState)){
+     writeBase(remoteState,remote.revision);
+     return {status:canonicalState(initial.state)===canonicalState(localState)?'equal':'download',state:initial.state,revision:remote.revision};
+    }
+    const result=await putState(initial.state,remote.revision,operationId||secureUuid());
+    if(!result?.ok)return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
+    writeBase(initial.state,Number(result.revision));
+    return {status:'synced',state:initial.state,revision:Number(result.revision),initialMerge:true};
    }
    const merged=mergeSnapshots(baseRecord.state,localState,remoteState);
    if(!merged.ok)return {status:merged.reason,conflicts:merged.conflicts||[],localIdentity:merged.localIdentity,cloudIdentity:merged.cloudIdentity,revision:remote.revision};
