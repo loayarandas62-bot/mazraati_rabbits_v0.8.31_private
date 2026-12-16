@@ -1,4 +1,4 @@
-name: Build isolated dev152 multilingual voice APK
+name: Build isolated dev152 Loay real-registry APK
 
 on:
   push:
