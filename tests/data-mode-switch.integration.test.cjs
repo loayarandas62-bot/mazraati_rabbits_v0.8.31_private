@@ -16,34 +16,17 @@ function loadDataMode(initial = {}) {
   return { api: context.globalThis.MazraatiDataMode, storage, values };
 }
 
-test('fresh installs default to real data without changing either dataset', () => {
-  const { api, storage, values } = loadDataMode();
-  assert.equal(api.readMode(storage), 'real');
-  assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_v1');
-  assert.equal(values.size, 0);
-  assert.equal(api.dataKey('demo'), 'mazraati_rabbits_demo_v1');
+test('production app starts on the real registry without creating a demo dataset', () => {
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+ assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
+ assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
 });
 
-test('switching real/demo mode changes only the selector and preserves both datasets', () => {
-  const { api, storage, values } = loadDataMode({
-    mazraati_rabbits_v1: JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}),
-    mazraati_rabbits_demo_v1: JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]})
-  });
-  const realBefore = values.get('mazraati_rabbits_v1');
-  const demoBefore = values.get('mazraati_rabbits_demo_v1');
-
-  const demoSwitch = api.switchMode(storage, 'demo');
-  assert.equal(demoSwitch.mode, 'demo');
-  assert.equal(demoSwitch.key, 'mazraati_rabbits_demo_v1');
-  assert.equal(api.readMode(storage), 'demo');
-  assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_demo_v1');
-  const realSwitch = api.switchMode(storage, 'real');
-  assert.equal(realSwitch.mode, 'real');
-  assert.equal(realSwitch.key, 'mazraati_rabbits_v1');
-  assert.equal(api.readMode(storage), 'real');
-  assert.equal(api.dataKey(api.readMode(storage)), 'mazraati_rabbits_v1');
-  assert.equal(values.get('mazraati_rabbits_v1'), realBefore);
-  assert.equal(values.get('mazraati_rabbits_demo_v1'), demoBefore);
+test('production UI has no real/demo mode selector that can redirect saved data', () => {
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+ assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
+ assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.match(app,/const KEY=REAL_DATA_KEY/);
 });
 
 test('invalid mode is rejected without changing the active dataset selector', () => {
