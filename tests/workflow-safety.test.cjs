@@ -37,7 +37,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142','0.8.47-dev.152'].includes(pkg.version));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142','0.8.47-dev.152','0.8.48-dev.153'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v194-dev152-loay-real-only/);
@@ -45,8 +45,8 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139','com.mazraati.rabbits.dev140','com.mazraati.rabbits.loay'].includes(capacitor.appId));
-  assert.equal(capacitor.appName, 'مزرعة لؤي');
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139','com.mazraati.rabbits.dev140','com.mazraati.rabbits.loay','com.mazraati.rabbits.mohammad'].includes(capacitor.appId));
+  assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
