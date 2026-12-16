@@ -48,8 +48,8 @@ test('dev142 installs as the permanent Mohammad package alongside older builds a
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.46-dev.150');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
-  assert.match(workflow, /versionCode 142/);
-  assert.match(workflow, /versionName '0.8.32-dev142'/);
-  assert.match(workflow, /Configure isolated dev142 package and stable Mohammad signing/);
+  assert.match(workflow, /versionCode 150/);
+  assert.match(workflow, /versionName '0.8.46-dev150'/);
+  assert.match(workflow, /Configure isolated dev150 Mohammad package and stable signing/);
   assert.match(workflow, /Verify stable Mohammad APK signature/);
 });
