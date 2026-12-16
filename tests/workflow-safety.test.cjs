@@ -126,19 +126,23 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 
 
 test('real-only registry removes legacy demo storage only after validating real records', () => {
-  assert.match(app, /function hasStoredRealDataset\\(\\)/);
-  assert.match(app, /function purgeLegacyDemoStorage\\(\\)/);
-  assert.match(app, /if\\(!hasStoredRealDataset\\(\\)\\)return false/);
-  assert.match(app, /if\\(hasDemoMarkers\\(real\\)\\)return false/);
-  assert.match(app, /localStorage\\.removeItem\\(key\\)/);
-  assert.doesNotMatch(app, /switchFarmDataMode|DEMO_DATA_KEY/);
+  assert.ok(app.includes('function hasStoredRealDataset(){'));
+  assert.ok(app.includes('function purgeLegacyDemoStorage(){'));
+  assert.ok(app.includes('if(!hasStoredRealDataset())return false'));
+  assert.ok(app.includes('if(hasDemoMarkers(real))return false'));
+  assert.ok(app.includes('localStorage.removeItem(key)'));
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.equal(app.includes('DEMO_DATA_KEY'), false);
   const html = fs.readFileSync('index.html', 'utf8');
   const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.doesNotMatch(html, /data-mode\\.js|dataModeToggleTop/);
-  assert.doesNotMatch(sync, /data-mode\\.js|test-data\\/herd-50-demo/);
-  assert.doesNotMatch(sw, /data-mode\\.js|test-data\\/herd-50-demo/);
-  assert.match(sw, /real-herd-seed\\.js/);
+  assert.equal(html.includes('data-mode.js'), false);
+  assert.equal(html.includes('dataModeToggleTop'), false);
+  assert.equal(sync.includes('data-mode.js'), false);
+  assert.equal(sync.includes('test-data/herd-50-demo.json'), false);
+  assert.equal(sw.includes('data-mode.js'), false);
+  assert.equal(sw.includes('test-data/herd-50-demo.json'), false);
+  assert.ok(sw.includes('real-herd-seed.js'));
 });
 
 test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
