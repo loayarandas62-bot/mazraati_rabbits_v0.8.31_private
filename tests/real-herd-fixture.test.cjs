@@ -36,8 +36,9 @@ test('real seed loads before app and demo resources are excluded from packaging'
  assert.match(html,/<script src="real-herd-seed\\.js/);assert.match(html,/<script src="app\\.js/);
  assert.ok(html.indexOf('real-herd-seed.js')<html.indexOf('app.js'));
  assert.ok(sync.includes("'real-herd-seed.js'"));
- assert.equal(sync.includes("'data-mode.js'"),false);
- assert.equal(sync.includes("'test-data/herd-50-demo.json'"),false);
+ const packagedFiles=sync.slice(sync.indexOf('const files ='),sync.indexOf('];',sync.indexOf('const files =')));
+ assert.equal(packagedFiles.includes('data-mode.js'),false);
+ assert.equal(packagedFiles.includes('test-data/herd-50-demo.json'),false);
  assert.equal(sw.includes('real-herd-seed.js'),true);
  assert.equal(sw.includes('test-data/herd-50-demo.json'),false);
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
