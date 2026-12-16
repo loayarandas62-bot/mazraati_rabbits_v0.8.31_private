@@ -3,7 +3,7 @@
 const DATA_MODE=window.MazraatiDataMode;
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
 const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
-// This Loay build is permanently pinned to the real farm registry.
+// This Mohammad build is permanently pinned to the real farm registry.
 const IS_DEMO_MODE=false;
 const KEY=REAL_DATA_KEY;
 // Preserve the established real-registry backup and recovery namespaces.
@@ -129,6 +129,63 @@ function save(){
  }
  render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE)queueSharedSync(false);return true;
 }
+function missingArchivedRabbitsFromBackups(rabbits,backups){
+ const current=Array.isArray(rabbits)?rabbits:[];
+ const ids=new Set(current.map(r=>String(r?.id||'').trim().toUpperCase()).filter(Boolean));
+ const syncIds=new Set(current.map(r=>String(r?.syncId||'').trim().toLowerCase()).filter(Boolean));
+ const candidates=new Map();
+ for(const backup of Array.isArray(backups)?backups:[]){
+  try{
+   const snapshot=JSON.parse(backup?.data||'');
+   if(!Array.isArray(snapshot?.rabbits))continue;
+   for(const rabbit of snapshot.rabbits){
+    if(!rabbit||rabbit.archived!==true)continue;
+    const id=String(rabbit.id||'').trim().toUpperCase();
+    if(!id)continue;
+    const syncId=String(rabbit.syncId||'').trim().toLowerCase();
+    candidates.set(syncId?'sync:'+syncId:'id:'+id,rabbit);
+   }
+  }catch(_){}
+ }
+ const recovered=[];
+ for(const rabbit of candidates.values()){
+  const id=String(rabbit.id||'').trim().toUpperCase();
+  const syncId=String(rabbit.syncId||'').trim().toLowerCase();
+  if(!id||ids.has(id)||(syncId&&syncIds.has(syncId)))continue;
+  recovered.push(JSON.parse(JSON.stringify(rabbit)));
+  ids.add(id);if(syncId)syncIds.add(syncId);
+ }
+ return recovered;
+}
+function recoverMissingArchivedRabbitsAtStartup(){
+ if(IS_DEMO_MODE||storageLoadError)return 0;
+ const recoveredById=new Map();
+ for(const rabbit of missingArchivedRabbitsFromBackups(db.rabbits,readBackups()))recoveredById.set(String(rabbit.id||'').trim().toUpperCase(),rabbit);
+ const seedRecovery=globalThis.MazraatiRealSeed?.recoverMissingArchivedRabbits?.(db)||[];
+ for(const rabbit of seedRecovery){const id=String(rabbit.id||'').trim().toUpperCase();if(id&&!recoveredById.has(id))recoveredById.set(id,rabbit)}
+ const existingIds=new Set(db.rabbits.map(r=>String(r?.id||'').trim().toUpperCase()));
+ const existingSyncIds=new Set(db.rabbits.map(r=>String(r?.syncId||'').trim().toLowerCase()).filter(Boolean));
+ const recovered=[...recoveredById.values()].filter(r=>{
+  const id=String(r.id||'').trim().toUpperCase(),syncId=String(r.syncId||'').trim().toLowerCase();
+  return id&&!existingIds.has(id)&&(!syncId||!existingSyncIds.has(syncId));
+ });
+ if(!recovered.length)return 0;
+ try{
+  // Keep the current registry byte-for-byte recoverable before appending any missing archive rows.
+  makeBackup(db,'قبل استعادة سجلات الأرشيف المفقودة');
+  const next={...db,rabbits:[...db.rabbits,...recovered]};
+  const raw=JSON.stringify(next);
+  localStorage.setItem(KEY,raw);
+  if(localStorage.getItem(KEY)!==raw)throw Error('تعذر التحقق من حفظ سجلات الأرشيف المستعادة');
+  db=next;lastSavedDb=JSON.parse(raw);
+  return recovered.length;
+ }catch(error){
+  console.error('archive-recovery',error);
+  return 0;
+ }
+}
+const recoveredArchivedAtStartup=recoverMissingArchivedRabbitsAtStartup();
+
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,finance=financeTotals(data?.sales,data?.expenses);return {total:rabbits.length,active,archived,sales:finance.sales,expenses:finance.expenses,net:finance.net}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
 function renderBackups(){const list=readBackups().slice().reverse();$('backupList').innerHTML=list.length?list.map(b=>{let stats={total:0,active:0,archived:0};try{stats=backupStats(JSON.parse(b.data))}catch{}return `<article class="rabbit-card"><div><h3>${esc(formatDateTime(b.at))}</h3><div class="muted">${esc(b.reason)} · نشط ${stats.active} · أرشيف ${stats.archived} · الإجمالي ${stats.total}</div></div><div class="rabbit-actions"><button class="small-btn" data-backup-details="${esc(b.id)}">تفاصيل</button><button class="small-btn" data-backup-restore="${esc(b.id)}">استعادة النسخة</button></div></article>`}).join(''):'<div class="empty">لا توجد نسخ محفوظة بعد.</div>'}
