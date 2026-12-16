@@ -15,12 +15,20 @@ function normalize(text) {
   return context.normalizeVoiceText(text);
 }
 function routeRegex(fragment) {
-  const line = app.split('\n').find(value => value.includes(fragment));
+  const line = app.split('\\n').find(value => value.includes(fragment));
   assert.ok(line, 'expected assistant routing condition exists');
   const start = line.indexOf('if(') + 3;
   const end = line.indexOf('.test(t)', start);
   assert.ok(start >= 3 && end > start);
   return vm.runInNewContext(line.slice(start, end));
+}
+function routeCondition(fragment) {
+  const line = app.split('\\n').find(value => value.includes(fragment));
+  assert.ok(line, 'expected assistant routing condition exists');
+  const start = line.indexOf('if(') + 3;
+  const end = line.indexOf('){', start);
+  assert.ok(start >= 3 && end > start);
+  return vm.runInNewContext('(t) => ' + line.slice(start, end));
 }
 
 test('common Arabic herd-total questions are answered from the active local herd', () => {
@@ -48,4 +56,7 @@ test('common spoken finance-total phrases reach the exact local finance ledger',
   ]) assert.equal(regex.test(normalize(phrase)), true, phrase);
   assert.ok(app.includes('financeTotals(db.sales,db.expenses)'));
   assert.ok(app.includes('buildVoiceFinanceAnswer(t,totals)'));
+  const condition = routeCondition('صرفنا|الصرف|بعنا');
+  assert.equal(condition(normalize('كم صرفنا؟')), true);
+  assert.equal(condition(normalize('المصاريف من 2026')), false, 'date-scoped questions must not be answered with all-time totals');
 });
