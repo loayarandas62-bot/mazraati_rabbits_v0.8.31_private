@@ -7,7 +7,7 @@ test('dev153 Mohammad is a separate install derived from the dev152 Loay base', 
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/dev153-mohammad-android.yml', 'utf8');
   const icon = fs.readFileSync('icons/mohammed-rabbit.svg', 'utf8');
   const adaptive = fs.readFileSync('android-resources/mipmap-anydpi-v26/ic_launcher.xml', 'utf8');
   assert.equal(pkg.version, '0.8.48-dev.153');
@@ -17,8 +17,8 @@ test('dev153 Mohammad is a separate install derived from the dev152 Loay base', 
   assert.equal(manifest.icons[0].src, './icons/mohammed-rabbit.svg');
   assert.match(icon, /مزرعة محمد/);
   assert.match(adaptive, /mohammed_launcher_foreground/);
-  assert.match(workflow, /versionCode 153/);
-  assert.match(workflow, /com\\.mazraati\\.rabbits\\.mohammad\\.dev153/);
-  assert.match(workflow, /مزرعة محمد \\(dev153\\)/);
-  assert.match(workflow, /icons\\/mohammed-rabbit\\.svg/);
+  assert.ok(workflow.includes('versionCode 153'));
+  assert.ok(workflow.includes('com.mazraati.rabbits.mohammad.dev153'));
+  assert.ok(workflow.includes('مزرعة محمد (dev153)'));
+  assert.ok(workflow.includes('icons/mohammed-rabbit.svg'));
 });
