@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.41-dev.134">
+  <link rel="stylesheet" href="styles.css?v=0.8.44-dev.140">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -22,7 +22,6 @@
     <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
     <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
   </section>
-  <section class="data-mode-strip" aria-label="تبديل سجل المزرعة"><span class="data-mode-strip-label">السجل الحالي</span><button id="dataModeToggleTop" class="data-mode-toggle" type="button" title="التبديل بين السجل الحقيقي والتجريبي">فتح السجل التجريبي</button></section>
   <main>
     <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
       <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
@@ -48,7 +47,7 @@
     </nav>
 
     <section id="rabbitsPanel" class="panel">
-      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="seedDemoBtn" class="secondary" type="button">التبديل بين السجلين</button><button id="demoHerdBtn" class="secondary" type="button">التبديل بين السجلين</button><span id="dataModeStatus" role="status" aria-live="polite">السجل الحالي: حقيقي</span><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
+      <div class="section-head"><div><h2>سجلات الأرانب</h2><p>إضافة وتعديل السجل نفسه</p></div><div class="section-actions"><button id="dataModeToggle" class="secondary" type="button">التبديل إلى السجل التجريبي</button><span id="dataModeStatus" role="status" aria-live="polite">السجل الحالي: حقيقي</span><button id="addRabbitBtn" class="primary" type="button">＋ إضافة أرنب</button></div></div>
       <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث برقم الأرنب مثل M15 أو رقم القفص مثل C5" autocomplete="off"></label>
       <div id="searchSummary" class="search-summary" aria-live="polite"></div>
       <div id="rabbitList" class="rabbit-list"><div class="empty">لا توجد أرانب مسجلة بعد.</div></div>
@@ -187,7 +186,6 @@
     <section id="backupsPanel" class="panel hidden">
       <div class="section-head"><div><h2>النسخ الاحتياطي والاستعادة</h2><p>يحفظ التطبيق آخر 10 نسخ محلية تلقائياً بعد كل تغيير</p></div></div>
       <div class="form-card"><p class="muted">النسخ التلقائية محفوظة على هذا الجهاز فقط. احتفظ أيضاً بملف JSON خارجي، لأن حذف بيانات التطبيق أو الجهاز قد يحذف النسخ المحلية.</p><button id="manualBackupBtn" class="primary" type="button">⬇ تصدير نسخة JSON</button><button id="importBackupBtn" class="small-btn" type="button">استعادة من ملف JSON</button></div>
-      <div class="form-card reset-card"><h3>تنظيف بيانات التجربة</h3><p class="muted">يمسح بيانات بيئة التجربة فقط. بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة ولا تتأثر بهذا الزر.</p><button id="resetDataBtn" class="danger-btn" type="button">مسح بيانات التجربة فقط</button></div>
       <h3>النسخ المحلية السابقة</h3><div id="backupList" class="rabbit-list"></div>
     </section>
 
@@ -263,6 +261,6 @@
   <script src="data-mode.js?v=0.8.41-dev.134"></script>
   <script src="real-herd-seed.js?v=0.8.41-dev.134-reconciled"></script>
   <script src="shared-sync.js?v=0.8.32-dev.106-rabbit-identity"></script>
-  <script src="app.js?v=0.8.41-dev.134-reconciled"></script>
+  <script src="app.js?v=0.8.47-dev.152-real-only"></script>
 </body>
 </html>
