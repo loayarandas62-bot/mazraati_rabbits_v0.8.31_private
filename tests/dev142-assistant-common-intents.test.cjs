@@ -46,6 +46,6 @@ test('common spoken finance-total phrases reach the exact local finance ledger',
     'قديش بعنا؟',
     'إجمالي المبيعات'
   ]) assert.equal(regex.test(normalize(phrase)), true, phrase);
-  assert.match(app, /financeTotals\\(db\\.sales,db\\.expenses\\)/);
-  assert.match(app, /buildVoiceFinanceAnswer\\(t,totals\\)/);
+  assert.ok(app.includes('financeTotals(db.sales,db.expenses)'));
+  assert.ok(app.includes('buildVoiceFinanceAnswer(t,totals)'));
 });
