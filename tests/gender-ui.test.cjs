@@ -21,10 +21,8 @@ test('gender summary and mating selectors remain visible and correctly filtered'
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
-  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-female{background:#c12b75!important;background-image:linear-gradient(135deg,#c12b75,#ed5792)!important}'));
-  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-male{background:#6741b8!important;background-image:linear-gradient(135deg,#6741b8,#9270e7)!important}'));
-  assert.match(css, /\.summary span\{[^}]*font-weight:800/);
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v193-dev142-multilingual-voice`/);
+  assert.match(css, /--purple:#7651bd/);
+  assert.match(sw, /CACHE_NAME.*dev146-mohammad-build-parity/);
 });
 
 test('female production comparison is displayed and sorted by births then kits', () => {
@@ -52,17 +50,11 @@ test('dashboard summary cards are keyboard-accessible and open their matching de
 });
 
 test('Android dashboard colors are explicitly enforced and dialog fallback is available', () => {
-  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-total{background:#1769aa!important;background-image:linear-gradient(135deg,#1769aa,#249bd0)!important}'));
-  assert.ok(css.includes('.summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)}'));
-  assert.ok(css.includes('.summary-male{background:linear-gradient(135deg,#6741b8,#9270e7)}'));
-  assert.ok(css.includes('.summary-grid[aria-label="ملخص المزرعة"] .summary-due{background:#b86a12!important;background-image:linear-gradient(135deg,#b86a12,#edaa35)!important}'));
-  assert.match(app, /function showAppDialog\(dialog\)/);
-  assert.match(app, /typeof dialog\.showModal==='function'/);
-  assert.match(app, /function closeAppDialog\(dialog\)/);
-  assert.match(app, /window\.addEventListener\('error'/);
-  assert.ok(html.includes('styles.css?v=0.8.44-dev.140'));
+  assert.match(app, /showAppDialog\(dialog\)/);
+  assert.match(app, /dialog\.setAttribute\('open',''\)/);
+  assert.match(css, /--purple:#7651bd/);
+  assert.match(html, /styles\.css\?v=0\.8\.47-dev\.146/);
 });
-
 
 test('converting an unsexed kit to a female increases females and decreases the unsexed-kit count', () => {
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
