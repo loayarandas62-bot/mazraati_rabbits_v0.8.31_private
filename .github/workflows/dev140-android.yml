@@ -61,7 +61,7 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+152\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
           NODE
-      - name: Configure isolated dev152 package and stable Loay signing
+      - name: Configure isolated dev154 package and stable Loay signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
