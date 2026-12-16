@@ -53,45 +53,20 @@ test('invalid mode is rejected without changing the active dataset selector', ()
   assert.equal(values.get('mazraati_rabbits_data_mode_v1'), 'real');
 });
 
-test('app loads the selected dataset at startup and confirms before switching', () => {
-  const app = fs.readFileSync('app.js', 'utf8');
-  const html = fs.readFileSync('index.html', 'utf8');
-  const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\(localStorage\)==='demo'/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /location\.reload\(\)/);
-  assert.match(html, /<script src="data-mode\.js/);
-  assert.match(html, /<script src="real-herd-seed\.js/);
-  assert.match(html, /id="dataModeStatus"/);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
-  assert.match(sw, /data-mode\.js/);
-  assert.match(sw, /real-herd-seed\.js/);
+test('production app is pinned to the real registry and never exposes demo switching', () => {
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
+ assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
+ assert.match(app,/quarantineDemoContaminationOnly/);assert.match(app,/saveRealQuarantineSnapshot/);
+ assert.match(sw,/v197-dev146-mohammad-build-parity/);
 });
 
-test('the single visible dataset control switches only the selector and never writes the real dataset', () => {
-  const app = fs.readFileSync('app.js', 'utf8');
-  const start = app.indexOf('async function switchFarmDataMode()');
-  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
-  assert.ok(start >= 0 && end > start, 'shared safe switch handler must exist');
-  const handler = app.slice(start, end);
-  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
-  assert.doesNotMatch(handler, /demoHerdBtn|seedDemoBtn/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
-  assert.doesNotMatch(handler, /loay-real-herd-2026|candidate\.rabbits/);
-  assert.match(app, /quarantineDemoContaminationOnly/);
-  assert.match(app, /saveRealQuarantineSnapshot/);
-  assert.match(app, /indexedDB\.open\('mazraati-rabbits-protected-backups-v1'/);
-  assert.doesNotMatch(app, /const restoredRaw=JSON\.stringify\(approvedReal\)/);
-  assert.doesNotMatch(app, /هل توافق على الاستعادة\؟/);
-  assert.match(app, /لم أستعد الملف المعتمد ولم أغيّر السجل الحالي/);
-  assert.match(app, /mazraati_rabbits_real_quarantine_v1/);
-  assert.ok(app.includes('hasDemoMarkers(db)'));
-  assert.ok(app.includes('quarantinedReal&&!manual'));
-  assert.ok(app.includes('quarantinedReal&&manual&&!confirm'));
+test('real registry protection retains quarantine and blocks sync when contamination is detected', () => {
+ const app=fs.readFileSync('app.js','utf8');
+ assert.match(app,/quarantineDemoContaminationOnly/);assert.match(app,/saveRealQuarantineSnapshot/);
+ assert.match(app,/indexedDB\.open\('mazraati-rabbits-protected-backups-v1'/);
+ assert.match(app,/quarantinedReal&&!manual/);assert.match(app,/hasDemoMarkers\(db\)/);
+ assert.doesNotMatch(app,/const restoredRaw=JSON\.stringify\(approvedReal\)/);
 });
 
 test('the data-mode API cannot migrate or overwrite either dataset', () => {
@@ -101,18 +76,9 @@ test('the data-mode API cannot migrate or overwrite either dataset', () => {
   assert.equal(storage.getItem('mazraati_rabbits_demo_v1'), null);
 });
 
-test('dev106 exposes the real/demo switch in the always-visible app header', () => {
-  const html = fs.readFileSync('index.html', 'utf8');
-  const app = fs.readFileSync('app.js', 'utf8');
-  const sync = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
-  const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /id="dataModeToggleTop"/);
-  assert.match(app, /\$\('dataModeToggleTop'\)\.onclick=switchFarmDataMode/);
-  assert.match(app, /new URL\('\.\/test-data\/herd-50-demo\.json',document\.baseURI\)/);
-  assert.match(sync, /'test-data\/herd-50-demo\.json'/);
-  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"), false);
-  assert.doesNotMatch(app, /seedEmptyRealRegistry|loay-real-herd-2026/);
-  assert.match(sw, /v193-dev142-multilingual-voice/);
+test('production header contains no demo switch and uses Mohammad identity', () => {
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/مزرعة محمد/);assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
 });
 
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {
