@@ -129,6 +129,62 @@ function save(){
  }
  render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE)queueSharedSync(false);return true;
 }
+function missingArchivedRabbitsFromBackups(rabbits,backups){
+ const current=Array.isArray(rabbits)?rabbits:[];
+ const ids=new Set(current.map(r=>String(r?.id||'').trim().toUpperCase()).filter(Boolean));
+ const syncIds=new Set(current.map(r=>String(r?.syncId||'').trim().toLowerCase()).filter(Boolean));
+ const candidates=new Map();
+ for(const backup of Array.isArray(backups)?backups:[]){
+  try{
+   const snapshot=JSON.parse(backup?.data||'');
+   if(!Array.isArray(snapshot?.rabbits))continue;
+   for(const rabbit of snapshot.rabbits){
+    if(!rabbit||rabbit.archived!==true)continue;
+    const id=String(rabbit.id||'').trim().toUpperCase();
+    if(!id)continue;
+    const syncId=String(rabbit.syncId||'').trim().toLowerCase();
+    candidates.set(syncId?'sync:'+syncId:'id:'+id,rabbit);
+   }
+  }catch(_){}
+ }
+ const recovered=[];
+ for(const rabbit of candidates.values()){
+  const id=String(rabbit.id||'').trim().toUpperCase();
+  const syncId=String(rabbit.syncId||'').trim().toLowerCase();
+  if(!id||ids.has(id)||(syncId&&syncIds.has(syncId)))continue;
+  recovered.push(JSON.parse(JSON.stringify(rabbit)));
+  ids.add(id);if(syncId)syncIds.add(syncId);
+ }
+ return recovered;
+}
+function recoverMissingArchivedRabbitsAtStartup(){
+ if(IS_DEMO_MODE||storageLoadError)return 0;
+ const recoveredById=new Map();
+ for(const rabbit of missingArchivedRabbitsFromBackups(db.rabbits,readBackups()))recoveredById.set(String(rabbit.id||'').trim().toUpperCase(),rabbit);
+ const seedRecovery=globalThis.MazraatiRealSeed?.recoverMissingArchivedRabbits?.(db)||[];
+ for(const rabbit of seedRecovery){const id=String(rabbit.id||'').trim().toUpperCase();if(id&&!recoveredById.has(id))recoveredById.set(id,rabbit)}
+ const existingIds=new Set(db.rabbits.map(r=>String(r?.id||'').trim().toUpperCase()));
+ const existingSyncIds=new Set(db.rabbits.map(r=>String(r?.syncId||'').trim().toLowerCase()).filter(Boolean));
+ const recovered=[...recoveredById.values()].filter(r=>{
+  const id=String(r.id||'').trim().toUpperCase(),syncId=String(r.syncId||'').trim().toLowerCase();
+  return id&&!existingIds.has(id)&&(!syncId||!existingSyncIds.has(syncId));
+ });
+ if(!recovered.length)return 0;
+ try{
+  // Keep the current registry byte-for-byte recoverable before appending any missing archive rows.
+  makeBackup(db,'قبل استعادة سجلات الأرشيف المفقودة');
+  const next={...db,rabbits:[...db.rabbits,...recovered]};
+  const raw=JSON.stringify(next);
+  localStorage.setItem(KEY,raw);
+  if(localStorage.getItem(KEY)!==raw)throw Error('تعذر التحقق من حفظ سجلات الأرشيف المستعادة');
+  db=next;lastSavedDb=JSON.parse(raw);
+  return recovered.length;
+ }catch(error){
+  console.error('archive-recovery',error);
+  return 0;
+ }
+}
+const recoveredArchivedAtStartup=recoverMissingArchivedRabbitsAtStartup();
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,finance=financeTotals(data?.sales,data?.expenses);return {total:rabbits.length,active,archived,sales:finance.sales,expenses:finance.expenses,net:finance.net}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
 function renderBackups(){const list=readBackups().slice().reverse();$('backupList').innerHTML=list.length?list.map(b=>{let stats={total:0,active:0,archived:0};try{stats=backupStats(JSON.parse(b.data))}catch{}return `<article class="rabbit-card"><div><h3>${esc(formatDateTime(b.at))}</h3><div class="muted">${esc(b.reason)} · نشط ${stats.active} · أرشيف ${stats.archived} · الإجمالي ${stats.total}</div></div><div class="rabbit-actions"><button class="small-btn" data-backup-details="${esc(b.id)}">تفاصيل</button><button class="small-btn" data-backup-restore="${esc(b.id)}">استعادة النسخة</button></div></article>`}).join(''):'<div class="empty">لا توجد نسخ محفوظة بعد.</div>'}
@@ -308,7 +364,7 @@ function renderStats(){
  const a=activeRabbits(),pending=activePendingMatings(),pregnant=new Set(pending.map(m=>m.female)).size;
  const females=a.filter(r=>r.sex==='أنثى').map(r=>{const history=Array.isArray(r.birthHistory)?r.birthHistory:[];return {rabbit:r,births:history.length,kits:history.reduce((n,h)=>n+Number(h.count||0),0)}}).sort((x,y)=>y.births-x.births||y.kits-x.kits||String(x.rabbit.name).localeCompare(String(y.rabbit.name),'ar'));
  $('femaleProduction').innerHTML=females.length?females.map(x=>{const next=activePendingMatings().filter(m=>m.female===x.rabbit.id&&m.outcome!=='لم يحدث حمل').sort((a,b)=>a.due.localeCompare(b.due))[0];return `<article class="rabbit-card female-production-card"><div><h3>${esc(x.rabbit.id)}</h3><div class="muted">${x.births} ولادة · ${x.kits} مولوداً مسجلاً · القادمة: ${esc(next?.due?formatDate(next.due):'غير محددة')}</div></div><button class="small-btn" type="button" data-female-detail="${esc(x.rabbit.id)}">سجل الأم</button></article>`}).join(''):'<div class="empty">لا توجد إناث نشطة للمقارنة.</div>';
- const values=[['الإجمالي',a.length],['الإناث',a.filter(r=>r.sex==='أنثى').length],['الذكور',a.filter(r=>r.sex==='ذكر').length],['حوامل/لديهن تزاوج غير منتهٍ',pregnant],['الولادات المتوقعة',countUpcomingBirths(pending)],['الصغار',a.filter(isOffspringRecord).length],['إجمالي الولادات',db.litters.length],['الأرشيف',db.rabbits.filter(r=>r.archived).length,'archived']];
+ const values=[['الإجمالي',a.length],['الإناث',a.filter(r=>r.sex==='أنثى').length],['الذكور',a.filter(r=>r.sex==='ذكر').length],['حوامل/لديهن تزاوج غير منتهٍ',pregnant],['الولادات المتوقعة',countUpcomingBirths(pending)],['الصغار',a.filter(isKitRecord).length],['إجمالي الولادات',db.litters.length],['الأرشيف',db.rabbits.filter(r=>r.archived).length,'archived']];
  $('statsSummary').innerHTML=values.map(([label,value,kind])=>kind==='archived'?`<article class="summary" role="button" tabindex="0" data-summary="archived"><span>${label}</span><strong>${value}</strong></article>`:`<article class="summary"><span>${label}</span><strong>${value}</strong></article>`).join('');
  if(!$('statsFrom').value){const d=new Date();d.setDate(1);setDateFieldValue($('statsFrom'),`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`);}
  if(!$('statsTo').value)setDateFieldValue($('statsTo'),today());
@@ -401,7 +457,7 @@ function renderBirths(){
  $('birthMating').disabled=!selectedMating;
  $('birthSave').disabled=!selectedMating;
  $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother),father=db.rabbits.find(r=>r.id===l.father),mating=db.matings.find(m=>m.id===l.matingId);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أم غير موجودة')} · الولادة: ${esc(formatDate(l.date))}</h3><div class="muted">الموعد المتوقع: ${esc(mating?.due?formatDate(mating.due):'غير مسجل')} · الأب: ${esc(father?.id||'—')}</div><div class="muted">الخلفة: ${l.count} · السجلات الفردية: ${kits.length}</div></div><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-date-edit="${esc(l.id)}">تعديل تاريخ الولادة</button><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل العدد</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
- const young=db.rabbits.filter(r=>isOffspringRecord(r)&&!r.archived).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));$('kitList').innerHTML=young.length?young.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father);return `<article class="rabbit-card"><div><h3>${esc(r.id)} · ${esc(r.sex)}</h3><div class="muted">${esc(formatDate(r.birth))} · الأم ${esc(mother?.id||'—')} · الأب ${esc(father?.id||'—')} · القفص ${esc(r.cage||'—')} · الوزن ${esc(rabbitWeightLabel(r))}</div></div><button class="small-btn" type="button" data-kit-edit="${esc(r.id)}">تحديد الجنس / تعديل السجل</button></article>`}).join(''):'<div class="empty">لا توجد خلفة صغيرة مسجلة.</div>';
+ const young=db.rabbits.filter(r=>isKitRecord(r)&&!r.archived).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));$('kitList').innerHTML=young.length?young.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father);return `<article class="rabbit-card"><div><h3>${esc(r.id)} · ${esc(r.sex)}</h3><div class="muted">${esc(formatDate(r.birth))} · الأم ${esc(mother?.id||'—')} · الأب ${esc(father?.id||'—')} · القفص ${esc(r.cage||'—')} · الوزن ${esc(rabbitWeightLabel(r))}</div></div><button class="small-btn" type="button" data-kit-edit="${esc(r.id)}">تحديد الجنس / تعديل السجل</button></article>`}).join(''):'<div class="empty">لا توجد خلفة صغيرة مسجلة.</div>';
 }
 function renderAlerts(){const items=[];activePendingMatings().filter(m=>!m.seen).forEach(m=>{const f=db.rabbits.find(r=>r.id===m.female&&!r.archived);items.push({id:m.id,title:`موعد ولادة متوقع: ${f?.name||'أنثى'}`,at:m.due,kind:'mating',seen:false})});db.reminders.filter(r=>!r.seen).forEach(r=>items.push({...r,kind:'reminder'}));$('alertList').innerHTML=items.length?items.map(a=>`<article class="rabbit-card"><div><h3>${esc(a.title)}</h3><div class="muted">${esc(formatDateTime(a.at))} ${a.seen?'· تمت المشاهدة':'· لم تتم المشاهدة'}</div></div><button class="small-btn" data-seen="${a.id}" data-kind="${a.kind}">اطلعت</button></article>`).join(''):'<div class="empty">لا توجد تنبيهات غير مؤكدة حالياً.</div>'}
 let alarmContext=null;let lastAlarmAt=0;let lastAlarmKeys='';
