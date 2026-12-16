@@ -2,7 +2,7 @@ name: Build isolated dev153 Mohammad real-registry APK
 
 on:
   push:
-    branches: [build/dev153-mohammad-from-dev152-shared-farm]
+    branches: [dev139-four-requested-changes]
   pull_request:
     branches: [build/dev153-mohammad-from-dev152-shared-farm]
   workflow_dispatch:
