@@ -4,8 +4,8 @@ const DATA_MODE=window.MazraatiDataMode;
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
 const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
 // This Loay build is permanently pinned to the real farm registry.
-const IS_DEMO_MODE=false;
-const KEY=REAL_DATA_KEY;
+const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
+const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
 // Preserve the established real-registry backup and recovery namespaces.
 const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
 const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
@@ -1801,6 +1801,42 @@ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(
 
 migratePaddedRabbitIds();
 render();
+// Real and demo registries are independent. The demo fixture is bundled and cached for offline use.
+async function switchFarmDataMode(){
+ const targetMode=IS_DEMO_MODE?'real':'demo';
+ try{
+  if(targetMode==='demo'){
+   const raw=localStorage.getItem(DEMO_DATA_KEY);
+   if(raw!==null){
+    const existing=normalizeImported(JSON.parse(raw));
+    if(existing.rabbits.length!==50||existing.matings.length!==11||existing.litters.length!==6||existing.expenses.length!==8||existing.sales.length!==9)throw Error('سجل التجربة المحفوظ غير مطابق؛ لم يتم استبداله.');
+   }else{
+    const response=await fetch('./test-data/herd-50-demo.json',{cache:'no-store'});
+    if(!response.ok)throw Error('تعذر تحميل السجل التجريبي المضمّن؛ بقي السجل الحقيقي كما هو.');
+    const demo=normalizeImported(await response.json());
+    if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق السجل المعتمد.');
+    const serialized=JSON.stringify(demo);
+    localStorage.setItem(DEMO_DATA_KEY,serialized);
+    if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ السجل التجريبي.');
+   }
+  }else{
+   const raw=localStorage.getItem(REAL_DATA_KEY);
+   if(raw!==null)normalizeImported(JSON.parse(raw));
+  }
+  DATA_MODE.setMode(localStorage,targetMode);
+  location.reload();
+ }catch(error){
+  console.error('data-mode-switch',error);
+  alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
+ }
+}
+const modeToggle=$('dataModeToggle');
+if(modeToggle){
+ modeToggle.textContent=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
+ modeToggle.onclick=switchFarmDataMode;
+}
+const modeStatus=$('dataModeStatus');
+if(modeStatus)modeStatus.textContent='السجل الحالي: '+(IS_DEMO_MODE?'تجريبي':'حقيقي');
 // The real registry starts empty on a fresh install. Never restore bundled farm records.
 // dev122 regression guard: no bundled real-herd fixture or first-launch import.
 async function saveRealQuarantineSnapshot(raw){
