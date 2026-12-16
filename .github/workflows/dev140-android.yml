@@ -86,7 +86,7 @@ jobs:
           source = source.replace(marker, signing, 1)
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev154"', source, count=1)
-          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev152"' not in source:
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev154"' not in source:
               raise SystemExit("Could not set isolated dev154 applicationId")
           if "versionCode 154" not in source:
               raise SystemExit("Expected isolated dev154 versionCode 154")
@@ -95,7 +95,7 @@ jobs:
           labels = strings.read_text()
           labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي (dev154)\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not label the isolated dev152 app")
+              raise SystemExit("Could not label the isolated dev154 app")
           strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
@@ -135,7 +135,7 @@ jobs:
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay.dev152'"
-          grep -q 'مزرعة لؤي (dev152)' android/app/src/main/res/values/strings.xml
+          grep -q 'مزرعة لؤي (dev154)' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
