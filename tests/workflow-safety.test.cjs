@@ -37,10 +37,10 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142','0.8.47-dev.152'].includes(pkg.version));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142','0.8.47-dev.152','0.8.49-dev.154'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v194-dev152-loay-real-only/);
+  assert.match(sw, /CACHE_NAME.*v195-dev154-loay-demo-switch/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
@@ -123,25 +123,24 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('dev152 real registry is pinned and never imports or switches to demo data', () => {
+test('dev154 keeps real and demo registries separate with quarantine protection', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=false/);
-  assert.match(app, /const KEY=REAL_DATA_KEY/);
-  assert.equal(app.includes('switchFarmDataMode'), false);
-  assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
-  assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
+  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\\.readMode\\(localStorage\\)==='demo'/);
+  assert.match(app, /const KEY=IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+  assert.match(app, /switchFarmDataMode/);
+  assert.match(app, /localStorage\\.setItem\\(DEMO_DATA_KEY/);
+  assert.match(html, /id="dataModeToggle"/);
+  assert.match(html, /id="dataModeStatus"/);
   assert.match(app, /quarantineDemoContaminationOnly/);
   assert.match(app, /saveRealQuarantineSnapshot/);
   assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
 });
-test('dev152 keeps demo data non-selectable and protects real backups', () => {
+test('dev154 isolates backup and corrupt recovery namespaces by mode', () => {
   assert.ok(app.includes('const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY'));
   assert.ok(app.includes("const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1'"));
   assert.ok(app.includes("const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'"));
-  assert.ok(app.includes('const IS_DEMO_MODE=false'));
-  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.ok(app.includes("const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo'"));
+  assert.ok(app.includes('switchFarmDataMode'));
   assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('test-data/herd-50-demo.json'));
 });
-
-
