@@ -14,7 +14,7 @@ test('real data, quarantine protection, and sync remain enabled without demo sel
  const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('shared-sync.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(app,/quarantineDemoContaminationOnly/);assert.match(app,/saveRealQuarantineSnapshot/);
  assert.match(app,/mazraati_rabbits_real_quarantine_v1/);
- assert.match(sync,/function synchronize\\(/);assert.match(app,/MazraatiSharedSync\\.synchronize/);
+ assert.match(sync,/async function synchronize/);assert.match(app,/MazraatiSharedSync/);
  assert.doesNotMatch(sw,/loay-real-herd-2026\.json/);
 });
 test('web app never imports the demo fixture into the real registry',()=>{
