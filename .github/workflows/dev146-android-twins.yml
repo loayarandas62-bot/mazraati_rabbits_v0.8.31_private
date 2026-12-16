@@ -1,7 +1,7 @@
-name: Build dev146 Loay and Mohammad APKs
+name: Build dev148 Loay and Mohammad APKs
 on:
   push:
-    branches: [fix/dev146-monotonic-archive-and-loay]
+    branches: [release/dev148-final-dual-farm]
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,6 +56,25 @@ jobs:
         run: npm run build:voice && npm run sync:web
       - name: Generate and sync Android project
         run: npx cap add android && npm run android:sync
+      - name: Apply the correct in-app farm identity
+        env:
+          FARM: ${{ matrix.farm }}
+          APP_NAME: ${{ matrix.app_name }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p=Path('www/index.html')
+          s=p.read_text()
+          s=s.replace('ربط مزرعة محمد ومحمد','ربط مزرعة لؤي ومحمد')
+          if os.environ['FARM']=='loay':
+              s=s.replace('مزرعة محمد','مزرعة لؤي')
+              s=s.replace('icons/mohammed-rabbit.svg','icons/loay-palestine-rabbit.svg')
+              s=s.replace('أيقونة مزرعة محمد','أيقونة مزرعة لؤي')
+          if os.environ['APP_NAME'] not in s:
+              raise SystemExit('Farm identity was not applied to app HTML')
+          p.write_text(s)
+          PY
       - name: Set version and stable signing identity
         env:
           APP_ID: ${{ matrix.app_id }}
@@ -70,9 +89,9 @@ jobs:
           import os, re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          s,n=re.subn(r'versionCode\s*(?:=\s*)?1\b','versionCode 147',s,count=1)
+          s,n=re.subn(r'versionCode\s*(?:=\s*)?1\b','versionCode 149',s,count=1)
           if n != 1: raise SystemExit('Unexpected generated versionCode')
-          s,n=re.subn(r'versionName\s+[\'"]1\.0[\'"]', "versionName '0.8.47-dev146'",s,count=1)
+          s,n=re.subn(r'versionName\s+[\'"]1\.0[\'"]', "versionName '0.8.49-dev148'",s,count=1)
           if n != 1: raise SystemExit('Unexpected generated versionName')
           marker='android {'
           signing='''android {
@@ -92,11 +111,13 @@ jobs:
           p.write_text(s)
           strings=Path('android/app/src/main/res/values/strings.xml')
           labels=strings.read_text()
-          labels,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1'+os.environ['APP_NAME']+' (dev146)'+r'\2',labels,count=1)
+          labels,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1'+os.environ['APP_NAME']+' (dev148)'+r'\2',labels,count=1)
           if n != 1: raise SystemExit('Could not set app label')
           strings.write_text(labels)
           PY
-      - name: Apply Palestinian rabbit launcher icon
+      - name: Apply farm-specific launcher icon
+        env:
+          FARM: ${{ matrix.farm }}
         run: |
           set -euo pipefail
           test -s android-resources/drawable/mazraati_launcher_foreground.xml
@@ -106,13 +127,15 @@ jobs:
           python - <<'PY'
           import cairosvg
           from pathlib import Path
-          src=Path('android-resources/launcher-icon.svg')
+          import os
+          src=Path('icons/loay-palestine-rabbit.svg') if os.environ.get('FARM')=='loay' else Path('android-resources/launcher-icon.svg')
           for density,size in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
               d=Path('android/app/src/main/res')/f'mipmap-{density}'
               d.mkdir(parents=True,exist_ok=True)
               for name in ('ic_launcher.png','ic_launcher_round.png'):
                   cairosvg.svg2png(url=str(src),write_to=str(d/name),output_width=size,output_height=size)
           PY
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
       - name: Verify APK identity, version, and signature
@@ -125,14 +148,14 @@ jobs:
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           BADGING=$("$AAPT" dump badging "$APK")
-          echo "$BADGING" | grep -F "package: name='$APP_ID' versionCode='147' versionName='0.8.47-dev146'"
-          grep -F "<string name=\"app_name\">$APP_NAME (dev146)</string>" android/app/src/main/res/values/strings.xml
+          echo "$BADGING" | grep -F "package: name='$APP_ID' versionCode='149' versionName='0.8.49-dev148'"
+          grep -F "<string name=\"app_name\">$APP_NAME (dev148)</string>" android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
       - uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev146-${{ matrix.farm }}-apk
+          name: mazraati-dev148-${{ matrix.farm }}-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
