@@ -22,14 +22,14 @@ vm.runInContext(
   context
 );
 
-test('dev128: overdue expected births are excluded, but today and future dates remain', () => {
+test('dev140: overdue unrecorded expected births remain visible with today and future dates', () => {
   const rabbits = [{ id: 'F1', sex: 'أنثى' }, { id: 'F2', sex: 'أنثى' }, { id: 'F3', sex: 'أنثى' }];
   const matings = [
     { id: 'old', female: 'F1', due: '2026-12-12', done: false },
     { id: 'today', female: 'F2', due: '2026-12-13', done: false },
     { id: 'future', female: 'F3', due: '2026-12-14', done: false },
   ];
-  assert.deepEqual(Array.from(context.getPending(matings, rabbits), m => m.id), ['today', 'future']);
+  assert.deepEqual(Array.from(context.getPending(matings, rabbits), m => m.id), ['old', 'today', 'future']);
 });
 
 test('dev128: completed, cancelled, invalid-date, and archived-female records never reappear', () => {
@@ -46,7 +46,7 @@ test('dev128: completed, cancelled, invalid-date, and archived-female records ne
   assert.equal(context.getPending(matings, rabbits).length, 0);
 });
 
-test('dev128: dashboard count equals the filtered upcoming list, including today', () => {
+test('dev140: dashboard count includes overdue unrecorded births, today, and future dates', () => {
   const rabbits = [{ id: 'F1', sex: 'أنثى' }, { id: 'F2', sex: 'أنثى' }];
   const matings = [
     { id: 'old', female: 'F1', due: '2026-12-12', done: false },
@@ -55,7 +55,7 @@ test('dev128: dashboard count equals the filtered upcoming list, including today
   ];
   const pending = context.getPending(matings, rabbits);
   assert.equal(context.getCount(pending), pending.length);
-  assert.equal(context.getCount(pending), 2);
+  assert.equal(context.getCount(pending), 3);
 });
 
 test('dev128: dashboard and statistics continue to use the same filtered pending set', () => {
