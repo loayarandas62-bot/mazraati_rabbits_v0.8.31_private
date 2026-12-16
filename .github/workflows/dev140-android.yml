@@ -88,7 +88,7 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev154"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev152"' not in source:
               raise SystemExit("Could not set isolated dev152 applicationId")
-          if "versionCode 152" not in source:
+          if "versionCode 154" not in source:
               raise SystemExit("Expected isolated dev152 versionCode 152")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
