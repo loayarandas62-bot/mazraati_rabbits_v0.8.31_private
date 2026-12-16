@@ -1,9 +1,8 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
-test('dev152 has no selectable demo dataset or switching code',()=>{
+test('dev154 has an explicit independent demo dataset switch',()=>{
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
- assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
- assert.doesNotMatch(app,/switchFarmDataMode|new URL\('\.\/test-data\/herd-50-demo\.json'/);
- assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
+ assert.match(app,/const IS_DEMO_MODE=DATA_MODE\\.readMode\\(localStorage\\)==='demo'/);assert.match(app,/const KEY=IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+ assert.match(app,/switchFarmDataMode/);assert.match(html,/id="dataModeToggle"/);
 });
 test('demo fixture remains only as a read-only contamination safeguard',()=>{
  const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('scripts/sync-www.cjs','utf8'),fixture=JSON.parse(fs.readFileSync('test-data/herd-50-demo.json','utf8'));
