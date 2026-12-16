@@ -29,12 +29,12 @@ test('page and visible panels use clearly tinted backgrounds instead of white', 
 test('real and demo records remain isolated and service worker refreshes changed assets', () => {
   assert.ok(dataMode.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
   assert.ok(dataMode.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
-  assert.ok(app.includes('const IS_DEMO_MODE=false'));
-  assert.ok(app.includes('const KEY=REAL_DATA_KEY'));
-  assert.ok(!app.includes('switchFarmDataMode'));
+  assert.ok(app.includes("const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo'"));
+  assert.ok(app.includes('const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
+  assert.ok(app.includes('switchFarmDataMode'));
   assert.ok(!html.includes('dataModeToggleTop'));
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=REAL_DATA_KEY'));
-  assert.ok(sw.includes('v194-dev152-loay-real-only'));
-  assert.ok(html.includes('0.8.47-dev.152-real-only'));
+  assert.ok(sw.includes('v195-dev154-loay-demo-switch'));
+  assert.ok(html.includes('id="dataModeToggle"'));
 });
