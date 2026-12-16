@@ -59,7 +59,8 @@ test('dev61 uses a separate package id so dev5 remains installed and its JSON ba
 test('demo controls and demo reset are absent from the real-only app', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.doesNotMatch(app, /IS_DEMO_MODE|DEMO_DATA_KEY|switchFarmDataMode|resetDataBtn|test-data\\/herd-50-demo/);
-  assert.doesNotMatch(html, /dataModeToggleTop|resetDataBtn|data-mode\\.js|تنظيف بيانات التجربة/);
+  assert.doesNotMatch(html, /dataModeToggleTop|resetDataBtn|تنظيف بيانات التجربة/);
+  assert.equal(html.includes('data-mode.js'), false);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
 });
 
