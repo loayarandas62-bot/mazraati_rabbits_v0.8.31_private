@@ -118,7 +118,7 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.contents[0].parts[0].text, /\"id\":\"F005\"/);
   assert.match(upstreamBody.contents[0].parts[0].text, /\"born\":6/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
-  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 240);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 520);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /مساعد صوتي متعدد اللغات واللهجات/);
@@ -156,7 +156,7 @@ test('voice endpoint retries a transient Gemini failure and succeeds when the ne
 
 test('voice endpoint rejects oversized payloads and disallowed methods', async () => {
   const tooLarge = await worker.fetch(new Request('https://worker.example/api/voice', {
-    method: 'POST', body: 'x'.repeat(18001)
+    method: 'POST', body: 'x'.repeat(30001)
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(tooLarge.status, 413);
   const method = await worker.fetch(new Request('https://worker.example/api/voice', { method: 'GET' }), { GEMINI_API_KEY: 'test-key' });
