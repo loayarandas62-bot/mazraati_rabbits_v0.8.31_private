@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v194-dev145-archive-recovery`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v195-dev150-loay-real-only`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,14 +91,16 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
+test('mating and birth selectors remain explicit and no farm fixture is bundled', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode|DEMO_DATA_KEY/);
-  assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
-});
+  assert.doesNotMatch(html, /real-herd-seed\.js|loay-real-herd-2026\.json/);
+  assert.doesNotMatch(sw, /real-herd-seed\.js|loay-real-herd-2026\.json/);
+  const sync = fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8');
+  assert.match(sync, /fs\.rmSync\(path\.join\(target, stalePath\)/);
+});;
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
