@@ -472,7 +472,7 @@ test('unknown spoken questions use the approved server-side Gemini proxy without
   assert.match(app, /fetch\(endpoint/);
   assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)|localStorage\.setItem\('mazraatiAiEndpoint'/);
   assert.match(worker, /env\.GEMINI_API_KEY/);
-  assert.match(worker, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
+  assert.match(worker, /generativelanguage\.googleapis\.com\/v1beta\/models\\/[a-zA-Z0-9._-]+:generateContent/);
   assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });

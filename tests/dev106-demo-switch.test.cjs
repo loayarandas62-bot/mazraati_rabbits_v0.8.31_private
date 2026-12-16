@@ -29,7 +29,7 @@ test('demo and real datasets are packaged separately with guarded real initializ
 
 test('production header contains no real/demo switch', () => {
  const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');
- assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.doesNotMatch(html,/dataModeToggleTop/);
  assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
  assert.match(app,/const IS_DEMO_MODE=false/);
 });

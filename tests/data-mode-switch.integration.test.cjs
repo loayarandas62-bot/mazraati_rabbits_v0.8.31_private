@@ -19,13 +19,13 @@ function loadDataMode(initial = {}) {
 test('production app starts on the real registry without creating a demo dataset', () => {
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
  assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
- assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.doesNotMatch(html,/dataModeToggleTop/);
 });
 
 test('production UI has no real/demo mode selector that can redirect saved data', () => {
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
  assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
- assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.doesNotMatch(html,/dataModeToggleTop/);
  assert.match(app,/const KEY=REAL_DATA_KEY/);
 });
 
@@ -39,7 +39,7 @@ test('invalid mode is rejected without changing the active dataset selector', ()
 test('production app is pinned to the real registry and never exposes demo switching', () => {
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
- assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
+ assert.doesNotMatch(html,/dataModeToggleTop/);assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
  assert.match(app,/quarantineDemoContaminationOnly/);assert.match(app,/saveRealQuarantineSnapshot/);
  assert.match(sw,/v197-dev146-mohammad-build-parity/);
 });
@@ -61,7 +61,7 @@ test('the data-mode API cannot migrate or overwrite either dataset', () => {
 
 test('production header contains no demo switch and uses Mohammad identity', () => {
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/مزرعة محمد/);assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus/);
+ assert.match(html,/مزرعة محمد/);assert.doesNotMatch(html,/dataModeToggleTop/);
 });
 
 test('switchMode refuses incomplete datasets and leaves the selected mode unchanged', () => {

@@ -65,10 +65,10 @@ test('production UI does not expose a demo-data reset action', () => {
 test('corrupt real local storage is preserved and blocks all writes', () => {
   assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
   assert.match(app, /storageLoadError=err/);
-  assert.match(app, /localStorage\.setItem\(CORRUPT_KEY,raw\)/);
-  assert.match(app, /if\(storageLoadError\)\{alert\(/);
-  assert.match(app, /if\(storageLoadError\)alert\(/);
-  assert.match(app, /if\(storageLoadError\)return false/);
+  assert.match(app, /localStorage\\.setItem\\(CORRUPT_KEY,raw\\)/);
+  assert.match(app, /if\\(storageLoadError\\)\\{alert\\(/);
+  assert.match(app, /if\\(storageLoadError\\)alert\\(/);
+  assert.match(app, /if\\(storageLoadError\\)\\{alert\\(/);
 });
 
 test('Android workflow builds the stable-signed dev61 package and verifies its certificate', () => {

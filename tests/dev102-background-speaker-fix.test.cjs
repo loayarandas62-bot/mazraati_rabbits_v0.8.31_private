@@ -26,14 +26,11 @@ test('page and visible panels use clearly tinted backgrounds instead of white', 
   assert.ok(css.includes('.form-card{background:linear-gradient(145deg,#eee8f7 0%,#e1edf2 100%)!important'));
 });
 
-test('real and demo records remain isolated and service worker refreshes changed assets', () => {
+test('production stays pinned to the real registry and refreshes the current offline shell', () => {
   assert.ok(dataMode.includes("REAL_DATA_KEY='mazraati_rabbits_v1'"));
-  assert.ok(dataMode.includes("DEMO_DATA_KEY='mazraati_rabbits_demo_v1'"));
-  assert.ok(app.includes('DATA_MODE.switchMode(localStorage,targetMode)'));
-  assert.ok(app.includes('DATA_MODE.switchMode(localStorage,targetMode)'));
+  assert.ok(app.includes('const IS_DEMO_MODE=false'));
+  assert.ok(app.includes('const KEY=REAL_DATA_KEY'));
+  assert.ok(!app.includes('switchFarmDataMode'));
   assert.ok(html.includes('id="dataModeStatus"'));
-  assert.ok(html.includes('data-mode.js'));
-  assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
-  assert.ok(sw.includes('v193-dev142-multilingual-voice'));
-  assert.ok(html.includes('0.8.32-dev.106-rabbit-identity'));
+  assert.ok(sw.includes('v197-dev146-mohammad-build-parity'));
 });
