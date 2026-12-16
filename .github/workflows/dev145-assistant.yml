@@ -21,11 +21,11 @@ jobs:
       matrix:
         include:
           - target: loay
-            app_id: com.mazraati.rabbits.loay.dev142
+            app_id: com.mazraati.rabbits.loay.dev145
             label: مزرعة لؤي
             artifact: mazraati-dev145-loay-apk
           - target: mohammad
-            app_id: com.mazraati.rabbits.mohammed
+            app_id: com.mazraati.rabbits.mohammed.dev145
             label: مزرعة محمد
             artifact: mazraati-dev145-mohammad-apk
     steps:
@@ -58,7 +58,7 @@ jobs:
           npx cap add android
       - name: Sync Android plugins and assets
         run: npm run android:sync
-      - name: Set isolated twin package identity
+      - name: Set isolated dev145 package identity
         env:
           APP_ID: ${{ matrix.app_id }}
           APP_LABEL: ${{ matrix.label }}
