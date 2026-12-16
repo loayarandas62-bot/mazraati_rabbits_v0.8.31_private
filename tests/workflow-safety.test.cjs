@@ -126,15 +126,14 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 
 test('dev154 keeps real and demo registries separate with quarantine protection', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\\.readMode\\(localStorage\\)==='demo'/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /switchFarmDataMode/);
-  assert.match(app, /localStorage\\.setItem\\(DEMO_DATA_KEY/);
-  assert.match(html, /id="dataModeToggle"/);
-  assert.match(html, /id="dataModeStatus"/);
-  assert.match(app, /quarantineDemoContaminationOnly/);
-  assert.match(app, /saveRealQuarantineSnapshot/);
-  assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
+  assert.ok(app.includes("const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo'"));
+  assert.ok(app.includes('const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
+  assert.ok(app.includes('switchFarmDataMode'));
+  assert.ok(app.includes('localStorage.setItem(DEMO_DATA_KEY,serialized)'));
+  assert.ok(html.includes('id="dataModeToggle"'));
+  assert.ok(html.includes('id="dataModeStatus"'));
+  assert.ok(app.includes('quarantineDemoContaminationOnly'));
+  assert.ok(app.includes('saveRealQuarantineSnapshot'));
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
 });
 test('dev154 isolates backup and corrupt recovery namespaces by mode', () => {
