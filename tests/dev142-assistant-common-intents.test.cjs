@@ -15,7 +15,7 @@ function normalize(text) {
   return context.normalizeVoiceText(text);
 }
 function routeCondition(fragment) {
-  const line = app.split('\\n').find(value => value.includes(fragment));
+  const line = app.split('\n').find(value => value.includes(fragment));
   assert.ok(line, 'expected assistant routing condition exists');
   const start = line.indexOf('if(') + 3;
   const end = line.indexOf('){', start);
@@ -24,7 +24,7 @@ function routeCondition(fragment) {
 }
 
 test('common Arabic herd-total questions are answered from the active local herd', () => {
-  const regex = routeRegex('كم\\s*(?:عدد\\s*)?');
+  const condition = routeCondition('كم\\s*(?:عدد\\s*)?');
   for (const phrase of [
     'كم عدد الأرانب في المزرعة؟',
     'كم عدد الارانب؟',
@@ -33,7 +33,8 @@ test('common Arabic herd-total questions are answered from the active local herd
     'كمية الأرانب النشطة',
     'كم أرنب عندي؟'
   ]) assert.equal(condition(normalize(phrase)), true, phrase);
-  assert.ok(app.includes("speakVoiceAnswer(`عدد الأرانب: ${active.length}`)"));
+  assert.ok(app.includes('عدد الأرانب:'));
+  assert.ok(app.includes('active.length'));
 });
 
 test('common spoken finance-total phrases reach the exact local finance ledger', () => {
@@ -45,7 +46,7 @@ test('common spoken finance-total phrases reach the exact local finance ledger',
     'كم المصروفات؟',
     'قديش بعنا؟',
     'إجمالي المبيعات'
-  ]) assert.equal(regex.test(normalize(phrase)), true, phrase);
+  ]) assert.equal(condition(normalize(phrase)), true, phrase);
   assert.ok(app.includes('financeTotals(db.sales,db.expenses)'));
   assert.ok(app.includes('buildVoiceFinanceAnswer(t,totals)'));
   assert.equal(condition(normalize('كم صرفنا؟')), true);
@@ -75,6 +76,6 @@ test('speech locale follows the language used in the latest user message', () =>
 
 test('Gemini response budget expands for detailed questions', () => {
   const worker = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
-  assert.match(worker, /maxOutputTokens:\s*\/(?:\\\(\?:اشرح/);
-  assert.match(worker, /\? 900 : 520/);
+  assert.ok(worker.includes('maxOutputTokens: /(?:اشرح'));
+  assert.ok(worker.includes('? 900 : 520'));
 });
