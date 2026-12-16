@@ -9,7 +9,7 @@ test('demo fixture is bundled for a separate offline demo mode',()=>{
  assert.match(app,/switchFarmDataMode/);assert.match(app,/quarantineDemoContaminationOnly/);
  assert.match(html,/id="dataModeToggle"/);assert.match(html,/id="dataModeStatus"/);
 });
-test('Android sync keeps the safety fixture but exposes no demo switching UI',()=>{
+undefinedtest('Android sync keeps the safety fixture but exposes no demo switching UI',()=>{
  const sync=fs.readFileSync(path.join(root,'scripts/sync-www.cjs'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(sync,/'test-data\/herd-50-demo\.json'/);assert.match(sync,/const KEY=REAL_DATA_KEY/);
  assert.match(sw,/v194-dev152-loay-real-only/);assert.match(sw,/\.\/real-herd-seed\.js/);assert.match(sw,/\.\/test-data\/herd-50-demo\.json/);
