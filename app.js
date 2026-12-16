@@ -1488,7 +1488,7 @@ function answerVoiceQuestion(transcript){
   const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة.':'')+(audit.legacySaleRows?' تم احتساب حركات بيع قديمة ضمن المبيعات.':'');
   speakVoiceAnswer(buildVoiceFinanceAnswer(t,totals)+warning);return;
  }
- if(/(?:كم\s*(?:عدد\s*)?(?:ال)?ارانب|(?:عدد|اجمالي|المجموع|كمية)\s*(?:ال)?ارانب|(?:ال)?ارانب\s*(?:النشطه|نشطه)|اجمع\s+لي\s+الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
+ if(/(?:كم\s*(?:عدد\s*)?(?:ال)?(?:ارانب|ارنب(?:ه|ة)?)|(?:عدد|اجمالي|المجموع|كمية)\s*(?:ال)?ارانب|(?:ال)?ارانب\s*(?:النشطه|نشطه)|اجمع\s+لي\s+الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
  const financeMonthKeys=[...new Set([...db.sales,...db.expenses].map(row=>normalizeDateInput(row?.date)).filter(validDate).map(date=>date.slice(0,7)))].sort();
  const financeMonths=Object.fromEntries(financeMonthKeys.map(key=>{const [year,month]=key.split('-').map(Number),from=key+'-01',to=key+'-'+String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0');return [key,financeTotals(db.sales,db.expenses,from,to)];}));
  const aiContext={
