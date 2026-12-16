@@ -230,19 +230,11 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
 });
 
 
-test('dev122 preserves an existing quarantine snapshot and locks cloud sync without touching the real registry', () => {
-  const start = app.indexOf('async function saveRealQuarantineSnapshot(raw)');
-  const end = app.indexOf("if(storageLoadError)alert(", start);
-  assert.ok(start >= 0 && end > start);
-  const quarantine = app.slice(start, end);
-  assert.match(quarantine, /if\(existing\)\{/);
-  assert.match(quarantine, /localStorage\.getItem\(key\)===null/);
-  assert.match(quarantine, /snapshotPresent:true/);
-  assert.match(quarantine, /storage:'IndexedDB'/);
-  assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
-  assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
-  assert.match(app, /if\(quarantinedReal&&!manual\)/);
-  assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
-  assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
-  assert.doesNotMatch(quarantine, /delete\(/);
+test('real-only build keeps cloud synchronization explicit and connection checks read-only', () => {
+  assert.doesNotMatch(app, /async function saveRealQuarantineSnapshot|quarantineDemoContaminationOnly/);
+  assert.match(app, /\$\('sharedSyncNowBtn'\)\.onclick=\(\)=>queueSharedSync\(true\)/);
+  assert.doesNotMatch(app, /queueSharedSync\(false\)/);
+  const connect = app.slice(app.indexOf("$('sharedSyncConnectBtn').onclick"), app.indexOf("if(typeof document", app.indexOf("$('sharedSyncConnectBtn').onclick")));
+  assert.match(connect, /await sharedSyncClient\.getState\(\)/);
+  assert.doesNotMatch(connect, /queueSharedSync|synchronize\(|putState\(/);
 });
