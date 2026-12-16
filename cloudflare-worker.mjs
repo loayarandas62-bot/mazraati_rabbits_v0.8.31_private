@@ -30,7 +30,7 @@ export default {
     let rawBody;
     try { rawBody = await request.text(); }
     catch { return reply(400, { error: "Could not read request body" }); }
-    if (new TextEncoder().encode(rawBody).length > 18000) {
+    if (new TextEncoder().encode(rawBody).length > 30000) {
       return reply(413, { error: "Request is too large" });
     }
 
@@ -42,7 +42,11 @@ export default {
     if (!message) return reply(400, { error: "Message is required" });
     const context = body.context && typeof body.context === "object" && !Array.isArray(body.context)
       ? body.context : {};
-    const safeContext = JSON.stringify(context).slice(0, 14000);
+    const contextForPrompt = Array.isArray(context.rabbits) && context.rabbits.length > 60
+      ? { ...context, rabbits: context.rabbits.slice(0, 60) }
+      : context;
+    // Never truncate serialized JSON: doing so can discard finance/selected-rabbit fields at the end.
+    const safeContext = JSON.stringify(contextForPrompt);
     const veterinaryMode = context.consultationMode === "veterinary";
     const systemInstruction = [
       "أنت مساعد صوتي متعدد اللغات واللهجات، وتجيب عن أي موضوع عام وتساعد أيضاً في إدارة مزرعة الأرانب. التزم باللغة واللهجة اللتين يطلبهما المستخدم صراحةً في كل رد مكتوب أو صوتي، أياً كانت اللغة أو اللهجة. لا تفرض العربية أو الفصحى أو لهجة افتراضية. إذا غيّر المستخدم اختياره فطبّق التغيير فوراً واستمر باللغة واللهجة الجديدتين حتى يطلب غير ذلك. إذا لم يحدد اختياراً، فاستخدم لغة رسالته الأخيرة. لا تخلط اللغات أو اللهجات دون طلب. اجعل الصياغة طبيعية سليمة غير متكلفة، وتجنب تكسير الكلمات أو حذف المقاطع أو النطق غير الواضح. حافظ على المعنى والأسماء والمصطلحات كما هي، وبجمل قصيرة واضحة مناسبة للنطق. لا تصف نفسك بطبيب أو مستشار.",
