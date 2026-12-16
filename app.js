@@ -96,6 +96,23 @@ function load(){
   return fresh();
  }
 }
+function removeExactInjectedMohammadSeed(){
+ try{
+  const raw=localStorage.getItem(REAL_DATA_KEY);
+  if(raw===null||raw.length!==21642)return false;
+  let hash=2166136261;
+  for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  if((hash>>>0)!==0xaba5c32f)return false;
+  const backupKey='mazraati_rabbits_removed_seed_backup_v1';
+  const previous=localStorage.getItem(backupKey);
+  if(previous!==null&&previous!==raw)return false;
+  if(previous===null)localStorage.setItem(backupKey,raw);
+  if(localStorage.getItem(backupKey)!==raw)return false;
+  localStorage.removeItem(REAL_DATA_KEY);
+  return localStorage.getItem(REAL_DATA_KEY)===null;
+ }catch(error){console.warn('exact-mohammad-seed-cleanup-skipped',error);return false}
+}
+removeExactInjectedMohammadSeed();
 let db=load();
 purgeLegacyDemoStorage();
 let summaryFilter='all';
