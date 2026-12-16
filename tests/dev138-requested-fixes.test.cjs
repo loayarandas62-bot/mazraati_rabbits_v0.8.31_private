@@ -38,13 +38,18 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
   assert.match(app, /\$\{financeDetails\?/);
 });
 
-test('dev139 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v191-dev139-four-requested-changes/);
+test('dev140 advances the offline cache namespace', () => {
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v195-dev154-loay-demo-switch/);
 });
 
-test('dev139 has a separate Android application identity and version', () => {
+test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(pkg.version, '0.8.43-dev.139');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.dev139');
+  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
+  assert.equal(pkg.version, '0.8.49-dev.154');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
+  assert.match(workflow, /versionCode 152/);
+  assert.match(workflow, /versionName '0.8.34-dev154'/);
+  assert.match(workflow, /Configure isolated dev154 package and stable Loay signing/);
+  assert.match(workflow, /Verify stable Loay APK signature/);
 });
