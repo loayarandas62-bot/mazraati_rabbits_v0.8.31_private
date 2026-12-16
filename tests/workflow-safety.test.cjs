@@ -56,11 +56,12 @@ test('dev61 uses a separate package id so dev5 remains installed and its JSON ba
 });
 
 
-test('dev152 has no demo reset action exposed to Loay', () => {
+test('dev154 has no destructive demo reset action exposed to Loay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.doesNotMatch(html, /id="resetDataBtn"/);
   assert.doesNotMatch(app, /resetDataBtn/);
-  assert.match(app, /const KEY=REAL_DATA_KEY/);
+  assert.match(app, /const KEY=IS_DEMO_MODE/);
+  assert.match(app, /switchFarmDataMode/);
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
