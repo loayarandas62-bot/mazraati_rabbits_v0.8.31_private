@@ -61,7 +61,7 @@ test('startup runs archive recovery only in the real dataset and updates the las
 
 
 test('converted M/F offspring no longer appear in the active B kit list or kit count',()=>{
- assert.match(app,/const young=db\\.rabbits\\.filter\\(r=>isKitRecord\\(r\\)&&!r\\.archived\\)/);
- assert.match(app,/\\['الصغار',a\\.filter\\(isKitRecord\\)\\.length\\]/);
- assert.match(app,/const isOffspringRecord=r=>Boolean\\(r&&\\(r\\.litterId\\|\\|isKitRecord\\(r\\)\\)\\)/);
+ assert.ok(app.includes('const young=db.rabbits.filter(r=>isKitRecord(r)&&!r.archived)'));
+ assert.ok(app.includes("['الصغار',a.filter(isKitRecord).length]"));
+ assert.ok(app.includes('const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)))'));
 });
