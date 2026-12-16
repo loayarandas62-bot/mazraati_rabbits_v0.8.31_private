@@ -1482,7 +1482,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
   const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
- if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات|صرفنا|الصرف|بعنا|كم\s+(?:دخل|صرف|مصاريف|مصروفات|بعنا)|قديش\s+(?:دخل|صرف|مصاريف|مصروفات|بعنا)|اجمالي\s+(?:المبيعات|المصاريف|المصروفات))/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\\s+\d)/.test(t)){
+ if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات|صرفنا|الصرف|بعنا|كم\s+(?:دخل|صرف|مصاريف|مصروفات|بعنا)|قديش\s+(?:دخل|صرف|مصاريف|مصروفات|بعنا)|اجمالي\s+(?:المبيعات|المصاريف|المصروفات))/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\s+\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
   const excluded=audit.sales.invalidDate+audit.sales.invalidAmount+audit.sales.future+audit.expenses.invalidDate+audit.expenses.invalidAmount+audit.expenses.future+audit.legacySales.invalidDate+audit.legacySales.invalidAmount+audit.legacySales.future;
   const warning=(excluded?' تنبيه: استبعدت '+excluded+' حركة غير صالحة.':'')+(audit.legacySaleRows?' تم احتساب حركات بيع قديمة ضمن المبيعات.':'');
