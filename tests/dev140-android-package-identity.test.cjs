@@ -6,9 +6,9 @@ const fs = require('node:fs');
 test('dev152 real-only APK uses a separate package and persistent Loay signing key', () => {
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(config.appId, 'com.mazraati.rabbits.loay');
+  assert.equal(config.appId, 'com.mazraati.rabbits.mohammad');
   assert.match(workflow, /applicationId "com\.mazraati\.rabbits\.loay\.dev152"/);
-  assert.equal(config.appName, 'مزرعة لؤي');
+  assert.equal(config.appName, 'مزرعة محمد');
   assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
   assert.match(workflow, /signing\/mazraati-debug\.keystore/);
   assert.match(workflow, /storeFile rootProject\.file\("mazraati-debug\.keystore"\)/);
