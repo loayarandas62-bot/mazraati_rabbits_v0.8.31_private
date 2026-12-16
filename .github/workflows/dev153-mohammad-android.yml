@@ -71,7 +71,7 @@ jobs:
           p = Path("android/app/build.gradle")
           source = p.read_text()
           import re
-          match = re.search(r"(?m)^\s*android\s*\{, source)
+          match = re.search(r"(?m)^\s*android\s*\{", source)
           if not match:
               raise SystemExit("Android Gradle block not found")
           signing = """    signingConfigs {
@@ -83,7 +83,7 @@ jobs:
                   }
               }
           """
-          source = source[:match.end()] + "\\n" + signing + source[match.end():]
+          source = source[:match.end()] + "\n" + signing + source[match.end():]
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad.dev153"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad.dev153"' not in source:
