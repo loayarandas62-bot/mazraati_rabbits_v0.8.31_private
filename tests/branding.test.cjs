@@ -35,3 +35,9 @@ test('Mohammad web artwork and native launcher preserve the rabbit identity', ()
   assert.ok(native.includes('#16834B'));
   assert.ok(native.includes('#D82935'));
 });
+
+
+test('Mohammad shared-farm heading names both Loay and Mohammad', () => {
+  assert.match(html, /ربط مزرعة لؤي ومحمد/);
+  assert.doesNotMatch(html, /ربط مزرعة محمد ومحمد/);
+});
