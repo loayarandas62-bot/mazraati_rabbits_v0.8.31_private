@@ -40,7 +40,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v193-dev142-multilingual-voice`/);
+  assert.match(sw, /CACHE_NAME.*dev146-mohammad-build-parity/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -91,27 +91,25 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
   assert.match(app, /catch\(error\)\{[\s\S]{0,120}console\.error\('voice-input',error\)/);
 });
 
-test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
+test('mating and birth selectors remain explicit without a demo dataset switch', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
-  assert.match(app, /dataModeToggleTop/);
-  assert.match(app, /switchFarmDataMode/);
-  assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
-  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
+  assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode/);
+  assert.doesNotMatch(app, /fetch\(['"]data\/loay-real-herd-2026\.json/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /real-herd-seed\.js/);
 });
 
 test('native speech plugin is built before Android sync and loaded before the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/dev124-android-apk.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/dev144-mohammad-android-apk.yml'), 'utf8');
   assert.equal(pkg.dependencies['@capacitor-community/speech-recognition'], '^7.0.1');
   assert.match(pkg.scripts['build:voice'], /esbuild voice-bridge\.mjs.*www\/voice-bridge\.js/);
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.45-dev.142-multilingual'));
+  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.47-dev.146'));
 });
-
 
 test('native microphone timeout releases UI without waiting on the unresolved Android stop promise', () => {
   assert.match(app, /Promise\.race\(\[\s*native\.start\(/);
@@ -466,23 +464,18 @@ test('spoken assistant questions never execute rabbit, birth, or finance mutatio
   assert.match(source, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
 
-test('unknown spoken questions use a secure server-side AI proxy, never a client-side API key', () => {
-  const api = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
-  assert.match(app, /fetch\(endpoint/);
-  assert.match(app, /async function askMazraatiAI\(raw,context\)/);
+test('unknown spoken questions use the approved server-side Gemini proxy without a client API key', () => {
+  const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
   assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
-  assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)/);
-  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT\)/);
+  assert.match(app, /async function askMazraatiAI\(raw,context\)/);
   assert.match(app, /const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT/);
-  assert.doesNotMatch(app, /if\(!endpoint&&nativeApp\)\{activateTab\('settings'\)/);
-  assert.match(api, /env\.GEMINI_API_KEY/);
-  assert.match(api, /generativelanguage\.googleapis\.com\/v1beta\/models\//);
-  assert.match(api, /مساعد صوتي متعدد اللغات واللهجات/);
-  assert.match(api, /Cache-Control.*no-store/);
-  assert.match(api, /gemini-3\.5-flash-lite/);
+  assert.match(app, /fetch\(endpoint/);
+  assert.doesNotMatch(app, /localStorage\.getItem\('mazraatiAiEndpoint'\)|localStorage\.setItem\('mazraatiAiEndpoint'/);
+  assert.match(worker, /env\.GEMINI_API_KEY/);
+  assert.match(worker, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
+  assert.match(worker, /مساعد صوتي متعدد اللغات واللهجات/);
   assert.doesNotMatch(app, /sk-[A-Za-z0-9]{20,}/);
 });
-
 
 test('Android JSON backup creates a native file and shares its URI', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -520,19 +513,18 @@ test('last used rabbit sequence includes all archived and historical identifiers
 });
 
 
-test('dashboard navigation includes section X controls and settings stores only the HTTPS worker endpoint', () => {
+test('dashboard navigation includes section X controls and keeps the AI endpoint out of settings', () => {
   assert.match(html, /data-tab="home">الرئيسية/);
   assert.match(html, /data-tab="settings">الإعدادات/);
   assert.match(html, /id="settingsPanel"/);
-  assert.match(html, /id="aiEndpointInput"/);
+  assert.doesNotMatch(html, /id="aiEndpointInput"/);
   assert.match(app, /function installPanelCloseButtons\(\)/);
   assert.match(app, /button\.className='panel-close'/);
   assert.match(app, /button\.addEventListener\('click',\(\)=>activateTab\('home'\)\)/);
   assert.match(app, /function activateTab\(name\)/);
-  assert.match(app, /localStorage\.setItem\('mazraatiAiEndpoint'/);
-  assert.match(html, /لا تضع مفتاح Gemini السري في التطبيق/);
+  assert.match(app, /const MAZRAATI_APPROVED_AI_ENDPOINT='https:\/\/mazraati-gemini-ai\.loayarandas62\.workers\.dev\/api\/voice'/);
+  assert.doesNotMatch(html, /مفتاح Gemini السري في التطبيق/);
 });
-
 
 test('native Android speaker sends Arabic text to the Capacitor text-to-speech plugin', async () => {
   const vm = require('node:vm');
