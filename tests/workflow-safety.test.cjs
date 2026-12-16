@@ -143,7 +143,7 @@ test('real-only registry removes legacy demo storage only after validating real 
   assert.equal(packagedFiles.includes('test-data/herd-50-demo.json'), false);
   assert.equal(sw.includes('data-mode.js'), false);
   assert.equal(sw.includes('test-data/herd-50-demo.json'), false);
-  assert.ok(sw.includes('real-herd-seed.js'));
+  assert.equal(sw.includes('real-herd-seed.js'), false);
 });
 
 test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
@@ -235,7 +235,7 @@ test('dev122 keeps the established purple palette and refreshes offline assets',
   assert.match(css, /--purple:#7651bd/);
   assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
   assert.match(css, /#39246f!important/);
-  assert.match(sw, /v194-dev145-archive-recovery/);
+  assert.match(sw, /v195-dev150-mohammad-real-only/);
 });
 
 
