@@ -33,7 +33,8 @@ test('dev140 restores the full reviewed real dataset on fresh install',()=>{
  const existingRun=runSeed({'mazraati_rabbits_v1':existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
 });
 test('real seed loads before app and demo resources are excluded from packaging',()=>{
- assert.match(html,/<script src="real-herd-seed\\.js/);assert.match(html,/<script src="app\\.js/);
+ assert.ok(html.includes('<script src="real-herd-seed.js'));
+ assert.ok(html.includes('<script src="app.js'));
  assert.ok(html.indexOf('real-herd-seed.js')<html.indexOf('app.js'));
  assert.ok(sync.includes("'real-herd-seed.js'"));
  const packagedFiles=sync.slice(sync.indexOf('const files ='),sync.indexOf('];',sync.indexOf('const files =')));
