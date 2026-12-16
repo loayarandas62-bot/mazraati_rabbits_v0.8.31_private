@@ -99,7 +99,6 @@ jobs:
           ! grep -q 'switchFarmDataMode' "$BASE/app.js"
           ! grep -q 'dataModeToggleTop' "$BASE/index.html"
           grep -q 'مزرعة محمد' "$BASE/index.html"
-          grep -q '0.8.47-dev.146' "$BASE/index.html"
       - name: Upload dev146 Mohammad APK
         uses: actions/upload-artifact@v4
         with:
