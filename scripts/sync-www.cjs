@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
-const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'real-herd-seed.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
+const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
 function syncFile(relativePath) {
   const source = path.join(root, relativePath);
@@ -19,9 +19,8 @@ for (const file of files) syncFile(file);
 // Keep only the reviewed app icons in Android.
 for (const file of ['icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg']) syncFile(file);
 
-const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
-if (fs.existsSync(staleRealData)) {
-  throw new Error('Stale real farm data must never be included in Android web assets.');
+for (const stalePath of ['real-herd-seed.js', 'data', 'test-data', 'data-mode.js']) {
+  fs.rmSync(path.join(target, stalePath), { recursive: true, force: true });
 }
 
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
@@ -33,7 +32,10 @@ if (html.includes('data-mode.js') || html.includes('dataModeToggleTop')) {
 if (app.includes('DEMO_DATA_KEY') || app.includes('switchFarmDataMode')) {
   throw new Error('Demo dataset logic must not be packaged in the real-only app.');
 }
-if (sw.includes('test-data/herd-50-demo.json') || sw.includes('data-mode.js') || !sw.includes('real-herd-seed.js')) {
-  throw new Error('Offline Android cache must contain the real registry initializer and no demo resources.');
+if (sw.includes('test-data/herd-50-demo.json') || sw.includes('data-mode.js') || sw.includes('real-herd-seed.js')) {
+  throw new Error('Offline Android cache must not include bundled datasets or demo resources.');
 }
-console.log(`Verified and synchronized ${files.length} real-only web assets, app icons, and guarded real-herd seed.`);
+for (const stalePath of ['real-herd-seed.js', 'data', 'test-data', 'data-mode.js']) {
+  if (fs.existsSync(path.join(target, stalePath))) throw new Error(`Stale bundled dataset remains: ${stalePath}`);
+}
+console.log(`Verified and synchronized ${files.length} Android web assets without bundled farm datasets.`);
