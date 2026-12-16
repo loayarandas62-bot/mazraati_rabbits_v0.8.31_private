@@ -95,7 +95,10 @@ export default {
                 role: "user",
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
-              generationConfig: { maxOutputTokens: 240, temperature: 0.35 }
+              generationConfig: {
+                maxOutputTokens: /(?:اشرح|بالتفصيل|بالتوسع|خطوة|خطوات|قارن|مقارنة|حلل|تحليل|why|explain|in detail|step by step|compare|analy[sz]e|詳細|説明)/i.test(message) ? 900 : 520,
+                temperature: 0.35
+              }
             }),
             signal: AbortSignal.timeout(18000)
           });
