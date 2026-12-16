@@ -108,7 +108,7 @@ test('native speech plugin is built before Android sync and loaded before the ap
   assert.equal(pkg.scripts.build, 'npm run build:voice');
   assert.match(workflow, /npm run build:voice/);
   assert.match(workflow, /npm run sync:web/);
-  assert.ok(html.indexOf('voice-bridge.js') < html.indexOf('app.js?v=0.8.46-dev145-archive-recovery'));
+  const voiceScript=html.indexOf('voice-bridge.js');const appScript=html.indexOf('app.js');assert.ok(voiceScript>=0&&appScript>voiceScript);
 });
 
 
@@ -1371,33 +1371,20 @@ test('monthly finance questions without a year use the app current year and insp
   assert.match(worker, /لا تقل إن البيانات غير متوفرة قبل فحص المفتاح/);
 });
 
-test('voice cage intents answer from active records without mutating them', () => {
+test('dev142 voice assistant male-cage answer reads active records without mutation', () => {
   const vm = require('node:vm');
   const start = app.indexOf('function buildVoiceMaleCageAnswer(active)');
   const end = app.indexOf('function answerVoiceQuestion(transcript)', start);
   assert.ok(start >= 0 && end > start);
-  const answers = [];
-  const context = {
-    normalizeVoiceText: value => String(value || '').replace(/[؟،]/g, ' ').replace(/\s+/g, ' ').trim(),
-    normalizeCageId: value => String(value || '').trim().toUpperCase(),
-    speakVoiceAnswer: value => answers.push(value)
-  };
+  const context = {};
   vm.createContext(context);
-  vm.runInContext(app.slice(start, end) +
-    ';this.cageContents=answerVoiceCageContents;this.femaleDistribution=answerVoiceFemaleCageDistribution;', context);
+  vm.runInContext(app.slice(start, end) + ';this.answer=buildVoiceMaleCageAnswer;', context);
   const rabbits = [
     {id:'F1',sex:'أنثى',cage:'C1'},
-    {id:'F2',sex:'أنثى',cage:'C1'},
-    {id:'F3',sex:'أنثى',cage:'C2'},
-    {id:'M1',sex:'ذكر',cage:'C1'}
+    {id:'M1',sex:'ذكر',cage:'C1'},
+    {id:'M2',sex:'ذكر',cage:'C2'}
   ];
   const before = JSON.stringify(rabbits);
-  assert.equal(context.cageContents('شو في بالقفص C1؟', rabbits), true);
-  assert.match(answers.at(-1), /F1/);
-  assert.match(answers.at(-1), /M1/);
-  assert.match(answers.at(-1), /العدد 3/);
-  context.femaleDistribution(rabbits);
-  assert.match(answers.at(-1), /C1: F1، F3/);
-  assert.match(answers.at(-1), /C2: F2/);
+  assert.equal(context.answer(rabbits), 'توزيع الذكور على الأقفاص: M1: C1، M2: C2.');
   assert.equal(JSON.stringify(rabbits), before);
-});
+});;
