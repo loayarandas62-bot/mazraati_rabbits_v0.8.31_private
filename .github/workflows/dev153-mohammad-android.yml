@@ -122,13 +122,14 @@ jobs:
               for name in ("ic_launcher.png", "ic_launcher_round.png"):
                   cairosvg.svg2png(url=str(source), write_to=str(folder / name),
                                    output_width=size, output_height=size)
+          foreground = Path("android/app/src/main/res/drawable-nodpi/mohammed_launcher_foreground.png")
+          foreground.parent.mkdir(parents=True, exist_ok=True)
+          cairosvg.svg2png(url=str(source), write_to=str(foreground),
+                           output_width=432, output_height=432)
           PY
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
-          foreground = Path("android/app/src/main/res/drawable-nodpi/mohammed_launcher_foreground.png")
-          foreground.parent.mkdir(parents=True, exist_ok=True)
-          cairosvg.svg2png(url="icons/mohammed-rabbit.svg", write_to=str(foreground), output_width=432, output_height=432)
-          test -s "$foreground"
+          test -s android/app/src/main/res/drawable-nodpi/mohammed_launcher_foreground.png
       - name: Build debug APK
         timeout-minutes: 20
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --info --console=plain --max-workers=2 assembleDebug
