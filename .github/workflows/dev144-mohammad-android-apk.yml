@@ -1,8 +1,8 @@
-name: Build dev144 Mohammad APK
+name: Build dev145 Mohammad APK
 
 on:
   push:
-    branches: [release/dev144-mohammad-clean-identity]
+    branches: [release/dev145-mohammad-install-fix]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
           node --check shared-sync.js
           node --check real-herd-seed.js
           node --test tests/dev143-mohammad-registry.test.cjs
-          test "$(node -p "require('./package.json').version")" = '0.8.47-dev.144'
+          test "$(node -p "require('./package.json').version")" = '0.8.47-dev.145'
           test "$(node -p "require('./capacitor.config.json').appId")" = 'com.mazraati.rabbits.mohammed'
           test -s signing/mazraati-debug.keystore
       - name: Add Android project and sync web assets
@@ -73,8 +73,8 @@ jobs:
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
           s = s.replace(marker, config, 1)
-          s, vc = re.subn(r"versionCode\s+\d+", "versionCode 144", s, count=1)
-          s, vn = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.47-dev.144"', s, count=1)
+          s, vc = re.subn(r"versionCode\s+\d+", "versionCode 145", s, count=1)
+          s, vn = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.47-dev.145"', s, count=1)
           if vc != 1 or vn != 1:
               raise SystemExit("Could not set Android versionCode/versionName")
           if not re.search(r'applicationId\s+"com\.mazraati\.rabbits\.mohammed"', s):
@@ -91,19 +91,19 @@ jobs:
       - name: Verify packaged real-registry path
         run: |
           set -euo pipefail
-          mkdir -p /tmp/dev144-mohammad
-          unzip -q android/app/build/outputs/apk/debug/app-debug.apk -d /tmp/dev144-mohammad
-          BASE=/tmp/dev144-mohammad/assets/public
+          mkdir -p /tmp/dev145-mohammad
+          unzip -q android/app/build/outputs/apk/debug/app-debug.apk -d /tmp/dev145-mohammad
+          BASE=/tmp/dev145-mohammad/assets/public
           grep -q 'const KEY=REAL_DATA_KEY' "$BASE/app.js"
           grep -q 'mazraati_rabbits_v1' "$BASE/data-mode.js"
           ! grep -q 'switchFarmDataMode' "$BASE/app.js"
           ! grep -q 'dataModeToggleTop' "$BASE/index.html"
           grep -q 'مزرعة محمد' "$BASE/index.html"
-          grep -q '0.8.47-dev.144' "$BASE/index.html"
-      - name: Upload dev144 Mohammad APK
+          grep -q '0.8.47-dev.145' "$BASE/index.html"
+      - name: Upload dev145 Mohammad APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-rabbits-dev144-mohammad-apk
+          name: mazraati-rabbits-dev145-mohammad-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
