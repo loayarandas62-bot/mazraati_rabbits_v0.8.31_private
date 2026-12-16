@@ -33,7 +33,7 @@ test('common Arabic herd-total questions are answered from the active local herd
     'كمية الأرانب النشطة',
     'كم أرنب عندي؟'
   ]) assert.equal(regex.test(normalize(phrase)), true, phrase);
-  assert.match(app, /عدد الأرانب: \\${active\\.length}/);
+  assert.ok(app.includes("speakVoiceAnswer(`عدد الأرانب: ${active.length}`)"));
 });
 
 test('common spoken finance-total phrases reach the exact local finance ledger', () => {
