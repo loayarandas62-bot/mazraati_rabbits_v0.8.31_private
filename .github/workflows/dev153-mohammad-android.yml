@@ -71,7 +71,7 @@ jobs:
           p = Path("android/app/build.gradle")
           source = p.read_text()
           import re
-          match = re.search(r"(?m)^\s*android\s*\{", source)
+          match = re.search(r"android\s*\{", source, re.IGNORECASE)
           if not match:
               raise SystemExit("Android Gradle block not found")
           signing = """    signingConfigs {
