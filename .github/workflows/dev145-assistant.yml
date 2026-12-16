@@ -57,9 +57,40 @@ jobs:
       - name: Run dev142 regression and integrity suite
         run: npm run check
       - name: Build voice bridge and generate Android project
+        env:
+          APP_ID: ${{ matrix.app_id }}
+          APP_LABEL: ${{ matrix.label }}
         run: |
+          set -euo pipefail
           npm run build:voice
           npm run sync:web
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const label = process.env.APP_LABEL;
+          const id = process.env.APP_ID;
+          const indexPath = 'www/index.html';
+          let html = fs.readFileSync(indexPath, 'utf8');
+          const replacements = [
+            ['مزرعتي للأرانب — مزرعة لؤي', 'مزرعتي للأرانب — ' + label],
+            ['<p class="brand-subtitle">مزرعة لؤي</p>', '<p class="brand-subtitle">' + label + '</p>'],
+            ['alt="أيقونة مزرعة لؤي"', 'alt="أيقونة ' + label + '"']
+          ];
+          for (const [from, to] of replacements) {
+            if (!html.includes(from)) throw new Error('Expected branding text not found: ' + from);
+            html = html.replaceAll(from, to);
+          }
+          fs.writeFileSync(indexPath, html);
+          const manifestPath = 'www/manifest.webmanifest';
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          manifest.name = label;
+          manifest.description = 'تطبيق مزرعتي للأرانب — ' + label;
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\\n');
+          const configPath = 'capacitor.config.json';
+          const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+          config.appId = id;
+          config.appName = label;
+          fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\\n');
+          NODE
           npx cap add android
       - name: Sync Android plugins and assets
         run: npm run android:sync
