@@ -38,18 +38,19 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
   assert.match(app, /\$\{financeDetails\?/);
 });
 
-test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v193-dev142-multilingual-voice/);
+test('dev146 advances the offline cache namespace', () => {
+ const sw=fs.readFileSync('sw.js','utf8');
+ assert.match(sw,/CACHE_NAME.*dev146-mohammad-build-parity/);
+ assert.match(sw,/mazraati-rabbits-/);
 });
 
-test('dev142 installs as the permanent Mohammad package alongside older builds and uses persistent signing', () => {
-  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(pkg.version, '0.8.45-dev.142');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
-  assert.match(workflow, /versionCode 142/);
-  assert.match(workflow, /versionName '0.8.32-dev142'/);
-  assert.match(workflow, /Configure isolated dev142 package and stable Mohammad signing/);
-  assert.match(workflow, /Verify stable Mohammad APK signature/);
+test('dev146 keeps the permanent Mohammad package and persistent signing', () => {
+ const pkg=require('../package.json'),cap=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+ const workflow=fs.readFileSync('.github/workflows/dev144-mohammad-android-apk.yml','utf8');
+ assert.equal(pkg.version,'0.8.47-dev.146');
+ assert.equal(cap.appId,'com.mazraati.rabbits.mohammed');
+ assert.equal(cap.appName,'مزرعة محمد');
+ assert.ok(workflow.includes('signing/mazraati-debug.keystore'));
+ assert.match(workflow,/versionCode 146/);
+ assert.match(workflow,/keytool -printcert -jarfile/);
 });
