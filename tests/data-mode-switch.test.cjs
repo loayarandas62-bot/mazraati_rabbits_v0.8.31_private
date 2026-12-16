@@ -67,18 +67,18 @@ test('data mode is read defensively when storage is unavailable', () => {
 });
 
 
-// The mode helper remains for legacy data recognition, but the Loay app no longer exposes it.
-test('Loay app is fixed to the real registry and has no dataset switch handler', () => {
+test('Loay app switches between separate real and demo registries', () => {
   const fs = require('node:fs');
   const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=false/);
-  assert.match(app, /const KEY=REAL_DATA_KEY/);
-  assert.equal(app.includes('switchFarmDataMode'), false);
-  assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
-  assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
+  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\\.readMode\\(localStorage\\)==='demo'/);
+  assert.match(app, /const KEY=IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+  assert.match(app, /switchFarmDataMode/);
+  assert.match(app, /DATA_MODE\\.setMode\\(localStorage,targetMode\\)/);
+  assert.match(html, /id="dataModeToggle"/);
+  assert.match(html, /id="dataModeStatus"/);
 });
- 
+
 test('demo contamination is detected by explicit markers and by a close fixture fingerprint', () => {
   const demo = { rabbits: [{id:'M1',notes:'بيانات تجريبية فقط'}, {id:'F1',notes:'بيانات تجريبية فقط'}], matings:[{}], litters:[{}] };
   assert.equal(mode.hasDemoMarkers(demo), true);
