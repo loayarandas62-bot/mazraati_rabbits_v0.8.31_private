@@ -74,7 +74,8 @@ test('Loay app is fixed to the real registry and has no dataset switch handler',
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   assert.match(app, /const IS_DEMO_MODE=false/);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
-  assert.doesNotMatch(app, /switchFarmDataMode|localStorage\\.setItem\\(DEMO_DATA_KEY/);
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
   assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
 });
  
