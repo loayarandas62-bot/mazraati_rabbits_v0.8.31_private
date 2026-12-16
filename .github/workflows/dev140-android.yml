@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.34-dev154'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+152\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
+          if (!/versionCode\s+154\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
           NODE
       - name: Configure isolated dev154 package and stable Loay signing
         run: |
@@ -87,9 +87,9 @@ jobs:
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev154"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev152"' not in source:
-              raise SystemExit("Could not set isolated dev152 applicationId")
+              raise SystemExit("Could not set isolated dev154 applicationId")
           if "versionCode 154" not in source:
-              raise SystemExit("Expected isolated dev152 versionCode 152")
+              raise SystemExit("Expected isolated dev154 versionCode 154")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
