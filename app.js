@@ -3,13 +3,12 @@
 const DATA_MODE=window.MazraatiDataMode;
 const REAL_DATA_KEY=DATA_MODE.REAL_DATA_KEY;
 const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
-const DATA_MODE_KEY=DATA_MODE.DATA_MODE_KEY;
-const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo';
-const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY;
-// Keep backups and corrupt-data recovery isolated per data mode.
-// The real farm retains its existing keys so previously saved backups remain available.
-const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
-const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
+// This Loay build is permanently pinned to the real farm registry.
+const IS_DEMO_MODE=false;
+const KEY=REAL_DATA_KEY;
+// Preserve the established real-registry backup and recovery namespaces.
+const BACKUP_KEY='mazraati_rabbits_backups_v1';
+const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Android WebView compatibility: use the native dialog API when available,
@@ -452,49 +451,7 @@ $('rabbitForm').onsubmit=async e=>{e.preventDefault();const birthInput=$('rabbit
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
-// Both controls switch only between the two already-separated local datasets.
-async function switchFarmDataMode(){
- const targetMode=IS_DEMO_MODE?'real':'demo';
- try{
-  // Flush the active dataset before changing the selector; never switch after a failed save.
-  if(!save())throw Error('تعذر حفظ السجل الحالي بأمان؛ لم يتم التبديل.');
-  // Switching modes must never import, merge, migrate, or replace the real dataset.
-  // It only validates the destination and changes the active-mode selector.
-  if(targetMode==='real'){
-   const raw=localStorage.getItem(REAL_DATA_KEY);
-   if(!raw)throw Error('السجل الحقيقي غير موجود؛ لم تتغير أي بيانات.');
-   const saved=JSON.parse(raw);
-   if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters))throw Error('السجل الحقيقي المحفوظ غير صالح؛ لم تتغير أي بيانات.');
-  }else{
-   const raw=localStorage.getItem(DEMO_DATA_KEY);
-   if(raw!==null){
-    const saved=JSON.parse(raw);
-    if(!saved||typeof saved!=='object'||!Array.isArray(saved.rabbits)||!Array.isArray(saved.matings)||!Array.isArray(saved.litters)||!Array.isArray(saved.expenses)||!Array.isArray(saved.sales))throw Error('سجل التجربة المحفوظ تالف؛ لم يتم استبداله.');
-   }else{
-    const demoUrl=new URL('./test-data/herd-50-demo.json',document.baseURI).toString();
-    const response=await fetch(demoUrl,{cache:'no-store'});
-    if(!response.ok)throw Error('تعذر تحميل بيانات التجربة؛ بقي السجل الحقيقي كما هو.');
-    const demo=normalizeImported(await response.json());
-    if(demo.rabbits.length!==50||demo.matings.length!==11||demo.litters.length!==6||demo.expenses.length!==8||demo.sales.length!==9)throw Error('بيانات التجربة لا تطابق الأعداد المعتمدة؛ لم يتم حفظها.');
-    const serialized=JSON.stringify(demo);
-    localStorage.setItem(DEMO_DATA_KEY,serialized);
-    if(localStorage.getItem(DEMO_DATA_KEY)!==serialized)throw Error('تعذر التحقق من حفظ سجل التجربة؛ لم يتم التبديل.');
-   }
-  }
-  DATA_MODE.switchMode(localStorage,targetMode);
-  if(DATA_MODE.readMode(localStorage)!==targetMode)throw Error('لم يتم تثبيت وضع السجل المطلوب؛ لم يتم التبديل.');
-  location.reload();
- }catch(error){
-  console.error('data-mode-switch',error);
-  alert('تعذر تبديل السجل. لم تُحذف أو تُستبدل بيانات السجلين. '+(error.message||''));
- }
-}
-const switchButtonLabel=IS_DEMO_MODE?'العودة إلى السجل الحقيقي':'التبديل إلى السجل التجريبي';
-$('dataModeStatus').textContent=IS_DEMO_MODE?'السجل الحالي: تجريبي (50 أرنباً)':'السجل الحالي: حقيقي';
-$('dataModeToggleTop').textContent=switchButtonLabel;
-$('dataModeToggleTop').setAttribute('aria-label',switchButtonLabel);
-$('dataModeToggleTop').onclick=switchFarmDataMode;
-
+// Dataset selection is intentionally removed; this build always opens the real registry.
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
