@@ -14,7 +14,7 @@ test('Mohammad build does not bundle or auto-load a farm dataset', () => {
   assert.equal(fs.existsSync(path.join(root, 'real-herd-seed.js')), false);
   assert.equal(fs.existsSync(path.join(root, 'data', 'loay-real-herd-2026.json')), false);
   assert.doesNotMatch(html, /real-herd-seed\.js|loay-real-herd-2026\.json/);
-  assert.doesNotMatch(sync, /real-herd-seed\.js|loay-real-herd-2026\.json/);
+  assert.match(sync, /fs\.rmSync\(path\.join\(target, stalePath\)/);
   assert.doesNotMatch(sw, /real-herd-seed\.js|loay-real-herd-2026\.json/);
 });
 
