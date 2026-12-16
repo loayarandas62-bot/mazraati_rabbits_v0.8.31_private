@@ -32,5 +32,5 @@ test('real-only app removes demo resources and refreshes changed assets', () => 
   assert.equal(html.includes('dataModeStatus'), false);
   assert.equal(app.includes('DEMO_DATA_KEY'), false);
   assert.equal(app.includes('switchFarmDataMode'), false);
-  assert.ok(sw.includes('v194-dev145-archive-recovery'));
+  assert.ok(sw.includes('v195-dev150-loay-real-only'));
 });
