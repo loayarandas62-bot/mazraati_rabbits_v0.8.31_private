@@ -1770,67 +1770,6 @@ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(
 
 migratePaddedRabbitIds();
 render();
-// The real registry starts empty on a fresh install. Never restore bundled farm records.
-// dev122 regression guard: no bundled real-herd fixture or first-launch import.
-async function saveRealQuarantineSnapshot(raw){
- const key='mazraati_rabbits_real_quarantine_v1';
- const dbName='mazraati-rabbits-protected-backups-v1';
- const open=indexedDB.open(dbName,1);
- const database=await new Promise((resolve,reject)=>{
-  open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('snapshots'))open.result.createObjectStore('snapshots')};
-  open.onsuccess=()=>resolve(open.result);
-  open.onerror=()=>reject(open.error||Error('تعذر فتح مساحة النسخ المعزولة'));
- });
- try{
-  const existing=await new Promise((resolve,reject)=>{
-   const tx=database.transaction('snapshots','readonly');
-   const request=tx.objectStore('snapshots').get(key);
-   request.onsuccess=()=>resolve(request.result);
-   request.onerror=()=>reject(request.error||Error('تعذر فحص النسخة المعزولة السابقة'));
-  });
-  if(existing!==undefined&&existing!==null)throw Error('توجد نسخة معزولة سابقة؛ لن أستبدلها');
-  const snapshot={createdAt:new Date().toISOString(),reason:'نسخة كاملة من السجل الحقيقي المشتبه بتلوثه؛ محفوظة دون استعادة أو تعديل الأصل',raw};
-  await new Promise((resolve,reject)=>{
-   const tx=database.transaction('snapshots','readwrite');
-   tx.objectStore('snapshots').add(snapshot,key);
-   tx.oncomplete=resolve;
-   tx.onerror=()=>reject(tx.error||Error('فشل حفظ النسخة المعزولة'));
-   tx.onabort=()=>reject(tx.error||Error('أُلغيت عملية حفظ النسخة المعزولة'));
-  });
-  const verified=await new Promise((resolve,reject)=>{
-   const tx=database.transaction('snapshots','readonly');
-   const request=tx.objectStore('snapshots').get(key);
-   request.onsuccess=()=>resolve(request.result);
-   request.onerror=()=>reject(request.error||Error('تعذر التحقق من النسخة المعزولة'));
-  });
-  if(!verified||verified.raw!==raw)throw Error('فشل التحقق من تطابق النسخة المعزولة مع السجل الأصلي');
-  if(localStorage.getItem(key)!==null)throw Error('يوجد مؤشر عزل سابق؛ لن أستبدله');
-  const marker=JSON.stringify({createdAt:verified.createdAt,storage:'IndexedDB',verified:true});
-  localStorage.setItem(key,marker);
-  if(localStorage.getItem(key)!==marker)throw Error('تعذر تفعيل قفل المزامنة بعد حفظ النسخة المعزولة');
-  return verified;
- }finally{database.close()}
-}
-;
-  if(existing){
-   // Preserve the prior snapshot byte-for-byte, but ensure its presence also blocks cloud sync.
-   // The current real registry is never written, restored, or replaced here.
-   if(localStorage.getItem(key)===null){
-    const marker=JSON.stringify({createdAt:existing.createdAt||null,storage:'IndexedDB',snapshotPresent:true,verified:existing.raw===originalRaw});
-    localStorage.setItem(key,marker);
-    if(localStorage.getItem(key)!==marker)throw Error('تعذر تفعيل قفل المزامنة مع بقاء النسخة المعزولة السابقة كما هي');
-   }
-   alert('اكتُشفت بيانات تجريبية، وتوجد نسخة معزولة سابقة. لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية.');
-   return
-  }
-  const snapshot=await saveRealQuarantineSnapshot(originalRaw);
-  alert('اكتُشفت بيانات تجريبية داخل السجل الحقيقي. حُفظت نسخة كاملة مستقلة وتحققنا من تطابقها. لم أستعد الملف المعتمد ولم أغيّر السجل الحالي. الاستعادة تحتاج موافقة منفصلة لاحقاً.');
-  console.info('real-registry-quarantined-backup',snapshot.createdAt);
- }catch(error){
-  console.error('real-registry-quarantine-backup',error);
-  alert('تعذر إكمال النسخة المعزولة بأمان: '+(error.message||'خطأ غير معروف')+'. لم أستبدل أو أحذف السجل الحالي.');
- }
-})();
 if(storageLoadError)alert('تحذير حماية البيانات: تعذرت قراءة السجل المحلي. أوقف التطبيق الحفظ والكتابة حتى لا تُمحى بياناتك. استعد نسخة احتياطية سليمة قبل متابعة الاستخدام.');
 
 // dev56: rebuild after aligning Android workflow with this branch.
