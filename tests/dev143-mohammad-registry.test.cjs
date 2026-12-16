@@ -18,6 +18,8 @@ test('Mohammad production interface has no demo selector or reset action',()=>{
  assert.equal(html.includes('dataModeToggleTop'),false);
  assert.equal(html.includes('resetDataBtn'),false);
  assert.ok(html.includes('مزرعة محمد'));
+ assert.equal(html.includes('loayarandas62'),false);
+ assert.equal(html.includes('aiEndpointInput'),false);
 });
 
 test('real seed preserves non-empty user records byte-for-byte during upgrade',()=>{
