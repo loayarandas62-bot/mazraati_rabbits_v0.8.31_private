@@ -16,11 +16,11 @@ test('real data, quarantine protection, and sync remain enabled without demo sel
  assert.match(sync,/async function synchronize/);assert.match(app,/MazraatiSharedSync/);
  assert.doesNotMatch(sw,/loay-real-herd-2026\.json/);
 });
-test('web app never imports the demo fixture into the real registry',()=>{
- const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sync=fs.readFileSync('scripts/sync-www.cjs','utf8');
- assert.doesNotMatch(app,/new URL\('\.\/test-data\/herd-50-demo\.json'/);
- assert.doesNotMatch(app,/localStorage\.setItem\(DEMO_DATA_KEY/);
- assert.doesNotMatch(html,/dataModeToggleTop|demoHerdBtn|seedDemoBtn/);
- assert.match(sync,/app\.includes\('const KEY=REAL_DATA_KEY;'\)/);
- assert.match(sync,/switchFarmDataMode/);
+test('demo mode loads only into the demo key and offline cache includes its fixture',()=>{
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sync=fs.readFileSync('scripts/sync-www.cjs','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ assert.match(app,/localStorage\\.setItem\\(DEMO_DATA_KEY/);
+ assert.match(app,/fetch\\('\.\\/test-data\\/herd-50-demo\\.json'/);
+ assert.match(sync,/dataModeToggle/);assert.match(sync,/IS_DEMO_MODE\\?DEMO_DATA_KEY:REAL_DATA_KEY/);
+ assert.match(sw,/v195-dev154-loay-demo-switch/);assert.match(sw,/\.\/test-data\/herd-50-demo\.json/);
+ assert.match(html,/id="dataModeToggle"/);
 });
