@@ -8,6 +8,7 @@ on:
       - fix/loay-dev86-four-assistant-pillars
       - fix/loay-dev87-voice-accuracy-cages
       - dev141-assistant-understanding
+      - fix/dev142-assistant-understanding-phase1
     paths:
       - 'cloudflare-worker.mjs'
       - 'wrangler.toml'
