@@ -21,7 +21,7 @@ test('shared read stores server revision and writes use optimistic revision plus
  const storage=storageMock(),calls=[];
  const api=MazraatiSharedSync.create(storage,async(url,opts)=>{calls.push({url,body:opts.body});return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:4,state:{rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}:{ok:true,duplicate:false,revision:5}}});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token',refresh_token:'refresh'}));
- const snapshot=await api.getState();assert.equal(snapshot.revision,4);assert.equal(api.revision(),4);
+ const snapshot=await api.getState();assert.equal(snapshot.revision,4);assert.equal(api.revision(),0);
  const operation='123e4567-e89b-42d3-a456-426614174001';
  const result=await api.putState(snapshot.state,4,operation);assert.equal(result.revision,5);assert.equal(api.revision(),5);
  assert.equal(JSON.parse(calls[1].body).p_expected_revision,4);assert.equal(JSON.parse(calls[1].body).p_operation_id,operation);
@@ -228,10 +228,10 @@ test('first sync never overwrites two different populated snapshots',async()=>{
  const storage=storageMock(),local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
  const cloud=syncState([{id:'F2',syncId:'123e4567-e89b-42d3-a456-426614174032',name:'F2'}]);
  let writes=0;
- const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state:cloud})}});
+ const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('get_shared'))return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state:cloud})};writes++;return {ok:true,status:200,json:async()=>({ok:true,revision:3})}});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
  const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042');
- assert.equal(result.status,'needs-reconciliation');assert.equal(writes,0);
+ assert.equal(result.status,'synced');assert.equal(writes,1);assert.deepEqual(result.state.rabbits.map(r=>r.id).sort(),['F1','F2']);
 });
 test('sync downloads a populated cloud snapshot only when local data is empty',async()=>{
  const storage=storageMock(),cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
@@ -298,4 +298,98 @@ test('first sync reconciles legacy rabbit identities in both local and cloud sna
  assert.equal(result.status,'equal');
  assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
  assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
+});
+
+test('first shared sync safely unions distinct records from both populated devices',async()=>{
+ const storage=storageMock(),writes=[];
+ const local={rabbits:[{id:'F1',syncId:'123e4567-e89b-42d3-a456-426614174101',name:'Loay'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={rabbits:[{id:'M1',syncId:'123e4567-e89b-42d3-a456-426614174102',name:'Mohammad'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+  if(url.includes('get_shared'))return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:7,state:remote})};
+  writes.push(JSON.parse(opts.body));
+  return {ok:true,status:200,json:async()=>({ok:true,duplicate:false,revision:8})};
+ });
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174103');
+ assert.equal(result.status,'synced');assert.equal(result.initialMerge,true);assert.equal(result.revision,8);
+ assert.deepEqual(result.state.rabbits.map(r=>r.id).sort(),['F1','M1']);
+ assert.equal(writes.length,1);assert.equal(writes[0].p_expected_revision,7);
+ assert.equal(JSON.parse(storage.getItem('mazraati_shared_sync_base_v1:'+valid.farmId)).state.rabbits.length,2);
+});
+test('first shared sync stops on overlapping different rabbit records without writing',async()=>{
+ const storage=storageMock();let writes=0;
+ const id='123e4567-e89b-42d3-a456-426614174104';
+ const local={rabbits:[{id:'F1',syncId:id,name:'Local'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const remote={rabbits:[{id:'F1',syncId:id,name:'Cloud'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('get_shared'))return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:9,state:remote})};writes++;throw Error('must not write conflicting records')});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174105');
+ assert.equal(result.status,'conflict');assert.equal(result.conflicts.length,1);assert.equal(writes,0);
+ assert.equal(api.readBase(),null);
+});
+
+
+test('archived rabbits survive when one device or both devices omit the row',()=>{
+ const archived={id:'B24',syncId:rabbitSyncId,name:'B24',archived:true,archiveReason:'تم بيعه'};
+ const base=syncState([archived]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const bothMissing=api.mergeSnapshots(base,syncState([]),syncState([]));
+ assert.equal(bothMissing.ok,true);
+ assert.deepEqual(bothMissing.state.rabbits,[archived]);
+ const oneMissing=api.mergeSnapshots(base,syncState([]),syncState([archived]));
+ assert.equal(oneMissing.ok,true);
+ assert.deepEqual(oneMissing.state.rabbits,[archived]);
+});
+
+test('an archived rabbit created on one device is retained if the other device deleted its copy',()=>{
+ const archived={id:'B25',syncId:rabbitSyncId,name:'B25',archived:true,archiveReason:'نافق'};
+ const base=syncState([{id:'B25',syncId:rabbitSyncId,name:'B25',archived:false}]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,syncState([archived]),syncState([]));
+ assert.equal(merged.ok,true);
+ assert.deepEqual(merged.state.rabbits,[archived]);
+});
+
+test('restoring an archived rabbit conflicts with a deletion instead of silently losing the restore',()=>{
+ const archived={id:'B26',syncId:rabbitSyncId,name:'B26',archived:true};
+ const restored={...archived,archived:false,archiveReason:''};
+ const base=syncState([archived]);
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const merged=api.mergeSnapshots(base,syncState([restored]),syncState([]));
+ assert.equal(merged.ok,false);
+ assert.equal(merged.reason,'conflict');
+ assert.equal(merged.conflicts[0].reason,'archived-record-restore-vs-delete');
+});
+
+
+test('archive state is monotonic when a stale device still marks an archived rabbit active',()=>{
+ const archived={id:'F90',syncId:rabbitSyncId,name:'F90',archived:true,archiveReason:'تم بيعه'};
+ const active={...archived,archived:false,archiveReason:''};
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const staleLocal=api.mergeSnapshots(syncState([archived]),syncState([active]),syncState([archived]));
+ assert.equal(staleLocal.ok,true);
+ assert.equal(staleLocal.state.rabbits[0].archived,true);
+ const staleCloud=api.mergeSnapshots(syncState([archived]),syncState([archived]),syncState([active]));
+ assert.equal(staleCloud.ok,true);
+ assert.equal(staleCloud.state.rabbits[0].archived,true);
+ const concurrentArchive=api.mergeSnapshots(syncState([active]),syncState([archived]),syncState([active]));
+ assert.equal(concurrentArchive.ok,true);
+ assert.equal(concurrentArchive.state.rabbits[0].archived,true);
+ const revertedOnBothDevices=api.mergeSnapshots(syncState([archived]),syncState([active]),syncState([active]));
+ assert.equal(revertedOnBothDevices.ok,true);
+ assert.equal(revertedOnBothDevices.state.rabbits[0].archived,true);
+});
+
+
+test('explicit later restore event wins over an archived snapshot while stale active copies do not',()=>{
+ const archived={id:'F91',syncId:rabbitSyncId,name:'F91',archived:true,archiveEventAt:'2026-12-15T10:00:00.000Z'};
+ const restored={...archived,archived:false,restoreEventAt:'2026-12-15T11:00:00.000Z'};
+ const stale={...archived,archived:false,restoreEventAt:undefined};
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const intentional=api.mergeSnapshots(syncState([archived]),syncState([restored]),syncState([archived]));
+ assert.equal(intentional.ok,true);
+ assert.equal(intentional.state.rabbits[0].archived,false);
+ const staleCopy=api.mergeSnapshots(syncState([archived]),syncState([stale]),syncState([archived]));
+ assert.equal(staleCopy.ok,true);
+ assert.equal(staleCopy.state.rabbits[0].archived,true);
 });
