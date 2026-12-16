@@ -95,9 +95,9 @@ test('mating and birth selectors remain explicit and the real fixture stays pack
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
   assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
-  assert.match(app, /const IS_DEMO_MODE=false/);
-  assert.match(app, /const KEY=REAL_DATA_KEY/);
-  assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode/);
+  assert.ok(app.includes("const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo'"));
+  assert.ok(app.includes('const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
+  assert.match(app, /switchFarmDataMode/);
   assert.doesNotMatch(app, /fetch\('data\/loay-real-herd-2026\.json'/);
   assert.match(fs.readFileSync(path.join(root, 'scripts/sync-www.cjs'), 'utf8'), /loay-real-herd-2026\.json/);
 });
