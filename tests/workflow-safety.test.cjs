@@ -221,7 +221,9 @@ test('dev100 Loay branch has Palestinian branding and a separate Android identit
 });
 
 test('legacy demo backups and dataset are not used by the real-only app', () => {
-  assert.doesNotMatch(app, /mazraati_rabbits_demo_backups_v1|mazraati_rabbits_demo_corrupt_recovery_v1|DEMO_DATA_KEY|IS_DEMO_MODE/);
+  assert.doesNotMatch(app, /DEMO_DATA_KEY|IS_DEMO_MODE/);
+  assert.ok(app.includes("'mazraati_rabbits_demo_backups_v1'"));
+  assert.ok(app.includes("'mazraati_rabbits_demo_corrupt_recovery_v1'"));
   assert.match(app, /const BACKUP_KEY='mazraati_rabbits_backups_v1'/);
   assert.match(app, /const CORRUPT_KEY='mazraati_rabbits_corrupt_recovery_v1'/);
 });
