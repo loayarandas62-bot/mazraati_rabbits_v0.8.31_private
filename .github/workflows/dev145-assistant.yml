@@ -26,11 +26,11 @@ jobs:
       matrix:
         include:
           - target: loay
-            app_id: com.mazraati.rabbits.loay.dev145
+            app_id: com.mazraati.rabbits.loay.dev142
             label: مزرعة لؤي
             artifact: mazraati-dev145-loay-apk
           - target: mohammad
-            app_id: com.mazraati.rabbits.mohammed.dev145
+            app_id: com.mazraati.rabbits.mohammed
             label: مزرعة محمد
             artifact: mazraati-dev145-mohammad-apk
     steps:
