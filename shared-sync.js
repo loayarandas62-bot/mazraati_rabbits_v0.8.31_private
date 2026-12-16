@@ -163,7 +163,7 @@
    const revision=Number(body?.revision);
    if(!body||body.farm_id!==c.farmId||!Number.isSafeInteger(revision)||revision<0)throw Error('هوية المزرعة أو رقم إصدار السجل السحابي غير صالح');
    validateState(body.state);
-   storage.setItem(REVISION_KEY,String(revision));
+   // Read-only fetch: do not mutate local sync metadata.
    return body;
   }
   function canonicalState(state){
