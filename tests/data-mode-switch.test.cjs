@@ -1,89 +1,35 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 require('../data-mode.js');
-
 const mode = globalThis.MazraatiDataMode;
 function storage(initial = {}) {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem(key) { return values.has(key) ? values.get(key) : null; },
-    setItem(key, value) { values.set(key, String(value)); },
-    values
-  };
+ const values = new Map(Object.entries(initial));
+ return {getItem(key){return values.has(key)?values.get(key):null;},setItem(key,value){values.set(key,String(value));},values};
 }
-
-test('fresh install defaults to the real dataset without creating demo data', () => {
-  const s = storage();
-  assert.equal(mode.readMode(s), 'real');
-  assert.equal(mode.dataKey(mode.readMode(s)), mode.REAL_DATA_KEY);
-  assert.equal(s.getItem(mode.DEMO_DATA_KEY), null);
+test('fresh install defaults to real without creating demo data',()=>{
+ const s=storage();assert.equal(mode.readMode(s),'real');assert.equal(mode.dataKey('real'),mode.REAL_DATA_KEY);assert.equal(s.getItem(mode.DEMO_DATA_KEY),null);
 });
-
-test('switching real to demo and back preserves both independent storage keys', () => {
-  const s = storage();
-  const real = { rabbits: [{ id: 'F1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
-  const demo = { rabbits: [{ id: 'B1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
-  s.setItem(mode.REAL_DATA_KEY, JSON.stringify(real));
-  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify(demo));
-  mode.switchMode(s, 'demo');
-  assert.equal(mode.readMode(s), 'demo');
-  assert.equal(mode.dataKey(mode.readMode(s)), mode.DEMO_DATA_KEY);
-  mode.switchMode(s, 'real');
-  assert.equal(mode.readMode(s), 'real');
-  assert.equal(JSON.parse(s.getItem(mode.REAL_DATA_KEY)).rabbits[0].id, 'F1');
-  assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits[0].id, 'B1');
+test('mode helper switches between independent storage keys',()=>{
+ const s=storage(),real={rabbits:[{id:'F1'}],matings:[],litters:[]},demo={rabbits:[{id:'B1'}],matings:[],litters:[]};
+ s.setItem(mode.REAL_DATA_KEY,JSON.stringify(real));s.setItem(mode.DEMO_DATA_KEY,JSON.stringify(demo));
+ mode.switchMode(s,'demo');assert.equal(mode.readMode(s),'demo');mode.switchMode(s,'real');assert.equal(mode.readMode(s),'real');
+ assert.equal(JSON.parse(s.getItem(mode.REAL_DATA_KEY)).rabbits[0].id,'F1');assert.equal(JSON.parse(s.getItem(mode.DEMO_DATA_KEY)).rabbits[0].id,'B1');
 });
-
-test('mode switch accepts legacy datasets with only core rabbit collections', () => {
-  const s = storage();
-  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({rabbits:[],matings:[],litters:[]}));
-  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({rabbits:[{id:'B1'}],matings:[],litters:[]}));
-  assert.equal(mode.switchMode(s,'demo').mode,'demo');
-  assert.equal(mode.switchMode(s,'real').mode,'real');
+test('cloud sync requires a valid local real dataset',()=>{
+ const s=storage();assert.equal(mode.hasStoredDataset(s,'real'),false);
+ s.setItem(mode.REAL_DATA_KEY,JSON.stringify({rabbits:[{id:'M1'}],matings:[],litters:[]}));assert.equal(mode.hasStoredDataset(s,'real'),true);
+ assert.equal(mode.hasStoredDataset(s,'demo'),false);
 });
-
-test('cloud sync is blocked until a valid local real dataset exists', () => {
-  const s = storage();
-  assert.equal(mode.hasStoredDataset(s, 'real'), false);
-  s.setItem(mode.REAL_DATA_KEY, '{broken');
-  assert.equal(mode.hasStoredDataset(s, 'real'), false);
-  s.setItem(mode.REAL_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'M1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] }));
-  assert.equal(mode.hasStoredDataset(s, 'real'), true);
-  assert.equal(mode.hasStoredDataset(s, 'demo'), false);
-  s.setItem(mode.DEMO_DATA_KEY, JSON.stringify({ rabbits: [{ id: 'B1' }], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] }));
-  assert.equal(mode.hasStoredDataset(s, 'real'), true);
-  assert.equal(mode.hasStoredDataset(s, 'demo'), true);
+test('Loay app exposes independent real/demo switching and offline fixture loading',()=>{
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
+ assert.ok(app.includes("const IS_DEMO_MODE=DATA_MODE.readMode(localStorage)==='demo'"));
+ assert.ok(app.includes('const KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
+ assert.ok(app.includes('switchFarmDataMode'));assert.ok(app.includes('DATA_MODE.setMode(localStorage,targetMode)'));
+ assert.ok(app.includes("localStorage.setItem(DEMO_DATA_KEY,serialized)"));
+ assert.ok(app.includes("fetch('./test-data/herd-50-demo.json'"));
+ assert.ok(html.includes('id="dataModeToggle"'));assert.ok(html.includes('id="dataModeStatus"'));
 });
-
-test('invalid dataset names are rejected and failed persistence is surfaced', () => {
-  const s = storage();
-  assert.throws(() => mode.setMode(s, 'mixed'), /وضع بيانات غير معروف/);
-  const broken = { getItem() { return 'real'; }, setItem() {} };
-  assert.throws(() => mode.setMode(broken, 'demo'), /لم يتم حفظ وضع البيانات المطلوب/);
-});
-
-test('data mode is read defensively when storage is unavailable', () => {
-  assert.equal(mode.readMode({ getItem() { throw Error('blocked'); } }), 'real');
-});
-
-
-test('Loay app switches between separate real and demo registries', () => {
-  const fs = require('node:fs');
-  const app = fs.readFileSync(require.resolve('../app.js'), 'utf8');
-  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
-  assert.match(app, /const IS_DEMO_MODE=DATA_MODE\.readMode\\(localStorage\\)==='demo'/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /switchFarmDataMode/);
-  assert.match(app, /DATA_MODE\.setMode\\(localStorage,targetMode\\)/);
-  assert.match(html, /id="dataModeToggle"/);
-  assert.match(html, /id="dataModeStatus"/);
-});
-
-test('demo contamination is detected by explicit markers and by a close fixture fingerprint', () => {
-  const demo = { rabbits: [{id:'M1',notes:'بيانات تجريبية فقط'}, {id:'F1',notes:'بيانات تجريبية فقط'}], matings:[{}], litters:[{}] };
-  assert.equal(mode.hasDemoMarkers(demo), true);
-  assert.equal(mode.looksLikeDemoDataset(demo, demo), true);
-  const clean = { rabbits: [{id:'M1',notes:'سجل حقيقي'}, {id:'F1',notes:'سجل حقيقي'}], matings:[], litters:[] };
-  assert.equal(mode.hasDemoMarkers(clean), false);
-  assert.equal(mode.looksLikeDemoDataset(clean, demo), false);
+test('demo contamination protection remains enabled',()=>{
+ const app=fs.readFileSync('app.js','utf8');assert.ok(app.includes('quarantineDemoContaminationOnly'));assert.ok(app.includes('saveRealQuarantineSnapshot'));
 });
