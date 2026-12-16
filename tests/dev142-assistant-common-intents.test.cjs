@@ -79,3 +79,12 @@ test('Gemini response budget expands for detailed questions', () => {
   assert.ok(worker.includes('maxOutputTokens: /(?:اشرح'));
   assert.ok(worker.includes('? 900 : 520'));
 });
+
+
+test('farm context keeps finance and selected-rabbit fields instead of truncating serialized JSON', () => {
+  const worker = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
+  assert.ok(worker.includes('JSON.stringify(contextForPrompt)'));
+  assert.ok(!worker.includes('JSON.stringify(context).slice(0, 14000)'));
+  assert.ok(worker.includes('context.rabbits.slice(0, 60)'));
+  assert.ok(worker.includes('length > 30000'));
+});
