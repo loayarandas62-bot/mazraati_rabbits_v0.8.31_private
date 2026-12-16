@@ -20,7 +20,7 @@ test('sale flows cancel pending births for each sold rabbit', () => {
   assert.match(app, /cancelPendingMatingsForRabbit\(rabbit,'تم بيعه',record\.date\)/);
 });
 
-test('cancelled expected births are excluded from upcoming lists and active counts', () => {
-  assert.match(app, /function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits\)\{[\s\S]*?m\.due>=referenceDate\)\}/);
+test('cancelled expected births are excluded while overdue unrecorded births remain active', () => {
+  assert.match(app, /function activePendingMatings\(matings=db\.matings,rabbits=db\.rabbits\)\{[\s\S]*?!m\.done&&!m\.cancelledAt/);
   assert.match(app, /m\.cancelledAt=date\|\|today\(\);m\.cancelReason=reason;m\.cancelledDue=m\.due\|\|null;m\.done=true/);
 });

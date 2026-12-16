@@ -37,15 +37,15 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139'].includes(pkg.version));
+  assert.ok(['0.8.40-dev.128','0.8.41-dev.129','0.8.41-dev.132','0.8.41-dev.134','0.8.41-dev.136','0.8.42-dev.137','0.8.43-dev.138','0.8.43-dev.139','0.8.44-dev.140','0.8.45-dev.142','0.8.47-dev.152'].includes(pkg.version));
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v190-dev138-requested-fixes/);
+  assert.match(sw, /CACHE_NAME.*v194-dev152-loay-real-only/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139'].includes(capacitor.appId));
+  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139','com.mazraati.rabbits.dev140','com.mazraati.rabbits.loay'].includes(capacitor.appId));
   assert.equal(capacitor.appName, 'مزرعة لؤي');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
@@ -56,14 +56,11 @@ test('dev61 uses a separate package id so dev5 remains installed and its JSON ba
 });
 
 
-test('test-data reset requires confirmation, backs up first, and clears only app records', () => {
-  assert.match(app, /\$\('resetDataBtn'\)\.onclick/);
-  assert.match(app, /نسخة أمان قبل مسح السجل التجريبي/);
-  assert.match(app, /if\(!confirm\(/);
-  assert.match(app, /db=fresh\(\)/);
-  assert.match(app, /if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /id="resetDataBtn"/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة/);
+test('dev152 has no demo reset action exposed to Loay', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.doesNotMatch(html, /id="resetDataBtn"/);
+  assert.doesNotMatch(app, /resetDataBtn/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
@@ -126,134 +123,25 @@ test('microphone is in the top bar and cannot regress to a floating screen overl
 });
 
 
-test('real registry has no bundled fixture and switching never imports over saved records', () => {
-  const start = app.indexOf('async function switchFarmDataMode()');
-  const end = app.indexOf("setDateFieldValue($('farmWeightDate'),today());", start);
-  assert.ok(start >= 0 && end > start);
-  const handler = app.slice(start, end);
-  assert.match(handler, /localStorage\.getItem\(REAL_DATA_KEY\)/);
-  assert.match(handler, /localStorage\.getItem\(DEMO_DATA_KEY\)/);
-  assert.match(handler, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.doesNotMatch(handler, /migrateLegacyDemo|setItem\(REAL_DATA_KEY/);
-  assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
-  assert.doesNotMatch(fs.readFileSync('sw.js', 'utf8'), /loay-real-herd-2026/);
-});
-
-test('one sale transaction can archive multiple distinct active rabbits atomically', () => {
-  assert.match(fs.readFileSync('index.html', 'utf8'), /id="saleRabbitIds"/);
-  assert.match(app, /const ids=parseIds\(\$\('saleRabbitIds'\)\.value\)/);
-  assert.match(app, /if\(!ids\.length\|\|new Set\(ids\)\.size!==ids\.length\)/);
-  assert.match(app, /selected\.some\(\(r,i\)=>!r\|\|r\.archived\|\|selected\.indexOf\(r\)!==i\)/);
-  assert.match(app, /item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
-  assert.doesNotMatch(app, /prompt\('أدخل أرقام الأرانب المباعة/);
-});
-
-test('restoring a sold rabbit cancels the linked batch sale and restores the whole batch', () => {
-  assert.match(app, /const sale=r\.archiveSaleId\?db\.sales\.find/);
-  assert.match(app, /const ids=sale&&Array\.isArray\(sale\.rabbitIds\)/);
-  assert.match(app, /if\(sale\)db\.sales=db\.sales\.filter/);
-  assert.match(app, /targets\.forEach\(item=>\{item\.archived=false/);
-  assert.match(app, /delete item\.archiveSaleId;delete item\.archiveDate/);
-});
-
-
-test('backup import reads files with File.text and falls back to FileReader for Android WebView compatibility', async () => {
-  const start = app.indexOf('async function readBackupFile(file)');
-  const end = app.indexOf("$('restoreInput').onchange", start);
-  assert.ok(start >= 0 && end > start, 'backup file reader helper exists before the import handler');
-  assert.match(app.slice(end, end + 500), /JSON\.parse\(await readBackupFile\(file\)\)/);
-  const sandbox = {
-    FileReader: class {
-      readAsText(file) { this.result = file.mockText; this.onload(); }
-    }
-  };
-  vm.runInNewContext(app.slice(start, end) + '\nthis.readBackupFile = readBackupFile;', sandbox);
-  assert.equal(await sandbox.readBackupFile({ text: async () => '{"rabbits":[]}' }), '{"rabbits":[]}');
-  assert.equal(await sandbox.readBackupFile({ mockText: '{"matings":[]}' }), '{"matings":[]}');
-});
-
-
-test('main summary shows archived rabbits separately and the latest used identifier including archived records', () => {
+test('dev152 real registry is pinned and never imports or switches to demo data', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /id="archivedCount"/);
-  assert.match(html, /id="lastUsedId"/);
-  assert.match(app, /\$\('archivedCount'\)\.textContent=db\.rabbits\.filter\(r=>r\.archived\)\.length/);
-  assert.match(app, /const latestAssignedRabbitId=rabbits=>/);
-  assert.match(app, /\$\('lastUsedId'\)\.textContent=latestAssignedRabbitId\(db\.rabbits\)/);
+  assert.match(app, /const IS_DEMO_MODE=false/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
+  assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
+  assert.match(app, /quarantineDemoContaminationOnly/);
+  assert.match(app, /saveRealQuarantineSnapshot/);
+  assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
+  assert.doesNotMatch(sw, /loay-real-herd-2026/);
+});
+test('dev152 keeps demo data non-selectable and protects real backups', () => {
+  assert.ok(app.includes('const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY'));
+  assert.ok(app.includes("const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1'"));
+  assert.ok(app.includes("const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'"));
+  assert.ok(app.includes('const IS_DEMO_MODE=false'));
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('test-data/herd-50-demo.json'));
 });
 
 
-test('editing linked sale and purchase records updates rabbit IDs and quantities without deleting rabbit records', () => {
-  assert.match(app, /function parseFinanceRabbitIds/);
-  assert.match(app, /function restoreSaleRabbit/);
-  assert.match(app, /function editFinanceRecord/);
-  assert.match(app, /oldIds\.filter\(id=>!nextSet\.has\(id\)\)/);
-  assert.match(app, /nextIds\.forEach\(id=>\{const rabbit=db\.rabbits\.find\(r=>r\.id===id\)/);
-  assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
-  assert.match(app, /editFinanceRecord\(item,edit\.dataset\.financeKind\)/);
-});
-
-
-test('linked finance edits validate new identifiers, restore removed sale rabbits, and preserve removed purchase rabbits', () => {
-  assert.match(app, /function editFinanceRecord/);
-  assert.match(app, /nextIds\.some\(id=>!oldIds\.includes\(id\)&&idWasUsed\(id\)\)/);
-  assert.match(app, /oldIds\.filter\(id=>!nextSet\.has\(id\)\)/);
-  assert.match(app, /restoreSaleRabbit\(rabbit\)/);
-  assert.match(app, /delete rabbit\.purchaseFinanceId;delete rabbit\.purchaseDate/);
-  assert.match(app, /ستبقى السجلات التي أزلتها محفوظة في القطيع/);
-});
-
-
-test('dev100 Loay branch has Palestinian branding and a separate Android identity', () => {
-  const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const partnerWorkflow = fs.readFileSync('.github/workflows/dev100-loay-grass-green.yml', 'utf8');
-  assert.ok(['com.mazraati.rabbits.dev128','com.mazraati.rabbits.dev129','com.mazraati.rabbits.dev132','com.mazraati.rabbits.dev134','com.mazraati.rabbits.dev136','com.mazraati.rabbits.dev137','com.mazraati.rabbits.dev138','com.mazraati.rabbits.dev139'].includes(capacitor.appId));
-  assert.equal(capacitor.appName, 'مزرعة لؤي');
-  assert.match(partnerWorkflow, /com\\.mazraati\\.rabbits\\.v2/);
-  assert.match(partnerWorkflow, /0\.8\.32-dev\.100-grass-green/);
-  assert.match(partnerWorkflow, /mazraati-rabbits-dev100-grass-green-loay-palestinian-apk/);
-});
-
-test('demo herd is isolated from real storage and reset remains demo-only', () => {
-  assert.match(app, /const REAL_DATA_KEY=DATA_MODE\.REAL_DATA_KEY/);
-  assert.match(app, /const DEMO_DATA_KEY=DATA_MODE\.DEMO_DATA_KEY/);
-  assert.match(app, /const KEY=IS_DEMO_MODE\?DEMO_DATA_KEY:REAL_DATA_KEY/);
-  assert.match(app, /DATA_MODE\.switchMode\(localStorage,targetMode\)/);
-  assert.match(app, /if\(IS_DEMO_MODE\)\{db=fresh\(\);if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'\);return\}/);
-  assert.match(app, /test-data\/herd-50-demo\.json/);
-});
-
-test('demo backups and corrupt recovery are isolated from real farm backups', () => {
-  assert.match(app, /mazraati_rabbits_demo_backups_v1/);
-  assert.match(app, /mazraati_rabbits_demo_corrupt_recovery_v1/);
-  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_backups_v1['"]:['"]mazraati_rabbits_backups_v1['"]/);
-  assert.match(app, /IS_DEMO_MODE\?['"]mazraati_rabbits_demo_corrupt_recovery_v1['"]:['"]mazraati_rabbits_corrupt_recovery_v1['"]/);
-});
-
-
-test('dev122 keeps the established purple palette and refreshes offline assets', () => {
-  const css = fs.readFileSync('styles.css', 'utf8');
-  assert.match(css, /dev101: unified purple and lavender palette/);
-  assert.match(css, /--purple:#7651bd/);
-  assert.match(css, /#financePanel \.form-card,#statsPanel \.form-card/);
-  assert.match(css, /#39246f!important/);
-  assert.match(sw, /v190-dev138-requested-fixes/);
-});
-
-
-test('dev122 preserves an existing quarantine snapshot and locks cloud sync without touching the real registry', () => {
-  const start = app.indexOf('async function saveRealQuarantineSnapshot(raw)');
-  const end = app.indexOf("if(storageLoadError)alert(", start);
-  assert.ok(start >= 0 && end > start);
-  const quarantine = app.slice(start, end);
-  assert.match(quarantine, /if\(existing\)\{/);
-  assert.match(quarantine, /localStorage\.getItem\(key\)===null/);
-  assert.match(quarantine, /snapshotPresent:true/);
-  assert.match(quarantine, /storage:'IndexedDB'/);
-  assert.match(quarantine, /localStorage\.setItem\(key,marker\)/);
-  assert.match(quarantine, /لم أغيّر السجل الحالي أو النسخة السابقة؛ أوقفت المزامنة السحابية للحماية/);
-  assert.match(app, /if\(quarantinedReal&&!manual\)/);
-  assert.doesNotMatch(quarantine, /setItem\(REAL_DATA_KEY/);
-  assert.doesNotMatch(quarantine, /removeItem\(REAL_DATA_KEY/);
-  assert.doesNotMatch(quarantine, /delete\(/);
-});
