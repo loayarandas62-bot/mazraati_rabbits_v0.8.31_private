@@ -34,7 +34,7 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(app.includes('switchFarmDataMode'));
   assert.ok(!html.includes('dataModeToggleTop'));
   assert.ok(html.includes('data-mode.js'));
-  assert.ok(app.includes('KEY=REAL_DATA_KEY'));
+  assert.ok(app.includes('KEY=IS_DEMO_MODE?DEMO_DATA_KEY:REAL_DATA_KEY'));
   assert.ok(sw.includes('v195-dev154-loay-demo-switch'));
   assert.ok(html.includes('id="dataModeToggle"'));
 });
