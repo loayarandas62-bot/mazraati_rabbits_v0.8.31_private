@@ -1,0 +1,31 @@
+name: Validate dev142 assistant understanding phase 1
+
+on:
+  push:
+    branches:
+      - fix/dev142-assistant-understanding-phase1
+    paths:
+      - 'app.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/**'
+      - '.github/workflows/dev142-assistant-phase1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run syntax, regression, and assistant tests
+        run: npm run check
