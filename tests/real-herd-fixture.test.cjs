@@ -32,11 +32,16 @@ test('dev140 restores the full reviewed real dataset on fresh install',()=>{
  const existing=JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
  const existingRun=runSeed({'mazraati_rabbits_v1':existing});assert.equal(existingRun.result.status,'preserved');assert.equal(existingRun.values.get('mazraati_rabbits_v1'),existing);
 });
-test('real and demo datasets remain separate and real seed loads before app',()=>{
- assert.match(html,/<script src="data-mode\.js/);assert.match(html,/<script src="real-herd-seed\.js/);assert.match(html,/<script src="app\.js/);
+test('real seed loads before app and demo resources are excluded from packaging',()=>{
+ assert.ok(html.includes('<script src="real-herd-seed.js'));
+ assert.ok(html.includes('<script src="app.js'));
  assert.ok(html.indexOf('real-herd-seed.js')<html.indexOf('app.js'));
- assert.ok(sync.includes("'real-herd-seed.js'"));assert.ok(sync.includes("'test-data/herd-50-demo.json'"));
- assert.ok(sw.includes('real-herd-seed.js'));assert.ok(sw.includes('test-data/herd-50-demo.json'));
+ assert.ok(sync.includes("'real-herd-seed.js'"));
+ const packagedFiles=sync.slice(sync.indexOf('const files ='),sync.indexOf('];',sync.indexOf('const files =')));
+ assert.equal(packagedFiles.includes('data-mode.js'),false);
+ assert.equal(packagedFiles.includes('test-data/herd-50-demo.json'),false);
+ assert.equal(sw.includes('real-herd-seed.js'),true);
+ assert.equal(sw.includes('test-data/herd-50-demo.json'),false);
  assert.equal(sync.includes("'data/loay-real-herd-2026.json'"),false);
- assert.ok(workflow.includes('partner/dev142-mohammad-from-loay-source'));assert.ok(workflow.includes('npm run check'));
+ assert.ok(workflow.includes('dev140-restore-real-farm-records'));assert.ok(workflow.includes('npm run check'));
 });
