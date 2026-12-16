@@ -703,11 +703,7 @@ $('settingsQuickBtn').onclick=()=>activateTab('settings');
 $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
 // dev72: general questions always reach the AI service; the dedicated veterinary button forces a safe veterinary consultation context.
 const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
-const aiEndpointInput=$('aiEndpointInput');
-aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
-try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
-$('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
-$('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
+// Keep the approved backend endpoint private; no owner-specific URL is shown in the UI.
  // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
  const sharedSyncClient=MazraatiSharedSync.create(localStorage);
  let sharedSyncQueue=Promise.resolve();
