@@ -2,7 +2,7 @@ name: Build dev142 twins (Loay + Mohammad)
 
 on:
   push:
-    branches: [build/dev142-loay-mohammad-twins]
+    branches: [build/dev142-loay-mohammad-twins, fix/dev142-assistant-understanding-phase1]
     paths:
       - '.github/workflows/dev142-twins.yml'
       - '**'
