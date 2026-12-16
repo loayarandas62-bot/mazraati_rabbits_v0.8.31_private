@@ -56,14 +56,11 @@ test('dev61 uses a separate package id so dev5 remains installed and its JSON ba
 });
 
 
-test('test-data reset requires confirmation, backs up first, and clears only app records', () => {
-  assert.match(app, /\$\('resetDataBtn'\)\.onclick/);
-  assert.match(app, /نسخة أمان قبل مسح السجل التجريبي/);
-  assert.match(app, /if\(!confirm\(/);
-  assert.match(app, /db=fresh\(\)/);
-  assert.match(app, /if\(save\(\)\)alert\('تم مسح السجل التجريبي فقط؛ السجل الحقيقي لم يتغير\.'/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /id="resetDataBtn"/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /بيانات مزرعتك الحقيقية محفوظة في مساحة منفصلة/);
+test('dev152 has no demo reset action exposed to Loay', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.doesNotMatch(html, /id="resetDataBtn"/);
+  assert.doesNotMatch(app, /resetDataBtn/);
+  assert.match(app, /const KEY=REAL_DATA_KEY/);
 });
 
 test('corrupt local storage is preserved and blocks all writes instead of silently starting over', () => {
@@ -130,7 +127,8 @@ test('dev152 real registry is pinned and never imports or switches to demo data'
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(app, /const IS_DEMO_MODE=false/);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
-  assert.doesNotMatch(app, /switchFarmDataMode|localStorage\\.setItem\\(DEMO_DATA_KEY/);
+  assert.equal(app.includes('switchFarmDataMode'), false);
+  assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
   assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
   assert.match(app, /quarantineDemoContaminationOnly/);
   assert.match(app, /saveRealQuarantineSnapshot/);
