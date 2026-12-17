@@ -95,7 +95,7 @@ test('mating form saves only the parents and mating dates', () => {
 
 test('birth form rejects invalid dates and counts outside 1..30', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|date<mating\.date/);
+  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|\(mating&&date<mating\.date\)/);
   assert.match(handler, /!Number\.isInteger\(count\)\|\|count<1\|\|count>30/);
   assert.match(html, /id="birthDate"/);
   assert.match(html, /id="birthCount"/);
@@ -103,9 +103,9 @@ test('birth form rejects invalid dates and counts outside 1..30', () => {
 
 test('birth registration rejects reused mating records and invalid or archived parents', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /mating\.done\|\|db\.litters\.some\(l=>l\.matingId===mating\.id/);
-  assert.match(handler, /mother\.archived\|\|mother\.sex!=='أنثى'/);
-  assert.match(handler, /father\.archived\|\|father\.sex!=='ذكر'/);
+  assert.match(handler, /m\.female===motherId&&!m\.done&&!db\.litters\.some\(l=>l\.matingId===m\.id/);
+  assert.match(handler, /r\.id===motherId&&!r\.archived&&r\.sex==='أنثى'/);
+  assert.match(handler, /if\(fatherId&&!father\)/);
 });
 
 test('birth form reports success and resets only after a successful save', () => {
@@ -117,15 +117,15 @@ test('birth form reports success and resets only after a successful save', () =>
 test('recording a birth creates individual kits linked to the litter and both parents', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /db\.litters\.push\(litter\)/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
-  assert.match(handler, /mating\.done=true/);
+  assert.match(handler, /litterId,parentIds:\{mother:motherId,father:fatherId\|\|null\}/);
+  assert.match(handler, /if\(mating\)\{mating\.done=true/);
   assert.match(handler, /mating\.actualBirth=date/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
 });
 
 test('birth screen lists pending matings and displays litter and parent links', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(render, /activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
+  assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /r\.parentIds\?\.mother/);
   assert.match(render, /r\.parentIds\?\.father/);
@@ -187,7 +187,7 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
   assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
-  assert.match(app,/activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
+  assert.match(app,/\$\('birthMother'\)\.value/);
 });
 test('latest serial display uses the highest number in the most recently used rabbit category', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
@@ -207,8 +207,15 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
 
-test('birth registration requires a valid active father and never creates an unlinked litter', () => {
-  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+test('birth registration accepts a selected active mother with an optional active father', () => {
+  assert.match(html, /id="birthMother" required/);
+  assert.match(html, /id="birthFather"/);
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /if\(!mother\)/);
+  assert.match(handler, /if\(fatherId&&!father\)/);
+  assert.match(handler, /matingId:mating\?\.id\|\|null/);
+  assert.match(handler, /if\(mating\)\{mating\.done=true/);
+  assert.match(handler, /hasBirthInMonth\(motherId,date,db\.litters,db\.rabbits\)/);
   const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   const voiceHandler = app.slice(start, end);

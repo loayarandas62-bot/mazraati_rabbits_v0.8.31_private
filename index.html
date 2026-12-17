@@ -67,7 +67,11 @@
         </form>
         <div class="breeding-separator" aria-hidden="true"></div>
         <form id="birthForm" class="breeding-subform">
-          <select id="birthMating" required hidden></select>
+          <select id="birthMating" hidden></select>
+          <div class="two-cols">
+            <label>الأم<select id="birthMother" required></select></label>
+            <label>الأب (اختياري)<select id="birthFather"><option value="">غير محدد</option></select></label>
+          </div>
           <div class="two-cols">
             <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
@@ -147,6 +151,8 @@
     <section id="weightsPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
+        <label>اختر رقم القفص أولاً<select id="farmWeightCageSelect"><option value="">اختر رقم القفص</option></select></label>
+        <div id="farmWeightCageRabbits" class="button-row"><div class="muted">اختر القفص لعرض الأرانب الموجودة فيه حالياً.</div></div>
         <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
         <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>

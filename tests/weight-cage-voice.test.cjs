@@ -37,7 +37,10 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
 
 test('weight form preserves the selected rabbit after rerendering', () => {
   assert.match(app, /const selectedRabbit=\$\('farmWeightRabbit'\)\.value/);
-  assert.match(app, /if\(active\.some\(r=>r\.id===selectedRabbit\)\)\$\('farmWeightRabbit'\)\.value=selectedRabbit/);
+  assert.match(html, /id="farmWeightCageSelect"/);
+  assert.match(html, /id="farmWeightCageRabbits"/);
+  assert.match(app, /const cageRabbits=selectedCage\?active\.filter\(r=>normalizeCageId\(r\.cage\|\|''\)===selectedCage\):\[\]/);
+  assert.match(app, /if\(rabbitChoices\.some\(r=>r\.id===selectedRabbit\)\)\$\('farmWeightRabbit'\)\.value=selectedRabbit/);
 });
 
 test('microphone cannot start a new recognition session while the answer is pending or speaking', () => {

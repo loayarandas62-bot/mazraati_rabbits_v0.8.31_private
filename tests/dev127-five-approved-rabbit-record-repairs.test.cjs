@@ -15,7 +15,7 @@ test('birth registration creates individual B records linked to the litter and b
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=") || '');
   assert.match(handler, /allocateRabbitIds\('B',count\)/);
   assert.match(handler, /id:kitId,syncId:createSafeRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
+  assert.match(handler, /litterId,parentIds:\{mother:motherId,father:fatherId\|\|null\}/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
 });
 
