@@ -67,7 +67,11 @@
         </form>
         <div class="breeding-separator" aria-hidden="true"></div>
         <form id="birthForm" class="breeding-subform">
-          <select id="birthMating" required hidden></select>
+          <select id="birthMating" hidden></select>
+          <div class="two-cols">
+            <label>الأم<select id="birthMother" required></select></label>
+            <label>الأب<select id="birthFather"><option value="">غير محدد</option></select></label>
+          </div>
           <div class="two-cols">
             <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
