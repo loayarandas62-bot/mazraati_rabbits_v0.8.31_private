@@ -57,3 +57,15 @@ test('Mohammad falls back to local offspring IDs when a saved session exists but
   assert.deepEqual(Array.from(await h.api.allocateRabbitIds('B', 2)), ['B1', 'B2']);
   assert.deepEqual(h.calls, [['shared-allocate', 'B', 2], ['local-allocate', 'B', 2]]);
 });
+
+test('Mohammad creates local sync identity when sync configuration access itself fails', () => {
+  const h = harness({}, null);
+  h.api = vm.runInNewContext(allocation + String.fromCharCode(10) +
+    identity.replace('const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session===\'function\'&&sharedSyncClient.session()?.access_token));',
+      'const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session===\'function\'&&sharedSyncClient.session()?.access_token));') +
+    String.fromCharCode(10) + '({allocateRabbitIds,createSafeRabbitSyncId})', {
+      sharedSyncClient: { config: () => { throw Error('storage unavailable'); }, session: () => null },
+      createLocalRabbitSyncId: () => 'local-uuid'
+    });
+  assert.equal(h.api.createSafeRabbitSyncId(), 'local-uuid');
+});
