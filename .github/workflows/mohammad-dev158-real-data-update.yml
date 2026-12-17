@@ -109,9 +109,9 @@ jobs:
           p=Path('android/app/build.gradle')
           s=p.read_text()
           s,n=re.subn(r'versionCode\s+1\b','versionCode 158',s,count=1)
-          if n != 1: raise SystemExit('Could not set versionCode 157')
+          if n != 1: raise SystemExit('Could not set versionCode 158')
           s,n=re.subn(r'versionName\s+[\'"]1[.]0[\'"]', "versionName '0.8.50-dev158-mohammad'",s,count=1)
-          if n != 1: raise SystemExit('Could not set dev157 versionName')
+          if n != 1: raise SystemExit('Could not set dev158 versionName')
           s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
           if n != 1: raise SystemExit('Could not preserve installed M153 package identity')
           marker='android {'
@@ -165,7 +165,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.m153' versionCode='157' versionName='0.8.49-dev157-mohammad'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.m153' versionCode='158' versionName='0.8.50-dev158-mohammad'"
           grep -F '<string name="app_name">مزرعة محمد</string>' android/app/src/main/res/values/strings.xml
           unzip -p "$APK" assets/public/index.html | grep -q 'مزرعة محمد'
           unzip -p "$APK" assets/public/index.html | grep -q 'real-herd-seed.js'
