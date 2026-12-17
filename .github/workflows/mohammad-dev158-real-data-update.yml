@@ -69,7 +69,7 @@ jobs:
               .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
               .replaceAll('مزرعة لؤي', 'مزرعة محمد')
               .replaceAll('أيقونة مزرعة لؤي', 'أيقونة مزرعة محمد')
-              .replace('النسخة 157', 'النسخة 157');
+              .replace('النسخة 157', 'النسخة 158');
             if (!/real-herd-seed\.js/.test(html)) throw new Error('Confirmed real-data seed script missing from Mohammad HTML');
             if (!fs.existsSync(path.join(root, 'real-herd-seed.js'))) throw new Error('Confirmed real-data seed file missing from Mohammad package');
             fs.writeFileSync(htmlPath, html);
