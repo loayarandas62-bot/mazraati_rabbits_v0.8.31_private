@@ -1,0 +1,122 @@
+name: Build standalone M153 APK
+
+on:
+  push:
+    branches: [build/m153-standalone]
+    paths:
+      - '.github/workflows/m153-standalone.yml'
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install and validate application
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+      - name: Generate Android project
+        run: |
+          npm run build:voice
+          npm run sync:web
+          npx cap add android
+          npm run android:sync
+      - name: Set independent M153 application identity
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          s,n=re.subn(r'versionCode\\s+1\\b','versionCode 153',s,count=1)
+          if n != 1: raise SystemExit('Could not set M153 versionCode')
+          s,n=re.subn(r'versionName\\s+[\'"]1[.]0[\'"]', "versionName '0.8.48-M153'",s,count=1)
+          if n != 1: raise SystemExit('Could not set M153 versionName')
+          s,n=re.subn(r'applicationId\\s*(?:=\\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
+          if n != 1: raise SystemExit('Could not set unique M153 applicationId')
+          marker='android {'
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if marker not in s: raise SystemExit('Android Gradle block missing')
+          s=s.replace(marker,signing,1)
+          p.write_text(s)
+          strings=Path('android/app/src/main/res/values/strings.xml')
+          xml=strings.read_text()
+          xml,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\\1مزرعة محمد M153\\2',xml,count=1)
+          if n != 1: raise SystemExit('Could not set M153 app label')
+          strings.write_text(xml)
+          PY
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+      - name: Apply Mohammad rabbit launcher icon
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          import shutil
+          src=Path('icons/mohammed-rabbit.svg')
+          if not src.is_file(): raise SystemExit('Mohammad launcher artwork missing')
+          res=Path('android/app/src/main/res')
+          for density,size in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              folder=res/f'mipmap-{density}'
+              folder.mkdir(parents=True,exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url=str(src),write_to=str(folder/name),output_width=size,output_height=size)
+          drawable=res/'drawable-nodpi'
+          drawable.mkdir(parents=True,exist_ok=True)
+          cairosvg.svg2png(url=str(src),write_to=str(drawable/'m153_launcher.png'),output_width=432,output_height=432)
+          adaptive=res/'mipmap-anydpi-v26'
+          adaptive.mkdir(parents=True,exist_ok=True)
+          for name in ('ic_launcher.xml','ic_launcher_round.xml'):
+              (adaptive/name).write_text('''<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n    <background android:drawable="@android:color/transparent"/>\\n    <foreground android:drawable="@drawable/m153_launcher"/>\\n</adaptive-icon>\\n''')
+          PY
+      - name: Build standalone APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
+      - name: Verify M153 package, version, label and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.m153' versionCode='153' versionName='0.8.48-M153'"
+          grep -F '<string name="app_name">مزرعة محمد M153</string>' android/app/src/main/res/values/strings.xml
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+          sha256sum "$APK"
+      - name: Upload verified standalone M153 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-M153-standalone-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
