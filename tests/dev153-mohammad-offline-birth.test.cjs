@@ -102,7 +102,7 @@ test('Mohammad accepts mating registration and direct birth/litter registration 
   assert.match(html, /id="birthSave"[^>]*disabled/);
   assert.match(app, /\$\('birthSave'\)\.disabled=!females\.length/);
   const birthStart = app.indexOf("$('birthForm').onsubmit=async e=>");
-  const birthEnd = app.indexOf("\\n};", birthStart);
+  const birthEnd = app.indexOf("\n};", birthStart);
   const birth = app.slice(birthStart, birthEnd);
   assert.match(birth, /db\.litters\.push\(litter\)/);
   assert.match(birth, /db\.rabbits\.push\(/);
