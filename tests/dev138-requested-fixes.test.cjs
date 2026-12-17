@@ -39,17 +39,18 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v194-dev152-loay-real-only/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v195-dev153-mohammad/);
 });
 
-test('dev153 installs as a distinct Mohammad package while retaining the dev152 Loay build workflow', () => {
+test('dev153 Mohammad build preserves its own package identity and update workflow', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/dev153-mohammad-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.48-dev.153');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
-  assert.match(workflow, /versionCode 152/);
-  assert.match(workflow, /versionName '0.8.32-dev152'/);
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
-  assert.match(workflow, /Verify stable Loay APK signature/);
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
+  assert.equal(cfg.appName, 'مزرعة محمد');
+  assert.match(workflow, /versionCode 157/);
+  assert.match(workflow, /versionName '0.8.50-dev153'/);
+  assert.match(workflow, /Configure isolated dev153 package and stable Mohammad signing/);
+  assert.match(workflow, /Verify stable Mohammad APK signature/);
 });
