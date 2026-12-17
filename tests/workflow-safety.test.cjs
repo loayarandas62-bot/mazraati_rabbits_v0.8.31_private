@@ -19,7 +19,8 @@ test('mating records no longer expose unnecessary pregnancy-check status control
 });
 
 test('archive supports sale, death, and slaughter and keeps prior status and cage for restoration', () => {
-  assert.match(app, /(?:تم بيعه|نافق|تم ذبحه)/);\n  assert.match(app, /سبب غير معتمد\. اختر البيع أو النفوق أو الذبح/);
+  assert.match(app, /(?:تم بيعه|نافق|تم ذبحه)/);
+  assert.match(app, /سبب غير معتمد\. اختر البيع أو النفوق أو الذبح/);
   assert.match(app, /r\.statusBeforeArchive=r\.status/);
   assert.match(app, /item\.status=item\.statusBeforeArchive\|\|'سليم'/);
   assert.match(app, /r\.cageBeforeArchive=r\.cage;r\.cage=''/);
