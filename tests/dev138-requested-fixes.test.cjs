@@ -50,7 +50,7 @@ test('dev153 Mohammad build preserves its own package identity and update workfl
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(cfg.appName, 'مزرعة محمد');
   assert.match(workflow, /versionCode 158/);
-  assert.match(workflow, /versionName '0.8.50-dev153'/);
+  assert.match(workflow, /versionName '0.8.51-dev153'/);
   assert.match(workflow, /Configure isolated dev153 package and stable Mohammad signing/);
   assert.match(workflow, /Verify stable Mohammad APK signature/);
 });
