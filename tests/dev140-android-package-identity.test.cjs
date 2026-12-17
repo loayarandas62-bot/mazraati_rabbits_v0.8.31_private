@@ -9,7 +9,7 @@ test('dev152 real-only APK uses a separate package and persistent Loay signing k
   assert.equal(config.appId, 'com.mazraati.rabbits.loay');
   assert.match(workflow, /applicationId "com\.mazraati\.rabbits\.loay\.dev152"/);
   assert.equal(config.appName, 'مزرعة لؤي');
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
+  assert.match(workflow, /Configure isolated dev153 package and stable Loay signing/);
   assert.match(workflow, /signing\/mazraati-debug\.keystore/);
   assert.match(workflow, /storeFile rootProject\.file\("mazraati-debug\.keystore"\)/);
   assert.match(workflow, /Verify stable Loay APK signature/);
