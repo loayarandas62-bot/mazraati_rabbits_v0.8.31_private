@@ -23,8 +23,11 @@ assert.equal(x.gramsPerDay, null);
 console.log('Weight change calculations passed');
 
 
-assert.match(src, /calculateWeightChange\(weights\[index-1\],w\)/);
+assert.match(src, /calculateWeightChange\(weights\[index-1\]\.weight,w\)/);
 assert.match(src, /فرق الوزن:/);
 assert.match(src, /غ\/اليوم/);
 assert.match(src, /لا يوجد قياس سابق/);
+assert.match(src, /data-weight-delete=/);
+assert.match(src, /r\.weights\.splice\(index,1\)/);
+assert.match(src, /لن يُحذف الأرنب أو بقية قياساته/);
 console.log('Weight history display and daily rate passed');
