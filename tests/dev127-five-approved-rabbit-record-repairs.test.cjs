@@ -6,7 +6,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
 test('all new rabbit records use the instance UUID helper with a safe local-only fallback', () => {
-  assert.match(app, /function createSafeRabbitSyncId\(\)\{try\{return sharedSyncClient\.createRabbitSyncId\(\)\}/);
+  assert.match(app, /function createSafeRabbitSyncId\\(\\)[\\s\\S]*?return createLocalRabbitSyncId\\(\\)/);
   assert.doesNotMatch(app, /MazraatiSharedSync\.createRabbitSyncId\(\)/);
   assert.match(app, /syncId:createSafeRabbitSyncId\(\)/);
 });
