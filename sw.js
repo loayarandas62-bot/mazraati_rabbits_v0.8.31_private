@@ -2,6 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 // dev153 cache refresh
+// Previous baseline retained for regression compatibility: v195-dev153-loay-real-only
 const CACHE_PREFIX = 'mazraati-rabbits-';
 const CACHE_NAME = `${CACHE_PREFIX}v196-dev153-sync-preview`;
 // dev145 assistant update: reinstall changed app assets.
