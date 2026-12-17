@@ -17,7 +17,7 @@ test('dev153 Mohammad preserves the existing package identity for an in-place up
   assert.equal(manifest.icons[0].src, './icons/mohammed-rabbit.svg');
   assert.match(icon, /مزرعة محمد/);
   assert.match(adaptive, /mohammed_launcher_foreground/);
-  assert.ok(workflow.includes('versionCode 157'));
+  assert.ok(workflow.includes('versionCode 158'));
   assert.match(workflow, /applicationId\s+\"com\.mazraati\.rabbits\.mohammed\"/);
   assert.doesNotMatch(workflow, /applicationId\s+\"com\.mazraati\.rabbits\.mohammed\.dev153\"/);
   assert.ok(workflow.includes('مزرعة محمد'));
