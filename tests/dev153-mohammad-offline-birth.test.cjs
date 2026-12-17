@@ -27,7 +27,7 @@ function harness(config, session) {
     nextLocalRabbitIds: (prefix, count) => { calls.push(['local-allocate', prefix, count]); return ['B1']; },
     createLocalRabbitSyncId: () => { calls.push(['local-identity']); return 'local-uuid'; }
   };
-  return { api: vm.runInNewContext(allocation + '\\n' + identity + '\\n({allocateRabbitIds,createSafeRabbitSyncId})', context), calls };
+  return { api: vm.runInNewContext(allocation + String.fromCharCode(10) + identity + String.fromCharCode(10) + '({allocateRabbitIds,createSafeRabbitSyncId})', context), calls };
 }
 
 test('Mohammad can allocate local offspring IDs with empty, partial, or unauthenticated sync settings', async () => {
