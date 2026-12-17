@@ -32,7 +32,9 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
   assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
-  assert.match(app, /القفص وقت القياس:[\s\S]*x\.weight\.cage\|\|'غير مسجل في القياسات القديمة'/);
+  assert.match(app, /const cageNumber=x\.weight\.cage\|\|x\.rabbit\.cage\|\|'—'/);
+  assert.match(app, /<h3>\$\{esc\(x\.rabbit\.id\)\} · القفص \$\{esc\(cageNumber\)\}/);
+  assert.doesNotMatch(app, /القفص وقت القياس:/);
 });
 
 test('weight form preserves the selected rabbit after rerendering', () => {
