@@ -61,7 +61,7 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+154\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
           NODE
-      - name: Configure original Loay package ID and stable signing
+      - name: Configure installed dev153 package ID and stable signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -85,9 +85,9 @@ jobs:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
           import re
-          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay"', source, count=1)
-          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay"' not in source:
-              raise SystemExit("Could not set isolated dev153 applicationId")
+          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev153"', source, count=1)
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev153"' not in source:
+              raise SystemExit("Could not set installed dev153 applicationId")
           if "versionCode 154" not in source:
               raise SystemExit("Expected update versionCode 154")
           p.write_text(source)
@@ -134,7 +134,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay.dev153'"
           grep -q 'مزرعة لؤي' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
