@@ -73,8 +73,13 @@ const uid=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():Strin
 function createLocalRabbitSyncId(){const api=globalThis.crypto,bytes=new Uint8Array(16);if(api?.getRandomValues)api.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 
 function createSafeRabbitSyncId(){
- const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token));
- if(syncReady){try{return sharedSyncClient.createRabbitSyncId()}catch(error){}}
+ try{
+  const cfg=sharedSyncClient.config()||{},session=typeof sharedSyncClient.session==='function'?sharedSyncClient.session():null;
+  const syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token);
+  if(syncReady){
+   try{const id=sharedSyncClient.createRabbitSyncId();if(typeof id==='string'&&id.trim())return id}catch(error){console.warn('shared-rabbit-identity-unavailable',error)}
+  }
+ }catch(error){console.warn('shared-rabbit-session-unavailable',error)}
  return createLocalRabbitSyncId();
 }
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
