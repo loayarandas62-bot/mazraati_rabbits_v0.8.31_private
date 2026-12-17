@@ -39,7 +39,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v194-dev152-loay-real-only/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v195-dev153-loay-real-only/);
 });
 
 test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
@@ -48,8 +48,8 @@ test('dev140 installs as the permanent Loay package alongside older builds and u
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.47-dev.152');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /versionCode 152/);
+  assert.match(workflow, /versionCode 153/);
   assert.match(workflow, /versionName '0.8.32-dev152'/);
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
+  assert.match(workflow, /Configure isolated dev153 package and stable Loay signing/);
   assert.match(workflow, /Verify stable Loay APK signature/);
 });
