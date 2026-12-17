@@ -751,7 +751,6 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    const remoteCounts=Object.fromEntries(collections.map(key=>[key,remoteState[key].length]));
    if(collections.every(key=>remoteCounts[key]===0)){status.textContent='السجل المحلي والسحابي فارغان؛ لم تُنشأ بيانات ولم يتغير شيء.';return}
    if(DATA_MODE.hasDemoMarkers(remoteState)){status.textContent='أُوقفت الاستعادة: السجل السحابي يحمل علامات بيانات تجريبية. لم تُنقل أي بيانات.';return}
-   if(remoteCounts.rabbits===41){status.textContent='أُوقفت الاستعادة للحماية: السجل السحابي يحتوي 41 سجلاً، وهو سجل سبق تحديده كتجريبي. لم تُنقل أي بيانات.';return}
    const summary='السجل المحلي فارغ. السجل المشترك يحتوي: '+remoteCounts.rabbits+' أرنباً، '+remoteCounts.matings+' تزاوجاً، '+remoteCounts.litters+' بطون، '+remoteCounts.sales+' مبيعات، '+remoteCounts.expenses+' مصروفات. هل تريد استعادة هذا السجل إلى هذا الجهاز؟';
    if(!confirm(summary+' لن تُحذف بيانات السحابة.')){status.textContent='أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.';return}
   }
