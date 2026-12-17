@@ -4,7 +4,7 @@ on:
   push:
     branches: [build/dev153-mohammad-from-dev152-shared-farm]
   pull_request:
-    branches: [fix/dev152-loay-real-only-preserve-dev144-assistant]
+    branches: [fix/dev152-loay-real-only-preserve-dev144-assistant, build/dev153-mohammad-from-dev152-shared-farm]
   workflow_dispatch:
 
 permissions:
