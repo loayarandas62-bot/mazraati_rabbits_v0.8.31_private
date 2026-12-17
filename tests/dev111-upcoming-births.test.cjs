@@ -11,8 +11,8 @@ test('manual archive for death cancels the female pending mating and expected bi
   assert.match(app, /r\.archived=true;cancelPendingMatingsForRabbit\(r,value,today\(\)\)/);
 });
 
-test('voice archive for death also cancels the female pending mating and expected birth', () => {
-  assert.match(app, /rabbit\.archived=true;cancelPendingMatingsForRabbit\(rabbit,'نافق',today\(\)\);rabbit\.archiveReason='نافق'/);
+test('voice archive for death cancels pending mating using the normalized archive reason', () => {
+  assert.match(app, /rabbit\.archived=true;cancelPendingMatingsForRabbit\(rabbit,reason,today\(\)\);rabbit\.archiveReason=reason/);
 });
 
 test('sale flows cancel pending births for each sold rabbit', () => {
