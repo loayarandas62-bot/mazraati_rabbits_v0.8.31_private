@@ -115,7 +115,7 @@ test('birth registration rejects reused mating records and invalid or archived p
 
 test('birth form reports success and resets only after a successful save', () => {
   const handler = birthHandler;
-  assert.match(handler, /if\(!save\(\)\)return;alert\(/);
+  assert.match(handler, /if\(!save\(\)\)return;\s*alert\(/);
   assert.ok(handler.indexOf('if(!save())return;') < handler.indexOf("$('birthForm').reset()"));
 });
 
