@@ -73,7 +73,7 @@ const uid=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():Strin
 function createLocalRabbitSyncId(){const api=globalThis.crypto,bytes=new Uint8Array(16);if(api?.getRandomValues)api.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 
 function createSafeRabbitSyncId(){
- const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token));
+ const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session==='function'&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token)));
  if(syncReady){try{return sharedSyncClient.createRabbitSyncId()}catch(error){}}
  return createLocalRabbitSyncId();
 }
@@ -213,7 +213,7 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
- const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&sharedSyncClient.session()?.access_token);
+ const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token));
  if(!syncReady)return nextLocalRabbitIds(prefix,count);
  return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
@@ -765,10 +765,10 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
 $('sharedSyncNowBtn').onclick=()=>queueSharedSync(true);
 $('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول؛ جارٍ فحص السجل المشترك دون استبدال البيانات المتعارضة.';queueSharedSync(true);}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
 if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-else if(sharedSyncClient.session()?.access_token)queueSharedSync(false);
+else if((typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token))queueSharedSync(false);
 if(typeof document!=='undefined'){
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)});
- if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token))queueSharedSync(false)});
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token))queueSharedSync(false)},30000);
 }
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
