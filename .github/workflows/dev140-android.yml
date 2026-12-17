@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev153'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+154\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
+          if (!/versionCode\s+155\b/.test(source)) throw new Error('Failed to set Android versionCode 155');
           NODE
       - name: Configure installed dev153 package ID and stable signing
         run: |
@@ -88,7 +88,7 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.dev153"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev153"' not in source:
               raise SystemExit("Could not set installed dev153 applicationId")
-          if "versionCode 154" not in source:
+          if "versionCode 155" not in source:
               raise SystemExit("Expected update versionCode 155")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
