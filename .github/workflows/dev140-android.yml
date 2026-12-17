@@ -1,4 +1,4 @@
-name: Build update-compatible dev153 Loay APK # retain installed dev153 identity 
+name: Build update-compatible dev153 Loay APK # retain installed dev153 identity; test suite synchronized 
 
 on:
   push:
