@@ -8,10 +8,10 @@ test('dev153 Mohammad APK keeps the installed package and stable signing key', (
   const workflow = fs.readFileSync('.github/workflows/dev153-mohammad-android.yml', 'utf8');
   assert.equal(config.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(config.appName, 'مزرعة محمد');
-  assert.match(workflow, /applicationId "com\\.mazraati\\.rabbits\\.mohammed"/);
-  assert.match(workflow, /Configure isolated dev153 package and stable Mohammad signing/);
-  assert.match(workflow, /signing\\/mazraati-debug\\.keystore/);
-  assert.match(workflow, /storeFile rootProject\\.file\\("mazraati-debug\\.keystore"\\)/);
-  assert.match(workflow, /Verify stable Mohammad APK signature/);
-  assert.match(workflow, /versionCode 157/);
+  assert.ok(workflow.includes('applicationId "com.mazraati.rabbits.mohammed"'));
+  assert.ok(workflow.includes('Configure isolated dev153 package and stable Mohammad signing'));
+  assert.ok(workflow.includes('signing/mazraati-debug.keystore'));
+  assert.ok(workflow.includes('storeFile rootProject.file("mazraati-debug.keystore")'));
+  assert.ok(workflow.includes('Verify stable Mohammad APK signature'));
+  assert.ok(workflow.includes('versionCode 157'));
 });
