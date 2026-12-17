@@ -46,7 +46,7 @@ test('dev140 installs as the permanent Loay package alongside older builds and u
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(pkg.version, '0.8.47-dev.152');
+  assert.equal(pkg.version, '0.8.48-dev.153');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.loay.dev153');
   assert.match(workflow, /versionCode 155/);
   assert.match(workflow, /versionName '0.8.32-dev153'/);
