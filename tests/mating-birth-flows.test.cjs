@@ -106,7 +106,7 @@ test('birth form rejects invalid dates and counts outside 1..30', () => {
 });
 
 test('birth registration rejects reused mating records and invalid or archived parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const handler = birthHandler;
   assert.match(handler, /if\(!mother\)/, 'an active female mother is required');
   assert.match(handler, /if\(fatherId&&!father\)/, 'a selected father must be active and male');
   assert.match(handler, /const mating=db\.matings\.filter/);
@@ -114,13 +114,13 @@ test('birth registration rejects reused mating records and invalid or archived p
 });
 
 test('birth form reports success and resets only after a successful save', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const handler = birthHandler;
   assert.match(handler, /if\(!save\(\)\)return;alert\(/);
   assert.ok(handler.indexOf('if(!save())return;') < handler.indexOf("$('birthForm').reset()"));
 });
 
 test('recording a birth creates individual kits linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const handler = birthHandler;
   assert.match(handler, /db\.litters\.push\(litter\)/);
   assert.match(handler, /litterId,parentIds:\{mother:motherId,father:fatherValue\}/);
   assert.match(handler, /if\(mating\)\{mating\.done=true/);
@@ -215,8 +215,10 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
 
-test('birth registration requires a valid active father and never creates an unlinked litter', () => {
-  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+test('manual birth accepts an optional father while voice birth validates a selected father', () => {
+  assert.match(birthHandler, /if\(!mother\)/);
+  assert.match(birthHandler, /if\(fatherId&&!father\)/);
+  assert.match(birthHandler, /father:fatherValue/);
   const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   const voiceHandler = app.slice(start, end);
