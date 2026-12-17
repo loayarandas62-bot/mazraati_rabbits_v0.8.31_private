@@ -1,0 +1,52 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const app = fs.readFileSync('app.js', 'utf8');
+function extract(name, nextMarker) {
+  const start = app.indexOf(name);
+  assert.notEqual(start, -1, name + ' exists');
+  const end = app.indexOf(nextMarker, start);
+  assert.notEqual(end, -1, nextMarker + ' exists');
+  return app.slice(start, end).trim();
+}
+const allocation = extract('async function allocateRabbitIds', 'const isKitRecord');
+const identity = extract('function createSafeRabbitSyncId', 'const esc=');
+
+function harness(config, session) {
+  const calls = [];
+  const context = {
+    sharedSyncClient: {
+      config: () => config,
+      session: () => session,
+      allocateRabbitIds: async (prefix, count) => { calls.push(['shared-allocate', prefix, count]); return ['B700']; },
+      createRabbitSyncId: () => { calls.push(['shared-identity']); return 'shared-uuid'; }
+    },
+    nextLocalRabbitIds: (prefix, count) => { calls.push(['local-allocate', prefix, count]); return ['B1']; },
+    createLocalRabbitSyncId: () => { calls.push(['local-identity']); return 'local-uuid'; }
+  };
+  return { api: vm.runInNewContext(allocation + '\\n' + identity + '\\n({allocateRabbitIds,createSafeRabbitSyncId})', context), calls };
+}
+
+test('Mohammad can allocate local offspring IDs with empty, partial, or unauthenticated sync settings', async () => {
+  for (const [config, session] of [
+    [{}, null],
+    [{ url: 'https://example.invalid' }, null],
+    [{ url: 'https://example.invalid', anonKey: 'key', farmId: 'farm' }, null]
+  ]) {
+    const h = harness(config, session);
+    assert.deepEqual(Array.from(await h.api.allocateRabbitIds('B', 1)), ['B1']);
+    assert.deepEqual(h.calls, [['local-allocate', 'B', 1]]);
+    assert.equal(h.api.createSafeRabbitSyncId(), 'local-uuid');
+    assert.deepEqual(h.calls.at(-1), ['local-identity']);
+  }
+});
+
+test('Mohammad uses shared reservation and identity when sync is fully authenticated', async () => {
+  const h = harness({ url: 'https://example.invalid', anonKey: 'key', farmId: 'farm' }, { access_token: 'token' });
+  assert.deepEqual(Array.from(await h.api.allocateRabbitIds('B', 1)), ['B700']);
+  assert.equal(h.api.createSafeRabbitSyncId(), 'shared-uuid');
+  assert.deepEqual(h.calls, [['shared-allocate', 'B', 1], ['shared-identity']]);
+});
