@@ -104,7 +104,7 @@ test('birth form rejects invalid dates and counts outside 1..30', () => {
 test('birth registration rejects reused mating records and invalid or archived parents', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /m\.female===motherId&&!m\.done&&!db\.litters\.some\(l=>l\.matingId===m\.id/);
-  assert.match(handler, /!mother\.archived&&r\.sex==='أنثى'/);
+  assert.match(handler, /r\.id===motherId&&!r\.archived&&r\.sex==='أنثى'/);
   assert.match(handler, /if\(fatherId&&!father\)/);
 });
 
