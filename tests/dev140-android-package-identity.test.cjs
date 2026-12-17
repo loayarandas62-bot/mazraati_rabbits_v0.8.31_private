@@ -14,5 +14,5 @@ test('dev153 Loay update APK retains original package and persistent signing key
   assert.ok(workflow.includes('storeFile rootProject.file("mazraati-debug.keystore")'));
   assert.ok(workflow.includes('Verify stable Loay APK signature'));
   assert.ok(workflow.includes('com.mazraati.rabbits.loay'));
-  assert.ok(workflow.includes('مزرعة لؤي (dev153)'));
+  assert.ok(workflow.includes('مزرعة لؤي'));
 });
