@@ -738,11 +738,23 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
   if(quarantinedReal&&!manual){status.textContent='المزامنة التلقائية متوقفة: توجد نسخة حقيقية معزولة للمراجعة. استخدم المزامنة اليدوية فقط بعد مراجعة السجلين.';return}
   if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
-  // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
-  // The packaged real registry must be initialized locally before cloud reconciliation is allowed.
-  if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
+  // A clean Mohammad installation has no packaged seed by design. Permit a
+  // deliberate, confirmed download from the shared farm, never an automatic
+  // first-run import and never a dataset carrying known demo markers.
+  if(!DATA_MODE.hasStoredDataset(localStorage,'real')){
+   if(!manual){status.textContent='السجل المحلي فارغ؛ افتح المزامنة واضغط «مزامنة الآن» لاستعادة السجل المشترك بعد معاينة أعداده.';return}
+   const remotePreview=await sharedSyncClient.getState();
+   const remoteState=remotePreview.state;
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   const remoteCounts=Object.fromEntries(collections.map(key=>[key,remoteState[key].length]));
+   if(collections.every(key=>remoteCounts[key]===0)){status.textContent='السجل المحلي والسحابي فارغان؛ لم تُنشأ بيانات ولم يتغير شيء.';return}
+   if(DATA_MODE.hasDemoMarkers(remoteState)){status.textContent='أُوقفت الاستعادة: السجل السحابي يحمل علامات بيانات تجريبية. لم تُنقل أي بيانات.';return}
+   if(remoteCounts.rabbits===41){status.textContent='أُوقفت الاستعادة للحماية: السجل السحابي يحتوي 41 سجلاً، وهو سجل سبق تحديده كتجريبي. لم تُنقل أي بيانات.';return}
+   const summary='السجل المحلي فارغ. السجل المشترك يحتوي: '+remoteCounts.rabbits+' أرنباً، '+remoteCounts.matings+' تزاوجاً، '+remoteCounts.litters+' بطون، '+remoteCounts.sales+' مبيعات، '+remoteCounts.expenses+' مصروفات. هل تريد استعادة هذا السجل إلى هذا الجهاز؟';
+   if(!confirm(summary+' لن تُحذف بيانات السحابة.')){status.textContent='أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.';return}
+  }
   status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
   const before=JSON.stringify(db);
   const identity=await sharedSyncClient.ensureLegacyRabbitIdentities(db);
