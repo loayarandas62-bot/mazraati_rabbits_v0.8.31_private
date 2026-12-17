@@ -1,4 +1,4 @@
-name: Build Mohammad dev157 update APK
+name: Build Mohammad dev157 real-data-preserving update APK
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
           NODE
           npx cap add android
           npm run android:sync
-      - name: Apply Mohammad-only web identity and block Loay seed
+      - name: Apply Mohammad identity while retaining the confirmed real-data seed
         run: |
           set -euo pipefail
           node - <<'NODE'
@@ -65,18 +65,19 @@ jobs:
             const swPath = path.join(root, 'sw.js');
             const manifestPath = path.join(root, 'manifest.webmanifest');
             const html = fs.readFileSync(htmlPath, 'utf8')
-              .replace(/<script\s+src=["']real-herd-seed\.js[^"']*["']><\/script>\s*/i, '')
+
               .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
               .replaceAll('مزرعة لؤي', 'مزرعة محمد')
               .replaceAll('أيقونة مزرعة لؤي', 'أيقونة مزرعة محمد')
               .replace('النسخة 157', 'النسخة 157');
-            if (/real-herd-seed\.js/.test(html)) throw new Error('Loay seed script still referenced in Mohammad HTML');
+            if (!/real-herd-seed\.js/.test(html)) throw new Error('Confirmed real-data seed script missing from Mohammad HTML');
+            if (!fs.existsSync(path.join(root, 'real-herd-seed.js'))) throw new Error('Confirmed real-data seed file missing from Mohammad package');
             fs.writeFileSync(htmlPath, html);
             const sw = fs.readFileSync(swPath, 'utf8')
-              .replace(/\s*['"]\.\/real-herd-seed\.js['"],?/g, '')
+
               .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
               .replace('v196-dev153-sync-preview', 'v157-mohammad');
-            if (/real-herd-seed\.js/.test(sw)) throw new Error('Loay seed remains in Mohammad offline shell');
+            if (!/real-herd-seed\.js/.test(sw)) throw new Error('Real-data seed missing from Mohammad offline cache');
             fs.writeFileSync(swPath, sw);
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
             manifest.name = 'مزرعة محمد';
@@ -87,14 +88,14 @@ jobs:
             const iconDir = path.join(root, 'icons');
             fs.mkdirSync(iconDir, {recursive:true});
             fs.copyFileSync('icons/mohammed-rabbit.svg', path.join(iconDir, 'mohammed-rabbit.svg'));
-            if (fs.existsSync(path.join(root, 'real-herd-seed.js'))) fs.unlinkSync(path.join(root, 'real-herd-seed.js'));
+
           }
-          console.log('Mohammad web shell has no Loay seed and uses Mohammad identity.');
+          console.log('Mohammad web shell retains the confirmed real-data seed and uses Mohammad identity.');
           NODE
-          test ! -e www/real-herd-seed.js
-          test ! -e android/app/src/main/assets/public/real-herd-seed.js
-          ! grep -q 'real-herd-seed.js' www/index.html
-          ! grep -q 'real-herd-seed.js' android/app/src/main/assets/public/sw.js
+          test -s www/real-herd-seed.js
+          test -s android/app/src/main/assets/public/real-herd-seed.js
+          grep -q 'real-herd-seed.js' www/index.html
+          grep -q 'real-herd-seed.js' android/app/src/main/assets/public/sw.js
           grep -q 'مزرعة محمد' www/index.html
           grep -q 'icons/mohammed-rabbit.svg' www/manifest.webmanifest
       - name: Configure update-compatible package, version and stable signature
@@ -110,7 +111,7 @@ jobs:
           s,n=re.subn(r'versionCode\s+1\b','versionCode 157',s,count=1)
           if n != 1: raise SystemExit('Could not set versionCode 157')
           s,n=re.subn(r'versionName\s+[\'"]1[.]0[\'"]', "versionName '0.8.49-dev157-mohammad'",s,count=1)
-          if n != 1: raise SystemExit('Could not set dev157 versionName')
+          if n != 1: raise SystemExit('Could not set dev158 versionName')
           s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
           if n != 1: raise SystemExit('Could not preserve installed M153 package identity')
           marker='android {'
@@ -158,7 +159,7 @@ jobs:
           PY
       - name: Build Mohammad APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
-      - name: Verify package, version, signature, icon and no Loay seed
+      - name: Verify package, version, signature, icon and real-data seed
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
@@ -167,17 +168,18 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.m153' versionCode='157' versionName='0.8.49-dev157-mohammad'"
           grep -F '<string name="app_name">مزرعة محمد</string>' android/app/src/main/res/values/strings.xml
           unzip -p "$APK" assets/public/index.html | grep -q 'مزرعة محمد'
-          if unzip -p "$APK" assets/public/index.html | grep -q 'real-herd-seed.js'; then echo 'Loay seed script still present'; exit 1; fi
-          if unzip -l "$APK" | grep -q 'assets/public/real-herd-seed.js'; then echo 'Loay seed asset still packaged'; exit 1; fi
+          unzip -p "$APK" assets/public/index.html | grep -q 'real-herd-seed.js'
+          unzip -p "$APK" assets/public/sw.js | grep -q 'real-herd-seed.js'
+          unzip -l "$APK" | grep -q 'assets/public/real-herd-seed.js'
           unzip -p "$APK" assets/public/manifest.webmanifest | grep -q 'mohammed-rabbit.svg'
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
           sha256sum "$APK"
-      - name: Upload verified Mohammad dev157 APK
+      - name: Upload verified Mohammad dev157 real-data-preserving APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-Mohammad-dev157-update-apk
+          name: mazraati-Mohammad-dev157-real-data-update-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
