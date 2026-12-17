@@ -1,0 +1,183 @@
+name: Build Mohammad dev157 update APK
+
+on:
+  push:
+    branches: [review/mohammad-from-dev157]
+    paths:
+      - '.github/workflows/mohammad-dev157-update.yml'
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout reviewed dev157 source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install and run regression suite
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+      - name: Generate Android project
+        run: |
+          npm run build:voice
+          npm run sync:web
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const p = 'capacitor.config.json';
+          const c = JSON.parse(fs.readFileSync(p, 'utf8'));
+          c.appId = 'com.mazraati.rabbits.m153';
+          c.appName = 'مزرعة محمد';
+          fs.writeFileSync(p, JSON.stringify(c, null, 2) + '\n');
+          NODE
+          npx cap add android
+          npm run android:sync
+      - name: Apply Mohammad-only web identity and block Loay seed
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const targets = [
+            'www',
+            'android/app/src/main/assets/public'
+          ];
+          for (const root of targets) {
+            const htmlPath = path.join(root, 'index.html');
+            const swPath = path.join(root, 'sw.js');
+            const manifestPath = path.join(root, 'manifest.webmanifest');
+            const html = fs.readFileSync(htmlPath, 'utf8')
+              .replace(/<script\s+src=["']real-herd-seed\.js[^"']*["']><\/script>\s*/i, '')
+              .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
+              .replaceAll('مزرعة لؤي', 'مزرعة محمد')
+              .replaceAll('أيقونة مزرعة لؤي', 'أيقونة مزرعة محمد')
+              .replace('النسخة 157', 'النسخة 157');
+            if (/real-herd-seed\.js/.test(html)) throw new Error('Loay seed script still referenced in Mohammad HTML');
+            fs.writeFileSync(htmlPath, html);
+            const sw = fs.readFileSync(swPath, 'utf8')
+              .replace(/\s*['"]\.\/real-herd-seed\.js['"],?/g, '')
+              .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
+              .replace(/mazraati-rabbits-[^'"`]+/, 'mazraati-rabbits-mohammad-v157');
+            if (/real-herd-seed\.js/.test(sw)) throw new Error('Loay seed remains in Mohammad offline shell');
+            fs.writeFileSync(swPath, sw);
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+            manifest.name = 'مزرعة محمد';
+            manifest.short_name = 'مزرعة محمد';
+            manifest.description = 'تطبيق مزرعتي للأرانب — مزرعة محمد';
+            manifest.icons = [{src:'./icons/mohammed-rabbit.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}];
+            fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+            const iconDir = path.join(root, 'icons');
+            fs.mkdirSync(iconDir, {recursive:true});
+            fs.copyFileSync('icons/mohammed-rabbit.svg', path.join(iconDir, 'mohammed-rabbit.svg'));
+            if (fs.existsSync(path.join(root, 'real-herd-seed.js'))) fs.unlinkSync(path.join(root, 'real-herd-seed.js'));
+          }
+          console.log('Mohammad web shell has no Loay seed and uses Mohammad identity.');
+          NODE
+          test ! -e www/real-herd-seed.js
+          test ! -e android/app/src/main/assets/public/real-herd-seed.js
+          ! grep -q 'real-herd-seed.js' www/index.html
+          ! grep -q 'real-herd-seed.js' android/app/src/main/assets/public/sw.js
+          grep -q 'مزرعة محمد' www/index.html
+          grep -q 'icons/mohammed-rabbit.svg' www/manifest.webmanifest
+      - name: Configure update-compatible package, version and stable signature
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          s,n=re.subn(r'versionCode\s+1\b','versionCode 157',s,count=1)
+          if n != 1: raise SystemExit('Could not set versionCode 157')
+          s,n=re.subn(r'versionName\s+[\'"]1[.]0[\'"]', "versionName '0.8.49-dev157-mohammad'",s,count=1)
+          if n != 1: raise SystemExit('Could not set dev157 versionName')
+          s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
+          if n != 1: raise SystemExit('Could not preserve installed M153 package identity')
+          marker='android {'
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if marker not in s: raise SystemExit('Android Gradle block missing')
+          s=s.replace(marker,signing,1)
+          p.write_text(s)
+          strings=Path('android/app/src/main/res/values/strings.xml')
+          xml=strings.read_text()
+          xml,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1مزرعة محمد\2',xml,count=1)
+          if n != 1: raise SystemExit('Could not set Mohammad app label')
+          strings.write_text(xml)
+          PY
+      - name: Generate Mohammad launcher icon
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          src=Path('icons/mohammed-rabbit.svg')
+          if not src.is_file(): raise SystemExit('Mohammad icon missing')
+          res=Path('android/app/src/main/res')
+          for density,size in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              folder=res/f'mipmap-{density}'
+              folder.mkdir(parents=True,exist_ok=True)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  cairosvg.svg2png(url=str(src),write_to=str(folder/name),output_width=size,output_height=size)
+          drawable=res/'drawable-nodpi'
+          drawable.mkdir(parents=True,exist_ok=True)
+          cairosvg.svg2png(url=str(src),write_to=str(drawable/'mohammad_launcher.png'),output_width=432,output_height=432)
+          adaptive=res/'mipmap-anydpi-v26'
+          adaptive.mkdir(parents=True,exist_ok=True)
+          for name in ('ic_launcher.xml','ic_launcher_round.xml'):
+              (adaptive/name).write_text('''<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@android:color/transparent"/>\n    <foreground android:drawable="@drawable/mohammad_launcher"/>\n</adaptive-icon>\n''')
+          PY
+      - name: Build Mohammad APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
+      - name: Verify package, version, signature, icon and no Loay seed
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.m153' versionCode='157' versionName='0.8.49-dev157-mohammad'"
+          grep -F '<string name="app_name">مزرعة محمد</string>' android/app/src/main/res/values/strings.xml
+          unzip -p "$APK" assets/public/index.html | grep -q 'مزرعة محمد'
+          if unzip -p "$APK" assets/public/index.html | grep -q 'real-herd-seed.js'; then echo 'Loay seed script still present'; exit 1; fi
+          if unzip -l "$APK" | grep -q 'assets/public/real-herd-seed.js'; then echo 'Loay seed asset still packaged'; exit 1; fi
+          unzip -p "$APK" assets/public/manifest.webmanifest | grep -q 'mohammed-rabbit.svg'
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+          sha256sum "$APK"
+      - name: Upload verified Mohammad dev157 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-Mohammad-dev157-update-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
