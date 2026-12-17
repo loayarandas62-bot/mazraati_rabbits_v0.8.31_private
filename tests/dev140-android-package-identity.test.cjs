@@ -13,5 +13,5 @@ test('dev153 Mohammad APK keeps the installed package and stable signing key', (
   assert.ok(workflow.includes('signing/mazraati-debug.keystore'));
   assert.ok(workflow.includes('storeFile rootProject.file("mazraati-debug.keystore")'));
   assert.ok(workflow.includes('Verify stable Mohammad APK signature'));
-  assert.ok(workflow.includes('versionCode 157'));
+  assert.ok(workflow.includes('versionCode 158'));
 });
