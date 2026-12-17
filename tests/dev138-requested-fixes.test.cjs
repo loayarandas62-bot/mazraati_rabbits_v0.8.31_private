@@ -45,7 +45,7 @@ test('dev140 advances the offline cache namespace', () => {
 test('dev153 Mohammad build preserves its own package identity and update workflow', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev153-mohammed-android.yml', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/dev153-mohammad-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.48-dev.153');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(cfg.appName, 'مزرعة محمد');
