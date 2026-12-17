@@ -3,16 +3,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('dev152 real-only APK uses a separate package and persistent Loay signing key', () => {
+test('dev153 Mohammad APK keeps the installed package and stable signing key', () => {
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(config.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /applicationId "com\.mazraati\.rabbits\.loay\.dev152"/);
-  assert.equal(config.appName, 'مزرعة لؤي');
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
-  assert.match(workflow, /signing\/mazraati-debug\.keystore/);
-  assert.match(workflow, /storeFile rootProject\.file\("mazraati-debug\.keystore"\)/);
-  assert.match(workflow, /Verify stable Loay APK signature/);
-  assert.match(workflow, /com\.mazraati\.rabbits\.loay\.dev152/);
-  assert.match(workflow, /مزرعة لؤي \(dev152\)/);
+  const workflow = fs.readFileSync('.github/workflows/dev153-mohammad-android.yml', 'utf8');
+  assert.equal(config.appId, 'com.mazraati.rabbits.mohammed');
+  assert.equal(config.appName, 'مزرعة محمد');
+  assert.ok(workflow.includes('applicationId "com.mazraati.rabbits.mohammed"'));
+  assert.ok(workflow.includes('Configure isolated dev153 package and stable Mohammad signing'));
+  assert.ok(workflow.includes('signing/mazraati-debug.keystore'));
+  assert.ok(workflow.includes('storeFile rootProject.file("mazraati-debug.keystore")'));
+  assert.ok(workflow.includes('Verify stable Mohammad APK signature'));
+  assert.ok(workflow.includes('versionCode 158'));
 });

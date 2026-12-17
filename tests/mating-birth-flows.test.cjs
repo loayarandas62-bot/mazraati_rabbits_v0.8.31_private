@@ -12,6 +12,9 @@ const matingValidationLine = app.match(/^const matingValidation=.*;$/m)?.[0];
 const hasBirthInMonthLine = app.match(/^const hasBirthInMonth=.*;$/m)?.[0];
 const findReplaceableMatingLine = app.match(/^const findReplaceableMating=.*;$/m)?.[0];
 const todayLine = app.match(/^const today=.*;$/m)?.[0];
+const birthStart = app.indexOf("$('birthForm').onsubmit=async e=>");
+const birthEnd = app.indexOf('\n};', birthStart);
+const birthHandler = birthStart >= 0 && birthEnd > birthStart ? app.slice(birthStart, birthEnd) : '';
 assert.ok(validDateLine && dateAddLine && matingValidationLine && hasBirthInMonthLine && findReplaceableMatingLine && todayLine,
   'date and mating validation helpers must exist');
 
@@ -94,38 +97,42 @@ test('mating form saves only the parents and mating dates', () => {
 });
 
 test('birth form rejects invalid dates and counts outside 1..30', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|date<mating\.date/);
+  const handler = birthHandler;
+  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|\(mother\.birth&&date<mother\.birth\)/);
+  assert.doesNotMatch(handler, /date<mating\.date/);
   assert.match(handler, /!Number\.isInteger\(count\)\|\|count<1\|\|count>30/);
   assert.match(html, /id="birthDate"/);
   assert.match(html, /id="birthCount"/);
 });
 
 test('birth registration rejects reused mating records and invalid or archived parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /mating\.done\|\|db\.litters\.some\(l=>l\.matingId===mating\.id/);
-  assert.match(handler, /mother\.archived\|\|mother\.sex!=='أنثى'/);
-  assert.match(handler, /father\.archived\|\|father\.sex!=='ذكر'/);
+  const handler = birthHandler;
+  assert.match(handler, /if\(!mother\)/, 'an active female mother is required');
+  assert.match(handler, /if\(fatherId&&!father\)/, 'a selected father must be active and male');
+  assert.match(handler, /const mating=db\.matings\.filter/);
+  assert.match(handler, /\|\|null;/, 'a matching mating is optional');
 });
 
 test('birth form reports success and resets only after a successful save', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /if\(!save\(\)\)return;alert\(/);
+  const handler = birthHandler;
+  assert.match(handler, /if\(!save\(\)\)return;\s*alert\(/);
   assert.ok(handler.indexOf('if(!save())return;') < handler.indexOf("$('birthForm').reset()"));
 });
 
 test('recording a birth creates individual kits linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const handler = birthHandler;
   assert.match(handler, /db\.litters\.push\(litter\)/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
-  assert.match(handler, /mating\.done=true/);
+  assert.match(handler, /litterId,parentIds:\{mother:motherId,father:fatherValue\}/);
+  assert.match(handler, /if\(mating\)\{mating\.done=true/);
   assert.match(handler, /mating\.actualBirth=date/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
 });
 
 test('birth screen lists pending matings and displays litter and parent links', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(render, /activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
+  assert.match(render, /birthMother/);
+  assert.match(render, /birthFather/);
+  assert.match(render, /const females=activeRabbits\(\)\.filter/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /r\.parentIds\?\.mother/);
   assert.match(render, /r\.parentIds\?\.father/);
@@ -187,7 +194,8 @@ test('mating and birth fields share one card and the mother is selected only onc
   assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
   assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
   assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
-  assert.match(app,/activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
+  assert.match(app,/\$\('birthMother'\)\.value=females\.some/);
+  assert.match(app,/\$\('birthFather'\)\.value=males\.some/);
 });
 test('latest serial display uses the highest number in the most recently used rabbit category', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
@@ -207,8 +215,10 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
 
-test('birth registration requires a valid active father and never creates an unlinked litter', () => {
-  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+test('manual birth accepts an optional father while voice birth validates a selected father', () => {
+  assert.match(birthHandler, /if\(!mother\)/);
+  assert.match(birthHandler, /if\(fatherId&&!father\)/);
+  assert.match(birthHandler, /father:fatherValue/);
   const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   const voiceHandler = app.slice(start, end);
@@ -246,7 +256,7 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(kits, /rabbitWeightLabel\(r\)/);
   const matingSave = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.doesNotMatch(matingSave, /weights\s*:/);
-  const birthSave = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const birthSave = birthHandler;
   assert.match(birthSave, /cage:mother\.cage\|\|''/);
   assert.match(birthSave, /weights:\[\]/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);

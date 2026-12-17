@@ -4,18 +4,21 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
+const birthStart=app.indexOf("$('birthForm').onsubmit=async e=>");
+const birthEnd=app.indexOf('\n};',birthStart);
+const birthHandler=app.slice(birthStart,birthEnd);
 
 test('all new rabbit records use the instance UUID helper with a safe local-only fallback', () => {
-  assert.match(app, /function createSafeRabbitSyncId\(\)\{try\{return sharedSyncClient\.createRabbitSyncId\(\)\}/);
+  assert.match(app, /function createSafeRabbitSyncId\(\)[\s\S]*?return createLocalRabbitSyncId\(\)/);
   assert.doesNotMatch(app, /MazraatiSharedSync\.createRabbitSyncId\(\)/);
   assert.match(app, /syncId:createSafeRabbitSyncId\(\)/);
 });
 
 test('birth registration creates individual B records linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=") || '');
+  const handler = birthHandler;
   assert.match(handler, /allocateRabbitIds\('B',count\)/);
   assert.match(handler, /id:kitId,syncId:createSafeRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
+  assert.match(handler, /litterId,parentIds:\{mother:motherId,father:fatherValue\}/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
 });
 

@@ -131,7 +131,11 @@ assert.match(src, /await allocateRabbitIds\(prefix,1\)/, 'new rabbit records rec
 assert.match(src, /تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل/);
 assert.match(src, /active.filter\(r=>r.sex==='أنثى'\)/);
 assert.match(src, /active.filter\(r=>r.sex==='ذكر'\)/);
-assert.match(src.match(/\$\('birthForm'\)\.onsubmit=.*$/m)?.[0] || '', /date<mating\.date/, 'birth date cannot precede mating');
+const birthStart=src.indexOf("$('birthForm').onsubmit=async e=>");
+const birthEnd=src.indexOf('\n};',birthStart);
+const birthHandler=src.slice(birthStart,birthEnd);
+assert.match(birthHandler, /mother\.birth&&date<mother\.birth/, 'birth date cannot precede the mother birth date');
+assert.doesNotMatch(birthHandler, /date<mating\.date/, 'birth registration does not require a mating date');
 assert.match(src, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/, 'mating form validates female, male, and date before confirmed replacement');
 assert.match(src, /invalid backup structure/, 'backup imports require a valid data structure');
 assert.match(src, /missing or invalid mating female/, 'backup imports reject broken parent references');
