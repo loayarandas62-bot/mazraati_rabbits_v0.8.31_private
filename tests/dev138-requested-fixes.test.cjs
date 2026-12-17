@@ -50,6 +50,6 @@ test('dev140 installs as the permanent Loay package alongside older builds and u
   assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
   assert.match(workflow, /versionCode 154/);
   assert.match(workflow, /versionName '0.8.32-dev153'/);
-  assert.match(workflow, /Configure original Loay package ID and stable signing/);
+  assert.match(workflow, /Configure installed dev153 package ID and stable signing/);
   assert.match(workflow, /Verify stable Loay APK signature/);
 });
