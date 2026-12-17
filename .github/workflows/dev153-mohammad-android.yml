@@ -2,7 +2,7 @@ name: Build isolated dev153 Mohammad real-registry APK
 
 on:
   push:
-    branches: [build/dev153-mohammad-from-dev152-shared-farm]
+    branches: [build/dev153-mohammad-from-dev152-shared-farm, fix/dev153-mohammad-weight-measurement-delete]
   pull_request:
     branches: [fix/dev152-loay-real-only-preserve-dev144-assistant, build/dev153-mohammad-from-dev152-shared-farm]
   workflow_dispatch:
@@ -55,9 +55,9 @@ jobs:
           const path = 'android/app/build.gradle';
           let source = fs.readFileSync(path, 'utf8');
           if (!/versionCode\s+1\b/.test(source)) throw new Error('Unexpected generated Android versionCode; refusing unsafe APK build');
-          source = source.replace(/versionCode\s+1\b/, 'versionCode 154');
+          source = source.replace(/versionCode\s+1\b/, 'versionCode 156');
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
-          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.48-dev153'");
+          source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.49-dev153'");
           fs.writeFileSync(path, source);
           if (!/versionCode\s+154\b/.test(source)) throw new Error('Failed to set Android versionCode 154');
           NODE
@@ -89,7 +89,7 @@ jobs:
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad.dev153"' not in source:
               raise SystemExit("Could not set isolated dev153 applicationId")
           if "versionCode 154" not in source:
-              raise SystemExit("Expected isolated dev153 versionCode 154")
+              raise SystemExit("Expected update-compatible dev153 versionCode 156")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
