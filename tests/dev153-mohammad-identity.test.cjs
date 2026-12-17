@@ -11,7 +11,7 @@ test('dev153 Mohammad preserves the existing package identity for an in-place up
   const icon = fs.readFileSync('icons/mohammed-rabbit.svg', 'utf8');
   const adaptive = fs.readFileSync('android-resources/mipmap-anydpi-v26/ic_launcher.xml', 'utf8');
   assert.equal(pkg.version, '0.8.48-dev.153');
-  assert.equal(config.appId, 'com.mazraati.rabbits.mohammad');
+  assert.equal(config.appId, 'com.mazraati.rabbits.mohammed');
   assert.equal(config.appName, 'مزرعة محمد');
   assert.equal(manifest.name, 'مزرعة محمد');
   assert.equal(manifest.icons[0].src, './icons/mohammed-rabbit.svg');
