@@ -85,8 +85,8 @@ jobs:
           """
           source = source[:match.end()] + "\n" + signing + source[match.end():]
           import re
-          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad"', source, count=1)
-          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad"' not in source:
+          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammed"', source, count=1)
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammed"' not in source:
               raise SystemExit("Could not set isolated dev153 applicationId")
           if "versionCode 157" not in source:
               raise SystemExit("Expected isolated dev153 versionCode 157")
@@ -139,7 +139,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammad'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammed'"
           grep -q 'مزرعة محمد (dev153)' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
