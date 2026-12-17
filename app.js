@@ -1284,9 +1284,9 @@ function handleVoiceArchiveCommand(transcript){
   if(/(?:مباع|بيع)/.test(t)){speakVoiceAnswer('لا أنقل المباع للأرشيف بهذا الأمر؛ استخدم تسجيل البيع حتى يرتبط الحساب بالأرنب.');return true;}
   const reason=/(?:ذبح|مذبوح)/.test(t)?'تم ذبحه':/(?:نافق|نفوق|ميت|مات)/.test(t)?'نافق':'';
   if(!reason){speakVoiceAnswer('حدد سبب الأرشفة: نافق أو تم ذبحه. أما البيع فيجب تسجيله من قسم المال والإنتاج.');return true;}
-  if(!confirmVoiceAction(transcript,'تأكيد أرشفة الأرنب '+rabbit.id+' بسبب النفوق؟ سيُزال من عدد الأرانب النشطة.'))return true;
-  rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,'نافق',today());rabbit.archiveReason='نافق';rabbit.statusBeforeArchive=rabbit.status;rabbit.status='نافق';rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
-  if(save())speakVoiceAnswer('تمت أرشفة '+rabbit.id+' بسبب النفوق.');
+  const reasonLabel=reason==='تم ذبحه'?'الذبح':'النفوق';if(!confirmVoiceAction(transcript,'تأكيد أرشفة الأرنب '+rabbit.id+' بسبب '+reasonLabel+'؟ سيُزال من عدد الأرانب النشطة.'))return true;
+  rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,reason,today());rabbit.archiveReason=reason;rabbit.statusBeforeArchive=rabbit.status;rabbit.status=reason;rabbit.archivedAt=today();rabbit.archiveDate=today();rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';
+  if(save())speakVoiceAnswer('تمت أرشفة '+rabbit.id+' بسبب '+reasonLabel+'.');
   return true;
  }
  if(!rabbit.archived){speakVoiceAnswer('هذا الأرنب موجود ضمن القطيع النشط بالفعل.');return true;}
