@@ -75,7 +75,7 @@ jobs:
             const sw = fs.readFileSync(swPath, 'utf8')
               .replace(/\s*['"]\.\/real-herd-seed\.js['"],?/g, '')
               .replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammed-rabbit.svg')
-              .replace(/mazraati-rabbits-[^'"`]+/, 'mazraati-rabbits-mohammad-v157');
+              .replace('v196-dev153-sync-preview', 'v157-mohammad');
             if (/real-herd-seed\.js/.test(sw)) throw new Error('Loay seed remains in Mohammad offline shell');
             fs.writeFileSync(swPath, sw);
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
