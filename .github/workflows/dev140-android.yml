@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev153'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+152\b/.test(source)) throw new Error('Failed to set Android versionCode 153');
+          if (!/versionCode\s+153\b/.test(source)) throw new Error('Failed to set Android versionCode 153');
           NODE
       - name: Configure isolated dev153 package and stable Loay signing
         run: |
