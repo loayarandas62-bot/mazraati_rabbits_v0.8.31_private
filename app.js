@@ -213,9 +213,21 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
- const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&(typeof sharedSyncClient.session==='function'&&sharedSyncClient.session()?.access_token));
- if(!syncReady)return nextLocalRabbitIds(prefix,count);
- return sharedSyncClient.allocateRabbitIds(prefix,count);
+ let syncReady=false;
+ try{
+  const cfg=sharedSyncClient.config(),session=typeof sharedSyncClient.session==='function'?sharedSyncClient.session():null;
+  syncReady=Boolean(cfg?.url&&cfg?.anonKey&&cfg?.farmId&&session?.access_token);
+ }catch(error){console.warn('shared-rabbit-id-session-unavailable',error)}
+ if(syncReady){
+  try{
+   const ids=await sharedSyncClient.allocateRabbitIds(prefix,count);
+   if(Array.isArray(ids)&&ids.length===count&&ids.every(id=>typeof id==='string'&&id.trim()))return ids;
+   throw Error('لم تُرجع المزامنة أرقاماً صالحة');
+  }catch(error){
+   console.warn('shared-rabbit-id-allocation-failed-using-local-counter',error);
+  }
+ }
+ return nextLocalRabbitIds(prefix,count);
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
