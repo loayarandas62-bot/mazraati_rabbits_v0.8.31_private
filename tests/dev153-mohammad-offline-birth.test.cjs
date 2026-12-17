@@ -21,7 +21,7 @@ function harness(config, session) {
     sharedSyncClient: {
       config: () => config,
       session: () => session,
-      allocateRabbitIds: async (prefix, count) => { calls.push(['shared-allocate', prefix, count]); return ['B700']; },
+      allocateRabbitIds: async (prefix, count) => { calls.push(['shared-allocate', prefix, count]); if (config.failSharedAllocation) throw Error('network unavailable'); return ['B700']; },
       createRabbitSyncId: () => { calls.push(['shared-identity']); return 'shared-uuid'; }
     },
     nextLocalRabbitIds: (prefix, count) => { calls.push(['local-allocate', prefix, count]); return ['B1']; },
@@ -49,4 +49,11 @@ test('Mohammad uses shared reservation and identity when sync is fully authentic
   assert.deepEqual(Array.from(await h.api.allocateRabbitIds('B', 1)), ['B700']);
   assert.equal(h.api.createSafeRabbitSyncId(), 'shared-uuid');
   assert.deepEqual(h.calls, [['shared-allocate', 'B', 1], ['shared-identity']]);
+});
+
+test('Mohammad falls back to local offspring IDs when a saved session exists but shared reservation is unreachable', async () => {
+  const config = { url: 'https://example.invalid', anonKey: 'key', farmId: 'farm', failSharedAllocation: true };
+  const h = harness(config, { access_token: 'stale-or-offline-token' });
+  assert.deepEqual(Array.from(await h.api.allocateRabbitIds('B', 2)), ['B1']);
+  assert.deepEqual(h.calls, [['shared-allocate', 'B', 2], ['local-allocate', 'B', 2]]);
 });
