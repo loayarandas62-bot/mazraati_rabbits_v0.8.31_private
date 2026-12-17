@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.50-dev153'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+156\b/.test(source)) throw new Error('Failed to set Android versionCode 156');
+          if (!/versionCode\s+156\b/.test(source)) throw new Error('Failed to set Android versionCode 157');
           NODE
       - name: Configure isolated dev153 package and stable Mohammad signing
         run: |
@@ -88,8 +88,8 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad"' not in source:
               raise SystemExit("Could not set isolated dev153 applicationId")
-          if "versionCode 156" not in source:
-              raise SystemExit("Expected isolated dev153 versionCode 156")
+          if "versionCode 157" not in source:
+              raise SystemExit("Expected isolated dev153 versionCode 157")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
