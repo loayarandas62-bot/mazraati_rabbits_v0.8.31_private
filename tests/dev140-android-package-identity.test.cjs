@@ -1,4 +1,5 @@
 'use strict';
+// Keep the update identity regression assertion aligned with the stable package ID.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
