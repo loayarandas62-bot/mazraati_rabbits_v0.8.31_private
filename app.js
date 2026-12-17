@@ -72,7 +72,11 @@ const uid=()=>globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():Strin
 // that expose neither randomUUID nor getRandomValues. This ID is not a secret.
 function createLocalRabbitSyncId(){const api=globalThis.crypto,bytes=new Uint8Array(16);if(api?.getRandomValues)api.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 
-function createSafeRabbitSyncId(){try{return sharedSyncClient.createRabbitSyncId()}catch(error){const cfg=sharedSyncClient.config(),hasSync=Boolean(cfg.url||cfg.anonKey||cfg.farmId);if(hasSync)throw Error('تعذر إنشاء هوية المزامنة الآمنة؛ لم يُحفظ الأرنب. تحقق من إعداد المزامنة.');return createLocalRabbitSyncId()}}
+function createSafeRabbitSyncId(){
+ const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&sharedSyncClient.session()?.access_token);
+ if(syncReady){try{return sharedSyncClient.createRabbitSyncId()}catch(error){}}
+ return createLocalRabbitSyncId();
+}
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
 function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
@@ -209,9 +213,8 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
- const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
- if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
- if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
+ const cfg=sharedSyncClient.config(),syncReady=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId&&sharedSyncClient.session()?.access_token);
+ if(!syncReady)return nextLocalRabbitIds(prefix,count);
  return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
