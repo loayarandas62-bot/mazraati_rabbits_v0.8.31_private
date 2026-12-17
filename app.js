@@ -278,9 +278,9 @@ function renderWeights(){
     return rabbitMatch&&cageMatch;
   });
   const rows=[];
-  shown.forEach(r=>{const weights=(r.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));weights.forEach((w,index)=>rows.push({rabbit:r,weight:w,index,change:index?calculateWeightChange(weights[index-1],w):null}))});
+  shown.forEach(r=>{const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));weights.forEach((entry,index)=>{const w=entry.weight;rows.push({rabbit:r,weight:w,index,weightIndex:entry.weightIndex,change:index?calculateWeightChange(weights[index-1].weight,w):null})})});
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
-  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('ar')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · ${Number(x.weight.value).toLocaleString('ar')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))} · القفص وقت القياس: ${esc(x.weight.cage||'غير مسجل في القياسات القديمة')}</div><div class="muted">${changeText}</div></div><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button></article>`}).join(''):'<div class="empty">'+(query&&searched?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':cageQuery?'لا توجد قياسات أوزان مسجلة لهذا القفص.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
+  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('ar')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · ${Number(x.weight.value).toLocaleString('ar')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))} · القفص وقت القياس: ${esc(x.weight.cage||'غير مسجل في القياسات القديمة')}</div><div class="muted">${changeText}</div></div><div class="button-row"><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button><button class="small-btn danger-btn" type="button" data-weight-delete="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">حذف القياس</button></div></article>`}).join(''):'<div class="empty">'+(query&&searched?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':cageQuery?'لا توجد قياسات أوزان مسجلة لهذا القفص.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
   const result=$('farmWeightSearchResult');
   if(result){
    if(!query&&!cageQuery)result.innerHTML='';
@@ -456,7 +456,7 @@ setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}const oldCage=String(r.cage||'').trim();if(oldCage!==cage){r.cageHistory||=[];r.cageHistory.push({from:oldCage,to:cage,date});r.cage=cage;}r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=r.cage||cage;alert(oldCage!==cage?'تم حفظ الوزن وتحديث القفص مع تسجيل حركة النقل.':'تم حفظ قياس الوزن في سجل الأرنب.')}};
-$('farmWeightList').onclick=e=>{const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
+$('farmWeightList').onclick=e=>{const del=e.target.closest('[data-weight-delete]');if(del){const r=db.rabbits.find(x=>x.id===del.dataset.weightDelete),index=Number(del.dataset.weightIndex),w=r?.weights?.[index];if(!r||!w||!Number.isInteger(index)||index<0)return;if(!confirm(`هل تريد حذف قياس ${Number(w.value).toLocaleString('ar')} غ بتاريخ ${formatDate(w.date)} من سجل الأرنب ${r.id}؟ لن يُحذف الأرنب أو بقية قياساته.`))return;r.weights.splice(index,1);save();return;}const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
 setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{
  e.preventDefault();
  const female=$('matingFemale').value,male=$('matingMale').value,date=normalizeDateInput($('matingDate').value);
@@ -758,7 +758,32 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  }
  try{const cfg=sharedSyncClient.config();$('sharedSupabaseUrl').value=cfg.url||'';$('sharedSupabaseAnonKey').value=cfg.anonKey||'';$('sharedFarmId').value=cfg.farmId||'';const activeSession=sharedSyncClient.session();if(activeSession?.user?.email)$('sharedSyncEmail').value=activeSession.user.email;if(activeSession?.access_token)$('sharedSyncStatus').textContent='تم تسجيل الدخول؛ جارٍ فحص المزامنة الآمنة.';}catch(error){console.error('shared-sync-config-read',error)}
  $('sharedSyncTestBtn').onclick=async()=>{const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';try{const result=await sharedSyncClient.getState();const state=result.state;const counts=['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>Array.isArray(state[key])?state[key].length:0);status.textContent='نجح الاتصال وقراءة السجل المشترك. رقم الإصدار: '+result.revision+'؛ الأرانب: '+counts[0]+'؛ التلقيحات: '+counts[1]+'؛ البطون: '+counts[2]+'. لم تُعدّل بيانات الهاتف أو السحابة.';}catch(error){status.textContent='فشل اختبار الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
- $('sharedSyncPreviewBtn').onclick=async()=>{const button=$('sharedSyncPreviewBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ مقارنة السجلين للقراءة فقط…';try{const result=await sharedSyncClient.inspectSync(db);const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.', 'local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.', 'cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.', different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.', 'identity-required':'لا يمكن مزامنة السجلين بأمان بعد: توجد سجلات أرانب بلا معرّف داخلي ثابت أو بمعرّفات مكررة. يلزم توحيد هوية السجلات القديمة أولاً.'};status.textContent=names[result.status]+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'. معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';}catch(error){status.textContent='تعذرت المعاينة: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
+// Bind the read-only preview at document level so an earlier panel initializer cannot leave it inert.
+document.addEventListener('click',async event=>{
+ const button=event.target?.closest?.('#sharedSyncPreviewBtn');
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const status=document.getElementById('sharedSyncStatus');
+ button.disabled=true;
+ if(status)status.textContent='جارٍ مقارنة السجلين للقراءة فقط…';
+ try{
+  const raw=localStorage.getItem(REAL_DATA_KEY);
+  if(!raw)throw Error('لم أجد السجل المحلي الحقيقي المحفوظ؛ لم تتغير البيانات.');
+  const localState=JSON.parse(raw);
+  if(!localState||typeof localState!=='object'||Array.isArray(localState))throw Error('السجل المحلي غير صالح؛ لم تتغير البيانات.');
+  for(const key of ['rabbits','matings','litters','reminders','alerts','expenses','sales']){
+   if(localState[key]===undefined)localState[key]=[];
+   if(!Array.isArray(localState[key]))throw Error('مجموعة بيانات غير صالحة: '+key);
+  }
+  const client=globalThis.MazraatiSharedSync.create(localStorage);
+  const result=await client.inspectSync(localState);
+  const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.','local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.','cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.',different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.','identity-required':'توجد هويات أرانب ناقصة أو مكررة؛ لم تُنقل البيانات.'};
+  if(status)status.textContent=(names[result.status]||'حالة المعاينة: '+result.status)+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'؛ معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';
+ }catch(error){
+  if(status)status.textContent='تعذرت المعاينة: '+(error?.message||'خطأ غير معروف')+'؛ لم تُنقل أو تُحذف أي بيانات.';
+ }finally{button.disabled=false;}
+},true);
 $('sharedSyncNowBtn').onclick=()=>queueSharedSync(true);
 $('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول؛ جارٍ فحص السجل المشترك دون استبدال البيانات المتعارضة.';queueSharedSync(true);}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
 if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';

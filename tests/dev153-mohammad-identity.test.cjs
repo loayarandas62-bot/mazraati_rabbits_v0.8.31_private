@@ -17,7 +17,7 @@ test('dev153 Mohammad is a separate install derived from the dev152 Loay base', 
   assert.equal(manifest.icons[0].src, './icons/mohammed-rabbit.svg');
   assert.match(icon, /مزرعة محمد/);
   assert.match(adaptive, /mohammed_launcher_foreground/);
-  assert.ok(workflow.includes('versionCode 153'));
+  assert.ok(workflow.includes('versionCode 154'));
   assert.ok(workflow.includes('com.mazraati.rabbits.mohammad.dev153'));
   assert.ok(workflow.includes('مزرعة محمد (dev153)'));
   assert.ok(workflow.includes('icons/mohammed-rabbit.svg'));
