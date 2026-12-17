@@ -47,11 +47,11 @@ jobs:
           import re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          s,n=re.subn(r'versionCode\\s+1\\b','versionCode 153',s,count=1)
+          s,n=re.subn(r'versionCode\s+1\b','versionCode 153',s,count=1)
           if n != 1: raise SystemExit('Could not set M153 versionCode')
-          s,n=re.subn(r'versionName\\s+[\'"]1[.]0[\'"]', "versionName '0.8.48-M153'",s,count=1)
+          s,n=re.subn(r'versionName\s+[\'"]1[.]0[\'"]', "versionName '0.8.48-M153'",s,count=1)
           if n != 1: raise SystemExit('Could not set M153 versionName')
-          s,n=re.subn(r'applicationId\\s*(?:=\\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
+          s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
           if n != 1: raise SystemExit('Could not set unique M153 applicationId')
           marker='android {'
           signing='''android {
@@ -69,7 +69,7 @@ jobs:
           p.write_text(s)
           strings=Path('android/app/src/main/res/values/strings.xml')
           xml=strings.read_text()
-          xml,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\\1مزرعة محمد M153\\2',xml,count=1)
+          xml,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1مزرعة محمد M153\2',xml,count=1)
           if n != 1: raise SystemExit('Could not set M153 app label')
           strings.write_text(xml)
           PY
@@ -97,7 +97,7 @@ jobs:
           adaptive=res/'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True,exist_ok=True)
           for name in ('ic_launcher.xml','ic_launcher_round.xml'):
-              (adaptive/name).write_text('''<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n    <background android:drawable="@android:color/transparent"/>\\n    <foreground android:drawable="@drawable/m153_launcher"/>\\n</adaptive-icon>\\n''')
+              (adaptive/name).write_text('''<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n    <background android:drawable="@android:color/transparent"/>\n    <foreground android:drawable="@drawable/m153_launcher"/>\n</adaptive-icon>\n''')
           PY
       - name: Build standalone APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
