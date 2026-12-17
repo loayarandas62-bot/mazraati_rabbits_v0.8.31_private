@@ -66,3 +66,21 @@ test('Mohammad creates local sync identity when sync configuration access itself
   });
   assert.equal(result, 'local-uuid');
 });
+
+test('Mohammad birth form can be submitted directly without selecting a mating', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const formStart = html.indexOf('<form id="birthForm"');
+  const formEnd = html.indexOf('</form>', formStart);
+  assert.notEqual(formStart, -1);
+  const form = html.slice(formStart, formEnd);
+  assert.match(form, /id="birthMother"/);
+  assert.match(form, /id="birthFather"/);
+  assert.doesNotMatch(form, /id="birthMating" required/);
+  const handlerStart = app.indexOf("$('birthForm').onsubmit=async e=>");
+  const handlerEnd = app.indexOf("\n};", handlerStart);
+  assert.notEqual(handlerStart, -1);
+  const handler = app.slice(handlerStart, handlerEnd);
+  assert.match(handler, /const mother=db\.rabbits\.find/);
+  assert.match(handler, /allocateRabbitIds\('B',count\)/);
+  assert.doesNotMatch(handler, /if\(!selectedMating\)/);
+});
