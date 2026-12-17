@@ -82,12 +82,12 @@ test('finance purchases create a safe sync identity before adding the rabbit',()
  const end=app.indexOf("$('reminderForm').onsubmit",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
- assert.match(handler,/db\\.rabbits\\.push\\(\\{id,syncId:createSafeRabbitSyncId\\(\\),name:id,sex,status/);
- assert.match(app,/function createSafeRabbitSyncId\\(\\)[\\s\\S]*?return createLocalRabbitSyncId\\(\\)/);
+ assert.match(handler,/db\.rabbits\.push\(\{id,syncId:createSafeRabbitSyncId\(\),name:id,sex,status/);
+ assert.match(app,/function createSafeRabbitSyncId\(\)[\s\S]*?return createLocalRabbitSyncId\(\)/);
 });
 test('safe sync identity falls back when shared sync is not fully authenticated',()=>{
  const start=app.indexOf('function createSafeRabbitSyncId()');
- const end=app.indexOf('\\nconst esc=',start);
+ const end=app.indexOf(String.fromCharCode(10)+'const esc=',start);
  assert.ok(start>=0&&end>start);
  const factory=new Function('sharedSyncClient','createLocalRabbitSyncId',app.slice(start,end)+';return createSafeRabbitSyncId;');
  const offline=factory({config(){return {url:'',anonKey:'',farmId:''}},session(){return null},createRabbitSyncId(){throw Error('unexpected shared identity')}},()=> 'offline-uuid');
@@ -97,3 +97,4 @@ test('safe sync identity falls back when shared sync is not fully authenticated'
  const online=factory({config(){return {url:'https://example.test',anonKey:'key',farmId:'farm'}},session(){return {access_token:'token'}},createRabbitSyncId(){return 'shared-uuid'}},()=> 'offline-uuid');
  assert.equal(online(),'shared-uuid');
 });
+
