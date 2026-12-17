@@ -207,8 +207,15 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
 });
 
-test('birth registration requires a valid active father and never creates an unlinked litter', () => {
-  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+test('birth registration accepts a selected active mother with an optional active father', () => {
+  assert.match(html, /id="birthMother" required/);
+  assert.match(html, /id="birthFather"/);
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  assert.match(handler, /if\(!mother\)/);
+  assert.match(handler, /if\(fatherId&&!father\)/);
+  assert.match(handler, /matingId:mating\?\.id\|\|null/);
+  assert.match(handler, /if\(mating\)\{mating\.done=true/);
+  assert.match(handler, /hasBirthInMonth\(motherId,date,db\.litters,db\.rabbits\)/);
   const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   const voiceHandler = app.slice(start, end);
