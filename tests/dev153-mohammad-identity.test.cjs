@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('dev153 Mohammad is a separate install derived from the dev152 Loay base', () => {
+test('dev153 Mohammad preserves the existing package identity for an in-place update', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
@@ -18,7 +18,8 @@ test('dev153 Mohammad is a separate install derived from the dev152 Loay base', 
   assert.match(icon, /مزرعة محمد/);
   assert.match(adaptive, /mohammed_launcher_foreground/);
   assert.ok(workflow.includes('versionCode 157'));
-  assert.ok(workflow.includes('com.mazraati.rabbits.mohammad'));
+  assert.match(workflow, /applicationId\s+\"com\.mazraati\.rabbits\.mohammad\"/);
+  assert.doesNotMatch(workflow, /applicationId\s+\"com\.mazraati\.rabbits\.mohammad\.dev153\"/);
   assert.ok(workflow.includes('مزرعة محمد'));
   assert.ok(workflow.includes('icons/mohammed-rabbit.svg'));
 });
