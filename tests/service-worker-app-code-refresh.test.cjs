@@ -22,5 +22,5 @@ test('HTML and JavaScript use network-first with cached offline fallback', () =>
   assert.notEqual(offlineFallback, -1, 'cached offline fallback exists for app code');
   assert.ok(networkFetch < offlineFallback, 'network is attempted before cached app code');
   assert.match(serviceWorker, /request\.mode === 'navigate'/);
-  assert.match(serviceWorker, /\\\.\(\?:html\|js\)\$/);
+  assert.match(serviceWorker, /\/\\\.\(\?:html\|js\)\$/);
 });
