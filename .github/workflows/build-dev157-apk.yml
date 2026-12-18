@@ -58,7 +58,7 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
           if "testInstrumentationRunner" not in s:
-              s, n = re.subn(r"(defaultConfig\\s*\\{)", r'\\1\\n        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"', s, count=1)
+              s, n = re.subn(r"(defaultConfig\s*\{)", r'\1\n        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"', s, count=1)
               if n != 1: raise SystemExit("Could not configure Android instrumentation runner")
           if "androidx.test.espresso:espresso-web" not in s:
               block = """dependencies {
@@ -68,7 +68,7 @@ jobs:
               androidTestImplementation "androidx.test.espresso:espresso-core:3.6.1"
               androidTestImplementation "androidx.test.espresso:espresso-web:3.6.1"
           """
-              s, n = re.subn(r"dependencies\\s*\\{", block, s, count=1)
+              s, n = re.subn(r"dependencies\s*\{", block, s, count=1)
               if n != 1: raise SystemExit("Could not add Android test dependencies")
           p.write_text(s)
           PY
