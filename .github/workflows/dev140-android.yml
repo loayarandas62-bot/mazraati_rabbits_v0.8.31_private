@@ -4,7 +4,7 @@ on:
   push:
     branches: [improve/loay-blessed-v156, dev140-restore-real-farm-records, dev139-four-requested-changes, fix/dev142-dynamic-language-voice, fix/dev152-loay-real-only-preserve-dev144-assistant, fix/dev153-loay-update-compatible-package, fix/dev153-loay-sync-preview-update, fix/dev153-loay-weight-measurement-delete]
   pull_request:
-    branches: [improve/loay-blessed-v156, dev139-four-requested-changes, dev141-assistant-understanding]
+    branches: [improve/loay-blessed-v156, dev139-four-requested-changes, dev141-assistant-understanding, review/mohammad-from-dev157]
   workflow_dispatch:
 
 permissions:
@@ -85,15 +85,15 @@ jobs:
               raise SystemExit("Android Gradle block not found")
           source = source.replace(marker, signing, 1)
           import re
-          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay"', source, count=1)
-          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay"' not in source:
+          source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad"', source, count=1)
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad"' not in source:
               raise SystemExit("Could not set installed dev153 applicationId")
           if "versionCode 157" not in source:
               raise SystemExit("Expected update versionCode 157")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
-          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي\2', labels, count=1)
+          labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة محمد\2', labels, count=1)
           if label_count != 1:
               raise SystemExit("Could not label the Loay app")
           strings.write_text(labels)
@@ -134,8 +134,8 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay'"
-          grep -q 'مزرعة لؤي' android/app/src/main/res/values/strings.xml
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammad'"
+          grep -q 'مزرعة محمد' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
@@ -143,7 +143,7 @@ jobs:
       - name: Upload dev153 multilingual-voice APK
         uses: actions/upload-artifact@v4
         with:
-          name: mazraati-dev153-debug-apk
+          name: mazraati-dev157-mohammad-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
