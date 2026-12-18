@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/dev157-mohammad-repaired
+      - build/dev157-mohammad-autosync
 
 permissions:
   contents: read
