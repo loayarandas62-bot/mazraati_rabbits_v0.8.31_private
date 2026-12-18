@@ -48,8 +48,8 @@ test('dev140 installs as the permanent Loay package alongside older builds and u
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(pkg.version, '0.8.47-dev.152');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /versionCode 152/);
-  assert.match(workflow, /versionName '0.8.32-dev152'/);
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
+  assert.match(workflow, /versionCode 157/);
+  assert.match(workflow, /versionName '0.8.32-dev157'/);
+  assert.match(workflow, /Configure dev157 Loay package and stable Loay signing/);
   assert.match(workflow, /Verify stable Loay APK signature/);
 });
