@@ -780,9 +780,20 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
   if(quarantinedReal&&!manual){status.textContent='المزامنة التلقائية متوقفة: توجد نسخة حقيقية معزولة للمراجعة. استخدم المزامنة اليدوية فقط بعد مراجعة السجلين.';return}
   if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
-  // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
-  // The packaged real registry must be initialized locally before cloud reconciliation is allowed.
-  if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
+  // A clean Mohammad installation has no packaged seed by design. Permit a
+  // deliberate, confirmed download from the shared farm, never an automatic
+  // first-run import and never a dataset carrying known demo markers.
+  if(!DATA_MODE.hasStoredDataset(localStorage,'real')){
+   if(!manual){status.textContent='السجل المحلي فارغ؛ افتح المزامنة واضغط «مزامنة الآن» لاستعادة السجل المشترك بعد معاينة أعداده.';return}
+   const remotePreview=await sharedSyncClient.getState();
+   const remoteState=remotePreview.state;
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   const remoteCounts=Object.fromEntries(collections.map(key=>[key,remoteState[key].length]));
+   if(collections.every(key=>remoteCounts[key]===0)){status.textContent='السجل المحلي والسحابي فارغان؛ لم تُنشأ بيانات ولم يتغير شيء.';return}
+   if(DATA_MODE.hasDemoMarkers(remoteState)){status.textContent='أُوقفت الاستعادة: السجل السحابي يحمل علامات بيانات تجريبية. لم تُنقل أي بيانات.';return}
+   const summary='السجل المحلي فارغ. السجل المشترك يحتوي: '+remoteCounts.rabbits+' أرنباً، '+remoteCounts.matings+' تزاوجاً، '+remoteCounts.litters+' بطون، '+remoteCounts.sales+' مبيعات، '+remoteCounts.expenses+' مصروفات. هل تريد استعادة هذا السجل إلى هذا الجهاز؟';
+   if(!confirm(summary+' لن تُحذف بيانات السحابة.')){status.textContent='أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.';return}
+  }
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
   status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
@@ -817,10 +828,14 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  $('sharedSyncTestBtn').onclick=async()=>{const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';try{const result=await sharedSyncClient.getState();const state=result.state;const counts=['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>Array.isArray(state[key])?state[key].length:0);status.textContent='نجح الاتصال وقراءة السجل المشترك. رقم الإصدار: '+result.revision+'؛ الأرانب: '+counts[0]+'؛ التلقيحات: '+counts[1]+'؛ البطون: '+counts[2]+'. لم تُعدّل بيانات الهاتف أو السحابة.';}catch(error){status.textContent='فشل اختبار الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
  $('sharedSyncPreviewBtn').onclick=async()=>{const button=$('sharedSyncPreviewBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ مقارنة السجلين للقراءة فقط…';try{const result=await sharedSyncClient.inspectSync(db);const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.', 'local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.', 'cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.', different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.', 'identity-required':'لا يمكن مزامنة السجلين بأمان بعد: توجد سجلات أرانب بلا معرّف داخلي ثابت أو بمعرّفات مكررة. يلزم توحيد هوية السجلات القديمة أولاً.'};status.textContent=names[result.status]+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'. معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';}catch(error){status.textContent='تعذرت المعاينة: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
 $('sharedSyncNowBtn').onclick=()=>queueSharedSync(true);
-$('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول. افحص توافق السجلين أولاً؛ لم تبدأ أي مزامنة.';}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
+$('sharedSyncConnectBtn').onclick=async()=>{const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.signIn($('sharedSyncEmail').value,$('sharedSyncPassword').value);$('sharedSyncPassword').value='';status.textContent='نجح تسجيل الدخول؛ جارٍ بدء المزامنة الآمنة.';queueSharedSync(true);}catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}};
 if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-// dev157 safety patch: no automatic sync before explicit user review.
-// dev157 safety patch: background sync disabled; user starts sync explicitly after preview.
+if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
+else if(sharedSyncClient.session()?.access_token)queueSharedSync(false);
+if(typeof document!=='undefined'){
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)});
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)},30000);
+}
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
