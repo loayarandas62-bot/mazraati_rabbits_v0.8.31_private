@@ -44,3 +44,8 @@ test('manual rabbit ID changes are blocked while shared sync is configured',()=>
 test('shared ID reservations are blocked until the first device reconciliation has a base snapshot',()=>{
  assert.match(app,/if\(!sharedSyncClient\.readBase\(\)\)throw Error\('يجب إكمال أول مزامنة ومعالجة اختلاف سجلي الجهازين قبل حجز أرقام جديدة/);
 });
+
+
+test('purchase edit cannot inject manually chosen rabbit IDs while shared sync is configured',()=>{
+ assert.match(app,/nextIds\.some\(id=>!oldIds\.includes\(id\)\)\)\)\{alert\('رقم الشراء الجديد غير صالح أو مستخدم سابقاً، أو لا يمكن إضافة أرقام يدوية أثناء إعداد المزامنة/);
+});
