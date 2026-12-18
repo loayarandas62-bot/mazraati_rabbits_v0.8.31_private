@@ -110,7 +110,7 @@ test('read-only preview safely derives legacy rabbit IDs without mutating either
  assert.equal(result.status,'cloud-empty');assert.equal(result.localIdentity.missing,0);assert.equal(result.cloudIdentity.missing,0);
  assert.equal(state.rabbits[0].syncId,undefined);
  assert.equal(remote.rabbits.length,0);
- assert.equal(storage.getItem(MazraatiSharedSync.REVISION_KEY),'2');
+ assert.equal(storage.getItem(MazraatiSharedSync.REVISION_KEY),null);
 });
 test('write rejects missing or duplicate stable rabbit UUIDs before network transmission',async()=>{
  let calls=0;const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
