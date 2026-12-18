@@ -101,7 +101,9 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
     assert.equal(typeof elements[id].listeners.click, 'function', id + ' click listener');
   }
   elements.sharedSyncConnectBtn.listeners.click();
-  await new Promise(resolve => setImmediate(resolve));
+  for (let i = 0; i < 20 && !elements.sharedSyncStatus.textContent.includes('نجح تسجيل الدخول'); i++) {
+    await new Promise(resolve => setImmediate(resolve));
+  }
   assert.equal(calls.some(call => call[0] === 'saveConfig'), true);
   assert.equal(calls.some(call => call[0] === 'signIn'), true);
   assert.equal(elements.sharedSyncPassword.value, '');
