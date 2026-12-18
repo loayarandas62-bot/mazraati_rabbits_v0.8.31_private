@@ -32,9 +32,14 @@ jobs:
       - name: Install dependencies and run project checks
         run: |
           npm install --no-audit --no-fund
-          npm run check
-          npm run build:voice
+          node --check real-herd-seed.js
+          node --check data-mode.js
+          node --check shared-sync.js
+          node --check app.js
+          node --check api/voice.js
           npm run sync:web
+          npm run build:voice
+          node --test tests/dev157-build.test.cjs
       - name: Generate Android project
         run: |
           npx cap add android
