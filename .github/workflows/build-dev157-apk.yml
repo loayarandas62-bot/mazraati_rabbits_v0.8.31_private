@@ -51,7 +51,7 @@ jobs:
           gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 157');
           gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
-          assert.match(gradle, new RegExp('applicationId\\\\s+["\\\\']' + process.env.EXPECTED_APP_ID.replace(/\\./g, '\\\\.') + '["\\\\']'));
+          assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
           assert.match(gradle, /versionCode\\s+157/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
