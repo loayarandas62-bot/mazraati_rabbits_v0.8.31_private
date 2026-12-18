@@ -49,12 +49,12 @@ jobs:
           assert.match(pkg.version, /dev\.157$/, 'Package version is not dev157');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
-          assert.match(gradle, /applicationId\\s+["'][^"']+["']/, 'applicationId not found');
-          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 157');
-          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 157');
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\\s+157/);
+          assert.match(gradle, /versionCode\s+157/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
