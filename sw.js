@@ -47,7 +47,7 @@ self.addEventListener('fetch', event => {
     // Always check the network first for the app document and executable code.
     // The previous cache-first policy could keep serving an older app.js/shared-sync.js
     // even when index.html requested a newer query-string version.
-    const isAppCode = request.mode === 'navigate' || /\\.(?:html|js)$/.test(url.pathname);
+    const isAppCode = request.mode === 'navigate' || /\.(?:html|js)$/.test(url.pathname);
 
     if (isAppCode) {
       try {
