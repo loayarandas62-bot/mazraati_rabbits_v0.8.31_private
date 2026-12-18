@@ -127,14 +127,16 @@ jobs:
           cd android
           ./gradlew --no-daemon --stacktrace --info assembleDebug
       - name: Exercise shared-sync controls in Android WebView
-        timeout-minutes: 15
+        timeout-minutes: 20
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 300
+          emulator-boot-timeout: 600
           script: |
             set -euxo pipefail
             echo "DIAG: emulator is ready; checking connected device"
