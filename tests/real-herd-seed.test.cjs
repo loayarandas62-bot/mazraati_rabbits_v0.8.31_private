@@ -41,6 +41,7 @@ test('partial existing registry is backed up and merged without replacing user f
  assertReviewedRealData(restored);
  assert.equal(restored.rabbits.find(r=>r.id==='F1').cage,'C99');
  assert.equal(restored.rabbits.find(r=>r.id==='F1').notes,'تعديل المستخدم');
+ assert.equal(restored.rabbits.find(r=>r.id==='F1').weights.length,3);
 });
 test('existing archived rabbit is corrected to reviewed archive state and other edits survive',()=>{
  const partial={rabbits:[{id:'B1',name:'B1',sex:'غير محدد',archived:false,notes:'ملاحظة المستخدم'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
