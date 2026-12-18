@@ -125,13 +125,24 @@ jobs:
           cd android
           ./gradlew --no-daemon assembleDebug
       - name: Exercise shared-sync controls in Android WebView
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          script: cd android && ./gradlew --no-daemon connectedDebugAndroidTest
+          emulator-boot-timeout: 300
+          verbose: true
+          script: |
+            set -euxo pipefail
+            echo "DIAG: emulator is ready; checking connected device"
+            adb devices -l
+            adb -s emulator-5554 shell getprop sys.boot_completed
+            echo "DIAG: starting connectedDebugAndroidTest"
+            cd android
+            ./gradlew --no-daemon --stacktrace --info connectedDebugAndroidTest
+            echo "DIAG: connectedDebugAndroidTest finished"
       - name: Verify APK metadata
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.loay
