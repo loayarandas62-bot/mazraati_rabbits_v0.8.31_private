@@ -1,0 +1,35 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+
+const app=fs.readFileSync('app.js','utf8');
+const start=app.indexOf('// First upload is never automatic');
+const end=app.indexOf('// A clean Mohammad installation',start);
+const guard=app.slice(start,end);
+
+test('dev157 first upload guard runs before legacy identity mutation and sync',()=>{
+ assert.notEqual(start,-1);
+ assert.ok(end>start);
+ assert.ok(app.indexOf('ensureLegacyRabbitIdentities(db)')>end);
+ assert.ok(app.indexOf('sharedSyncClient.synchronize(')>end);
+});
+
+test('first upload guard checks all seven shared collections and only treats a truly empty cloud as empty',()=>{
+ for(const key of ['rabbits','matings','litters','reminders','alerts','expenses','sales']){
+  assert.ok(guard.includes("'"+key+"'"),'missing collection '+key);
+ }
+ assert.match(guard,/localHasRecords/);
+ assert.match(guard,/remoteEmpty=collections\.every\(key=>Array\.isArray\(firstRemote\.state\[key\]\)&&firstRemote\.state\[key\]\.length===0\)/);
+});
+
+test('background sync never performs the initial upload without manual confirmation',()=>{
+ assert.match(guard,/if\(!manual\)[\s\S]*?أوقفنا الرفع التلقائي/);
+ assert.match(guard,/if\(!manual\)[\s\S]*?return/);
+});
+
+test('cancelled first-upload confirmation exits before any sync operation',()=>{
+ assert.match(guard,/if\(!confirm\(summary\)\)[\s\S]*?return/);
+ assert.match(guard,/بقيت بيانات الهاتف والسحابة كما هي/);
+ assert.doesNotMatch(guard,/putState\(|synchronize\(/);
+});
