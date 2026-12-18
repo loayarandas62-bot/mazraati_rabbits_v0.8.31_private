@@ -35,7 +35,7 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 test('shared-sync controls receive click listeners before application initialization', () => {
   const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
   const firstEarlyListener = app.indexOf("button.addEventListener('click'");
-  const syncClientInit = app.indexOf('let sharedSyncClient;');
+  const syncClientInit = app.search(/(?:let|const|var) sharedSyncClient/);
   const lastUiInit = app.indexOf('installPanelCloseButtons();');
   assert.ok(bindAt >= 0 && firstEarlyListener > bindAt);
   assert.ok(firstEarlyListener < syncClientInit);
