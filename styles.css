@@ -538,3 +538,6 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 
 /* dev138: show each finance movement amount beside its title. */
 .finance-amount{display:inline-block;margin-inline-start:8px;padding:3px 9px;border-radius:9px;background:#e8f5e9;color:#174b35;font-weight:900;font-size:.95em;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+
+
+.build-version{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;line-height:1.4;opacity:.82;vertical-align:middle}
