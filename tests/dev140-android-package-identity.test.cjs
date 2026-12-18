@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('dev152 real-only APK uses a separate package and persistent Loay signing key', () => {
+test('dev157 Loay APK uses its permanent package and persistent signing key', () => {
   const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
   assert.equal(config.appId, 'com.mazraati.rabbits.loay');
