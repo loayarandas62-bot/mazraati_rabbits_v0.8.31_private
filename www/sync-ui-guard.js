@@ -82,9 +82,10 @@
      else say('حالة المزامنة: '+result.status);
     })
    };
-   // app.js owns the real button handlers; this file must never intercept clicks.
+   // Bind the four sync controls here explicitly; replace any earlier onclick assignment so every button has one verified handler.
+   IDS.forEach(id=>{const button=required(id);button.onclick=handlers[id];});
    bound=true;
-   say('تم تحميل واجهة المزامنة وربط الأزرار الأربعة. لم يتم الاتصال أو نقل البيانات بعد.');
+   say('تم ربط أزرار المزامنة الأربعة بمعالجاتها. لم يتم الاتصال أو نقل البيانات بعد.');
   }catch(error){say('خطأ في تهيئة واجهة المزامنة: '+(error&&error.message?error.message:String(error)))}
  }
  if(root.document.readyState==='loading'){
