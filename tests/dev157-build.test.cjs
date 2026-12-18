@@ -92,6 +92,7 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
   const context = {
     document: { getElementById: id => elements[id] || null },
     $: id => elements[id] || null,
+    $: id => elements[id] || null,
     sharedSyncClient: client, db: {rabbits:[{}]},
     queueSharedSync(manual) { assert.equal(manual, true); queued++; },
     Promise, Error, Array, String
