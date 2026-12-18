@@ -58,5 +58,5 @@ test('dev157 Android package loads and caches the real sync button handlers', ()
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
     assert.ok(guard.includes(id), id);
   }
-  assert.ok(guard.includes('IDS.forEach(id=>{const button=required(id);button.onclick=handlers[id];}'));
+  assert.ok(guard.includes('IDS.forEach(id=>{const button=required(id);typeof button.onclick!=='function')button.onclick=handlers[id];}'));
 });
