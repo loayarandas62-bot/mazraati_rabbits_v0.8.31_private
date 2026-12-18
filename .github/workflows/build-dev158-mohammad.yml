@@ -126,12 +126,12 @@ jobs:
               for name in ("ic_launcher.png","ic_launcher_round.png"):
                   cairosvg.svg2png(url=str(source),write_to=str(folder/name),output_width=size,output_height=size)
           (res/"drawable").mkdir(parents=True,exist_ok=True)
-          cairosvg.svg2png(url=str(source),write_to=str(res/"drawable"/"mohammad_launcher_foreground.png"),output_width=432,output_height=432)
+          cairosvg.svg2png(url=str(source),write_to=str(res/"drawable"/"mohammad_launcher_foreground_image.png"),output_width=432,output_height=432)
           (res/"drawable"/"mohammad_launcher_background.xml").write_text('<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#39246f"/></shape>\n')
-          (res/"drawable"/"mohammad_launcher_foreground.xml").write_text('<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/mohammad_launcher_foreground" android:gravity="center"/>\n')
+          (res/"drawable"/"mohammad_launcher_foreground.xml").write_text('<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/mohammad_launcher_foreground_image" android:gravity="center"/>\n')
           (res/"mipmap-anydpi-v26").mkdir(parents=True,exist_ok=True)
-          (res/"mipmap-anydpi-v26"/"ic_launcher.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground"/></adaptive-icon>\n')
-          (res/"mipmap-anydpi-v26"/"ic_launcher_round.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground"/></adaptive-icon>\n')
+          (res/"mipmap-anydpi-v26"/"ic_launcher.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground_image"/></adaptive-icon>\n')
+          (res/"mipmap-anydpi-v26"/"ic_launcher_round.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground_image"/></adaptive-icon>\n')
           PY
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
