@@ -112,7 +112,7 @@ jobs:
           if n != 1: raise SystemExit('Could not set versionCode 157')
           s,n=re.subn(r'versionName\s+[\'"]1[.]0[\'"]', "versionName '0.8.49-dev157-mohammad'",s,count=1)
           if n != 1: raise SystemExit('Could not set dev157 versionName')
-          s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammed"',s,count=1)
+          s,n=re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.m153"',s,count=1)
           if n != 1: raise SystemExit('Could not preserve installed M153 package identity')
           marker='android {'
           signing='''android {
