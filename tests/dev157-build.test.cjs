@@ -160,6 +160,7 @@ test('dev157 sync buttons work with the real sync client and mocked Supabase HTT
   const context = {
     globalThis: null, crypto, TextEncoder, Uint8Array, Date, Math, JSON, Promise,
     document: { getElementById: id => elements[id] || null },
+    $: id => elements[id] || null,
     localStorage: storage, fetch: fetcher,
     db: emptyState,
     queueSharedSync(manual) { assert.equal(manual, true); queued++; return Promise.resolve(); }
