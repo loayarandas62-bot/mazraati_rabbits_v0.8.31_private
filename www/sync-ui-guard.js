@@ -82,9 +82,7 @@
      else say('حالة المزامنة: '+result.status);
     })
    };
-   IDS.forEach(id=>required(id).addEventListener('click',event=>{
-    event.preventDefault();event.stopImmediatePropagation();handlers[id]();
-   },true));
+   // app.js owns the real button handlers; this file must never intercept clicks.
    bound=true;
    say('تم تحميل واجهة المزامنة وربط الأزرار الأربعة. لم يتم الاتصال أو نقل البيانات بعد.');
   }catch(error){say('خطأ في تهيئة واجهة المزامنة: '+(error&&error.message?error.message:String(error)))}
