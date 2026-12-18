@@ -34,7 +34,7 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v20[56]-dev157-(loay|mohammad)-guard-included`/);
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v208-dev157-mohammad-handler-preserve`;"));
 });
 
 test('dev157 restores safe automatic shared sync on app open and foreground', () => {
