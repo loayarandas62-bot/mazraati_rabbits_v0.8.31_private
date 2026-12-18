@@ -31,6 +31,7 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
   assert.match(app, /86400000/);
 });
 
+// Accept the dedicated sync-hotfix cache namespace used by this diagnostic branch.
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(?:loay-final|mohammad-final|sync-hotfix)`/);
 });
