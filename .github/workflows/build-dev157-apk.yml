@@ -40,7 +40,7 @@ jobs:
           node --check api/voice.js
           npm run sync:web
           npm run build:voice
-          node --test tests/dev157-build.test.cjs tests/service-worker-app-code-refresh.test.cjs
+          node --test tests/dev157-build.test.cjs tests/service-worker-app-code-refresh.test.cjs tests/shared-sync-client.test.cjs
       - name: Generate Android project
         run: |
           npx cap add android
