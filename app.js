@@ -112,7 +112,9 @@ function makeBackup(data,reason='حفظ تلقائي'){
   catch(err){if(keep===1)throw err}
  }
 }
+let holdNextSharedSync=false;
 function save(){
+ const holdSharedSync=holdNextSharedSync;holdNextSharedSync=false;
  if(storageLoadError){alert('توقفت الكتابة لحماية بياناتك: تعذرت قراءة السجل المحفوظ. لم تُستبدل البيانات التالفة، ويمكنك استعادة نسخة احتياطية سليمة.');return false}
  db.rabbits.forEach(normalizeRabbitCageFields);
  const raw=JSON.stringify(db);
@@ -127,7 +129,7 @@ function save(){
   render();
   return false;
  }
- render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE)queueSharedSync(false);return true;
+ render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE&&!holdSharedSync)queueSharedSync(false);return true;
 }
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,finance=financeTotals(data?.sales,data?.expenses);return {total:rabbits.length,active,archived,sales:finance.sales,expenses:finance.expenses,net:finance.net}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
@@ -212,6 +214,7 @@ async function allocateRabbitIds(prefix,count=1){
  const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
  if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
+ if(!sharedSyncClient.readBase())throw Error('يجب إكمال أول مزامنة ومعالجة اختلاف سجلي الجهازين قبل حجز أرقام جديدة؛ لم يُنشأ أي رقم.');
  return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
@@ -460,7 +463,7 @@ $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');
 function updatePurchaseRabbitId(){$('purchaseRabbitIdPreview').value='سيُحجز الرقم الآمن عند تأكيد الشراء'} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase'){updatePurchaseRabbitId();updatePurchaseRabbitAge()}};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;
 function updatePurchaseRabbitAge(){const birth=normalizeDateInput($('purchaseRabbitBirth').value),purchase=normalizeDateInput($('financeDate').value);$('purchaseRabbitAge').value=birth&&purchase?ageAtDate(birth,purchase):''}
 $('purchaseRabbitBirth').onchange=updatePurchaseRabbitAge;$('financeDate').addEventListener('change',updatePurchaseRabbitAge);$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
-$('rabbitForm').onsubmit=async e=>{e.preventDefault();const birthInput=$('rabbitBirth'),birthDisplay=birthInput.parentElement?.querySelector('.ar-date-display');if(birthDisplay&&!commitArabicDateInput(birthDisplay,birthInput)){alert('تاريخ الميلاد غير صحيح؛ صحّح التاريخ قبل حفظ الأرنب.');birthDisplay.focus();return}const rid=$('rabbitId').value;const enteredId=normalizeRabbitLookup($('rabbitDisplayId').value);const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:normalizeCageId($('rabbitCage').value),birth:normalizeDateInput(birthInput.value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}const requestedId=enteredId===normalizeRabbitLookup(r.id)?r.id:enteredId;if(requestedId!==r.id){const expectedPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';if(!/^[MFB][1-9][0-9]*$/.test(requestedId)){alert('رقم الأرنب يجب أن يكون مثل M1 أو F1 أو B1.');return}if(requestedId[0]!==expectedPrefix){alert('بادئة رقم الأرنب لا تطابق الجنس المحدد.');return}const duplicate=db.rabbits.some(other=>other!==r&&[other.id,...(other.previousIds||[])].some(value=>normalizeRabbitLookup(value)===requestedId));if(duplicate){alert('رقم الأرنب مستخدم حالياً أو محفوظ كرقم سابق لسجل آخر.');return}const oldId=r.id;replaceRabbitId(oldId,requestedId);r.previousIds=[...(r.previousIds||[]),oldId];r.id=requestedId;r.idAssignedAt=new Date().toISOString();if(r.name===oldId)r.name=requestedId}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix)){let nextId;try{nextId=(await allocateRabbitIds(desiredPrefix,1))[0]}catch(error){alert('تعذر حجز رقم التحويل: '+(error.message||'خطأ غير معروف')+'. بقي سجل الأرنب كما هو.');return}if(idWasUsed(nextId)){alert('الرقم المحجوز مستخدم محلياً؛ لم يتغير سجل الأرنب.');return}r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';let id;try{id=(await allocateRabbitIds(prefix,1))[0]}catch(error){alert('تعذر حجز رقم أرنب آمن: '+(error.message||'خطأ غير معروف')+'. لم يُحفظ السجل.');return}if(idWasUsed(id)){alert('الرقم المحجوز مستخدم في السجل المحلي؛ أوقفنا الإضافة دون حفظ.');return}data.name=id;const createdAt=new Date().toISOString();let syncId;try{syncId=createSafeRabbitSyncId()}catch(error){const cfg=sharedSyncClient.config(),hasSync=Boolean(cfg.url||cfg.anonKey||cfg.farmId);if(hasSync){alert('تعذر إنشاء هوية المزامنة الآمنة؛ لم يُحفظ الأرنب. تحقق من إعداد المزامنة.');return}syncId=createLocalRabbitSyncId()}db.rabbits.push({id,syncId,...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}if(!save())return;closeAppDialog($('rabbitDialog'))};
+$('rabbitForm').onsubmit=async e=>{e.preventDefault();const birthInput=$('rabbitBirth'),birthDisplay=birthInput.parentElement?.querySelector('.ar-date-display');if(birthDisplay&&!commitArabicDateInput(birthDisplay,birthInput)){alert('تاريخ الميلاد غير صحيح؛ صحّح التاريخ قبل حفظ الأرنب.');birthDisplay.focus();return}const rid=$('rabbitId').value;const enteredId=normalizeRabbitLookup($('rabbitDisplayId').value);const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:normalizeCageId($('rabbitCage').value),birth:normalizeDateInput(birthInput.value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}const requestedId=enteredId===normalizeRabbitLookup(r.id)?r.id:enteredId;if(requestedId!==r.id&&hasAnySyncSetting){alert('تغيير رقم الأرنب يدوياً غير مسموح أثناء إعداد المزامنة؛ لتجنب تكرار الأرقام بين الجهازين استخدم الرقم الآلي المحجوز. بقي السجل كما هو.');return}if(requestedId!==r.id){const expectedPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';if(!/^[MFB][1-9][0-9]*$/.test(requestedId)){alert('رقم الأرنب يجب أن يكون مثل M1 أو F1 أو B1.');return}if(requestedId[0]!==expectedPrefix){alert('بادئة رقم الأرنب لا تطابق الجنس المحدد.');return}const duplicate=db.rabbits.some(other=>other!==r&&[other.id,...(other.previousIds||[])].some(value=>normalizeRabbitLookup(value)===requestedId));if(duplicate){alert('رقم الأرنب مستخدم حالياً أو محفوظ كرقم سابق لسجل آخر.');return}const oldId=r.id;replaceRabbitId(oldId,requestedId);r.previousIds=[...(r.previousIds||[]),oldId];r.id=requestedId;r.idAssignedAt=new Date().toISOString();if(r.name===oldId)r.name=requestedId}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix)){let nextId;try{nextId=(await allocateRabbitIds(desiredPrefix,1))[0]}catch(error){alert('تعذر حجز رقم التحويل: '+(error.message||'خطأ غير معروف')+'. بقي سجل الأرنب كما هو.');return}if(idWasUsed(nextId)){alert('الرقم المحجوز مستخدم محلياً؛ لم يتغير سجل الأرنب.');return}r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';let id;try{id=(await allocateRabbitIds(prefix,1))[0]}catch(error){alert('تعذر حجز رقم أرنب آمن: '+(error.message||'خطأ غير معروف')+'. لم يُحفظ السجل.');return}if(idWasUsed(id)){alert('الرقم المحجوز مستخدم في السجل المحلي؛ أوقفنا الإضافة دون حفظ.');return}data.name=id;const createdAt=new Date().toISOString();let syncId;try{syncId=createSafeRabbitSyncId()}catch(error){const cfg=sharedSyncClient.config(),hasSync=Boolean(cfg.url||cfg.anonKey||cfg.farmId);if(hasSync){alert('تعذر إنشاء هوية المزامنة الآمنة؛ لم يُحفظ الأرنب. تحقق من إعداد المزامنة.');return}syncId=createLocalRabbitSyncId()}db.rabbits.push({id,syncId,...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}if(!save())return;closeAppDialog($('rabbitDialog'))};
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
@@ -603,7 +606,7 @@ function editFinanceRecord(item,kind){
    nextIds=parseFinanceRabbitIds($('financeEditRabbitIds').value);
    if(!nextIds.length||new Set(nextIds).size!==nextIds.length){alert('أدخل أرقام أرانب صحيحة دون تكرار؛ لم يتم التعديل.');return}
    if(isPurchase){
-    if(nextIds.some(id=>! /^[MFB]\d+$/.test(id))||nextIds.some(id=>!oldIds.includes(id)&&idWasUsed(id))){alert('رقم الشراء الجديد غير صالح أو مستخدم سابقاً. لم يتم التعديل.');return}
+    if(nextIds.some(id=>! /^[MFB]\d+$/.test(id))||nextIds.some(id=>!oldIds.includes(id)&&idWasUsed(id))||((sharedSyncClient.config().url||sharedSyncClient.config().anonKey||sharedSyncClient.config().farmId)&&nextIds.some(id=>!oldIds.includes(id)))){alert('رقم الشراء الجديد غير صالح أو مستخدم سابقاً، أو لا يمكن إضافة أرقام يدوية أثناء إعداد المزامنة. لم يتم التعديل.');return}
    }else{
     const selected=nextIds.map(findRabbitByInputId);
     if(selected.some((rabbit,i)=>!rabbit||selected.indexOf(rabbit)!==i||(!oldIds.includes(rabbit.id)&&rabbit.archived)||(oldIds.includes(rabbit.id)&&rabbit.archived&&rabbit.archiveSaleId!==item.id))){alert('يجب أن تكون الأرقام موجودة ونشطة، أو مرتبطة بعملية البيع الحالية فقط. لم يتم التعديل.');return}
@@ -694,9 +697,10 @@ $('restoreInput').onchange=async e=>{
    stage='إنشاء نسخة أمان للبيانات الحالية';
    makeBackup(db,'نسخة أمان قبل الاستعادة');
    stage='حفظ البيانات المستوردة';
-   storageLoadError=null;db=imported;
+   storageLoadError=null;db=imported;holdNextSharedSync=true;
    if(!save())throw Error('تعذر حفظ البيانات في مساحة التخزين؛ لم تكتمل الاستعادة.');
-   alert('تمت الاستعادة بنجاح.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));
+   $('sharedSyncStatus').textContent='تمت الاستعادة محلياً فقط؛ لم تُرسل البيانات للسحابة. اعرض معاينة السجلين ثم ابدأ المزامنة يدوياً بعد مراجعة الاختلافات.';
+   alert('تمت الاستعادة بنجاح محلياً.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));
   }
  }catch(err){
   console.error('backup-import-failed',stage,err);
@@ -705,7 +709,7 @@ $('restoreInput').onchange=async e=>{
  }
  e.target.value='';
 };
-$('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
+$('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;holdNextSharedSync=true;if(save()){$('sharedSyncStatus').textContent='تمت استعادة النسخة محلياً فقط؛ لم تُرسل البيانات للسحابة. اعرض معاينة السجلين ثم ابدأ المزامنة يدوياً بعد مراجعة الاختلافات.';alert('تمت استعادة النسخة المختارة محلياً.');}}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
  $('closeFinanceEdit').onclick=()=>closeAppDialog($('financeEditDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
@@ -740,6 +744,23 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
+  // First upload is never automatic: require an explicit user confirmation
+  // after showing the local record counts. This protects the shared farm from
+  // an unreviewed initial upload triggered by an ordinary local save.
+  if(!sharedSyncClient.readBase()){
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   const localCounts=Object.fromEntries(collections.map(key=>[key,Array.isArray(db[key])?db[key].length:0]));
+   const localHasRecords=collections.some(key=>localCounts[key]>0);
+   if(localHasRecords){
+    const firstRemote=await sharedSyncClient.getState();
+    const remoteEmpty=collections.every(key=>Array.isArray(firstRemote.state[key])&&firstRemote.state[key].length===0);
+    if(remoteEmpty){
+     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسجل السحابي فارغ. أوقفنا الرفع التلقائي؛ راجع معاينة السجل ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
+     const summary='الرفع الأول إلى السجل المشترك الفارغ. الأعداد المحلية: '+collections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد رفع هذه البيانات؟ لن تُحذف بيانات الهاتف.';
+     if(!confirm(summary)){status.textContent='أُلغيت عملية الرفع الأول؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    }
+   }
+  }
   // A clean Mohammad installation has no packaged seed by design. Permit a
   // deliberate, confirmed download from the shared farm, never an automatic
   // first-run import and never a dataset carrying known demo markers.

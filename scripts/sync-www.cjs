@@ -18,7 +18,7 @@ for (const file of files) syncFile(file);
 
 // Keep the reviewed Loay icon and the read-only demo comparison fixture used only by contamination protection.
 for (const file of [
-  'icons/loay-palestine-rabbit.svg',
+  'icons/mohammad-rabbit.svg',
   'test-data/herd-50-demo.json',
 ]) syncFile(file);
 
