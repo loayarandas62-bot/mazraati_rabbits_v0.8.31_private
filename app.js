@@ -36,7 +36,7 @@ async function handleSharedSyncConnectEarly(){
  finally{button.disabled=false;}
 }
 for(const [id,handler] of [['sharedSyncTestBtn',handleSharedSyncTestEarly],['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly],['sharedSyncNowBtn',()=>queueSharedSync(true)],['sharedSyncConnectBtn',handleSharedSyncConnectEarly]]){
- const button=$(id);if(button)button.addEventListener('click',event=>{try{const result=handler(event);if(result&&typeof result.catch==='function')result.catch(error=>{const status=$('sharedSyncStatus');if(status)status.textContent='تعذر تنفيذ الأمر: '+(error.message||'خطأ غير معروف')})}catch(error){const status=$('sharedSyncStatus');if(status)status.textContent='لم تكتمل تهيئة التطبيق: '+(error.message||'خطأ غير معروف')}})
+ const button=$(id);if(button)button.addEventListener('click',event=>{try{const result=handler(event);if(result&&typeof result.catch==='function')return result.catch(error=>{const status=$('sharedSyncStatus');if(status)status.textContent='تعذر تنفيذ الأمر: '+(error.message||'خطأ غير معروف')})}catch(error){const status=$('sharedSyncStatus');if(status)status.textContent='لم تكتمل تهيئة التطبيق: '+(error.message||'خطأ غير معروف')}})
 }
 
 // Android WebView compatibility: use the native dialog API when available,
