@@ -29,8 +29,9 @@ public class SharedSyncButtonsWebViewTest {
 
   private void clickAndCheck(String buttonId, String expectedStatus) {
     onWebView().withElement(findElement(androidx.test.espresso.web.webdriver.Locator.ID, buttonId))
-      .perform(webClick())
-      .check(webMatches(getText(androidx.test.espresso.web.webdriver.Locator.ID, "sharedSyncStatus"),
+      .perform(webClick());
+    android.os.SystemClock.sleep(500);
+    onWebView().check(webMatches(getText(androidx.test.espresso.web.webdriver.Locator.ID, "sharedSyncStatus"),
         containsString(expectedStatus)));
   }
 }
