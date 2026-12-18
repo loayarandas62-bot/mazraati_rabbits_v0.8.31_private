@@ -14,6 +14,7 @@ function initialize(storage){
   if(!current||typeof current!=='object'||Array.isArray(current)||!arrays.every(name=>Array.isArray(current[name])))return {status:'preserved',bytes:existing.length,reason:'existing registry shape is not recognized'};
   data=current;
   let added=0;
+  let filled=0;
   for(const name of arrays){
    const currentRows=Array.isArray(current[name])?current[name]:[];
    const seedRows=Array.isArray(SEED[name])?SEED[name]:[];
@@ -28,7 +29,7 @@ function initialize(storage){
      // fields the user already has, including explicit empty values.
      const target=currentById.get(id);
      for(const [field,value] of Object.entries(row)){
-      if(!Object.prototype.hasOwnProperty.call(target,field))target[field]=JSON.parse(JSON.stringify(value));
+      if(!Object.prototype.hasOwnProperty.call(target,field)){target[field]=JSON.parse(JSON.stringify(value));filled++;}
      }
     }
    }
@@ -45,7 +46,7 @@ function initialize(storage){
     }
    }
   }
-  if(added>0||data.rabbits.filter(r=>r&&r.archived).length!==13||data.expenses.length!==23||data.sales.length!==8){
+  if(added>0||filled>0||data.rabbits.filter(r=>r&&r.archived).length!==13||data.expenses.length!==23||data.sales.length!==8){
    const prior=storage.getItem(BACKUP_KEY);
    if(prior===null){storage.setItem(BACKUP_KEY,existing);if(storage.getItem(BACKUP_KEY)!==existing)throw new Error('pre-merge backup verification failed');}
    else if(prior!==existing)throw new Error('pre-merge backup already contains a different snapshot; no data was changed');
