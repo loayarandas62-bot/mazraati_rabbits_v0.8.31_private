@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/dev157-loay-final
+      - build/dev157-loay-autosync
 
 permissions:
   contents: read
