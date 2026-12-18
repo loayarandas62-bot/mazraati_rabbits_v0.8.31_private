@@ -2,20 +2,20 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = 'mazraati-rabbits-v157-sync-controls-refresh';
-// dev102 speaker gesture and visible background repair: reinstall changed app assets.
+const CACHE_NAME = `${CACHE_PREFIX}v197-dev157-mohammad-final`;
+// dev145 assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js','./shared-sync.js',
   './data-mode.js',
+  './real-herd-seed.js',
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
-  './icons/loay-palestine-rabbit.svg',
+  './icons/mohammed-rabbit.svg',
   './test-data/herd-50-demo.json',
-  './data/loay-real-herd-2026.json'
 ];
 
 self.addEventListener('install', event => {
