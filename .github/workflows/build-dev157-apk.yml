@@ -96,9 +96,10 @@ jobs:
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
+        timeout-minutes: 10
         run: |
           cd android
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Verify APK metadata
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.mohammad
