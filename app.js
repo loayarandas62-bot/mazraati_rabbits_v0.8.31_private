@@ -763,7 +763,32 @@ try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}cat
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
- const sharedSyncClient=MazraatiSharedSync.create(localStorage);
+ let sharedSyncClient;
+ let sharedSyncInitError=null;
+ try{
+  const createSyncClient=globalThis.MazraatiSharedSync?.create;
+  if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
+  const safeFetch=(...args)=>{
+   if(typeof globalThis.fetch!=='function')return Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
+   return globalThis.fetch(...args);
+  };
+  sharedSyncClient=createSyncClient(localStorage,safeFetch);
+ }catch(error){
+  sharedSyncInitError=error;
+  showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
+  const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
+  sharedSyncClient={
+   config:()=>({}),session:()=>null,
+   saveConfig:unavailable,
+   signIn:async()=>unavailable(),
+   getState:async()=>unavailable(),
+   inspectSync:async()=>unavailable(),
+   ensureLegacyRabbitIdentities:async()=>unavailable(),
+   synchronize:async()=>unavailable(),
+   createRabbitSyncId:unavailable,
+   allocateRabbitIds:async()=>unavailable()
+  };
+ }
  let sharedSyncQueue=Promise.resolve();
  function persistSharedSnapshot(state,reason){
   const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
@@ -774,6 +799,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   db=imported;lastSavedDb=JSON.parse(raw);render();if($('backupList'))renderBackups();
  }
  async function runSharedSync(manual=false){
+  if(sharedSyncInitError)throw Error('تعذر تهيئة المزامنة: '+(sharedSyncInitError.message||'خطأ غير معروف'));
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
   if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
