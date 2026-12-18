@@ -39,7 +39,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v194-dev152-loay-real-only/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v195-dev157-loay-version-visible/);
 });
 
 test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
