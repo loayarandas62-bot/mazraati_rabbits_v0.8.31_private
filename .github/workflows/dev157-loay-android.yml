@@ -59,7 +59,7 @@ jobs:
           if (!/versionName\s+['"]1\.0['"]/.test(source)) throw new Error('Unexpected generated Android versionName');
           source = source.replace(/versionName\s+['"]1\.0['"]/, "versionName '0.8.32-dev157'");
           fs.writeFileSync(path, source);
-          if (!/versionCode\s+152\b/.test(source)) throw new Error('Failed to set Android versionCode 152');
+          if (!/versionCode\s+152\b/.test(source)) throw new Error('Failed to set Android versionCode 157');
           NODE
       - name: Configure dev157 Loay package and stable Loay signing
         run: |
@@ -86,10 +86,10 @@ jobs:
           source = source.replace(marker, signing, 1)
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay"', source, count=1)
-          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay.dev152"' not in source:
-              raise SystemExit("Could not set isolated dev152 applicationId")
+          if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay"' not in source:
+              raise SystemExit("Could not set isolated dev157 Loay applicationId")
           if "versionCode 152" not in source:
-              raise SystemExit("Expected isolated dev152 versionCode 152")
+              raise SystemExit("Expected dev157 Loay versionCode 152")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
@@ -134,13 +134,13 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay.dev152'"
-          grep -q 'مزرعة لؤي (dev152)' android/app/src/main/res/values/strings.xml
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.loay'"
+          grep -q 'مزرعة لؤي' android/app/src/main/res/values/strings.xml
           EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
           test "$EXPECTED" = "$ACTUAL"
-      - name: Upload dev152 multilingual-voice APK
+      - name: Upload dev157 Loay APK
         uses: actions/upload-artifact@v4
         with:
           name: mazraati-dev157-loay-debug-apk
