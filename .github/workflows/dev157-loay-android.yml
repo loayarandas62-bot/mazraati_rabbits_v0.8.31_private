@@ -2,7 +2,7 @@ name: Build separately installable dev157 Loay APK
 
 on:
   push:
-    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, fix/dev142-dynamic-language-voice, fix/dev152-loay-real-only-preserve-dev144-assistant]
+    branches: [dev140-restore-real-farm-records, dev139-four-requested-changes, fix/dev142-dynamic-language-voice, fix/dev152-loay-real-only-preserve-dev144-assistant, build/dev157-loay-preserve]
   pull_request:
     branches: [dev139-four-requested-changes, dev141-assistant-understanding]
   workflow_dispatch:
