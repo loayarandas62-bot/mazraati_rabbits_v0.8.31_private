@@ -13,6 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Build target is pinned to dev157; never publish a different version.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
