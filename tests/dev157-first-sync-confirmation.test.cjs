@@ -49,3 +49,16 @@ test('shared ID reservations are blocked until the first device reconciliation h
 test('purchase edit cannot inject manually chosen rabbit IDs while shared sync is configured',()=>{
  assert.match(app,/nextIds\.some\(id=>!oldIds\.includes\(id\)\)\)\)\{alert\('رقم الشراء الجديد غير صالح أو مستخدم سابقاً، أو لا يمكن إضافة أرقام يدوية أثناء إعداد المزامنة/);
 });
+
+
+test('backup import restores locally without triggering background cloud sync',()=>{
+ assert.match(app,/let holdNextSharedSync=false;/);
+ assert.match(app,/const holdSharedSync=holdNextSharedSync;holdNextSharedSync=false;/);
+ assert.match(app,/!IS_DEMO_MODE&&!holdSharedSync\)queueSharedSync\(false\)/);
+ assert.match(app,/db=imported;holdNextSharedSync=true;[\s\S]*?if\(!save\(\)\)/);
+});
+
+test('in-app backup restore remains local until the user reviews sync preview',()=>{
+ assert.match(app,/db=restored;holdNextSharedSync=true;if\(save\(\)\)/);
+ assert.match(app,/تمت استعادة النسخة محلياً فقط؛ لم تُرسل البيانات للسحابة/);
+});
