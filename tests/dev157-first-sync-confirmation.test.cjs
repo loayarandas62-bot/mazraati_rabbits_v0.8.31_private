@@ -39,3 +39,8 @@ test('manual rabbit ID changes are blocked while shared sync is configured',()=>
  assert.match(app,/requestedId!==r\.id&&hasAnySyncSetting/);
  assert.match(app,/تغيير رقم الأرنب يدوياً غير مسموح أثناء إعداد المزامنة/);
 });
+
+
+test('shared ID reservations are blocked until the first device reconciliation has a base snapshot',()=>{
+ assert.match(app,/if\(!sharedSyncClient\.readBase\(\)\)throw Error\('يجب إكمال أول مزامنة ومعالجة اختلاف سجلي الجهازين قبل حجز أرقام جديدة/);
+});
