@@ -13,14 +13,14 @@ test('dev157 Mohammad build has a distinct app identity and plain rabbit icon', 
   assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammad');
   assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.match(html, /مزرعة محمد/);
-  assert.match(html, /icons\\/mohammad-rabbit\\.svg/);
+  assert.ok(html.includes('icons/mohammad-rabbit.svg'));
   assert.equal(manifest.theme_color, '#39246f');
   assert.equal(manifest.background_color, '#e3d9f3');
   assert.equal(manifest.name, 'مزرعة محمد');
   assert.ok(manifest.icons.some(icon => icon.src === './icons/mohammad-rabbit.svg'));
   assert.match(sw, /v196-dev153-sync-preview/);
-  assert.match(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /mohammad-rabbit\\.svg/);
-  assert.match(sw, /mohammad-rabbit\\.svg/);
+  assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('mohammad-rabbit.svg'));
+  assert.ok(sw.includes('mohammad-rabbit.svg'));
 });
 
 test('web and Android launcher artwork uses the distinct plain Mohammad rabbit identity', () => {
