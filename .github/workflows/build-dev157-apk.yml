@@ -26,9 +26,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle*
-            android/gradle/wrapper/gradle-wrapper.properties
+          cache-dependency-path: package-lock.json
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
