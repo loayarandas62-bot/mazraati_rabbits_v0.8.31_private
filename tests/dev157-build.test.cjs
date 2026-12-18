@@ -112,3 +112,76 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
   assert.equal(queued, 1);
   for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn']) assert.equal(elements[id].disabled, false);
 });
+
+
+test('dev157 sync buttons work with the real sync client and mocked Supabase HTTP', async () => {
+  const vm = require('node:vm');
+  const crypto = require('node:crypto').webcrypto;
+  const syncSource = fs.readFileSync('shared-sync.js', 'utf8');
+  const appSource = fs.readFileSync('app.js', 'utf8');
+  const syncStart = appSource.indexOf('// Bind shared-sync controls before the rest of app startup.');
+  const syncEnd = appSource.indexOf('// Android WebView compatibility:', syncStart);
+  assert.ok(syncStart >= 0 && syncEnd > syncStart);
+
+  class MemoryStorage {
+    constructor() { this.values = new Map(); }
+    getItem(key) { return this.values.has(key) ? this.values.get(key) : null; }
+    setItem(key, value) { this.values.set(key, String(value)); }
+    removeItem(key) { this.values.delete(key); }
+  }
+  const storage = new MemoryStorage();
+  const farmId = '123e4567-e89b-42d3-a456-426614174000';
+  const emptyState = { rabbits: [], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
+  const requests = [];
+  const fetcher = async (url, options = {}) => {
+    requests.push({ url, options });
+    const body = String(url).includes('/auth/v1/token')
+      ? { access_token: 'access-token', refresh_token: 'refresh-token', user: { id: 'user-1', email: 'loay@example.com' }, expires_in: 3600 }
+      : { farm_id: farmId, revision: 0, state: emptyState };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const ids = [
+    'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn',
+    'sharedSyncConnectBtn', 'sharedSyncStatus', 'sharedSupabaseUrl',
+    'sharedSupabaseAnonKey', 'sharedFarmId', 'sharedSyncEmail',
+    'sharedSyncPassword'
+  ];
+  const elements = Object.fromEntries(ids.map(id => [id, {
+    id, value: id === 'sharedSupabaseUrl' ? 'https://farm.supabase.co'
+      : id === 'sharedSupabaseAnonKey' ? 'public-anon-key-123456789012345'
+      : id === 'sharedFarmId' ? farmId
+      : id === 'sharedSyncEmail' ? 'loay@example.com'
+      : id === 'sharedSyncPassword' ? 'test-password' : '',
+    disabled: false, textContent: '', listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; }
+  }]));
+  let queued = 0;
+  const context = {
+    globalThis: null, crypto, TextEncoder, Uint8Array, Date, Math, JSON, Promise,
+    document: { getElementById: id => elements[id] || null },
+    localStorage: storage, fetch: fetcher,
+    db: emptyState,
+    queueSharedSync(manual) { assert.equal(manual, true); queued++; return Promise.resolve(); }
+  };
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(syncSource, context);
+  context.sharedSyncClient = context.MazraatiSharedSync.create(storage, fetcher);
+  vm.runInContext(appSource.slice(syncStart, syncEnd), context);
+
+  await elements.sharedSyncConnectBtn.listeners.click();
+  assert.match(elements.sharedSyncStatus.textContent, /نجح تسجيل الدخول/);
+  assert.equal(elements.sharedSyncPassword.value, '');
+  await elements.sharedSyncTestBtn.listeners.click();
+  assert.match(elements.sharedSyncStatus.textContent, /نجح الاتصال وقراءة السجل المشترك/);
+  await elements.sharedSyncPreviewBtn.listeners.click();
+  assert.match(elements.sharedSyncStatus.textContent, /مطابق/);
+  await elements.sharedSyncNowBtn.listeners.click();
+  assert.equal(queued, 1);
+  assert.equal(requests.filter(x => x.url.includes('/auth/v1/token')).length, 1);
+  assert.equal(requests.filter(x => x.url.includes('/rpc/mazraati_get_shared_state')).length, 2);
+  assert.equal(requests.some(x => x.url.includes('/rpc/mazraati_put_shared_state')), false);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn']) {
+    assert.equal(elements[id].disabled, false);
+  }
+});
