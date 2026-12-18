@@ -769,6 +769,7 @@ try{
   db=imported;lastSavedDb=JSON.parse(raw);render();if($('backupList'))renderBackups();
  }
  async function runSharedSync(manual=false){
+  if(sharedSyncInitError)throw Error('تعذر تهيئة المزامنة: '+(sharedSyncInitError.message||'خطأ غير معروف'));
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
   if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
