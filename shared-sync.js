@@ -158,12 +158,12 @@
    if(typeof serialized!=='string'||new TextEncoder().encode(serialized).length>1048576)throw Error('حجم سجل المزرعة يتجاوز الحد الآمن (1 ميغابايت)');
    return serialized;
   }
-  async function getState(){
+  async function getState(options={}){
    const c=config();const body=await api('/rest/v1/rpc/mazraati_get_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId})});
    const revision=Number(body?.revision);
    if(!body||body.farm_id!==c.farmId||!Number.isSafeInteger(revision)||revision<0)throw Error('هوية المزرعة أو رقم إصدار السجل السحابي غير صالح');
    validateState(body.state);
-   storage.setItem(REVISION_KEY,String(revision));
+   if(options.persistRevision!==false)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
   function canonicalState(state){
@@ -178,7 +178,7 @@
   async function inspectSync(localState){
    // Preview legacy records on detached copies; never mutate live local or cloud state.
    const localPreview=JSON.parse(JSON.stringify(localState));
-   const remote=await getState();
+   const remote=await getState({persistRevision:false});
    const remotePreview=JSON.parse(JSON.stringify(remote.state));
    await ensureLegacyRabbitIdentities(localPreview);
    await ensureLegacyRabbitIdentities(remotePreview);
