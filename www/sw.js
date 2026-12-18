@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v201-dev157-mohammad-sync-ui-diagnostic`;
+const CACHE_NAME = `${CACHE_PREFIX}v202-dev157-mohammad-sync-buttons-fix`;
 // dev145 assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
