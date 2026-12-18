@@ -176,17 +176,22 @@
    return JSON.stringify(sort(parsed));
   }
   async function inspectSync(localState){
-   const localIdentity=auditRabbitIdentity(localState);
+   // Preview legacy records on detached copies; never mutate live local or cloud state.
+   const localPreview=JSON.parse(JSON.stringify(localState));
    const remote=await getState();
-   const remoteIdentity=auditRabbitIdentity(remote.state);
-   const localSerialized=canonicalState(localState);
-   const remoteSerialized=canonicalState(remote.state);
+   const remotePreview=JSON.parse(JSON.stringify(remote.state));
+   await ensureLegacyRabbitIdentities(localPreview);
+   await ensureLegacyRabbitIdentities(remotePreview);
+   const localIdentity=auditRabbitIdentity(localPreview);
+   const remoteIdentity=auditRabbitIdentity(remotePreview);
+   const localSerialized=canonicalState(localPreview);
+   const remoteSerialized=canonicalState(remotePreview);
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    const counts=state=>Object.fromEntries(keys.map(key=>[key,state[key].length]));
-   const localEmpty=keys.every(key=>localState[key].length===0);
-   const remoteEmpty=keys.every(key=>remote.state[key].length===0);
+   const localEmpty=keys.every(key=>localPreview[key].length===0);
+   const remoteEmpty=keys.every(key=>remotePreview[key].length===0);
    const status=!localIdentity.ready||!remoteIdentity.ready?'identity-required':localSerialized===remoteSerialized?'equal':localEmpty&&!remoteEmpty?'local-empty':remoteEmpty&&!localEmpty?'cloud-empty':'different';
-   return {status,revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remote.state),localIdentity,cloudIdentity:remoteIdentity};
+   return {status,revision:remote.revision,localCounts:counts(localPreview),cloudCounts:counts(remotePreview),localIdentity,cloudIdentity:remoteIdentity};
   }
   async function putState(state,expectedRevision,operationId){
    const c=config();if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('رقم إصدار المزامنة غير صالح');
