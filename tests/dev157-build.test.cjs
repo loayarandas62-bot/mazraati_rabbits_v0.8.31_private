@@ -41,6 +41,21 @@ test('sync initialization failures do not prevent settings buttons from binding'
   }
 });
 
+test('shared-sync controls receive click listeners before application initialization', () => {
+  const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
+  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
+  const syncClientInit = app.indexOf('let sharedSyncClient;');
+  const lastUiInit = app.indexOf('installPanelCloseButtons();');
+  assert.ok(bindAt >= 0 && firstEarlyListener > bindAt);
+  assert.ok(firstEarlyListener < syncClientInit);
+  assert.ok(firstEarlyListener < lastUiInit);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
+    assert.ok(app.includes("['" + id + "',"), id + ' early binding');
+    assert.ok(!app.includes("$('" + id + "').onclick="), id + ' has no late-only binding');
+  }
+  assert.match(app, /لم تكتمل تهيئة التطبيق/);
+});
+
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes('v198-dev157-mohammad-sync-hotfix'));
 });
