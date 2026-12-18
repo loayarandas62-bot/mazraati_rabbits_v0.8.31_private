@@ -112,7 +112,9 @@ function makeBackup(data,reason='حفظ تلقائي'){
   catch(err){if(keep===1)throw err}
  }
 }
+let holdNextSharedSync=false;
 function save(){
+ const holdSharedSync=holdNextSharedSync;holdNextSharedSync=false;
  if(storageLoadError){alert('توقفت الكتابة لحماية بياناتك: تعذرت قراءة السجل المحفوظ. لم تُستبدل البيانات التالفة، ويمكنك استعادة نسخة احتياطية سليمة.');return false}
  db.rabbits.forEach(normalizeRabbitCageFields);
  const raw=JSON.stringify(db);
@@ -127,7 +129,7 @@ function save(){
   render();
   return false;
  }
- render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE)queueSharedSync(false);return true;
+ render();if($('backupList'))renderBackups();if(!IS_DEMO_MODE&&!holdSharedSync)queueSharedSync(false);return true;
 }
 function backupStats(data){const rabbits=Array.isArray(data?.rabbits)?data.rabbits:[],active=rabbits.filter(r=>!r.archived).length,archived=rabbits.length-active,finance=financeTotals(data?.sales,data?.expenses);return {total:rabbits.length,active,archived,sales:finance.sales,expenses:finance.expenses,net:finance.net}}
 function showBackupDetails(id){const item=readBackups().find(x=>x.id===id);if(!item)return;try{const data=JSON.parse(item.data),stats=backupStats(data);$('backupDetailTitle').textContent='تفاصيل النسخة';$('backupDetailContent').innerHTML='<p><b>التاريخ:</b> '+esc(formatDateTime(item.at))+'</p><p><b>سبب الحفظ:</b> '+esc(item.reason||'نسخة تلقائية')+'</p><p><b>إجمالي سجلات الأرانب:</b> '+stats.total+'</p><p><b>الأرانب النشطة:</b> '+stats.active+'</p><p><b>الأرانب في الأرشيف:</b> '+stats.archived+'</p><p><b>إجمالي المبيعات:</b> '+stats.sales.toFixed(2)+'</p><p><b>إجمالي المصاريف:</b> '+stats.expenses.toFixed(2)+'</p><p><b>الصافي:</b> '+stats.net.toFixed(2)+'</p>';}catch{$('backupDetailContent').textContent='تعذر قراءة بيانات هذه النسخة.';}showAppDialog($('backupDetailDialog'))}
@@ -695,9 +697,10 @@ $('restoreInput').onchange=async e=>{
    stage='إنشاء نسخة أمان للبيانات الحالية';
    makeBackup(db,'نسخة أمان قبل الاستعادة');
    stage='حفظ البيانات المستوردة';
-   storageLoadError=null;db=imported;
+   storageLoadError=null;db=imported;holdNextSharedSync=true;
    if(!save())throw Error('تعذر حفظ البيانات في مساحة التخزين؛ لم تكتمل الاستعادة.');
-   alert('تمت الاستعادة بنجاح.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));
+   $('sharedSyncStatus').textContent='تمت الاستعادة محلياً فقط؛ لم تُرسل البيانات للسحابة. اعرض معاينة السجلين ثم ابدأ المزامنة يدوياً بعد مراجعة الاختلافات.';
+   alert('تمت الاستعادة بنجاح محلياً.'+(imported.migration?' راجع ملاحظات التحويل في ملف النسخة المصدرية.':''));
   }
  }catch(err){
   console.error('backup-import-failed',stage,err);
@@ -706,7 +709,7 @@ $('restoreInput').onchange=async e=>{
  }
  e.target.value='';
 };
-$('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;if(save())alert('تمت استعادة النسخة المختارة.')}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
+$('backupList').onclick=e=>{const details=e.target.closest('[data-backup-details]');if(details){showBackupDetails(details.dataset.backupDetails);return}const b=e.target.closest('[data-backup-restore]');if(!b)return;const item=readBackups().find(x=>x.id===b.dataset.backupRestore);if(!item)return;if(!confirm('استعادة هذه النسخة؟ سيتم إنشاء نسخة أمان من بياناتك الحالية قبل الاستعادة.'))return;try{const restored=normalizeImported(JSON.parse(item.data));if(!Array.isArray(restored.rabbits)||!Array.isArray(restored.matings))throw Error();makeBackup(db,'نسخة أمان قبل الاستعادة');storageLoadError=null;db=restored;holdNextSharedSync=true;if(save()){$('sharedSyncStatus').textContent='تمت استعادة النسخة محلياً فقط؛ لم تُرسل البيانات للسحابة. اعرض معاينة السجلين ثم ابدأ المزامنة يدوياً بعد مراجعة الاختلافات.';alert('تمت استعادة النسخة المختارة محلياً.');}}catch{alert('تعذر استعادة هذه النسخة؛ بياناتك الحالية لم تُستبدل.')}};
 $('closeBackupDetail').onclick=()=>closeAppDialog($('backupDetailDialog'));
  $('closeFinanceEdit').onclick=()=>closeAppDialog($('financeEditDialog'));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
