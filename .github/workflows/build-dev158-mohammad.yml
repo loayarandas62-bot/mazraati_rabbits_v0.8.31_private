@@ -1,0 +1,154 @@
+name: Build dev158 weaning metrics APK — Mohammad
+
+on:
+  push:
+    branches: ["build/dev158-weaning-mohammad"]
+    paths:
+      - '.github/workflows/build-dev158-mohammad.yml'
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install locked dependencies and run project checks
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+      - name: Prepare web assets and Android project
+        env:
+          APP_ID: "com.mazraati.rabbits.mohammad"
+          APP_LABEL: "مزرعة محمد"
+          ICON_FILE: "mohammed-rabbit.svg"
+        run: |
+          set -euo pipefail
+          npm run build:voice
+          npm run sync:web
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const root='www';
+          const htmlPath=path.join(root,'index.html');
+          let html=fs.readFileSync(htmlPath,'utf8');
+          html=html.replaceAll('مزرعة لؤي',process.env.APP_LABEL)
+                   .replaceAll('loay-palestine-rabbit.svg',process.env.ICON_FILE)
+                   .replaceAll('أيقونة مزرعة لؤي','أيقونة '+process.env.APP_LABEL)
+                   .replace(/styles\.css\?v=[^"' ]+/,'styles.css?v=0.8.50-dev158');
+          const version= '<p class="app-version-label">النسخة 158</p>';
+          if(/<p class="app-version-label">[\s\S]*?<\/p>/.test(html)) html=html.replace(/<p class="app-version-label">[\s\S]*?<\/p>/,version);
+          else html=html.replace(/(<p class="brand-subtitle">[\s\S]*?<\/p>)/, '$1'+version);
+          if(!html.includes('النسخة 158')) throw new Error('App version label was not inserted');
+          fs.writeFileSync(htmlPath,html);
+          const mp=path.join(root,'manifest.webmanifest');
+          const manifest=JSON.parse(fs.readFileSync(mp,'utf8'));
+          manifest.name=process.env.APP_LABEL;
+          manifest.description='تطبيق مزرعتي للأرانب — '+process.env.APP_LABEL;
+          manifest.icons=[{src:'./icons/'+process.env.ICON_FILE,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}];
+          fs.writeFileSync(mp,JSON.stringify(manifest,null,2)+'\n');
+          const cp='capacitor.config.json';
+          const config=JSON.parse(fs.readFileSync(cp,'utf8'));
+          config.appId=process.env.APP_ID;
+          config.appName=process.env.APP_LABEL;
+          fs.writeFileSync(cp,JSON.stringify(config,null,2)+'\n');
+          NODE
+          npx cap add android
+          npx cap sync android
+      - name: Set update-compatible package, version, and stable signing
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          if not re.search(r'android\s*\\{',s): raise SystemExit("Android Gradle block missing")
+          s=re.sub(r'versionCode\s+1\\b','versionCode 160',s,count=1)
+          s=re.sub(r'versionName\s+[\'"]1\\.0[\'"]', 'versionName "0.8.50-dev158-weaning"',s,count=1)
+          s=re.sub(r'applicationId\s*(?:=\s*)?[\'"][^\'"]+[\'"]', 'applicationId "com.mazraati.rabbits.mohammad"',s,count=1)
+          if 'versionCode 160' not in s or '0.8.50-dev158-weaning' not in s or 'applicationId "com.mazraati.rabbits.mohammad"' not in s:
+              raise SystemExit("Could not set expected Android package/version")
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          s=s.replace("android {",signing,1)
+          p.write_text(s)
+          strings=Path("android/app/src/main/res/values/strings.xml")
+          x=strings.read_text()
+          x,n=re.subn(r'(<string name="app_name">).*?(</string>)',r'\1مزرعة محمد (dev158)\2',x,count=1)
+          if n!=1: raise SystemExit("App label resource missing")
+          strings.write_text(x)
+          PY
+      - name: Apply launcher icon
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cairosvg
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          from xml.sax.saxutils import escape
+          source=Path("icons/mohammed-rabbit.svg")
+          res=Path("android/app/src/main/res")
+          for density,size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+              folder=res/f"mipmap-{density}"
+              folder.mkdir(parents=True,exist_ok=True)
+              for name in ("ic_launcher.png","ic_launcher_round.png"):
+                  cairosvg.svg2png(url=str(source),write_to=str(folder/name),output_width=size,output_height=size)
+          cairosvg.svg2png(url=str(source),write_to=str(res/"drawable"/"mohammad_launcher_foreground.png"),output_width=432,output_height=432)
+          (res/"drawable").mkdir(parents=True,exist_ok=True)
+          (res/"drawable"/"mohammad_launcher_background.xml").write_text('<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#39246f"/></shape>\n')
+          (res/"drawable"/"mohammad_launcher_foreground.xml").write_text('<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/mohammad_launcher_foreground" android:gravity="center"/>\n')
+          (res/"mipmap-anydpi-v26").mkdir(parents=True,exist_ok=True)
+          (res/"mipmap-anydpi-v26"/"ic_launcher.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground"/></adaptive-icon>\n')
+          (res/"mipmap-anydpi-v26"/"ic_launcher_round.xml").write_text('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mohammad_launcher_background"/><foreground android:drawable="@drawable/mohammad_launcher_foreground"/></adaptive-icon>\n')
+          PY
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleDebug
+      - name: Verify APK identity, version label, icon and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.mohammad' versionCode='160' versionName='0.8.50-dev158-weaning'"
+          grep -F '<string name="app_name">مزرعة محمد (dev158)</string>' android/app/src/main/res/values/strings.xml
+          unzip -p "$APK" assets/public/index.html | grep -F 'النسخة 158'
+          unzip -p "$APK" assets/public/index.html | grep -F 'مزرعة محمد'
+          unzip -p "$APK" assets/public/manifest.webmanifest | grep -F 'mohammed-rabbit.svg'
+          EXPECTED=$(keytool -list -v -keystore signing/mazraati-debug.keystore -storepass android -alias androiddebugkey | awk -F': ' '/SHA256:/{print $2; exit}')
+          ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
+          test -n "$EXPECTED" && test "$EXPECTED" = "$ACTUAL"
+          sha256sum "$APK"
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev158-mohammad-weaning-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
