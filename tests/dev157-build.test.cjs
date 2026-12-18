@@ -58,3 +58,56 @@ test('dev157 keeps sync initialization failures from aborting app startup', () =
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(?:loay-final|mohammad-final|sync-hotfix)`/);
 });
+
+
+test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync('app.js', 'utf8');
+  const start = source.indexOf('// Bind shared-sync controls before the rest of app startup.');
+  const end = source.indexOf('// Android WebView compatibility:', start);
+  assert.ok(start >= 0 && end > start, 'sync handler block is present');
+  const ids = [
+    'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn',
+    'sharedSyncConnectBtn', 'sharedSyncStatus', 'sharedSupabaseUrl',
+    'sharedSupabaseAnonKey', 'sharedFarmId', 'sharedSyncEmail',
+    'sharedSyncPassword'
+  ];
+  const elements = Object.fromEntries(ids.map(id => [id, {
+    id, value: id === 'sharedSupabaseUrl' ? 'https://farm.supabase.co'
+      : id === 'sharedSupabaseAnonKey' ? 'public-anon-key-123456789012345'
+      : id === 'sharedFarmId' ? '123e4567-e89b-42d3-a456-426614174000'
+      : id === 'sharedSyncEmail' ? 'loay@example.com'
+      : id === 'sharedSyncPassword' ? 'test-password' : '',
+    disabled: false, textContent: '', listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; }
+  }]));
+  const calls = [];
+  const client = {
+    saveConfig(value) { calls.push(['saveConfig', value]); },
+    async signIn(email, password) { calls.push(['signIn', email, password]); },
+    async getState() { calls.push(['getState']); return {state:{rabbits:[{}],matings:[],litters:[]},revision:7}; },
+    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; }
+  };
+  let queued = 0;
+  const context = {
+    document: { getElementById: id => elements[id] || null },
+    sharedSyncClient: client, db: {rabbits:[{}]},
+    queueSharedSync(manual) { assert.equal(manual, true); queued++; },
+    Promise, Error, Array, String
+  };
+  vm.runInNewContext(source.slice(start, end), context);
+  for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn']) {
+    assert.equal(typeof elements[id].listeners.click, 'function', id + ' click listener');
+  }
+  await elements.sharedSyncConnectBtn.listeners.click();
+  assert.equal(calls.some(call => call[0] === 'saveConfig'), true);
+  assert.equal(calls.some(call => call[0] === 'signIn'), true);
+  assert.equal(elements.sharedSyncPassword.value, '');
+  await elements.sharedSyncTestBtn.listeners.click();
+  assert.match(elements.sharedSyncStatus.textContent, /نجح الاتصال/);
+  await elements.sharedSyncPreviewBtn.listeners.click();
+  assert.match(elements.sharedSyncStatus.textContent, /مطابق/);
+  elements.sharedSyncNowBtn.listeners.click();
+  assert.equal(queued, 1);
+  for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn']) assert.equal(elements[id].disabled, false);
+});
