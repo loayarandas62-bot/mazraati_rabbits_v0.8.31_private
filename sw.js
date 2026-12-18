@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v196-dev157-loay-final`;
+const CACHE_NAME = `${CACHE_PREFIX}v197-dev157-sync-hotfix`;
 // dev145 assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -44,6 +44,34 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
+    // Always check the network first for the app document and executable code.
+    // The previous cache-first policy could keep serving an older app.js/shared-sync.js
+    // even when index.html requested a newer query-string version.
+    const isAppCode = request.mode === 'navigate' || /\\.(?:html|js)$/.test(url.pathname);
+
+    if (isAppCode) {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok && response.type === 'basic') {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          const shell = await caches.match('./index.html');
+          if (shell) return shell;
+        }
+        return new Response('غير متصل بالإنترنت. هذا المورد غير محفوظ على الجهاز.', {
+          status: 503,
+          statusText: 'Offline',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    }
+
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
 
@@ -55,10 +83,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
-      if (request.mode === 'navigate') {
-        const shell = await caches.match('./index.html');
-        if (shell) return shell;
-      }
       return new Response('غير متصل بالإنترنت. هذا المورد غير محفوظ على الجهاز.', {
         status: 503,
         statusText: 'Offline',
