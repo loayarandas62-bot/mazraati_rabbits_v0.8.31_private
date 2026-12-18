@@ -32,5 +32,5 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(loay-final|mohammad-final)`/);
+  assert.match(sw, /CACHE_NAME\\s*=\\s*`\\$\\{CACHE_PREFIX\\}v19[67]-dev157-(?:loay-final|mohammad-final|sync-hotfix)`/);
 });
