@@ -31,7 +31,7 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Install locked dependencies and run project checks
         run: |
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
           npm run check
       - name: Prepare web assets and Android project
         env:
@@ -81,12 +81,17 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          if not re.search(r'android\s*\\{',s): raise SystemExit("Android Gradle block missing")
-          s=re.sub(r'versionCode\s+1\\b','versionCode 160',s,count=1)
-          s=re.sub(r'versionName\s+[\'"]1\\.0[\'"]', 'versionName "0.8.50-dev158-weaning"',s,count=1)
-          s=re.sub(r'applicationId\s*(?:=\s*)?[\'"][^\'"]+[\'"]', 'applicationId "com.mazraati.rabbits.mohammad"',s,count=1)
-          if 'versionCode 160' not in s or '0.8.50-dev158-weaning' not in s or 'applicationId "com.mazraati.rabbits.mohammad"' not in s:
-              raise SystemExit("Could not set expected Android package/version")
+          if "android {" not in s: raise SystemExit("Android Gradle block missing")
+          if "versionCode 1" not in s: raise SystemExit("Unexpected generated versionCode")
+          s=s.replace("versionCode 1","versionCode 160",1)
+          if "versionName '1.0'" in s:
+              s=s.replace("versionName '1.0'", 'versionName "0.8.50-dev158-weaning"',1)
+          elif 'versionName "1.0"' in s:
+              s=s.replace('versionName "1.0"', 'versionName "0.8.50-dev158-weaning"',1)
+          else: raise SystemExit("Unexpected generated versionName")
+          if 'applicationId "com.mazraati.rabbits.mohammad"' not in s: raise SystemExit("Unexpected generated applicationId")
+          if 'versionCode 160' not in s or '0.8.50-dev158-weaning' not in s:
+              raise SystemExit("Could not set expected Android version")
           signing='''android {
               signingConfigs {
                   debug {
