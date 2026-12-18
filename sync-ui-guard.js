@@ -82,8 +82,8 @@
      else say('حالة المزامنة: '+result.status);
     })
    };
-   // Bind the four sync controls here explicitly; replace any earlier onclick assignment so every button has one verified handler.
-   IDS.forEach(id=>{const button=required(id);button.onclick=handlers[id];});
+   // Bind the four sync controls here explicitly; preserve the app's existing verified handler; attach a fallback only if none exists.
+   IDS.forEach(id=>{const button=required(id);if(typeof button.onclick!=='function')button.onclick=handlers[id];});
    bound=true;
    say('تم ربط أزرار المزامنة الأربعة بمعالجاتها. لم يتم الاتصال أو نقل البيانات بعد.');
   }catch(error){say('خطأ في تهيئة واجهة المزامنة: '+(error&&error.message?error.message:String(error)))}
