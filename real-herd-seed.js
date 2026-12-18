@@ -19,9 +19,18 @@ function initialize(storage){
    const seedRows=Array.isArray(SEED[name])?SEED[name]:[];
    const keyOf=row=>String(row&&row.id!==undefined?row.id:'');
    const seen=new Set(currentRows.map(keyOf).filter(Boolean));
+   const currentById=new Map(currentRows.filter(row=>keyOf(row)).map(row=>[keyOf(row),row]));
    for(const row of seedRows){
     const id=keyOf(row);
     if(id&&!seen.has(id)){currentRows.push(JSON.parse(JSON.stringify(row)));seen.add(id);added++;}
+    else if(id&&currentById.has(id)){
+     // Fill fields absent from an incomplete existing record; never overwrite
+     // fields the user already has, including explicit empty values.
+     const target=currentById.get(id);
+     for(const [field,value] of Object.entries(row)){
+      if(!Object.prototype.hasOwnProperty.call(target,field))target[field]=JSON.parse(JSON.stringify(value));
+     }
+    }
    }
    data[name]=currentRows;
   }
