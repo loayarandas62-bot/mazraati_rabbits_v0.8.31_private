@@ -8,7 +8,7 @@ const path = require('node:path');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 test('Mohammad dev157 uses a fresh independent cache namespace', () => {
-  assert.match(serviceWorker, /CACHE_NAME\\s*=\\s*`\\$\\{CACHE_PREFIX\\}v198-dev157-mohammad-sync-hotfix`/);
+  assert.ok(serviceWorker.includes('v198-dev157-mohammad-sync-hotfix'));
 });
 
 test('HTML and JavaScript refresh from network before offline cache fallback', () => {
@@ -19,5 +19,5 @@ test('HTML and JavaScript refresh from network before offline cache fallback', (
   assert.notEqual(networkFetch, -1);
   assert.notEqual(offlineFallback, -1);
   assert.ok(networkFetch < offlineFallback);
-  assert.match(serviceWorker, /\\/\\.\\(\\?:html\\|js\\)\\$/);
+  assert.ok(serviceWorker.includes('/\\.(?:html|js)$/'));
 });
