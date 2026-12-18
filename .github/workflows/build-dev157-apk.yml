@@ -50,6 +50,30 @@ jobs:
           cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+      - name: Configure Android WebView instrumentation tests
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "testInstrumentationRunner" not in s:
+              s, n = re.subn(r"(defaultConfig\\s*\\{)", r'\\1\\n        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"', s, count=1)
+              if n != 1: raise SystemExit("Could not configure Android instrumentation runner")
+          if "androidx.test.espresso:espresso-web" not in s:
+              block = """dependencies {
+              androidTestImplementation "androidx.test:runner:1.6.2"
+              androidTestImplementation "androidx.test:rules:1.6.2"
+              androidTestImplementation "androidx.test.ext:junit:1.2.1"
+              androidTestImplementation "androidx.test.espresso:espresso-core:3.6.1"
+              androidTestImplementation "androidx.test.espresso:espresso-web:3.6.1"
+          """
+              s, n = re.subn(r"dependencies\\s*\\{", block, s, count=1)
+              if n != 1: raise SystemExit("Could not add Android test dependencies")
+          p.write_text(s)
+          PY
+          mkdir -p android/app/src/androidTest/java/com/mazraati/rabbits/loay
+          cp tests/android/SharedSyncButtonsWebViewTest.java android/app/src/androidTest/java/com/mazraati/rabbits/loay/
       - name: Configure persistent dev157 signing key
         run: |
           set -euo pipefail
@@ -100,6 +124,14 @@ jobs:
         run: |
           cd android
           ./gradlew --no-daemon assembleDebug
+      - name: Exercise shared-sync controls in Android WebView
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: cd android && ./gradlew --no-daemon connectedDebugAndroidTest
       - name: Verify APK metadata
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.loay
