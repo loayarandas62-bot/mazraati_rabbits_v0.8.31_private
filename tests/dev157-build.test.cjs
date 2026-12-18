@@ -31,6 +31,16 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
   assert.match(app, /86400000/);
 });
 
+test('sync initialization failures do not prevent settings buttons from binding', () => {
+  assert.match(app, /let sharedSyncInitError=null/);
+  assert.match(app, /typeof createSyncClient!=='function'/);
+  assert.match(app, /const safeFetch=/);
+  assert.match(app, /if\(sharedSyncInitError\)throw Error/);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
+    assert.ok(app.includes("$('" + id + "')"), id);
+  }
+});
+
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes('v198-dev157-mohammad-sync-hotfix'));
 });
