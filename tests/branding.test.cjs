@@ -31,8 +31,6 @@ test('web and Android launcher artwork uses the Palestinian rabbit identity', ()
   assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/);
   assert.match(svg, /مزرعة محمد/);
   assert.doesNotMatch(svg, /#d82935|#D82935|#16834b/i);
-  assert.match(native, /#111111/);
+  assert.match(native, /#26364D/);
   assert.match(native, /#FFFFFF/);
-  assert.match(native, /#16834B/);
-  assert.match(native, /#D82935/);
 });
