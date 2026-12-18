@@ -740,6 +740,23 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
+  // First upload is never automatic: require an explicit user confirmation
+  // after showing the local record counts. This protects the shared farm from
+  // an unreviewed initial upload triggered by an ordinary local save.
+  if(!sharedSyncClient.readBase()){
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+   const localCounts=Object.fromEntries(collections.map(key=>[key,Array.isArray(db[key])?db[key].length:0]));
+   const localHasRecords=collections.some(key=>localCounts[key]>0);
+   if(localHasRecords){
+    const firstRemote=await sharedSyncClient.getState();
+    const remoteEmpty=collections.every(key=>Array.isArray(firstRemote.state[key])&&firstRemote.state[key].length===0);
+    if(remoteEmpty){
+     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسجل السحابي فارغ. أوقفنا الرفع التلقائي؛ راجع معاينة السجل ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
+     const summary='الرفع الأول إلى السجل المشترك الفارغ. الأعداد المحلية: '+collections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد رفع هذه البيانات؟ لن تُحذف بيانات الهاتف.';
+     if(!confirm(summary)){status.textContent='أُلغيت عملية الرفع الأول؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    }
+   }
+  }
   // A clean Mohammad installation has no packaged seed by design. Permit a
   // deliberate, confirmed download from the shared farm, never an automatic
   // first-run import and never a dataset carrying known demo markers.
