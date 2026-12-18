@@ -1,4 +1,4 @@
-name: Build update-compatible dev153 Loay APK # retain installed dev153 identity; test suite synchronized; rebuild after regression alignment 
+name: Build separately installable dev157 Mohammad APK # retain installed dev153 identity; test suite synchronized; rebuild after regression alignment 
 
 on:
   push:
@@ -61,7 +61,7 @@ jobs:
           fs.writeFileSync(path, source);
           if (!/versionCode\s+157\b/.test(source)) throw new Error('Failed to set Android versionCode 157');
           NODE
-      - name: Configure installed dev153 package ID and stable signing
+      - name: Configure Mohammad package ID and stable signing
         run: |
           set -euo pipefail
           test -s signing/mazraati-debug.keystore
@@ -87,7 +87,7 @@ jobs:
           import re
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.mohammad"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.mohammad"' not in source:
-              raise SystemExit("Could not set installed dev153 applicationId")
+              raise SystemExit("Could not set Mohammad applicationId")
           if "versionCode 157" not in source:
               raise SystemExit("Expected update versionCode 157")
           p.write_text(source)
@@ -128,7 +128,7 @@ jobs:
       - name: Build debug APK
         timeout-minutes: 20
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon --stacktrace --info --console=plain --max-workers=2 assembleDebug
-      - name: Verify stable Loay APK signature
+      - name: Verify stable Mohammad APK signature
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
@@ -140,7 +140,7 @@ jobs:
           ACTUAL=$(keytool -printcert -jarfile "$APK" | awk -F': ' '/SHA256:/{print $2; exit}')
           test -n "$EXPECTED"
           test "$EXPECTED" = "$ACTUAL"
-      - name: Upload dev153 multilingual-voice APK
+      - name: Upload dev157 Mohammad APK
         uses: actions/upload-artifact@v4
         with:
           name: mazraati-dev157-mohammad-debug-apk
@@ -148,4 +148,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Re-run after aligning the birth-form regression assertion.
+# Mohammad build keeps the shared source data and has its own package and launcher identity.
