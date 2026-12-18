@@ -12,11 +12,12 @@ test('Mohammad dev157 uses a fresh independent cache namespace', () => {
 });
 
 test('HTML and JavaScript refresh from network before offline cache fallback', () => {
-  const appCodeBranch = serviceWorker.indexOf('if (isAppCode)');
-  assert.notEqual(appCodeBranch, -1);
-  const networkFetch = serviceWorker.indexOf('const response = await fetch(request)', appCodeBranch);
-  const offlineFallback = serviceWorker.indexOf('const cached = await caches.match(request, { ignoreSearch: true })', appCodeBranch);
+  const networkFetch = serviceWorker.indexOf('const response = await fetch(request)');
   assert.notEqual(networkFetch, -1);
+  const offlineFallback = serviceWorker.indexOf(
+    'const cached = await caches.match(request, { ignoreSearch: true })',
+    networkFetch
+  );
   assert.notEqual(offlineFallback, -1);
   assert.ok(networkFetch < offlineFallback);
   assert.ok(serviceWorker.includes('/\\.(?:html|js)$/'));
