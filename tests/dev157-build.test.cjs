@@ -10,6 +10,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
+const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
+const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
 test('dev157 package metadata and twin identity are consistent', () => {
   assert.match(pkg.version, /dev\.157$/);
@@ -46,4 +48,15 @@ test('Mohammad dev157 requires confirmation before restoring an empty local regi
   assert.match(app, /if\(!DATA_MODE\.hasStoredDataset\(localStorage,'real'\)\)\{[\s\S]*?if\(!manual\)/);
   assert.match(app, /هل تريد استعادة هذا السجل إلى هذا الجهاز\؟/);
   assert.match(app, /DATA_MODE\.hasDemoMarkers\(remoteState\)/);
+});
+
+
+test('dev157 Android package loads and caches the real sync button handlers', () => {
+  assert.match(html, /<script src="sync-ui-guard\\.js\\?v=dev157-sync-ui-guard-3"><\\/script>/);
+  assert.match(sw, /'\\.\\/sync-ui-guard\\.js'/);
+  assert.match(syncBuild, /'sync-ui-guard\\.js'/);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
+    assert.ok(guard.includes(id), id);
+  }
+  assert.match(guard, /IDS\\.forEach\\(id=>\\{const button=required\\(id\\);button\\.onclick=handlers\\[id\\];\\}\\)/);
 });
