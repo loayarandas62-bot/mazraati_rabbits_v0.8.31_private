@@ -1,0 +1,79 @@
+name: Build dev157 Loay APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/dev157-loay-final
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install dependencies and run project checks
+        run: |
+          npm ci
+          npm run check
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Set and verify dev157 Android identity
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const assert = require('assert');
+          const config = require('./capacitor.config.json');
+          const pkg = require('./package.json');
+          assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
+          assert.match(pkg.version, /dev\.157$/, 'Package version is not dev157');
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          assert.match(gradle, /applicationId\\s+["'][^"']+["']/, 'applicationId not found');
+          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 157');
+          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          fs.writeFileSync(path, gradle);
+          assert.match(gradle, new RegExp('applicationId\\\\s+["\\\\']' + process.env.EXPECTED_APP_ID.replace(/\\./g, '\\\\.') + '["\\\\']'));
+          assert.match(gradle, /versionCode\\s+157/);
+          assert(gradle.includes('versionName "' + pkg.version + '"'));
+          NODE
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+      - name: Verify APK metadata
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | tee apk-metadata.txt
+          grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
+          grep -F "versionCode='157'" apk-metadata.txt
+          grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev157-loay-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
