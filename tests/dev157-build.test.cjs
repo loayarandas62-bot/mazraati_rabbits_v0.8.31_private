@@ -32,6 +32,21 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 });
 
 // Accept the dedicated sync-hotfix cache namespace used by this diagnostic branch.
+test('shared-sync controls receive click listeners before application initialization', () => {
+  const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
+  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
+  const syncClientInit = app.indexOf('let sharedSyncClient;');
+  const lastUiInit = app.indexOf('installPanelCloseButtons();');
+  assert.ok(bindAt >= 0 && firstEarlyListener > bindAt);
+  assert.ok(firstEarlyListener < syncClientInit);
+  assert.ok(firstEarlyListener < lastUiInit);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
+    assert.ok(app.includes("['" + id + "',"), id + ' early binding');
+    assert.ok(!app.includes("$('" + id + "').onclick="), id + ' has no late-only binding');
+  }
+  assert.match(app, /لم تكتمل تهيئة التطبيق/);
+});
+
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(?:loay-final|mohammad-final|sync-hotfix)`/);
 });
