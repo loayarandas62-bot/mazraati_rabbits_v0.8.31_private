@@ -37,7 +37,8 @@ test('sync initialization failures do not prevent settings buttons from binding'
   assert.match(app, /const safeFetch=/);
   assert.match(app, /if\(sharedSyncInitError\)throw Error/);
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
-    assert.ok(app.includes("$('" + id + "')"), id);
+    assert.ok(html.includes('id="' + id + '"'), id + ' exists in settings UI');
+    assert.ok(app.includes("['" + id + "',"), id + ' has an early click handler');
   }
 });
 
