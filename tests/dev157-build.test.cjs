@@ -47,6 +47,14 @@ test('shared-sync controls receive click listeners before application initializa
   assert.match(app, /لم تكتمل تهيئة التطبيق/);
 });
 
+test('dev157 keeps sync initialization failures from aborting app startup', () => {
+  assert.match(app, /let sharedSyncInitError=null/);
+  assert.match(app, /typeof createSyncClient!=='function'/);
+  assert.match(app, /const safeFetch=\(\.\.\.args\)=>/);
+  assert.match(app, /if\(sharedSyncInitError\)throw Error/);
+  assert.match(app, /sharedSyncClient=\{/);
+});
+
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(?:loay-final|mohammad-final|sync-hotfix)`/);
 });
