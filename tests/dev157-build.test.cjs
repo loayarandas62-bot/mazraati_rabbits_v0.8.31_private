@@ -10,6 +10,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
+const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
+const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
 test('dev157 package metadata and twin identity are consistent', () => {
   assert.match(pkg.version, /dev\.157$/);
@@ -40,4 +42,15 @@ test('dev157 restores safe automatic shared sync on app open and foreground', ()
   assert.match(app, /addEventListener\('visibilitychange',[\s\S]*?queueSharedSync\(false\)/);
   assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden&&!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)\},30000\)/);
   assert.match(app, /نجح تسجيل الدخول؛ جارٍ بدء المزامنة الآمنة\.';queueSharedSync\(true\)/);
+});
+
+
+test('dev157 Android package loads and caches the real sync button handlers', () => {
+  assert.match(html, /<script src="sync-ui-guard\\.js\\?v=dev157-sync-ui-guard-3"><\\/script>/);
+  assert.match(sw, /'\\.\\/sync-ui-guard\\.js'/);
+  assert.match(syncBuild, /'sync-ui-guard\\.js'/);
+  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
+    assert.ok(guard.includes(id), id);
+  }
+  assert.match(guard, /IDS\\.forEach\\(id=>\\{const button=required\\(id\\);button\\.onclick=handlers\\[id\\];\\}\\)/);
 });
