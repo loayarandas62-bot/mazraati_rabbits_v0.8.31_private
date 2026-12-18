@@ -33,3 +33,9 @@ test('cancelled first-upload confirmation exits before any sync operation',()=>{
  assert.match(guard,/بقيت بيانات الهاتف والسحابة كما هي/);
  assert.doesNotMatch(guard,/putState\(|synchronize\(/);
 });
+
+
+test('manual rabbit ID changes are blocked while shared sync is configured',()=>{
+ assert.match(app,/requestedId!==r\.id&&hasAnySyncSetting/);
+ assert.match(app,/تغيير رقم الأرنب يدوياً غير مسموح أثناء إعداد المزامنة/);
+});
