@@ -34,3 +34,10 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 test('dev157 refreshes the independent offline cache namespace', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v19[67]-dev157-(loay-final|mohammad-final)`/);
 });
+
+test('dev157 restores safe automatic shared sync on app open and foreground', () => {
+  assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
+  assert.match(app, /addEventListener\('visibilitychange',[\s\S]*?queueSharedSync\(false\)/);
+  assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden&&!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)\},30000\)/);
+  assert.match(app, /نجح تسجيل الدخول؛ جارٍ بدء المزامنة الآمنة\.';queueSharedSync\(true\)/);
+});
