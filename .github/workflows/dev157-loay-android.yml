@@ -88,14 +88,14 @@ jobs:
           source, app_id_count = re.subn(r'applicationId\s*(?:=\s*)?"[^"]+"', 'applicationId "com.mazraati.rabbits.loay"', source, count=1)
           if app_id_count != 1 or 'applicationId "com.mazraati.rabbits.loay"' not in source:
               raise SystemExit("Could not set isolated dev157 Loay applicationId")
-          if "versionCode 152" not in source:
-              raise SystemExit("Expected dev157 Loay versionCode 152")
+          if "versionCode 157" not in source:
+              raise SystemExit("Expected dev157 Loay versionCode 157")
           p.write_text(source)
           strings = Path("android/app/src/main/res/values/strings.xml")
           labels = strings.read_text()
           labels, label_count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي\2', labels, count=1)
           if label_count != 1:
-              raise SystemExit("Could not label the isolated dev152 app")
+              raise SystemExit("Could not label the dev157 Loay app")
           strings.write_text(labels)
           PY
       - name: Apply custom Palestinian rabbit launcher icon
