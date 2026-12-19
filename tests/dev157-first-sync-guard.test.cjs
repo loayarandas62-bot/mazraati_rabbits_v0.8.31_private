@@ -27,8 +27,13 @@ test('dev157 prepares local legacy rabbit identities before read-only first-pair
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
 
-test('dev157 first pairing with two populated registries is never auto-merged', () => {
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
+test('dev157 first pairing with two populated registries requires explicit review before union', () => {
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{/);
+  assert.match(app, /أوقفنا الدمج التلقائي/);
+  assert.match(app, /تأكيد الدمج الأولي/);
+  const sync = fs.readFileSync('shared-sync.js', 'utf8');
+  assert.match(sync, /function mergeInitialSnapshots\(local,remote\)/);
+  assert.match(sync, /first-reconciliation-confirmation-required/);
 });
 
 test('dev157 confirms all seven collections before first transfer', () => {
