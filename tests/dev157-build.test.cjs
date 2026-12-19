@@ -19,7 +19,7 @@ test('dev157 package metadata and twin identity are consistent', () => {
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev158/);
+  assert.match(html, /dev159/);
   assert.match(css, /\.build-version/);
 });
 
@@ -58,7 +58,7 @@ test('shared-sync client initializes before its controls bind and before the res
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes('v199-dev158-mohammad-sync-init'));
+  assert.ok(sw.includes('v199-dev159-mohammad-sync-init'));
 });
 
 test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
