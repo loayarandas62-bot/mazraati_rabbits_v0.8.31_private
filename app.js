@@ -1430,7 +1430,7 @@ function getVoiceRecentWeightRecords(active){
 function buildVoiceWeightAnswer(transcript,active){
  const t=normalizeVoiceText(transcript),records=getVoiceRecentWeightRecords(active);
  if(!records.length)return 'لا توجد قياسات وزن مسجلة في سجل المزرعة.';
- if(/(?:اخر|الاخير|اوزان|سجل الاوزان|اعرض الاوزان)/.test(t)){
+ if(/(?:اخر|الاخير|احدث|اعرض|سجل الاوزان)/.test(t)){
   return 'أحدث قياسات الوزن: '+records.slice(0,5).map(w=>w.rabbit+' '+w.value.toLocaleString('ar')+' غ بتاريخ '+formatDate(w.date)+(w.cage?' في القفص '+w.cage:'')).join('؛ ')+'.';
  }
  return 'نعم، يوجد '+records.length+' قياس وزن مسجل. اذكر رقم الأرنب لأعطيك وزنه وآخر تاريخ قياس.';
