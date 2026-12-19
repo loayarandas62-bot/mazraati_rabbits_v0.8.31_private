@@ -132,9 +132,9 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 });
 
 
-test('editing sex alone does not require an ID reservation',()=>{
+test('editing sex alone reserves a new ID matching the selected sex',()=>{
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
- assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
- assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
- assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
+ assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/);
+ assert.match(handler,/expectedPrefix=data\.sex/);
 });
