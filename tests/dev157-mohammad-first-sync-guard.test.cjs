@@ -15,7 +15,16 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
 
-test('Mohammad dev158 prepares and safely saves legacy rabbit identities before read-only preview', () => {\n  const start = app.indexOf('async function handleSharedSyncPreviewEarly()');\n  const end = app.indexOf('async function handleSharedSyncConnectEarly()', start);\n  const preview = app.slice(start, end);\n  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));\n  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));\n  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));\n});\n\ntest('Mohammad dev157 engine blocks both first-transfer directions without explicit approval', () => {
+test('Mohammad dev158 prepares and safely saves legacy rabbit identities before read-only preview', () => {
+  const start = app.indexOf('async function handleSharedSyncPreviewEarly()');
+  const end = app.indexOf('async function handleSharedSyncConnectEarly()', start);
+  const preview = app.slice(start, end);
+  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
+  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));
+  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));
+});
+
+test('Mohammad dev157 engine blocks both first-transfer directions without explicit approval', () => {
   const sync = fs.readFileSync('shared-sync.js', 'utf8');
   assert.match(sync, /async function synchronize\(localState,operationId,allowFirstTransfer=false\)/);
   assert.match(sync, /localEmpty&&!remoteEmpty&&!allowFirstTransfer/);
