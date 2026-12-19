@@ -19,7 +19,7 @@ test('assistant forwards the user language without forcing Modern Standard Arabi
 test('farm context includes recent weights and mating records for general questions', () => {
   assert.match(app, /latestWeights:getVoiceRecentWeightRecords\(active\)\.slice\(0,18\)/);
   assert.match(app, /latestMatings:db\.matings\.slice\(\)/);
-  assert.match(app, /selectedRabbit\.weights/);
+  assert.match(app, /selectedRabbitWeights:getVoiceRecentWeightRecords\(\[selectedRabbit\]\)/);
 });
 
 test('latest weight answers are grounded in actual dated measurements', () => {
