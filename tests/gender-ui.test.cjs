@@ -70,7 +70,9 @@ test('converting an unsexed kit to a female increases females and decreases the 
   assert.match(app, /const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
 });
 
-test('changing an existing rabbit sex does not reserve or replace its ID', () => {
-  assert.match(app, /data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
-  assert.doesNotMatch(app, /const desiredPrefix=data\.sex===/);
+test('changing an existing rabbit sex reserves a matching ID and updates linked references', () => {
+  assert.match(app, /const desiredPrefix=data\.sex===/);
+  assert.match(app, /allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(app, /replaceRabbitId\(oldId,requestedId\)/);
+  assert.match(app, /r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),oldId\]/);
 });
