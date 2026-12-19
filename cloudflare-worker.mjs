@@ -47,9 +47,9 @@ export default {
     const userQuestion = String(context.userQuestion || message);
     let liveWeatherContext = "";
     if (/(?:الطقس|الجو|درجة الحرارة|درجات الحرارة|المطر|الأمطار|الرياح|حالة الطقس|weather|temperature|forecast)/i.test(userQuestion)) {
-      const locationMatch = userQuestion.match(/(?:في|بمدينة|بمنطقة|بمحافظة|في مدينة)\\s+([\\u0600-\\u06FFA-Za-z][\\u0600-\\u06FFA-Za-z\\s-]{1,45})/i);
+      const locationMatch = userQuestion.match(/(?:في|بمدينة|بمنطقة|بمحافظة|في مدينة)\s+([\u0600-\u06FFA-Za-z][\u0600-\u06FFA-Za-z\s-]{1,45})/i);
       const weatherLocation = String(context.weatherLocation || locationMatch?.[1] || "")
-        .replace(/\\s+(?:اليوم|الآن|غداً|غدا|بكرة|حاليا|حالياً|هذا الصباح|هذه الليلة)$/u, "")
+        .replace(/\s+(?:اليوم|الآن|غداً|غدا|بكرة|حاليا|حالياً|هذا الصباح|هذه الليلة)$/u, "")
         .trim();
       if (!weatherLocation) {
         liveWeatherContext = "لم يحدد المستخدم مدينة للطقس؛ اسأله سؤالاً واحداً قصيراً عن المدينة ولا تخمّن موقعه.";
@@ -75,7 +75,7 @@ export default {
         }
       }
     }
-    if (liveWeatherContext) safeContext = (safeContext + "\\nبيانات الطقس الحية أو حالة توفرها: " + liveWeatherContext).slice(0, 18000);
+    if (liveWeatherContext) safeContext = (safeContext + "\nبيانات الطقس الحية أو حالة توفرها: " + liveWeatherContext).slice(0, 18000);
 \n    const veterinaryMode = context.consultationMode === "veterinary";
     function requestedLanguageDialectGuidance() {
       return "القدرة الأساسية المطلوبة هي التبديل الحر بين جميع اللغات واللهجات، وليست إتقان لهجة بعينها فقط. افهم طلب المستخدم بتغيير اللغة أو اللهجة من أي صياغة مباشرة أو طبيعية، واستخرج اللغة واللهجة المقصودتين من كلامه وسياق المحادثة. انتقل فوراً إلى الاختيار الجديد في الرد النصي والصوتي معاً، وحافظ عليه في الردود التالية حتى يطلب المستخدم تغييره. لا تفرض لغة أو لهجة افتراضية، ولا تحصر الدعم في قائمة لغات أو لهجات محددة، ولا تعد إلى لغة سابقة من تلقاء نفسك. إذا طلب المستخدم لغة أو لهجة غير مألوفة، حاول الاستجابة بها بدلاً من رفضها أو استبدالها بلغة أخرى؛ وإذا تعذر إتقان تعبير محلي بعينه فاستعمل صياغة سليمة واضحة في اللغة المطلوبة ولا تخترع كلمات. ميّز بين فهم لغة الكلام وبين القدرة على توليدها ونطقها: لا تدّع إتقان النطق إذا كان محرك الصوت لا يدعم اللغة أو الصوت المناسب، وأبلغ بوضوح عن القيد بدلاً من إصدار كلام مشوه. لا تخلط لغتين أو لهجتين إلا بطلب المستخدم.";
