@@ -993,14 +993,14 @@ function requestedVoiceLocale(){
 // Kept under its established name because existing callers use this helper.
 async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 
-async function updateAssistantTranscript(question,answer){
+function updateAssistantTranscript(question,answer){
  const panel=$('assistantTranscript');
  if(!panel)return;
  if(question!==undefined)$('assistantQuestion').textContent=String(question||'');
  if(answer!==undefined)$('assistantAnswer').textContent=String(answer||'');
  panel.classList.remove('hidden');
 }
-function speakVoiceAnswer(message){
+async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;updateAssistantTranscript(undefined,lastVoiceAnswer);
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
