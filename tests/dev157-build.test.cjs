@@ -21,7 +21,7 @@ test('dev157 package metadata and twin identity are consistent', () => {
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev157/);
+  assert.match(html, /dev158/);
   assert.match(css, /\.build-version/);
 });
 
@@ -41,16 +41,16 @@ test('dev157 restores safe automatic shared sync on app open and foreground', ()
   assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
   assert.match(app, /addEventListener\('visibilitychange',[\s\S]*?queueSharedSync\(false\)/);
   assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden&&!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)\},30000\)/);
-  assert.match(app, /نجح تسجيل الدخول؛ جارٍ بدء المزامنة الآمنة\.';queueSharedSync\(true\)/);
+  assert.match(app, /نجح تسجيل الدخول. افحص توافق السجلين أولاً؛ لم تبدأ أي مزامنة/);\n  assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
 });
 
 
 test('dev157 Android package loads and caches the real sync button handlers', () => {
-  assert.ok(html.includes('<script src="sync-ui-guard.js?v=dev157-sync-ui-guard-4"></script>'));
+  assert.match(html, /app\.js\?v=0\.8\.47-dev\.158/);
   assert.ok(sw.includes("'./sync-ui-guard.js'"));
   assert.ok(syncBuild.includes("'sync-ui-guard.js'"));
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
     assert.ok(guard.includes(id), id);
   }
-  assert.ok(guard.includes("IDS.forEach(id=>{const button=required(id);if(typeof button.onclick!=='function')button.onclick=handlers[id];}"));
+  assert.match(app, /button\.dataset\.syncHandlerBound='true';button\.addEventListener\('click'/);
 });
