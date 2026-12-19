@@ -1,0 +1,24 @@
+name: dev157 Mohammad sync safety regression
+
+on:
+  push:
+    branches: [fix/dev157-mohammad-first-sync-guard]
+  pull_request:
+    branches: [build/dev157-mohammad-repaired]
+
+jobs:
+  sync-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: node --check app.js
+      - run: node --check shared-sync.js
+      - run: node --test tests/dev157-mohammad-first-sync-guard.test.cjs
+      - run: node --test tests/shared-sync-client.test.cjs tests/dev140-pending-mating-and-sync.test.cjs
+      - run: npm run sync:web
+      - run: npm test
