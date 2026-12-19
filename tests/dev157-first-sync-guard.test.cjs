@@ -124,12 +124,13 @@ test('dev157 three-way merge carries additions from all seven farm collections',
 
 test('Loay dev157 saves locally before queueing shared sync and binds all four sync controls', () => {
   const app = fs.readFileSync('app.js', 'utf8');
+  const ui = fs.readFileSync('sync-ui-guard.js', 'utf8');
   const saveStart = app.indexOf('function save(){');
   const saveEnd = app.indexOf('\n}', saveStart);
   const saveBody = app.slice(saveStart, saveEnd);
   assert.ok(saveBody.indexOf('localStorage.setItem(KEY,raw)') < saveBody.indexOf('queueSharedSync(false)'));
-  assert.match(app, /\['sharedSyncTestBtn',handleSharedSyncTestEarly\]/);
-  assert.match(app, /\['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly\]/);
-  assert.match(app, /\['sharedSyncNowBtn',\(\)=>queueSharedSync\(true\)\]/);
-  assert.match(app, /\['sharedSyncConnectBtn',handleSharedSyncConnectEarly\]/);
+  assert.match(ui, /const IDS=\['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn'\]/);
+  assert.match(ui, /IDS\.forEach\(id=>\{const button=required\(id\);if\(typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
+  assert.match(ui, /sync\.synchronize\(current\.state,undefined,allowFirstTransfer\)/);
+  assert.match(ui, /preview\.status==='different'/);
 });
