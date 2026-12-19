@@ -857,8 +857,8 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    const localCounts=firstCheck.localCounts,remoteCounts=firstCheck.cloudCounts;
    const localEmpty=syncCollections.every(key=>localCounts[key]===0);
    const remoteEmpty=syncCollections.every(key=>remoteCounts[key]===0);
-   if(firstCheck.status==='identity-required'){status.textContent='توجد هويات أرانب ناقصة أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
-   if(!localEmpty&&!remoteEmpty&&firstCheck.status!=='equal'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(!firstCheck.localIdentity?.ready||(firstCheck.cloudIdentity?.duplicates?.length||0)>0){status.textContent='توجد هويات أرانب ناقصة محلياً أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
+   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
    if(!localEmpty&&remoteEmpty){
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+syncCollections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
