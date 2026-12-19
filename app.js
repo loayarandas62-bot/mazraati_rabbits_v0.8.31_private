@@ -791,8 +791,7 @@ try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}cat
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
- let sharedSyncClient;
- let sharedSyncInitError=null;
+ // Reuse the sync client declared and bound at the top of this file.
  try{
   const createSyncClient=globalThis.MazraatiSharedSync?.create;
   if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
