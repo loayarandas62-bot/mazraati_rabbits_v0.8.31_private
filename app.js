@@ -933,9 +933,16 @@ function requestedVoiceLocale(){
 // Kept under its established name because existing callers use this helper.
 async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 
-async function speakVoiceAnswer(message){
+async function updateAssistantTranscript(question,answer){
+ const panel=$('assistantTranscript');
+ if(!panel)return;
+ if(question!==undefined)$('assistantQuestion').textContent=String(question||'');
+ if(answer!==undefined)$('assistantAnswer').textContent=String(answer||'');
+ panel.classList.remove('hidden');
+}
+function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
- storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;
+ storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;updateAssistantTranscript(undefined,lastVoiceAnswer);
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
   voiceConversationHistory.push({role:'assistant',text:lastVoiceAnswer});
   voiceConversationHistory=voiceConversationHistory.slice(-12);
@@ -1519,7 +1526,7 @@ function answerVoiceQuestion(transcript){
  const financeMonthKeys=[...new Set([...db.sales,...db.expenses].map(row=>normalizeDateInput(row?.date)).filter(validDate).map(date=>date.slice(0,7)))].sort();
  const financeMonths=Object.fromEntries(financeMonthKeys.map(key=>{const [year,month]=key.split('-').map(Number),from=key+'-01',to=key+'-'+String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0');return [key,financeTotals(db.sales,db.expenses,from,to)];}));
  const weightQuestion=/(?:وزن|اوزان|وزنه|وزنها|الوزن|غرام|جرام|زيادة|نقصان|زاد|نقص|معدل النمو)/.test(t);
- const weightIdMatch=String(raw||'').match(/\b(?:F|M|B)\s*[-_]?\s*\\d+\b/i);
+ const weightIdMatch=String(raw||'').match(/\b(?:F|M|B)\s*[-_]?\s*\d+\b/i);
  const weightRabbit=weightQuestion&&weightIdMatch?findRabbitByInputId(weightIdMatch[0]):null;
  const aiContext={
   currentDate:today(),serial:{lastUsed:latestUsedSerial(),latestAssignedId:latestAssignedRabbitId(db.rabbits)},
@@ -1538,7 +1545,7 @@ function answerVoiceQuestion(transcript){
 
 }
 let activeVoiceRecognition=null;
-function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(typeof voiceConversationHistory==='undefined')voiceConversationHistory=[];if(!clean){voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationRestartPending=false;voiceConversationHistory.push({role:'user',text:clean});voiceConversationHistory=voiceConversationHistory.slice(-12);voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceConversationActive=false;voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
+function acceptVoiceTranscript(transcript){const clean=String(transcript||'').trim();if(typeof voiceConversationHistory==='undefined')voiceConversationHistory=[];if(!clean){voiceConversationActive=false;voiceConversationRestartPending=false;if(typeof veterinaryConsultationPending!=='undefined')veterinaryConsultationPending=false;alert('لم ألتقط كلاماً واضحاً. اقترب من الهاتف وتحدث بوضوح ثم أعد المحاولة.');return}voiceConversationRestartPending=false;updateAssistantTranscript(clean,'');voiceConversationHistory.push({role:'user',text:clean});voiceConversationHistory=voiceConversationHistory.slice(-12);voiceResponsePending=true;try{answerVoiceQuestion(clean)}catch(error){voiceConversationActive=false;voiceResponsePending=false;console.error('voice-answer-dispatch',error);alert('تعذر تجهيز الرد. أعد المحاولة.')}}
 async function voiceCallWithTimeout(operation,milliseconds,code){
  let timer;
  try{
