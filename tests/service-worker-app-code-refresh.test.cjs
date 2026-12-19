@@ -8,7 +8,7 @@ const path = require('node:path');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 test('Mohammad dev158 uses a fresh independent cache namespace', () => {
-  assert.ok(serviceWorker.includes('v199-dev158-mohammad-sync-init'));
+  assert.ok(serviceWorker.includes('v209-dev159-slaughter'));
 });
 
 test('HTML and JavaScript refresh from network before offline cache fallback', () => {
