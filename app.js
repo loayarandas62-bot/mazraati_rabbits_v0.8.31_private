@@ -853,12 +853,12 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const syncCollections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
   let allowFirstTransfer=false;
   if(!sharedSyncClient.readBase()){
-   const firstRemote=await sharedSyncClient.getState();
-   const counts=state=>Object.fromEntries(syncCollections.map(key=>[key,Array.isArray(state?.[key])?state[key].length:0]));
-   const localCounts=counts(db),remoteCounts=counts(firstRemote.state);
+   const firstCheck=await sharedSyncClient.inspectSync(db);
+   const localCounts=firstCheck.localCounts,remoteCounts=firstCheck.cloudCounts;
    const localEmpty=syncCollections.every(key=>localCounts[key]===0);
    const remoteEmpty=syncCollections.every(key=>remoteCounts[key]===0);
-   if(!localEmpty&&!remoteEmpty){status.textContent='الجهاز والسحابة يحتويان بيانات ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(firstCheck.status==='identity-required'){status.textContent='توجد هويات أرانب ناقصة أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
+   if(!localEmpty&&!remoteEmpty&&firstCheck.status!=='equal'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
    if(!localEmpty&&remoteEmpty){
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+syncCollections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
