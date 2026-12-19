@@ -8,7 +8,7 @@ test('Loay app is permanently pinned to the real registry and never switches dat
  assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
  assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
  assert.match(html,/مزرعة لؤي/);assert.match(html,/المساعد الذكي/);
- assert.match(html,/data-mode\.js/);assert.match(sw,/v209-dev159-slaughter/);
+ assert.match(html,/data-mode\.js/);assert.match(sw,/v210-dev160-gemini/);
 });
 test('real data, quarantine protection, and sync remain enabled without demo selection',()=>{
  const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('shared-sync.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
