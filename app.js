@@ -1264,7 +1264,7 @@ async function askMazraatiAI(raw,context){
   const response=await fetch(endpoint,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message,context:{...context,operationExecution:{performed:false},recentConversation:voiceConversationHistory.slice(-12)}}),
+   body:JSON.stringify({message,context:{...context,userQuestion:String(raw||''),operationExecution:{performed:false},recentConversation:voiceConversationHistory.slice(-12)}}),
    signal:controller.signal,
    cache:'no-store'
   });
@@ -1518,12 +1518,16 @@ function answerVoiceQuestion(transcript){
  if(/(?:عدد الارانب|كم ارنب|اجمالي الارانب|المجموع|الارانب النشطه|ارانب نشطه|اجمع لي الارانب)/.test(t)){speakVoiceAnswer(`عدد الأرانب: ${active.length}`);return}
  const financeMonthKeys=[...new Set([...db.sales,...db.expenses].map(row=>normalizeDateInput(row?.date)).filter(validDate).map(date=>date.slice(0,7)))].sort();
  const financeMonths=Object.fromEntries(financeMonthKeys.map(key=>{const [year,month]=key.split('-').map(Number),from=key+'-01',to=key+'-'+String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0');return [key,financeTotals(db.sales,db.expenses,from,to)];}));
+ const weightQuestion=/(?:وزن|اوزان|وزنه|وزنها|الوزن|غرام|جرام|زيادة|نقصان|زاد|نقص|معدل النمو)/.test(t);
+ const weightIdMatch=String(raw||'').match(/\\b(?:F|M|B)\\s*[-_]?\\s*\\d+\\b/i);
+ const weightRabbit=weightQuestion&&weightIdMatch?findRabbitByInputId(weightIdMatch[0]):null;
  const aiContext={
   currentDate:today(),serial:{lastUsed:latestUsedSerial(),latestAssignedId:latestAssignedRabbitId(db.rabbits)},
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   archiveCounts:{sold:db.rabbits.filter(r=>r.archived&&r.archiveReason==='تم بيعه').length,deceased:db.rabbits.filter(r=>r.archived&&r.archiveReason==='نافق').length,slaughtered:db.rabbits.filter(r=>r.archived&&r.archiveReason==='تم ذبحه').length},
   archivedRabbits:db.rabbits.filter(r=>r.archived).slice(0,100).map(r=>({id:r.id,archiveReason:r.archiveReason||'مؤرشف',archiveDate:r.archiveDate||r.archivedAt||''})),
-  rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''})),
+  rabbits:active.slice(0,100).map(r=>{const latest=latestRabbitWeight(r);return {id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||'',latestWeight:latest?.value??null,latestWeightDate:latest?.date||''}}),
+  weightFocus:weightRabbit?{id:weightRabbit.id,weights:(weightRabbit.weights||[]).slice(-12).map(w=>({value:w.value,date:w.date,cage:w.cage||weightRabbit.cage||''}))}:null,
   selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.slice(0,8).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:rabbitContext.litters.slice(0,8).map(l=>({date:l.date,count:l.count,father:l.father||''}))}:null,
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{...financeTotals(db.sales,db.expenses),months:financeMonths}
