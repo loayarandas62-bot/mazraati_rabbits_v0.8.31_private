@@ -13,7 +13,7 @@ const css = fs.readFileSync('styles.css', 'utf8');
 const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
 const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
-test('dev158 package metadata and twin identity are consistent', () => {
+test('dev159 package metadata and twin identity are consistent', () => {
   assert.match(pkg.version, /dev\.159$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
@@ -25,7 +25,7 @@ test('dev158 package metadata and twin identity are consistent', () => {
   assert.match(css, /\.build-version/);
 });
 
-test('dev158 weaning details include weight, calculated age, and growth rate', () => {
+test('dev159 weaning details include weight, calculated age, and growth rate', () => {
   for (const field of ['weanWeight', 'weanAge', 'weanGrowthRate']) assert.ok(app.includes(field), field);
   assert.match(app, /weaningDate/);
   assert.match(app, /weaningWeight/);
@@ -33,11 +33,11 @@ test('dev158 weaning details include weight, calculated age, and growth rate', (
   assert.match(app, /86400000/);
 });
 
-test('dev158 refreshes the independent offline cache namespace', () => {
+test('dev159 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v209-dev159-slaughter`;"));
 });
 
-test('dev158 restores safe automatic shared sync on app open and foreground', () => {
+test('dev159 restores safe automatic shared sync on app open and foreground', () => {
   assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
   assert.match(app, /addEventListener\('visibilitychange',[\s\S]*?queueSharedSync\(false\)/);
   assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden&&!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)\},30000\)/);
@@ -46,8 +46,8 @@ test('dev158 restores safe automatic shared sync on app open and foreground', ()
 });
 
 
-test('dev158 Android package loads and caches the real sync button handlers', () => {
-  assert.match(html, /app\.js\?v=0\.8\.47-dev\.158/);
+test('dev159 Android package loads and caches the real sync button handlers', () => {
+  assert.match(html, /app\\.js\\?v=0\\.8\\.47-dev\\.159/);
   assert.ok(sw.includes("'./sync-ui-guard.js'"));
   assert.ok(syncBuild.includes("'sync-ui-guard.js'"));
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
