@@ -17,7 +17,12 @@ test('dev157 first shared download is blocked during automatic saves', () => {
 });
 
 test('dev157 prepares local legacy rabbit identities before read-only first-pair inspection', () => {
-  assert.ok(app.indexOf('ensureLegacyRabbitIdentities(db)') < app.indexOf('inspectSync(db)'));
+  const previewStart = app.indexOf('async function handleSharedSyncPreviewEarly()');
+  const previewEnd = app.indexOf('async function handleSharedSyncConnectEarly()', previewStart);
+  const preview = app.slice(previewStart, previewEnd);
+  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
+  assert.match(preview, /makeBackup\\(JSON\\.parse\\(before\\)/);
+  assert.match(preview, /lastSavedDb=JSON\\.parse\\(raw\\)/);
   assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
