@@ -12,11 +12,13 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
 
-test('rabbit gender conversion changes sex without replacing its ID',()=>{
+test('rabbit gender conversion assigns a new gender-matched ID and preserves the previous ID',()=>{
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
  assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
- assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
- assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
+ assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(handler,/nextLocalRabbitIds\(desiredPrefix,1\)/);
+ assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/);
+ assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),oldId\]/);
 });
 
 test('manual rabbit creation allocates a reserved ID and never falls back to a local counter',()=>{
@@ -38,8 +40,8 @@ test('registered birth allocates the complete reserved kit batch before writing 
  assert.match(handler,/const kitId=kitIds\[i-1\]/);
 });
 
-test('finance purchase allocates reserved IDs while sex editing does not',()=>{
- assert.doesNotMatch(app,/allocateRabbitIds\(desiredPrefix,1\)/);
+test('finance purchase and gender conversion both allocate IDs with their required prefixes',()=>{
+ assert.match(app,/allocateRabbitIds\(desiredPrefix,1\)/);
  assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
