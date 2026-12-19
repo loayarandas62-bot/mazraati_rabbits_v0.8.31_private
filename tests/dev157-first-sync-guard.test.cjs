@@ -1,4 +1,3 @@
-  assert.match(ui, /if\(!button\.dataset\.syncHandlerBound&&typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
