@@ -13,7 +13,7 @@ test('dev160 sync controls mark their primary handlers before the fallback guard
   assert.ok(app.includes('globalThis.__mazraatiSharedSyncClient=sharedSyncClient'));
   assert.ok(guard.includes('const sync=root.__mazraatiSharedSyncClient;if(!sync)'));
   assert.doesNotMatch(guard,/root\\.MazraatiSharedSync\\.create\\(root\\.localStorage\\)/);
-  assert.match(html, /sync-ui-guard\\.js\\?v=0\\.8\\.(?:47|48)-dev\\.161-sexfix2/);
+  assert.match(html, /sync-ui-guard\.js\?v=0\.8\.(?:47|48)-dev\.161-sexfix2/);
 });
 
 test('dev160 sync fallback is packaged and cached for Android',()=>{
