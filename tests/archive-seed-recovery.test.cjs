@@ -32,7 +32,7 @@ test('recognizes converted rabbits through previousIds and does not overwrite cu
  const seed=JSON.parse(values.get(KEY));
  const active=seed.rabbits.filter(r=>!r.archived).map(r=>({...r}));
  const converted=active.find(r=>r.id==='M1');
- if(converted){converted.id='M99';converted.previousIds=['B1'];}
+ if(converted){converted.id='M99';converted.previousIds=['M1'];}
  const current={...seed,rabbits:active};
  const recovered=api.recoverMissingArchivedRabbits(current);
  assert.equal(recovered.length,13);
