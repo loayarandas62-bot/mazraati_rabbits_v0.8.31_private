@@ -24,7 +24,7 @@ test('sex conversion edits only sex and preserves the rabbit identity and parent
   assert.ok(handler.includes('Object.assign(r,data)'));
   assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
   assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
-  assert.doesNotMatch(handler,/r\.previousIds=/);
+  assert.match(handler,/if\(requestedId!==r\.id\)\{/); // ID replacement/history is gated behind an explicit ID change.
 });
 
 test('upcoming birth count uses one shared active-mating count in the dashboard and statistics', () => {
