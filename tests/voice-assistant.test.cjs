@@ -10,7 +10,7 @@ const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8')
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
 const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
 const archiveHelperStart=app.indexOf('function archiveRabbitWithReason(');
-const archiveHelperEnd=app.indexOf('\\nconst idWasUsed=',archiveHelperStart);
+const archiveHelperEnd=app.indexOf('\nconst idWasUsed=',archiveHelperStart);
 const archiveTestHelper=app.slice(archiveHelperStart,archiveHelperEnd);
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
@@ -666,7 +666,7 @@ test('voice archive requires explicit mortality reason and confirmation', () => 
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
-  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('أرشف الأرنب F004'),true);
   assert.equal(rabbit.archived,undefined);
   assert.match(answers.at(-1),/حدد سبب الأرشفة/);
