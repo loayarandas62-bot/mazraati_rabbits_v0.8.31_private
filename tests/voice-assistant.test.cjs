@@ -13,9 +13,7 @@ const archiveHelperStart=app.indexOf('function archiveRabbitWithReason(');
 const archiveHelperEnd=app.indexOf('\nconst idWasUsed=',archiveHelperStart);
 const archiveTestHelper=app.slice(archiveHelperStart,archiveHelperEnd);
 
-const archiveHelperStart=app.indexOf('function archiveRabbitWithReason(');
-const archiveHelperEnd=app.indexOf('\nconst idWasUsed=',archiveHelperStart);
-const archiveTestHelper=app.slice(archiveHelperStart,archiveHelperEnd);
+
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
