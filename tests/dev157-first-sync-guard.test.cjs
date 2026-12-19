@@ -16,8 +16,14 @@ test('dev157 first shared download is blocked during automatic saves', () => {
   assert.match(app, /if\(!confirm\(summary\)\)\{status\.textContent='أُلغيت الاستعادة/);
 });
 
+test('dev157 prepares local legacy rabbit identities before read-only first-pair inspection', () => {
+  assert.ok(app.indexOf('ensureLegacyRabbitIdentities(db)') < app.indexOf('inspectSync(db)'));
+  assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
+  assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
+});
+
 test('dev157 first pairing with two populated registries is never auto-merged', () => {
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات ولا توجد نقطة أساس مشتركة/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
 });
 
 test('dev157 confirms all seven collections before first transfer', () => {
@@ -114,4 +120,17 @@ test('dev157 three-way merge carries additions from all seven farm collections',
     assert.equal(merged.state[key].length, 1, key + ' must be merged');
     assert.equal(merged.state[key][0].id, local[key][0].id, key + ' record id must be retained');
   }
+});
+
+test('Loay dev157 saves locally before queueing shared sync and binds all four sync controls', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const ui = fs.readFileSync('sync-ui-guard.js', 'utf8');
+  const saveStart = app.indexOf('function save(){');
+  const saveEnd = app.indexOf('\n}', saveStart);
+  const saveBody = app.slice(saveStart, saveEnd);
+  assert.ok(saveBody.indexOf('localStorage.setItem(KEY,raw)') < saveBody.indexOf('queueSharedSync(false)'));
+  assert.match(ui, /const IDS=\['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn'\]/);
+  assert.match(ui, /IDS\.forEach\(id=>\{const button=required\(id\);if\(typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
+  assert.match(ui, /sync\.synchronize\(current\.state,undefined,allowFirstTransfer\)/);
+  assert.match(ui, /preview\.status==='different'/);
 });
