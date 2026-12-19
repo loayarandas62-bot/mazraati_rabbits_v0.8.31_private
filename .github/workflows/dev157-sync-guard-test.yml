@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: node --check app.js
       - run: node --check shared-sync.js
       - run: node --test tests/dev157-first-sync-guard.test.cjs
