@@ -12,6 +12,8 @@ const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazr
 const MAX_BACKUPS=10;
 
 const $=id=>document.getElementById(id);
+let sharedSyncClient;
+let sharedSyncInitError=null;
 // Bind shared-sync controls immediately, before the rest of app startup.
 // Handlers run only after the script has finished initializing; failures are shown in the status area.
 async function handleSharedSyncTestEarly(){
