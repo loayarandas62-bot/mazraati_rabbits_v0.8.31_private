@@ -18,8 +18,8 @@ test('mating records no longer expose unnecessary pregnancy-check status control
   assert.match(app, /function openMatingDateEditor\(matingId\)/);
 });
 
-test('archive is restricted to sale or death and keeps prior status and cage for restoration', () => {
-  assert.match(app, /!\['تم بيعه','نافق'\]\.includes\(value\)/);
+test('archive accepts sale, death, or slaughter and keeps prior status and cage for restoration', () => {
+  assert.match(app, /!\['تم بيعه','نافق','تم ذبحه'\].includes\(value\)/);
   assert.match(app, /r\.statusBeforeArchive=r\.status/);
   assert.match(app, /item\.status=item\.statusBeforeArchive\|\|'سليم'/);
   assert.match(app, /r\.cageBeforeArchive=r\.cage;r\.cage=''/);
@@ -37,7 +37,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(pkg.version === '0.8.48-dev.158');
+  assert.ok(pkg.version === '0.8.48-dev.159');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v199-dev158-mohammad-sync-init/);
