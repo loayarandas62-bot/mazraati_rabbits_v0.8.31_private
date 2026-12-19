@@ -100,7 +100,7 @@ export default {
                 role: "user",
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
-              tools: [{ google_search: {} }],
+              ...(/(?:طقس|الطقس|الارصاد|الجو|weather|forecast|temperature|current events|latest news)/i.test(message) ? { tools: [{ google_search: {} }] } : {}),
               generationConfig: { maxOutputTokens: 420 }
             }),
             signal: AbortSignal.timeout(18000)
