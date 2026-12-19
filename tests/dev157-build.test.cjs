@@ -14,7 +14,7 @@ const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
 const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
 test('dev158 package metadata and twin identity are consistent', () => {
-  assert.match(pkg.version, /dev\.157$/);
+  assert.match(pkg.version, /dev\\.158$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
