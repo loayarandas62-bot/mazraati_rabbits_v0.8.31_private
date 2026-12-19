@@ -12,7 +12,7 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
 test('dev157 package metadata and twin identity are consistent', () => {
-  assert.match(pkg.version, /dev\.159$/);
+  assert.match(pkg.version, /dev\.160$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
