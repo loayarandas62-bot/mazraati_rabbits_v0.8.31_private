@@ -728,6 +728,15 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   if(!DATA_MODE.hasStoredDataset(localStorage,'real')){status.textContent='حُجبت المزامنة مؤقتاً: السجل الحقيقي المحلي لم يُجهّز بعد؛ لن تُنزّل بيانات سحابية فوقه.';return}
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
+  // Assign deterministic identities locally before read-only comparison.
+  const before=JSON.stringify(db);
+  const identity=await sharedSyncClient.ensureLegacyRabbitIdentities(db);
+  if(identity.assigned){
+   makeBackup(JSON.parse(before),'قبل إضافة الهويات الثابتة للأرانب القديمة');
+   const raw=JSON.stringify(db);localStorage.setItem(KEY,raw);
+   if(localStorage.getItem(KEY)!==raw)throw Error('تعذر حفظ الهويات الثابتة محلياً؛ أوقفت المزامنة');
+   lastSavedDb=JSON.parse(raw);
+  }
   // dev157 sync safety guard regression: protect both directions on first pairing.
   let allowFirstTransfer=false;
   // Protect both directions on first pairing: ordinary saves must never trigger
@@ -738,8 +747,8 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    const localCounts=firstCheck.localCounts,remoteCounts=firstCheck.cloudCounts;
    const localEmpty=collections.every(key=>localCounts[key]===0);
    const remoteEmpty=collections.every(key=>remoteCounts[key]===0);
-   if(firstCheck.status==='identity-required'){status.textContent='توجد هويات أرانب ناقصة أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
-   if(!localEmpty&&!remoteEmpty&&firstCheck.status!=='equal'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(!firstCheck.localIdentity?.ready||(firstCheck.cloudIdentity?.duplicates?.length||0)>0){status.textContent='توجد هويات أرانب ناقصة محلياً أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
+   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
    if(!localEmpty&&remoteEmpty){
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+collections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
@@ -754,14 +763,6 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    }
   }
   status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
-  const before=JSON.stringify(db);
-  const identity=await sharedSyncClient.ensureLegacyRabbitIdentities(db);
-  if(identity.assigned){
-   makeBackup(JSON.parse(before),'قبل إضافة الهويات الثابتة للأرانب القديمة');
-   const raw=JSON.stringify(db);localStorage.setItem(KEY,raw);
-   if(localStorage.getItem(KEY)!==raw)throw Error('تعذر حفظ الهويات الثابتة محلياً؛ أوقفت المزامنة');
-   lastSavedDb=JSON.parse(raw);
-  }
   const localSnapshot=JSON.stringify(db);
   const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot),undefined,allowFirstTransfer);
   if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
