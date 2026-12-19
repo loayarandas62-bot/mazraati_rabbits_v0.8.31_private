@@ -101,7 +101,7 @@ export default {
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
               ...(/(?:طقس|الطقس|الارصاد|الجو|weather|forecast|temperature|current events|latest news)/i.test(message) ? { tools: [{ google_search: {} }] } : {}),
-              generationConfig: { maxOutputTokens: 420 }
+              generationConfig: { maxOutputTokens: 420, temperature: 0.35 }
             }),
             signal: AbortSignal.timeout(18000)
           });
