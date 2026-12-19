@@ -42,13 +42,13 @@ test('sync initialization failures do not prevent settings buttons from binding'
   }
 });
 
-test('shared-sync controls receive click listeners before application initialization', () => {
+test('shared-sync client initializes before its controls bind and before the rest of app startup', () => {
   const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
-  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
   const syncClientInit = app.indexOf('let sharedSyncClient;');
+  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
   const lastUiInit = app.indexOf('installPanelCloseButtons();');
-  assert.ok(bindAt >= 0 && firstEarlyListener > bindAt);
-  assert.ok(firstEarlyListener < syncClientInit);
+  assert.ok(bindAt >= 0 && syncClientInit > bindAt);
+  assert.ok(syncClientInit < firstEarlyListener);
   assert.ok(firstEarlyListener < lastUiInit);
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
     assert.ok(app.includes("['" + id + "',"), id + ' early binding');
@@ -88,6 +88,7 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
     async signIn(email, password) { calls.push(['signIn', email, password]); },
     async getState() { calls.push(['getState']); return {state:{rabbits:[{}],matings:[],litters:[]},revision:7}; },
     async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; }
+    async ensureLegacyRabbitIdentities(state) { calls.push(['ensureLegacyRabbitIdentities', state]); return {assigned:0,identity:{ready:true}}; }
   };
   let queued = 0;
   const context = {
