@@ -9,8 +9,8 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
   assert.match(app, /if\(!sharedSyncClient\.readBase\(\)\)/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات/);
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status!=='equal'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
-  assert.match(app, /synchronize\(JSON\.parse\(localSnapshot\),undefined,allowFirstTransfer\)/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
+  assert.match(app, /synchronize\(JSON\.parse\(localSnapshot\),undefined,allowFirstTransfer\)/);\n  assert.match(app, /!firstCheck\.localIdentity\?\.ready/);\n  assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
 
 test('Mohammad dev157 engine blocks both first-transfer directions without explicit approval', () => {
