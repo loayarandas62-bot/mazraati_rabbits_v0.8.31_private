@@ -11,7 +11,14 @@
   const request=fetcher||root.fetch.bind(root);
   const read=(key,fallback=null)=>{try{return JSON.parse(storage.getItem(key)||'null')??fallback}catch{return fallback}};
   const config=()=>read(CONFIG_KEY,{});
-  const session=()=>read(SESSION_KEY,null);
+  function session(){
+   const raw=storage.getItem(SESSION_KEY);
+   if(!raw)return null;
+   let value;
+   try{value=JSON.parse(raw)}catch{throw Error('جلسة الدخول المحفوظة تالفة في تخزين التطبيق؛ سجّل الخروج ثم الدخول مجدداً.')}
+   if(!value||typeof value!=='object'||!value.access_token||!value.refresh_token)throw Error('جلسة الدخول المحفوظة ناقصة في تخزين التطبيق؛ أعد تسجيل الدخول.');
+   return value;
+  }
   function saveConfig(value){
    const url=String(value?.url||'').trim().replace(/\/$/,'');
    const anonKey=String(value?.anonKey||'').trim();
@@ -42,7 +49,10 @@
    const body=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(body.msg||body.message||body.error_description||'تعذر تسجيل الدخول؛ تحقق من الحساب وكلمة المرور');
    if(!body.access_token||!body.refresh_token||!body.user?.id)throw Error('استجابة تسجيل الدخول غير مكتملة');
-   storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
+   const savedSession={...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)};
+   storage.setItem(SESSION_KEY,JSON.stringify(savedSession));
+   const persisted=session();
+   if(!persisted||persisted.access_token!==body.access_token||persisted.refresh_token!==body.refresh_token)throw Error('تعذر حفظ جلسة الدخول في تخزين هذا التطبيق؛ لم نعلن نجاح تسجيل الدخول. أعد المحاولة.');
    return {userId:body.user.id,email:body.user.email||''};
   }
   function secureUuid(){
