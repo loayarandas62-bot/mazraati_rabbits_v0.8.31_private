@@ -19,3 +19,4 @@ jobs:
       - run: node --check app.js
       - run: node --check shared-sync.js
       - run: node --test tests/dev157-first-sync-guard.test.cjs
+      - run: npm test
