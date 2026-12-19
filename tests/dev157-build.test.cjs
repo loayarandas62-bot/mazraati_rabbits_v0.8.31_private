@@ -34,7 +34,7 @@ test('dev160 weaning details include weight, calculated age, and growth rate', (
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v213-dev161-sex-reservation`;"));
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v213-dev160-sex-reservation`;"));
 });
 
 test('dev160 restores safe automatic shared sync on app open and foreground', () => {
