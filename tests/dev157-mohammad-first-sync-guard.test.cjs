@@ -9,7 +9,10 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
   assert.match(app, /if\(!sharedSyncClient\.readBase\(\)\)/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات/);
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&\(firstCheck\.status==='different'\|\|firstCheck\.status==='identity-required'\)\)\{/);
+  assert.match(app, /تأكيد الدمج الأولي/);
+  const sync = fs.readFileSync('shared-sync.js', 'utf8');
+  assert.match(sync, /function mergeInitialSnapshots\(local,remote\)/);
   assert.match(app, /synchronize\(JSON\.parse\(localSnapshot\),undefined,allowFirstTransfer\)/);
   assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
