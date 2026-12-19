@@ -36,5 +36,5 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=REAL_DATA_KEY'));
   assert.ok(sw.includes('v207-dev157-loay-handler-preserve'));
-  assert.ok(html.includes('0.8.47-dev.157'));
+  assert.ok(html.includes('0.8.47-dev.158'));
 });
