@@ -663,7 +663,7 @@ test('voice archive requires explicit mortality reason and confirmation', () => 
   const start=app.indexOf('function handleVoiceArchiveCommand(transcript)');
   const end=app.indexOf('function answerVoiceQuestion(transcript)',start);
   assert.ok(start>=0&&end>start);
-  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+app.slice(start,end)+';this.handle=handleVoiceArchiveCommand',context);
   assert.equal(context.handle('أرشف الأرنب F004'),true);
   assert.equal(rabbit.archived,undefined);
   assert.match(answers.at(-1),/حدد سبب الأرشفة/);
