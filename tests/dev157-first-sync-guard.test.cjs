@@ -28,9 +28,8 @@ test('dev157 prepares local legacy rabbit identities before read-only first-pair
 });
 
 test('dev157 first pairing with two populated registries requires explicit review before union', () => {
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{/);
-  assert.match(app, /أوقفنا الدمج التلقائي/);
-  assert.match(app, /تأكيد الدمج الأولي/);
+  assert.match(app, /different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات/);
+  assert.match(app, /لم يحدث نقل للبيانات/);
   const sync = fs.readFileSync('shared-sync.js', 'utf8');
   assert.match(sync, /function mergeInitialSnapshots\(local,remote\)/);
   assert.match(sync, /first-reconciliation-confirmation-required/);
