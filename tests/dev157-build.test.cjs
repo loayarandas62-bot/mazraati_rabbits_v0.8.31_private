@@ -87,7 +87,7 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
     saveConfig(value) { calls.push(['saveConfig', value]); },
     async signIn(email, password) { calls.push(['signIn', email, password]); },
     async getState() { calls.push(['getState']); return {state:{rabbits:[{}],matings:[],litters:[]},revision:7}; },
-    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; }
+    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; },
     async ensureLegacyRabbitIdentities(state) { calls.push(['ensureLegacyRabbitIdentities', state]); return {assigned:0,identity:{ready:true}}; }
   };
   let queued = 0;
