@@ -1252,8 +1252,8 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد ذكي عام ومساعد لإدارة المزرعة. أجب عن أي موضوع يختاره المستخدم، بما في ذلك العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والطقس عند توفر بيانات طقس حديثة. لا تحصر الحوار بالمزرعة ولا تحوّل السؤال العام إلى موضوع الأرانب. اتبع اللغة واللهجة اللتين يطلبهما المستخدم، ولا تفرض الفصحى أو أي لهجة افتراضية؛ وإذا لم يحدد لغة فاستخدم لغة سؤاله. افهم المتابعات والضمائر من سياق المحادثة، واطلب توضيحاً واحداً فقط عند الغموض. كن دقيقاً ومختصراً. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate وافحص المفتاح المطابق قبل الإجابة؛ لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
- const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
+ const message=String(raw||'').trim();
+
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
  const requestGeneration=++voiceRequestGeneration;
@@ -1370,11 +1370,14 @@ function resolveVoiceRabbitContext(raw,t){
   else pregnancy='حالة آخر تزاوج: '+String(latestMating.outcome||'غير محددة')+'.';
  }
  const asksKits=/(?:خلف|الصغار|مواليد|كم.*ولد|كم.*خلف)/.test(normalized);
- const asksPregnancy=/(?:حامل|الحمل|تعشير|تزاوج|ترقيح|موعد الولاده|متى.*تولد|متى.*ولاد)/.test(normalized);
+ const asksPregnancy=/(?:حامل|الحمل|تعشير|تزاوج|تلقيح|ترقيح|موعد الولاده|متى.*تولد|متى.*ولاد)/.test(normalized);
+ const asksWeight=/(?:وزن|اوزان|الوزن)/.test(normalized);
+ const latestWeight=latestRabbitWeight(rabbit);
  let directAnswer='';
- if(asksKits||asksPregnancy){
+ if(asksKits||asksPregnancy||asksWeight){
   const parts=[rabbit.id+'.'];
   if(asksKits)parts.push('إجمالي الصغار المسجلين لها '+born+'، والصغار الموجودون حالياً في القطيع '+liveKits+'.');
+  if(asksWeight)parts.push(latestWeight?'آخر وزن مسجل '+Number(latestWeight.value).toLocaleString('ar')+' غ بتاريخ '+formatDate(latestWeight.date)+'.':'لا يوجد وزن مسجل لهذا الأرنب.');
   if(asksPregnancy){
    parts.push(pregnancy);
    if(latestMating){
@@ -1419,6 +1422,25 @@ function buildVoiceFinanceAnswer(transcript,totals){
  if(Number(totals.expenses||0)>0)parts.push('المصروفات '+amount(totals.expenses));
  if(asksProfit&&Number(totals.sales||0)+Number(totals.expenses||0)>0)parts.push((Number(totals.net||0)>=0?'الربح ':'الخسارة ')+amount(Math.abs(Number(totals.net||0))));
  return parts.length?'إجمالي الحسابات: '+parts.join('، ')+'.':'ما في حركات مالية مسجلة.';
+}
+
+function getVoiceRecentWeightRecords(active){
+ return (Array.isArray(active)?active:[]).flatMap(r=>(Array.isArray(r.weights)?r.weights:[]).filter(w=>w&&Number.isFinite(Number(w.value))&&Number(w.value)>0&&validDate(w.date)).map(w=>({rabbit:r.id,value:Number(w.value),date:String(w.date),cage:String(w.cage||r.cage||'')}))).sort((a,b)=>b.date.localeCompare(a.date)||String(a.rabbit).localeCompare(String(b.rabbit)));
+}
+function buildVoiceWeightAnswer(transcript,active){
+ const t=normalizeVoiceText(transcript),records=getVoiceRecentWeightRecords(active);
+ if(!records.length)return 'لا توجد قياسات وزن مسجلة في سجل المزرعة.';
+ if(/(?:اخر|الاخير|اوزان|سجل الاوزان|اعرض الاوزان)/.test(t)){
+  return 'أحدث قياسات الوزن: '+records.slice(0,5).map(w=>w.rabbit+' '+w.value.toLocaleString('ar')+' غ بتاريخ '+formatDate(w.date)+(w.cage?' في القفص '+w.cage:'')).join('؛ ')+'.';
+ }
+ return 'نعم، يوجد '+records.length+' قياس وزن مسجل. اذكر رقم الأرنب لأعطيك وزنه وآخر تاريخ قياس.';
+}
+function buildVoiceLatestMatingAnswer(){
+ const rows=db.matings.slice().filter(m=>m&&validDate(m.date)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!rows.length)return 'لا يوجد سجل تلقيح أو تزاوج في المزرعة.';
+ const m=rows[0],female=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);
+ const status=m.outcome==='حامل'?'الحمل مسجل':m.outcome==='لم يحدث حمل'?'لم يحدث حمل':m.outcome==='تمت الولادة'?'انتهى بولادة':m.done?String(m.outcome||'النتيجة غير محددة'):'بانتظار فحص الحمل';
+ return 'آخر تلقيح مسجل للأنثى '+(female?.id||m.female||'غير محددة')+(male?' مع الذكر '+male.id:'')+' بتاريخ '+formatDate(m.date)+'. الحالة: '+status+'.';
 }
 function buildVoiceMaleCageAnswer(active){
  const males=(Array.isArray(active)?active:[]).filter(r=>r&&r.sex==='ذكر');
@@ -1477,6 +1499,8 @@ function answerVoiceQuestion(transcript){
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
  if(rabbitContext?.directAnswer){speakVoiceAnswer(rabbitContext.directAnswer);return;}
+ if(/(?:اخر|الاخير|اوزان|سجل الاوزان|عندك.{0,12}اوزان|في.{0,12}اوزان|هل.{0,12}اوزان)/.test(t)&&/(?:وزن|اوزان)/.test(t)){speakVoiceAnswer(buildVoiceWeightAnswer(raw,active));return;}
+ if(/(?:اخر|الاخير).{0,12}(?:تلقيح|تزاوج|تعشير)|(?:تلقيح|تزاوج|تعشير).{0,12}(?:اخر|الاخير)/.test(t)){speakVoiceAnswer(buildVoiceLatestMatingAnswer());return;}
  if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة: '+active.filter(isOffspringRecord).length);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
@@ -1522,6 +1546,8 @@ function answerVoiceQuestion(transcript){
   currentDate:today(),serial:{lastUsed:latestUsedSerial(),latestAssignedId:latestAssignedRabbitId(db.rabbits)},
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''})),
+  latestWeights:getVoiceRecentWeightRecords(active).slice(0,18),
+  latestMatings:db.matings.slice().filter(m=>m&&validDate(m.date)).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,18).map(m=>({female:m.female,male:m.male||'',date:m.date,due:m.due||'',outcome:m.outcome||'',done:!!m.done,actualBirth:m.actualBirth||''})),
   selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.slice(0,8).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:rabbitContext.litters.slice(0,8).map(l=>({date:l.date,count:l.count,father:l.father||''}))}:null,
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{...financeTotals(db.sales,db.expenses),months:financeMonths}
