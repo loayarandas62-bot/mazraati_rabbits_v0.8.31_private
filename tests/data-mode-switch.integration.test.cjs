@@ -1,14 +1,14 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
-test('Loay app is permanently pinned to the real registry and never switches datasets',()=>{
+test('Mohammad app is permanently pinned to the real registry and never switches datasets',()=>{
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(app,/const IS_DEMO_MODE=false/);assert.match(app,/const KEY=REAL_DATA_KEY/);
  assert.match(app,/const BACKUP_KEY=IS_DEMO_MODE\?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1'/);
  assert.match(app,/const CORRUPT_KEY=IS_DEMO_MODE\?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'/);
  assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
  assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
- assert.match(html,/مزرعة لؤي/);assert.match(html,/المساعد الذكي/);
- assert.match(html,/data-mode\.js/);assert.match(sw,/v194-dev152-loay-real-only/);
+ assert.match(html,/مزرعة محمد/);assert.match(html,/المساعد الذكي/);
+ assert.match(html,/data-mode\.js/);assert.match(sw,/v199-dev158-mohammad-sync-init/);
 });
 test('real data, quarantine protection, and sync remain enabled without demo selection',()=>{
  const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('shared-sync.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
