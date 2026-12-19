@@ -40,7 +40,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
   assert.ok(pkg.version === '0.8.48-dev.159');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
-  assert.match(sw, /CACHE_NAME.*v199-dev158-mohammad-sync-init/);
+  assert.match(sw, /CACHE_NAME.*v209-dev159-slaughter/);
 });
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
