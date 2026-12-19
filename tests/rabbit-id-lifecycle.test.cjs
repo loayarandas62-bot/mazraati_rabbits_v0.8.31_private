@@ -113,9 +113,8 @@ test('archived and historical IDs remain reserved beyond 999', () => {
   assert.equal(context.api.idWasUsed('M1001'), true);
   assert.equal(context.api.idWasUsed('M1002'), true);
   const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
-  assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
-  assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
-  assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId\)/);
+  assert.match(handler,/await allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\];replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
 });
 
 test('last used serial is calculated independently for each rabbit prefix', () => {
@@ -133,7 +132,7 @@ test('new male and female IDs and the last-used display omit leading zeroes',()=
  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B9');
 });
 
-test('offspring gender assignment preserves the B ID and parent links while changing sex',()=>{
+test('offspring gender assignment gets a new M/F ID and preserves parent links plus its old B ID',()=>{
  const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\nconst normalizeRabbitLookup',start);
  const context={db:{rabbits:[{id:'F5',sex:'أنثى'},{id:'M4',sex:'ذكر'},{id:'B1',sex:'غير محدد',parentIds:{mother:'F5',father:'M4'}}],matings:[],litters:[],sales:[],expenses:[]}};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
@@ -142,9 +141,8 @@ test('offspring gender assignment preserves the B ID and parent links while chan
  assert.equal(context.db.rabbits[2].parentIds.father,'M4');
  assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
- assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
- assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
- assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId\)/);
+ assert.match(handler,/await allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\];replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
 });
 
 
