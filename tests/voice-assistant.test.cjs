@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
-const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
+const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}function updateAssistantTranscript(){}`;
 const archiveHelperStart=app.indexOf('function archiveRabbitWithReason(');
 const archiveHelperEnd=app.indexOf('\nconst idWasUsed=',archiveHelperStart);
 const archiveTestHelper=app.slice(archiveHelperStart,archiveHelperEnd);
