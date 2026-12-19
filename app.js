@@ -12,8 +12,6 @@ const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazr
 const MAX_BACKUPS=10;
 
 const $=id=>document.getElementById(id);
-let sharedSyncClient;
-let sharedSyncInitError=null;
 // Bind shared-sync controls immediately, before the rest of app startup.
 // Handlers run only after the script has finished initializing; failures are shown in the status area.
 async function handleSharedSyncTestEarly(){
@@ -793,7 +791,8 @@ try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}cat
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
- // Reuse the sync client declared and bound at the top of this file.
+ let sharedSyncClient;
+ let sharedSyncInitError=null;
  try{
   const createSyncClient=globalThis.MazraatiSharedSync?.create;
   if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
