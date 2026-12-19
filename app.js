@@ -744,7 +744,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    }
    if(localEmpty&&!remoteEmpty){
     if(!manual){status.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات. أوقفنا التنزيل التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الاستعادة.';return}
-    const summary='تأكيد استعادة السجل المشترك إلى هذا الجهاز: '+collections.map(key+' '+remoteCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
+    const summary='تأكيد استعادة السجل المشترك إلى هذا الجهاز: '+collections.map(key=>key+' '+remoteCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
     if(!confirm(summary)){status.textContent='أُلغيت الاستعادة؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
    }
   }
