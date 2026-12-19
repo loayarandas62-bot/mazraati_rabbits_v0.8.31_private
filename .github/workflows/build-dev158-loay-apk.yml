@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev159-loay-sync-init
+      - build/dev159-loay-assistant-repair
 
 permissions:
   contents: read
