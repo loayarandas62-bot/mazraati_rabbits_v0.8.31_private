@@ -12,14 +12,14 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
 test('dev157 package metadata and twin identity are consistent', () => {
-  assert.match(pkg.version, /dev\.157$/);
+  assert.match(pkg.version, /dev\.158$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev157/);
+  assert.match(html, /dev158/);
   assert.match(css, /\.build-version/);
 });
 
@@ -58,7 +58,7 @@ test('shared-sync client initializes before its controls bind and before the res
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes('v198-dev157-mohammad-sync-hotfix'));
+  assert.ok(sw.includes('v199-dev158-mohammad-sync-init'));
 });
 
 test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
