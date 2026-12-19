@@ -7,7 +7,7 @@ test('Loay dev159 keeps the established Android identity and signing key',()=>{
  const workflow=fs.readFileSync('.github/workflows/build-dev159-loay-slaughter-apk.yml','utf8');
  const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
  assert.equal(config.appId,'com.mazraati.rabbits.loay'); assert.equal(config.appName,'مزرعة لؤي');
- assert.equal(pkg.version,'0.8.47-dev.160');
+ assert.equal(pkg.version,'0.8.47-dev.161');
  assert.match(workflow,/versionCode 159/); assert.match(workflow,/signing\/mazraati-debug\.keystore/);
  assert.match(workflow,/storeFile rootProject\.file\("mazraati-debug\.keystore"\)/);
  assert.match(workflow,/Verify APK metadata/);
