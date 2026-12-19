@@ -67,5 +67,5 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v208-dev158-loay-sync-init`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v209-dev159-slaughter`/);
 });
