@@ -50,7 +50,7 @@ test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
   assert.equal(context.find('M2'), null);
 });
 
-test('changing a kit gender updates only sex and preserves all rabbit references and ID',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/); assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/); });
+test('changing a kit gender assigns a matching ID and preserves linked references',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/); assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/); assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),oldId\]/); });
 
 test('rabbit search accepts numeric-only IDs, current IDs, and previous IDs without partial matches', () => {
   const start=app.indexOf('const normalizeRabbitLookup='),end=app.indexOf('\nfunction render()',start);
