@@ -13,6 +13,6 @@ test('demo fixture is retained only as a read-only contamination reference, not 
 test('Android sync keeps the safety fixture but exposes no demo switching UI',()=>{
  const sync=fs.readFileSync(path.join(root,'scripts/sync-www.cjs'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(sync,/'test-data\/herd-50-demo\.json'/);assert.match(sync,/const KEY=REAL_DATA_KEY/);
- assert.match(sw,/v207-dev157-loay-handler-preserve/);assert.match(sw,/\.\/real-herd-seed\.js/);assert.match(sw,/\.\/test-data\/herd-50-demo\.json/);
+ assert.match(sw,/v208-dev158-loay-sync-init/);assert.match(sw,/\.\/real-herd-seed\.js/);assert.match(sw,/\.\/test-data\/herd-50-demo\.json/);
  assert.doesNotMatch(html,/dataModeToggleTop|demoHerdBtn|seedDemoBtn/);
 });
