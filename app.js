@@ -250,10 +250,13 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
- const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
+ const activeClient=globalThis.__mazraatiSharedSyncClient||sharedSyncClient;
+ const cfg=activeClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
  if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
  if(!cfg.url||!cfg.anonKey||!cfg.farmId)throw Error('إعداد المزامنة غير مكتمل؛ أكمل بيانات المشروع قبل إنشاء أرقام مشتركة');
- return sharedSyncClient.allocateRabbitIds(prefix,count);
+ const activeSession=activeClient.session();
+ if(!activeSession?.access_token)throw Error('جلسة دخول المزرعة غير محفوظة في هذا التطبيق؛ افتح المزامنة وسجّل الدخول من جديد ثم أعد تحويل الجنس.');
+ return activeClient.allocateRabbitIds(prefix,count);
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
