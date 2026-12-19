@@ -219,7 +219,7 @@ test('first sync uploads local data only when the cloud snapshot is empty',async
   return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:0,state:syncState()}:{ok:true,revision:1}};
  });
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
- const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174041');
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174041',true);
  assert.equal(result.status,'uploaded');assert.equal(result.revision,1);
  assert.equal(JSON.parse(calls[1].body).p_state.rabbits[0].syncId,rabbitSyncId);
  assert.equal(api.readBase().revision,1);
@@ -237,7 +237,7 @@ test('sync downloads a populated cloud snapshot only when local data is empty',a
  const storage=storageMock(),cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
  const api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:7,state:cloud})}));
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
- const result=await api.synchronize(syncState(),'123e4567-e89b-42d3-a456-426614174043');
+ const result=await api.synchronize(syncState(),'123e4567-e89b-42d3-a456-426614174043',true);
  assert.equal(result.status,'download');assert.equal(result.state.rabbits[0].id,'F1');
  assert.equal(api.readBase().revision,7);
 });
