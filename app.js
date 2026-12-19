@@ -1371,7 +1371,7 @@ function resolveVoiceRabbitContext(raw,t){
  const asksKits=/(?:خلف|الصغار|مواليد|كم.*ولد|كم.*خلف)/.test(normalized);
  const asksPregnancy=/(?:حامل|الحمل|تعشير|تزاوج|تلقيح|ترقيح|موعد الولاده|متى.*تولد|متى.*ولاد)/.test(normalized);
  const asksWeight=/(?:وزن|اوزان|الوزن)/.test(normalized);
- const latestWeight=latestRabbitWeight(rabbit);
+ const latestWeight=(rabbit?.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).at(-1)||null;
  let directAnswer='';
  if(asksKits||asksPregnancy||asksWeight){
   const parts=[rabbit.id+'.'];
@@ -1546,6 +1546,7 @@ function answerVoiceQuestion(transcript){
   totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,sick:active.filter(r=>r.status==='مريض').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length,cages:[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))].length},
   rabbits:active.slice(0,100).map(r=>({id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''})),
   latestWeights:getVoiceRecentWeightRecords(active).slice(0,18),
+  selectedRabbitWeights:selectedRabbit?getVoiceRecentWeightRecords([selectedRabbit]):[],
   latestMatings:db.matings.slice().filter(m=>m&&validDate(m.date)).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,18).map(m=>({female:m.female,male:m.male||'',date:m.date,due:m.due||'',outcome:m.outcome||'',done:!!m.done,actualBirth:m.actualBirth||''})),
   selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.slice(0,8).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:rabbitContext.litters.slice(0,8).map(l=>({date:l.date,count:l.count,father:l.father||''}))}:null,
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
