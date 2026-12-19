@@ -39,13 +39,13 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v209-dev159-slaughter/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v210-dev160-gemini/);
 });
 
 test('dev158 keeps Mohammad on its independent Android package', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(pkg.version, '0.8.48-dev.159');
+  assert.equal(pkg.version, '0.8.48-dev.160');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
   assert.equal(cfg.appName, 'مزرعة محمد');
   assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay');
