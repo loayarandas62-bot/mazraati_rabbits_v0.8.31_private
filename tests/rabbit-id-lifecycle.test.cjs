@@ -179,9 +179,9 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 });
 
 
-test('failed gender conversion restores the complete pre-edit rabbit registry',()=>{
+test('editing sex alone does not require an ID reservation',()=>{
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
- assert.match(handler,/const editSnapshot=JSON\.parse\(JSON\.stringify\(db\)\)/);
- assert.match(handler,/catch\(error\)\{db=editSnapshot;render\(\);alert\('تعذر حجز رقم التحويل/);
- assert.match(handler,/if\(idWasUsed\(nextId\)\)\{db=editSnapshot;render\(\);alert/);
+ assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
+ assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
+ assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
 });
