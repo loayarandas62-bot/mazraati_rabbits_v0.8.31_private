@@ -89,6 +89,30 @@ jobs:
           test "$HTTP_STATUS" = "200" || { echo "Gemini voice request failed with HTTP $HTTP_STATUS"; exit 1; }
           node -e "const r=require('./response.json');if(typeof r.answer!=='string'||!r.answer.trim())throw new Error('Gemini returned no answer');if(/غزي|فلسطين|أنا فلسطيني|دورك الاستشارة فقط|للاستشارة فقط/i.test(r.answer))throw new Error('Voice dialect or obsolete consultation-only refusal detected: '+r.answer);console.log('Gemini voice endpoint returned an answer without the obsolete dialect/refusal wording.')"
 
+
+      - name: Smoke-test general knowledge and clear Arabic
+        timeout-minutes: 3
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
+        run: |
+          set -euo pipefail
+          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o general-response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"اشرح الفرق بين الطقس والمناخ في جملتين بالعربية الفصحى السليمة.","context":{"userQuestion":"اشرح الفرق بين الطقس والمناخ في جملتين بالعربية الفصحى السليمة."}}')"
+          test "$HTTP_STATUS" = "200"
+          node -e "const r=require('./general-response.json');if(typeof r.answer!=='string'||!r.answer.includes('الطقس')||!r.answer.includes('المناخ'))throw new Error('General knowledge/Fusha smoke test failed: '+JSON.stringify(r));console.log('General knowledge and Arabic response verified.')"
+
+      - name: Smoke-test live weather and rabbit weight context
+        timeout-minutes: 4
+        env:
+          WORKER_URL: https://mazraati-gemini-ai.loayarandas62.workers.dev
+        run: |
+          set -euo pipefail
+          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o weather-response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"ما حالة الطقس الحالية في غزة؟","context":{"userQuestion":"ما حالة الطقس الحالية في غزة؟"}}')"
+          test "$HTTP_STATUS" = "200"
+          node -e "const r=require('./weather-response.json');if(typeof r.answer!=='string'||!r.answer.trim()||!r.answer.includes('غزة'))throw new Error('Weather smoke test failed: '+JSON.stringify(r));console.log('Live weather answer returned for Gaza.')"
+          HTTP_STATUS="$(curl --max-time 120 --silent --show-error -o weight-response.json -w '%{http_code}' -X POST "$WORKER_URL/api/voice" -H 'Content-Type: application/json' --data '{"message":"ما آخر وزن مسجل للأرنبة F1؟","context":{"userQuestion":"ما آخر وزن مسجل للأرنبة F1؟","weightFocus":{"id":"F1","weights":[{"value":3950,"date":"2026-11-27"},{"value":4200,"date":"2026-12-06"},{"value":4350,"date":"2026-12-11"}]}}}')"
+          test "$HTTP_STATUS" = "200"
+          node -e "const r=require('./weight-response.json');const a=String(r.answer||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,.،]/g,'');if(!a.includes('4350'))throw new Error('Weight context smoke test failed: '+JSON.stringify(r));console.log('Rabbit weight context verified.')"
+
       - name: Verify voice assistant accepts farm record-entry requests
         timeout-minutes: 3
         env:
