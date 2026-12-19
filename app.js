@@ -15,6 +15,18 @@ const $=id=>document.getElementById(id);
 // Bind sync controls before application startup so unrelated startup errors cannot leave them inert.
 let sharedSyncClient;
 let sharedSyncInitError=null;
+let sharedSyncInitError=null;
+try{
+ const createSyncClient=globalThis.MazraatiSharedSync?.create;
+ if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
+ const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
+ sharedSyncClient=createSyncClient(localStorage,safeFetch);
+}catch(error){
+ sharedSyncInitError=error;
+ showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
+ const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
+ sharedSyncClient={config:()=>({}),session:()=>null,saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),synchronize:async()=>unavailable(),createRabbitSyncId:unavailable,allocateRabbitIds:async()=>unavailable()};
+}
 async function handleSharedSyncTestEarly(){
  const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';
@@ -734,18 +746,7 @@ aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
 try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
- // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
- try{
-  const createSyncClient=globalThis.MazraatiSharedSync?.create;
-  if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
-  const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
-  sharedSyncClient=createSyncClient(localStorage,safeFetch);
- }catch(error){
-  sharedSyncInitError=error;
-  showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
-  const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
-  sharedSyncClient={config:()=>({}),session:()=>null,saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),synchronize:async()=>unavailable(),createRabbitSyncId:unavailable,allocateRabbitIds:async()=>unavailable()};
- }
+ // dev158: initialize the shared-sync client before binding controls and before other startup work.
  let sharedSyncQueue=Promise.resolve();
  function persistSharedSnapshot(state,reason){
   const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
