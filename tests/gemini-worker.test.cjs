@@ -118,7 +118,7 @@ test('voice endpoint sends the prompt to Gemini GenerateContent and returns only
   assert.match(upstreamBody.contents[0].parts[0].text, /\"id\":\"F005\"/);
   assert.match(upstreamBody.contents[0].parts[0].text, /\"born\":6/);
   assert.match(upstreamBody.contents[0].parts[0].text, /"female":3/);
-  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 240);
+  assert.equal(upstreamBody.generationConfig.maxOutputTokens, 640);
   assert.equal(upstreamBody.generationConfig.temperature, 0.35);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /لا تصف نفسك بطبيب أو مستشار/);
   assert.match(upstreamBody.systemInstruction.parts[0].text, /مساعد صوتي متعدد اللغات واللهجات/);
