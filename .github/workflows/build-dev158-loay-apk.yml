@@ -1,10 +1,10 @@
-name: Build and verify Loay dev158 APK
+name: Build and verify Loay dev159 APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev158-loay-sync-init
+      - build/dev159-loay-sync-init
 
 permissions:
   contents: read
@@ -71,7 +71,7 @@ jobs:
           s = s.replace(marker, config, 1)
           p.write_text(s)
           PY
-      - name: Set and verify Loay dev158 Android identity
+      - name: Set and verify Loay dev159 Android identity
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.loay
         run: |
@@ -82,11 +82,11 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.158', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.48-dev.159', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 158');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 159');
           gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
@@ -109,11 +109,11 @@ jobs:
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='158'" apk-metadata.txt
+          grep -F "versionCode='159'" apk-metadata.txt
           grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: dev158-loay-debug-apk
+          name: dev159-loay-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
