@@ -16,7 +16,7 @@
    if(!raw)return null;
    let value;
    try{value=JSON.parse(raw)}catch{throw Error('جلسة الدخول المحفوظة تالفة في تخزين التطبيق؛ سجّل الخروج ثم الدخول مجدداً.')}
-   if(!value||typeof value!=='object'||!value.access_token||!value.refresh_token)throw Error('جلسة الدخول المحفوظة ناقصة في تخزين التطبيق؛ أعد تسجيل الدخول.');
+   if(!value||typeof value!=='object'||!value.access_token)throw Error('جلسة الدخول المحفوظة لا تحتوي رمز وصول؛ سجّل الدخول إلى حساب المزرعة مجدداً.');
    return value;
   }
   function saveConfig(value){
@@ -35,6 +35,7 @@
    const s=session();const headers={'Content-Type':'application/json','apikey':c.anonKey,...(options.headers||{})};
    if(auth){if(!s?.access_token)throw Error('سجّل الدخول إلى حساب المزرعة أولاً');headers.Authorization='Bearer '+s.access_token}
    let response=await request(c.url+path,{...options,headers});
+   if(response.status===401&&auth&&!s?.refresh_token)throw Error('انتهت صلاحية جلسة الدخول؛ سجّل الدخول إلى حساب المزرعة مجدداً.');
    if(response.status===401&&auth&&s?.refresh_token){
     const refreshed=await request(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({refresh_token:s.refresh_token})});
     if(refreshed.ok){const next=await refreshed.json();storage.setItem(SESSION_KEY,JSON.stringify({...next,expires_at:Math.floor(Date.now()/1000)+(next.expires_in||3600)}));headers.Authorization='Bearer '+next.access_token;response=await request(c.url+path,{...options,headers})}
