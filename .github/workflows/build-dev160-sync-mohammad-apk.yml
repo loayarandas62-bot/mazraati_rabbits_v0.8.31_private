@@ -91,7 +91,7 @@ jobs:
           gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+160/);
+          assert.match(gradle, /versionCode\s+161/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
