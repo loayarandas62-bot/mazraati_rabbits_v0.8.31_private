@@ -32,7 +32,9 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
   assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
-  assert.match(app, /const cageNumber=x\.rabbit\.cage\|\|x\.weight\.cage\|\|'—'/);\n  assert.match(app, /القفص الحالي \$\{esc\(cageNumber\)\}/);\n  assert.match(app, /القفص وقت القياس/);
+  assert.match(app, /const cageNumber=x\\.rabbit\\.cage\\|\\|x\\.weight\\.cage\\|\\|'—'/);
+  assert.match(app, /القفص الحالي \\$\\{esc\\(cageNumber\\)\\}/);
+  assert.match(app, /القفص وقت القياس/);\n  assert.match(app, /القفص الحالي \$\{esc\(cageNumber\)\}/);\n  assert.match(app, /القفص وقت القياس/);
   assert.match(app, /القفص \$\{esc\(cageNumber\)\}/);
 });
 
