@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev161-sync-loay
+      - build/dev160-sync-loay
 
 permissions:
   contents: read
