@@ -9,6 +9,9 @@ const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
 const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}`;
+const archiveHelperStart=app.indexOf('function archiveRabbitWithReason(');
+const archiveHelperEnd=app.indexOf('\\nconst idWasUsed=',archiveHelperStart);
+const archiveTestHelper=app.slice(archiveHelperStart,archiveHelperEnd);
 
 test('voice assistant answers across farm sections and can search by spoken name', () => {
   assert.match(app, /function answerVoiceQuestion\(transcript\)/);
@@ -40,7 +43,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v208-dev158-loay-sync-init`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v209-dev159-slaughter`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -269,7 +272,7 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
-  vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   assert.equal(await context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
