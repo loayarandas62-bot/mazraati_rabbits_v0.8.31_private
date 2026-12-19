@@ -69,17 +69,18 @@
      }
      let allowFirstTransfer=false;
      if(!sync.readBase()){
-      const preview=await sync.getState(),collections=keys;
-      const localEmpty=collections.every(key=>current.state[key].length===0);
-      const remoteEmpty=collections.every(key=>preview.state[key].length===0);
-      if(!localEmpty&&!remoteEmpty)throw Error('السجلان يحتويان بيانات ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات.');
+      const preview=await sync.inspectSync(current.state),collections=keys;
+      const localEmpty=collections.every(key=>preview.localCounts[key]===0);
+      const remoteEmpty=collections.every(key=>preview.cloudCounts[key]===0);
+      if(!preview.localIdentity?.ready||(preview.cloudIdentity?.duplicates?.length||0)>0)throw Error('توجد هويات أرانب ناقصة محلياً أو مكررة سحابياً؛ أوقفنا النقل حتى إصلاح الهوية.');
+      if(!localEmpty&&!remoteEmpty&&preview.status==='different')throw Error('السجلان يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات.');
       if(!localEmpty&&remoteEmpty){
-       const summary='تأكيد الرفع الأول: '+collections.map(key=>key+' '+current.state[key].length).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
+       const summary='تأكيد الرفع الأول: '+collections.map(key=>key+' '+preview.localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
        if(!root.confirm(summary))throw Error('أُلغيت عملية الرفع الأول؛ لم تتغير بيانات الهاتف أو السحابة.');
        allowFirstTransfer=true;
       }
       if(localEmpty&&!remoteEmpty){
-       const summary='تأكيد استعادة السجل المشترك: '+collections.map(key=>key+' '+preview.state[key].length).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
+       const summary='تأكيد استعادة السجل المشترك: '+collections.map(key=>key+' '+preview.cloudCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
        if(!root.confirm(summary))throw Error('أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.');
        allowFirstTransfer=true;
       }
