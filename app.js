@@ -1001,7 +1001,7 @@ function updateAssistantTranscript(question,answer){
  if(answer!==undefined)$('assistantAnswer').textContent=String(answer||'');
  panel.classList.remove('hidden');
 }
-async async function speakVoiceAnswer(message){
+async function speakVoiceAnswer(message){
  const playbackGeneration=voicePlaybackGeneration;
  storeLastVoiceAnswer(message);if(!lastVoiceAnswer)return;updateAssistantTranscript(undefined,lastVoiceAnswer);
  if(typeof voiceResponsePending!=='undefined'&&voiceResponsePending&&typeof voiceConversationHistory!=='undefined'&&voiceConversationHistory.length&&voiceConversationHistory[voiceConversationHistory.length-1].role==='user'){
