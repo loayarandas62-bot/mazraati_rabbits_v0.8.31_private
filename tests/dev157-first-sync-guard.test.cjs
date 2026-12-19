@@ -121,3 +121,15 @@ test('dev157 three-way merge carries additions from all seven farm collections',
     assert.equal(merged.state[key][0].id, local[key][0].id, key + ' record id must be retained');
   }
 });
+
+test('Loay dev157 saves locally before queueing shared sync and binds all four sync controls', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const saveStart = app.indexOf('function save(){');
+  const saveEnd = app.indexOf('\n}', saveStart);
+  const saveBody = app.slice(saveStart, saveEnd);
+  assert.ok(saveBody.indexOf('localStorage.setItem(KEY,raw)') < saveBody.indexOf('queueSharedSync(false)'));
+  assert.match(app, /\['sharedSyncTestBtn',handleSharedSyncTestEarly\]/);
+  assert.match(app, /\['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly\]/);
+  assert.match(app, /\['sharedSyncNowBtn',\(\)=>queueSharedSync\(true\)\]/);
+  assert.match(app, /\['sharedSyncConnectBtn',handleSharedSyncConnectEarly\]/);
+});
