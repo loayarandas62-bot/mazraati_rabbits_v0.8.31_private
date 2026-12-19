@@ -203,7 +203,7 @@ test('latest serial display uses the highest number in the most recently used ra
     {id:'F004',createdAt:'2026-11-20T10:00:00Z',idAssignedAt:'2026-12-03T10:00:00Z'}
   ];
   assert.equal(context.latest(rabbits), 'F4');
-  const handler=app.split('\\n').find(line=>line.includes(\"$('rabbitForm').onsubmit=\"))||'';
+  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
   assert.doesNotMatch(handler,/allocateRabbitIds\\(desiredPrefix/);
   assert.doesNotMatch(handler,/replaceRabbitId\\(r\\.id,nextId/);
 });
