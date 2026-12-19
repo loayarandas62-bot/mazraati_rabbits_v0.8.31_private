@@ -34,6 +34,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build:voice
           npm run check
+          node --check cloudflare-worker.mjs
           node --check app.js
           node --check shared-sync.js
       - name: Generate Android project and sync assets
