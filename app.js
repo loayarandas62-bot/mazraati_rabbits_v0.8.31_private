@@ -787,7 +787,11 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    const localEmpty=collections.every(key=>localCounts[key]===0);
    const remoteEmpty=collections.every(key=>remoteCounts[key]===0);
    if(!firstCheck.localIdentity?.ready||(firstCheck.cloudIdentity?.duplicates?.length||0)>0){status.textContent='توجد هويات أرانب ناقصة محلياً أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
-   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){
+    if(!manual){status.textContent='الجهاز والسحابة يحتويان بيانات مستقلة؛ أوقفنا الدمج التلقائي. اضغط «مزامنة الآن» لمراجعة الدمج الأولي الآمن.';return}
+    if(!confirm('سيُجمع السجلان دون اعتبار السجلات الغائبة محذوفة. السجلات المتطابقة ستُوحّد، وأي رقم سجل متعارض سيوقف العملية دون كتابة. هل تؤكد الدمج الأولي؟')){status.textContent='أُلغيت مراجعة الدمج الأولي؛ لم تتغير بيانات الهاتف أو السحابة.';return}
+    allowFirstTransfer=true;
+   }
    if(!localEmpty&&remoteEmpty){
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+collections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
@@ -810,7 +814,9 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    status.textContent=result.status==='download'?'تم استلام السجل المشترك وحفظه محلياً.':'تمت مزامنة تغييرات الجهازين بنجاح. إصدار السجل: '+result.revision;
   }else if(result.status==='uploaded')status.textContent='تم رفع السجل المحلي إلى المزرعة المشتركة. إصدار السجل: '+result.revision;
   else if(result.status==='equal')status.textContent='السجلان متطابقان ولا توجد تغييرات جديدة. إصدار السجل: '+result.revision;
-  else if(result.status==='needs-reconciliation')status.textContent='السجلان يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات. يلزم توحيد النسختين أولاً.';
+  else if(result.status==='reconciled')status.textContent='تم دمج السجلين الأولي دون حذف السجلات الفريدة. إصدار السجل: '+result.revision;
+  else if(result.status==='first-reconciliation-confirmation-required')status.textContent='يلزم تأكيد الدمج الأولي؛ لم تُكتب أي بيانات بعد.';
+  else if(result.status==='initial-conflict')status.textContent='تعارض في '+(result.conflicts?.length||0)+' سجل؛ لم تُكتب أي بيانات. يلزم حل التعارضات أولاً.';
   else if(result.status==='conflict')status.textContent='تعارض في '+(result.conflicts?.length||0)+' سجل؛ لم ندمج السجلات المتعارضة ولم نحذف شيئاً.';
   else if(result.status==='identity-required')status.textContent='توجد هويات أرانب ناقصة أو مكررة؛ لم تُنقل البيانات.';
   else if(result.status==='revision-conflict')status.textContent='تغير السجل السحابي أثناء المزامنة؛ لم نستبدل أي بيانات. اضغط مزامنة الآن لإعادة المحاولة.';
