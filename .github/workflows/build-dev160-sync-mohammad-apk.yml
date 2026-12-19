@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev160-sync-mohammad
+      - fix/dev160-sex-conversion-mohammad
 
 permissions:
   contents: read
