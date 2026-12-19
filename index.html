@@ -22,6 +22,10 @@
     <button id="voiceBtn" class="assistant-action voice-control-btn" type="button" aria-label="بدء التحدث"><span class="assistant-icon" aria-hidden="true">🎙</span><span class="assistant-label">احكي معي</span></button>
     <button id="speakerBtn" class="assistant-action speaker-control-btn" type="button" aria-label="تشغيل آخر جواب صوتي" title="تشغيل آخر جواب صوتي"><span class="assistant-icon" aria-hidden="true">🔊</span><span class="assistant-label">اسمع الجواب</span></button>
   </section>
+  <section id="assistantTranscript" class="assistant-transcript hidden" aria-live="polite" aria-label="نص المحادثة مع المساعد">
+    <div class="assistant-transcript-entry"><strong>سؤالك</strong><p id="assistantQuestion"></p></div>
+    <div class="assistant-transcript-entry"><strong>جواب المساعد</strong><p id="assistantAnswer"></p></div>
+  </section>
   <main>
     <section id="homePanel" class="summary-grid" aria-label="ملخص المزرعة">
       <article class="summary summary-card summary-total" role="button" tabindex="0" data-summary="all" aria-label="عرض جميع الأرانب"><span>إجمالي الأرانب</span><strong id="totalCount">0</strong></article>
