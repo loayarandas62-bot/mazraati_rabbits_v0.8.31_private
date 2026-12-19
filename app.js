@@ -883,8 +883,13 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  try{const cfg=sharedSyncClient.config();$('sharedSupabaseUrl').value=cfg.url||'';$('sharedSupabaseAnonKey').value=cfg.anonKey||'';$('sharedFarmId').value=cfg.farmId||'';const activeSession=sharedSyncClient.session();if(activeSession?.user?.email)$('sharedSyncEmail').value=activeSession.user.email;if(activeSession?.access_token)$('sharedSyncStatus').textContent='تم تسجيل الدخول؛ جارٍ فحص المزامنة الآمنة.';}catch(error){console.error('shared-sync-config-read',error)}
  // Shared-sync buttons are bound near the top of the script.
  if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-// dev157 safety patch: no automatic sync before explicit user review.
-// dev157 safety patch: background sync disabled; user starts sync explicitly after preview.
+// First pairing stays manual; background sync starts only after a reviewed shared baseline exists.
+if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
+else if(sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false);
+if(typeof document!=='undefined'){
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false)});
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false)},30000);
+}
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
