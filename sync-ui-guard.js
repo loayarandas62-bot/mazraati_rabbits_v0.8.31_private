@@ -67,7 +67,24 @@
       root.localStorage.setItem(dataKey,identified);
       if(root.localStorage.getItem(dataKey)!==identified)throw Error('فشل حفظ الهويات؛ لم تبدأ المزامنة.');
      }
-     const sourceRaw=root.localStorage.getItem(dataKey),result=await sync.synchronize(current.state);
+     let allowFirstTransfer=false;
+     if(!sync.readBase()){
+      const preview=await sync.getState(),collections=keys;
+      const localEmpty=collections.every(key=>current.state[key].length===0);
+      const remoteEmpty=collections.every(key=>preview.state[key].length===0);
+      if(!localEmpty&&!remoteEmpty)throw Error('السجلان يحتويان بيانات ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات.');
+      if(!localEmpty&&remoteEmpty){
+       const summary='تأكيد الرفع الأول: '+collections.map(key=>key+' '+current.state[key].length).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
+       if(!root.confirm(summary))throw Error('أُلغيت عملية الرفع الأول؛ لم تتغير بيانات الهاتف أو السحابة.');
+       allowFirstTransfer=true;
+      }
+      if(localEmpty&&!remoteEmpty){
+       const summary='تأكيد استعادة السجل المشترك: '+collections.map(key=>key+' '+preview.state[key].length).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
+       if(!root.confirm(summary))throw Error('أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.');
+       allowFirstTransfer=true;
+      }
+     }
+     const sourceRaw=root.localStorage.getItem(dataKey),result=await sync.synchronize(current.state,undefined,allowFirstTransfer);
      if(result.status==='download'||result.status==='synced'){
       const next=JSON.stringify(result.state);backup(sourceRaw,'قبل تطبيق السجل المشترك');
       root.localStorage.setItem(dataKey,next);
