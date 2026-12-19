@@ -7,14 +7,14 @@ const sw=fs.readFileSync('sw.js','utf8');
 const pkg=require('../package.json');
 const capacitor=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
 test('Mohammad dev159 keeps its distinct app identity and independent Android package',()=>{
- assert.equal(pkg.version,'0.8.48-dev.159');
+ assert.equal(pkg.version,'0.8.48-dev.160');
  assert.equal(capacitor.appId,'com.mazraati.rabbits.mohammad');
  assert.equal(capacitor.appName,'مزرعة محمد');
  assert.match(html,/dev159/);assert.match(html,/مزرعة محمد/);
  assert.ok(html.includes('icons/mohammed-rabbit.svg'));
  assert.equal(manifest.name,'مزرعة محمد');
  assert.ok(manifest.icons.some(icon=>icon.src==='./icons/mohammed-rabbit.svg'));
- assert.match(sw,/v209-dev159-slaughter/);
+ assert.match(sw,/v210-dev160-gemini/);
  assert.ok(sw.includes('icons/mohammed-rabbit.svg'));
 });
 test('web and Android launcher artwork uses Mohammad rabbit identity',()=>{
