@@ -43,7 +43,11 @@
      say('جارٍ حفظ الإعدادات وتسجيل الدخول…');configFromFields();
      await sync.signIn(required('sharedSyncEmail').value,required('sharedSyncPassword').value);
      required('sharedSyncPassword').value='';
-     say('تم تسجيل الدخول بنجاح. اضغط اختبار الاتصال وقراءة السجل المشترك.');
+     const verified=await sync.getState();
+     if(!verified||!verified.state||!Number.isFinite(Number(verified.revision)))throw Error('لم يثبت اختبار الجلسة؛ أعد تسجيل الدخول قبل تحويل الجنس.');
+     const active=sync.session();
+     if(!active||!active.access_token)throw Error('لم تُحفظ جلسة الدخول على هذا الجهاز؛ أعد تسجيل الدخول.');
+     say('تم تسجيل الدخول والتحقق من الجلسة وقراءة السجل السحابي بنجاح. هذا الجهاز جاهز لحجز أرقام مشتركة.');
     }),
     sharedSyncTestBtn:()=>run(required('sharedSyncTestBtn'),async()=>{
      say('جارٍ اختبار الاتصال وقراءة السجل…');
