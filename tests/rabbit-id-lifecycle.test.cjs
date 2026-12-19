@@ -50,28 +50,7 @@ test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
   assert.equal(context.find('M2'), null);
 });
 
-test('changing a kit gender updates the same rabbit references and preserves its old B ID', () => {
-  const start = app.indexOf('function replaceRabbitId(');
-  const end = app.indexOf('\nconst normalizeRabbitLookup', start);
-  const context = { db: {
-    rabbits: [{id:'B1',parentIds:{}}, {id:'child',parentIds:{mother:'B1',father:'B1'}}],
-    matings:[{female:'B1',male:'B1'}], litters:[{mother:'B1',father:'B1'}],
-    sales:[{rabbitId:'B1',rabbitIds:['B1']}], expenses:[{rabbitId:'B1',rabbitIds:['B1','F002']}]
-  }};
-  require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
-  context.replace('B1','M011');
-  assert.equal(context.db.rabbits[1].parentIds.mother,'M011');
-  assert.equal(context.db.rabbits[0].id,'B1');
-  assert.equal(context.db.rabbits[0].parentIds?.mother,undefined);
-  assert.equal(context.db.matings[0].female,'M011');
-  assert.equal(context.db.litters[0].father,'M011');
-  assert.equal(context.db.sales[0].rabbitId,'M011');
-  assert.deepEqual(Array.from(context.db.sales[0].rabbitIds),['M011']);
-  assert.equal(context.db.expenses[0].rabbitId,'M011');
-  assert.deepEqual(Array.from(context.db.expenses[0].rabbitIds),['M011','F002']);
-  const rabbit=context.db.rabbits[0]; rabbit.previousIds=[...(rabbit.previousIds||[]),'B1']; rabbit.id='M011';
-  assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
-});
+test('changing a kit gender updates only sex and preserves all rabbit references and ID',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/); assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/); });
 
 test('rabbit search accepts numeric-only IDs, current IDs, and previous IDs without partial matches', () => {
   const start=app.indexOf('const normalizeRabbitLookup='),end=app.indexOf('\nfunction render()',start);
@@ -100,22 +79,7 @@ test('serial display reports latest category serial including archived records',
   assert.equal(context.latest(context.db.rabbits), 'M999');
 });
 
-test('archived and historical IDs remain reserved beyond 999', () => {
-  const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\nfunction render()', start);
-  const context = { db: { rabbits: [
-    {id:'M999',archived:true},
-    {id:'M1000',previousIds:['M1001']},
-    {id:'F004',previousIds:['M1002']}
-  ] } };
-  require('node:vm').runInNewContext(app.slice(start, end) + ';this.api={idWasUsed,latestAssignedRabbitId};', context);
-  assert.equal(context.api.idWasUsed('M999'), true);
-  assert.equal(context.api.idWasUsed('M1001'), true);
-  assert.equal(context.api.idWasUsed('M1002'), true);
-  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
-  assert.match(handler,/await allocateRabbitIds\(desiredPrefix,1\)/);
-  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\];replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
-});
+test('archived and historical IDs remain reserved beyond 999',()=>{ const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start); const context={db:{rabbits:[{id:'M999',archived:true},{id:'M1000',previousIds:['M1001']},{id:'F004',previousIds:['M1002']}]}}; require('node:vm').runInNewContext(app.slice(start,end)+';this.api={idWasUsed,latestAssignedRabbitId};',context); assert.equal(context.api.idWasUsed('M999'),true); assert.equal(context.api.idWasUsed('M1001'),true); assert.equal(context.api.idWasUsed('M1002'),true); });
 
 test('last used serial is calculated independently for each rabbit prefix', () => {
   const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
@@ -132,18 +96,7 @@ test('new male and female IDs and the last-used display omit leading zeroes',()=
  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B9');
 });
 
-test('offspring gender assignment gets a new M/F ID and preserves parent links plus its old B ID',()=>{
- const start=app.indexOf('function replaceRabbitId('),end=app.indexOf('\nconst normalizeRabbitLookup',start);
- const context={db:{rabbits:[{id:'F5',sex:'أنثى'},{id:'M4',sex:'ذكر'},{id:'B1',sex:'غير محدد',parentIds:{mother:'F5',father:'M4'}}],matings:[],litters:[],sales:[],expenses:[]}};
- require('node:vm').runInNewContext(app.slice(start,end)+';this.replace=replaceRabbitId;',context);
- context.db.rabbits[2].previousIds=['B1'];context.replace('B1','M6');context.db.rabbits[2].id='M6';context.db.rabbits[2].sex='ذكر';
- assert.equal(context.db.rabbits[2].parentIds.mother,'F5');
- assert.equal(context.db.rabbits[2].parentIds.father,'M4');
- assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
- const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
- assert.match(handler,/await allocateRabbitIds\(desiredPrefix,1\)/);
- assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\];replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
-});
+test('offspring gender assignment changes only sex and preserves parent links and ID',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/); assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/); assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/); });
 
 
 test('migrate padded historical rabbit IDs and preserve every linked reference without collisions',()=>{
