@@ -316,3 +316,26 @@ test('first sync reconciles legacy rabbit identities in both local and cloud sna
  assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);
  assert.equal(api.readBase().state.rabbits[0].syncId,local.rabbits[0].syncId);
 });
+
+
+test('the signed-in app sync client uses its stored session for rabbit ID reservation',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'crypto');
+ const ids=['123e4567-e89b-42d3-a456-426614174050','123e4567-e89b-42d3-a456-426614174051'];
+ Object.defineProperty(globalThis,'crypto',{configurable:true,value:{randomUUID:()=>ids.shift()||'123e4567-e89b-42d3-a456-426614174052'}});
+ try{
+  const storage=storageMock(),calls=[];
+  const api=MazraatiSharedSync.create(storage,async(url,opts)=>{
+   calls.push({url,authorization:opts.headers?.Authorization||''});
+   if(url.includes('/auth/v1/token?grant_type=password'))return {ok:true,status:200,json:async()=>({access_token:'session-access',refresh_token:'session-refresh',expires_in:3600,user:{id:'member-1',email:'loay@example.com'}})};
+   if(url.includes('mazraati_reserve_rabbit_ids'))return {ok:true,status:200,json:async()=>({ok:true,duplicate:false,prefix:'M',first_number:70,last_number:119})};
+   throw Error('Unexpected request '+url);
+  });
+  api.saveConfig(valid);
+  await api.signIn('loay@example.com','password');
+  const allocated=await api.allocateRabbitIds('M',1);
+  assert.deepEqual(allocated,['M70']);
+  const reservation=calls.find(x=>x.url.includes('mazraati_reserve_rabbit_ids'));
+  assert.equal(reservation.authorization,'Bearer session-access');
+  assert.equal(api.session().access_token,'session-access');
+ }finally{if(original)Object.defineProperty(globalThis,'crypto',original);else delete globalThis.crypto}
+});
