@@ -19,7 +19,7 @@ try{
  const createSyncClient=globalThis.MazraatiSharedSync?.create;
  if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
  const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
- sharedSyncClient=createSyncClient(localStorage,safeFetch);
+ sharedSyncClient=createSyncClient(localStorage,safeFetch);globalThis.__mazraatiSharedSyncClient=sharedSyncClient;
 }catch(error){
  sharedSyncInitError=error;
  showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
