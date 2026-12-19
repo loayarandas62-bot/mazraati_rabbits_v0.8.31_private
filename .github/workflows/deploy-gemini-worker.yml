@@ -51,7 +51,7 @@ jobs:
           health="$(curl --fail --silent --show-error "$WORKER_URL/health")"
           echo "$health" | grep -q '"ok":true'
 
-          english="$(curl --fail --silent --show-error \
+          english="$(curl --silent --show-error \
             -H 'Content-Type: application/json' \
             -d '{"message":"Please answer only in English, using one short sentence: say hello.","context":{}}' \
             "$WORKER_URL/api/voice")"
@@ -60,6 +60,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
+              if (data.error) throw new Error(JSON.stringify(data));
               if (typeof data.answer !== "string" || !data.answer.trim() || /[\u0600-\u06FF]/.test(data.answer)) {
                 throw new Error("English language selection test failed");
               }
@@ -67,7 +68,7 @@ jobs:
             });
           '
 
-          french="$(curl --fail --silent --show-error \
+          french="$(curl --silent --show-error \
             -H 'Content-Type: application/json' \
             -d '{"message":"Réponds uniquement en français. Un lapin a cessé de manger; indique brièvement le niveau d’urgence.","context":{"consultationMode":"veterinary"}}' \
             "$WORKER_URL/api/voice")"
@@ -76,6 +77,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
+              if (data.error) throw new Error(JSON.stringify(data));
               if (typeof data.answer !== "string" || !data.answer.trim() || /[\u0600-\u06FF]/.test(data.answer)) {
                 throw new Error("French veterinary language selection test failed");
               }
@@ -83,7 +85,7 @@ jobs:
             });
           '
 
-          egyptian="$(curl --fail --silent --show-error \
+          egyptian="$(curl --silent --show-error \
             -H 'Content-Type: application/json' \
             -d '{"message":"رد باللهجة المصرية العامية وابدأ إجابتك حرفياً بكلمة إزيك ثم أضف ثلاث كلمات.","context":{}}' \
             "$WORKER_URL/api/voice")"
@@ -92,6 +94,7 @@ jobs:
             process.stdin.on("data", chunk => raw += chunk);
             process.stdin.on("end", () => {
               const data = JSON.parse(raw);
+              if (data.error) throw new Error(JSON.stringify(data));
               if (typeof data.answer !== "string" || !/^\s*إزيك/.test(data.answer)) {
                 throw new Error("Egyptian dialect selection test failed");
               }
