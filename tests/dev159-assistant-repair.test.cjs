@@ -12,7 +12,8 @@ test('assistant forwards the user language without forcing Modern Standard Arabi
   const end = app.indexOf('function handleVoiceCageCommand(', start);
   assert.ok(start >= 0 && end > start);
   const request = app.slice(start, end);
-  assert.match(request, /const message=String\(raw\|\|''\)\.trim\(\)/);
+  assert.match(request, /اتبع اللغة واللهجة اللتين يطلبهما المستخدم/);
+  assert.match(request, /سؤال المستخدم/);
   assert.doesNotMatch(request, /تحدث بالعربية الفصحى/);
 });
 
