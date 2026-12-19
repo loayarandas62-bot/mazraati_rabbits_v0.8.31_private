@@ -849,7 +849,31 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    lastSavedDb=JSON.parse(raw);
   }
   const localSnapshot=JSON.stringify(db);
-  const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot));
+  // Protect Mohammad dev157 first pairing: no automatic transfer without a reviewed baseline.
+  const syncCollections=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
+  let allowFirstTransfer=false;
+  if(!sharedSyncClient.readBase()){
+   const firstCheck=await sharedSyncClient.inspectSync(db);
+   const localCounts=firstCheck.localCounts,remoteCounts=firstCheck.cloudCounts;
+   const localEmpty=syncCollections.every(key=>localCounts[key]===0);
+   const remoteEmpty=syncCollections.every(key=>remoteCounts[key]===0);
+   if(!firstCheck.localIdentity?.ready||(firstCheck.cloudIdentity?.duplicates?.length||0)>0){status.textContent='توجد هويات أرانب ناقصة محلياً أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
+   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(!localEmpty&&remoteEmpty){
+    if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
+    const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+syncCollections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
+    if(!confirm(summary)){status.textContent='أُلغيت عملية الرفع الأول؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    allowFirstTransfer=true;
+   }
+   if(localEmpty&&!remoteEmpty){
+    if(!manual){status.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات. أوقفنا التنزيل التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الاستعادة.';return}
+    const summary='تأكيد استعادة السجل المشترك إلى هذا الجهاز: '+syncCollections.map(key=>key+' '+remoteCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
+    if(!confirm(summary)){status.textContent='أُلغيت الاستعادة؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    allowFirstTransfer=true;
+   }
+  }
+  const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot),undefined,allowFirstTransfer);
+  if(result.status==='first-transfer-confirmation-required'){status.textContent='أوقف محرك المزامنة النقل الأول لعدم وجود موافقة صريحة؛ لم تُنقل أي بيانات.';return}
   if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
   if(result.status==='download'||result.status==='synced'){
    if(JSON.stringify(result.state)!==localSnapshot)persistSharedSnapshot(result.state,'قبل تنزيل أو دمج السجل المشترك');
