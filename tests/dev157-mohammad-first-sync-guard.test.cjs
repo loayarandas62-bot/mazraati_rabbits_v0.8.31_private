@@ -16,6 +16,7 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
 });
 
 test('Mohammad dev158 prepares and safely saves legacy rabbit identities before read-only preview', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
   const start = app.indexOf('async function handleSharedSyncPreviewEarly()');
   const end = app.indexOf('async function handleSharedSyncConnectEarly()', start);
   const preview = app.slice(start, end);
