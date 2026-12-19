@@ -19,12 +19,14 @@ test('birth registration creates individual B records linked to the litter and b
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
 });
 
-test('sex conversion edits only sex and preserves the rabbit identity and parentage', () => {
+test('sex conversion automatically assigns the next sex-prefixed ID and preserves linked records', () => {
   const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
   assert.ok(handler.includes('Object.assign(r,data)'));
-  assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
-  assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
-  assert.match(handler,/if\(requestedId!==r\.id\)\{/); // ID replacement/history is gated behind an explicit ID change.
+  assert.match(handler,/data\.sex!==r\.sex/);
+  assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/);
+  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),oldId\]/);
+  assert.match(app,/function replaceRabbitId\(oldId,newId\)\{[^\n]*db\.matings[^\n]*db\.litters[^\n]*db\.sales/);
 });
 
 test('upcoming birth count uses one shared active-mating count in the dashboard and statistics', () => {
