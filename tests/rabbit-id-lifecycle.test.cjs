@@ -177,3 +177,11 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
  assert.equal(context.db.expenses[0].rabbitId,'M2');
  assert.equal(saves,1);
 });
+
+
+test('failed gender conversion restores the complete pre-edit rabbit registry',()=>{
+ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
+ assert.match(handler,/const editSnapshot=JSON\.parse\(JSON\.stringify\(db\)\)/);
+ assert.match(handler,/catch\(error\)\{db=editSnapshot;render\(\);alert\('تعذر حجز رقم التحويل/);
+ assert.match(handler,/if\(idWasUsed\(nextId\)\)\{db=editSnapshot;render\(\);alert/);
+});
