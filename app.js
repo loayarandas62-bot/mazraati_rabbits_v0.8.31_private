@@ -13,6 +13,20 @@ const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazr
 const MAX_BACKUPS=10;
 
 const $=id=>document.getElementById(id);
+// dev158: make the sync client available before early button handlers are bound.
+let sharedSyncClient;
+let sharedSyncInitError=null;
+try{
+ const createSyncClient=globalThis.MazraatiSharedSync?.create;
+ if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
+ const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
+ sharedSyncClient=createSyncClient(localStorage,safeFetch);
+}catch(error){
+ sharedSyncInitError=error;
+ showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
+ const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
+ sharedSyncClient={config:()=>({}),session:()=>null,saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),synchronize:async()=>unavailable(),createRabbitSyncId:unavailable,allocateRabbitIds:async()=>unavailable()};
+}
 // Bind shared-sync controls immediately, before the rest of app startup.
 // Handlers run only after the script has finished initializing; failures are shown in the status area.
 async function handleSharedSyncTestEarly(){
@@ -25,7 +39,7 @@ async function handleSharedSyncTestEarly(){
 async function handleSharedSyncPreviewEarly(){
  const button=$('sharedSyncPreviewBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ مقارنة السجلين للقراءة فقط…';
- try{const result=await sharedSyncClient.inspectSync(db);const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.','local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.','cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.',different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.','identity-required':'لا يمكن مزامنة السجلين بأمان بعد: توجد سجلات أرانب بلا معرّف داخلي ثابت أو بمعرّفات مكررة. يلزم توحيد هوية السجلات القديمة أولاً.'};status.textContent=names[result.status]+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'. معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';}
+ try{const before=JSON.stringify(db);const identity=await sharedSyncClient.ensureLegacyRabbitIdentities(db);if(identity.assigned){makeBackup(JSON.parse(before),'قبل إضافة الهويات الثابتة للأرانب القديمة');const raw=JSON.stringify(db);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('تعذر حفظ هويات الأرانب محلياً؛ أوقفت المعاينة');lastSavedDb=JSON.parse(raw);}const result=await sharedSyncClient.inspectSync(db);const names={equal:'السجل المحلي مطابق للسجل السحابي تماماً.','local-empty':'السجل المحلي فارغ والسجل السحابي يحتوي بيانات؛ لم يحدث نقل.','cloud-empty':'السجل السحابي فارغ والسجل المحلي يحتوي بيانات؛ لم يحدث رفع.',different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات.','identity-required':'لا يمكن مزامنة السجلين بأمان بعد: توجد سجلات أرانب بلا معرّف داخلي ثابت أو بمعرّفات مكررة. يلزم توحيد هوية السجلات القديمة أولاً.'};status.textContent=names[result.status]+' إصدار السحابة: '+result.revision+'؛ الأرانب محلي/سحابي: '+result.localCounts.rabbits+'/'+result.cloudCounts.rabbits+'. معرّفات ناقصة محلي/سحابي: '+(result.localIdentity?.missing||0)+'/'+(result.cloudIdentity?.missing||0)+'. لم تتغير بيانات أي طرف.';}
  catch(error){status.textContent='تعذرت المعاينة: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
@@ -791,33 +805,7 @@ aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
 try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
- // dev105: sync is serialized, conflict-aware, and disabled for the isolated demo dataset.
- let sharedSyncClient;
- let sharedSyncInitError=null;
- try{
-  const createSyncClient=globalThis.MazraatiSharedSync?.create;
-  if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
-  const safeFetch=(...args)=>{
-   if(typeof globalThis.fetch!=='function')return Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
-   return globalThis.fetch(...args);
-  };
-  sharedSyncClient=createSyncClient(localStorage,safeFetch);
- }catch(error){
-  sharedSyncInitError=error;
-  showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
-  const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
-  sharedSyncClient={
-   config:()=>({}),session:()=>null,
-   saveConfig:unavailable,
-   signIn:async()=>unavailable(),
-   getState:async()=>unavailable(),
-   inspectSync:async()=>unavailable(),
-   ensureLegacyRabbitIdentities:async()=>unavailable(),
-   synchronize:async()=>unavailable(),
-   createRabbitSyncId:unavailable,
-   allocateRabbitIds:async()=>unavailable()
-  };
- }
+ // dev158: initialize the shared-sync client before binding controls and before other startup work.
  let sharedSyncQueue=Promise.resolve();
  function persistSharedSnapshot(state,reason){
   const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
@@ -859,7 +847,11 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    const localEmpty=syncCollections.every(key=>localCounts[key]===0);
    const remoteEmpty=syncCollections.every(key=>remoteCounts[key]===0);
    if(!firstCheck.localIdentity?.ready||(firstCheck.cloudIdentity?.duplicates?.length||0)>0){status.textContent='توجد هويات أرانب ناقصة محلياً أو مكررة في أحد السجلين؛ أوقفنا النقل حتى إصلاح الهوية.';return}
-   if(!localEmpty&&!remoteEmpty&&firstCheck.status==='different'){status.textContent='الجهاز والسحابة يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلين. يلزم فحص الاختلافات قبل الدمج.';return}
+   if(!localEmpty&&!remoteEmpty&&(firstCheck.status==='different'||firstCheck.status==='identity-required')){
+    if(!manual){status.textContent='الجهاز والسحابة يحتويان بيانات مستقلة؛ أوقفنا الدمج التلقائي. اضغط «مزامنة الآن» لمراجعة الدمج الأولي الآمن.';return}
+    if(!confirm('سيُجمع السجلان دون اعتبار السجلات الغائبة محذوفة. السجلات المتطابقة ستُوحّد، وأي رقم سجل متعارض سيوقف العملية دون كتابة. هل تؤكد الدمج الأولي؟')){status.textContent='أُلغيت مراجعة الدمج الأولي؛ لم تتغير بيانات الهاتف أو السحابة.';return}
+    allowFirstTransfer=true;
+   }
    if(!localEmpty&&remoteEmpty){
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+syncCollections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
@@ -876,12 +868,13 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot),undefined,allowFirstTransfer);
   if(result.status==='first-transfer-confirmation-required'){status.textContent='أوقف محرك المزامنة النقل الأول لعدم وجود موافقة صريحة؛ لم تُنقل أي بيانات.';return}
   if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
-  if(result.status==='download'||result.status==='synced'){
+  if(result.status==='download'||result.status==='synced'||result.status==='reconciled'){
    if(JSON.stringify(result.state)!==localSnapshot)persistSharedSnapshot(result.state,'قبل تنزيل أو دمج السجل المشترك');
-   status.textContent=result.status==='download'?'تم استلام السجل المشترك وحفظه محلياً.':'تمت مزامنة تغييرات الجهازين بنجاح. إصدار السجل: '+result.revision;
+   status.textContent=result.status==='download'?'تم استلام السجل المشترك وحفظه محلياً.':result.status==='reconciled'?'تم دمج السجلين الأولي دون حذف السجلات الفريدة. إصدار السجل: '+result.revision:'تمت مزامنة تغييرات الجهازين بنجاح. إصدار السجل: '+result.revision;
   }else if(result.status==='uploaded')status.textContent='تم رفع السجل المحلي إلى المزرعة المشتركة. إصدار السجل: '+result.revision;
   else if(result.status==='equal')status.textContent='السجلان متطابقان ولا توجد تغييرات جديدة. إصدار السجل: '+result.revision;
-  else if(result.status==='needs-reconciliation')status.textContent='السجلان يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات. يلزم توحيد النسختين أولاً.';
+  else if(result.status==='first-reconciliation-confirmation-required')status.textContent='يلزم تأكيد الدمج الأولي؛ لم تُكتب أي بيانات بعد.';
+  else if(result.status==='initial-conflict')status.textContent='تعارض في '+(result.conflicts?.length||0)+' سجل؛ لم تُكتب أي بيانات. يلزم حل التعارضات أولاً.';
   else if(result.status==='conflict')status.textContent='تعارض في '+(result.conflicts?.length||0)+' سجل؛ لم ندمج السجلات المتعارضة ولم نحذف شيئاً.';
   else if(result.status==='identity-required')status.textContent='توجد هويات أرانب ناقصة أو مكررة؛ لم تُنقل البيانات.';
   else if(result.status==='revision-conflict')status.textContent='تغير السجل السحابي أثناء المزامنة؛ لم نستبدل أي بيانات. اضغط مزامنة الآن لإعادة المحاولة.';
@@ -895,8 +888,13 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
  try{const cfg=sharedSyncClient.config();$('sharedSupabaseUrl').value=cfg.url||'';$('sharedSupabaseAnonKey').value=cfg.anonKey||'';$('sharedFarmId').value=cfg.farmId||'';const activeSession=sharedSyncClient.session();if(activeSession?.user?.email)$('sharedSyncEmail').value=activeSession.user.email;if(activeSession?.access_token)$('sharedSyncStatus').textContent='تم تسجيل الدخول؛ جارٍ فحص المزامنة الآمنة.';}catch(error){console.error('shared-sync-config-read',error)}
  // Shared-sync buttons are bound near the top of the script.
  if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-// dev157 safety patch: no automatic sync before explicit user review.
-// dev157 safety patch: background sync disabled; user starts sync explicitly after preview.
+// First pairing stays manual; background sync starts only after a reviewed shared baseline exists.
+if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
+else if(sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false);
+if(typeof document!=='undefined'){
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false)});
+ if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token&&sharedSyncClient.readBase())queueSharedSync(false)},30000);
+}
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();

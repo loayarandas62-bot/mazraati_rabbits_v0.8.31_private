@@ -32,7 +32,8 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
   assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
-  assert.match(app, /القفص وقت القياس:[\s\S]*x\.weight\.cage\|\|'غير مسجل في القياسات القديمة'/);
+  assert.match(app, /const cageNumber=x\.weight\.cage\|\|x\.rabbit\.cage\|\|'—'/);
+  assert.match(app, /القفص \$\{esc\(cageNumber\)\}/);
 });
 
 test('weight form preserves the selected rabbit after rerendering', () => {
@@ -66,5 +67,5 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v194-dev152-loay-real-only`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v199-dev158-mohammad-sync-init`/);
 });

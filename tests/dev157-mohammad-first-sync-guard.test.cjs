@@ -9,10 +9,23 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
   assert.match(app, /if\(!sharedSyncClient\.readBase\(\)\)/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة/);
   assert.match(app, /if\(!manual\)\{status\.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات/);
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&\(firstCheck\.status==='different'\|\|firstCheck\.status==='identity-required'\)\)\{/);
+  assert.match(app, /تأكيد الدمج الأولي/);
+  const sync = fs.readFileSync('shared-sync.js', 'utf8');
+  assert.match(sync, /function mergeInitialSnapshots\(local,remote\)/);
   assert.match(app, /synchronize\(JSON\.parse\(localSnapshot\),undefined,allowFirstTransfer\)/);
   assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
+});
+
+test('Mohammad dev158 prepares and safely saves legacy rabbit identities before read-only preview', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  const start = app.indexOf('async function handleSharedSyncPreviewEarly()');
+  const end = app.indexOf('async function handleSharedSyncConnectEarly()', start);
+  const preview = app.slice(start, end);
+  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
+  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));
+  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));
 });
 
 test('Mohammad dev157 engine blocks both first-transfer directions without explicit approval', () => {

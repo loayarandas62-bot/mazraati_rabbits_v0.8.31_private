@@ -2,20 +2,20 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v162-dev105-breeding-weight-language-repairs`;
-// dev102 speaker gesture and visible background repair: reinstall changed app assets.
+const CACHE_NAME = `${CACHE_PREFIX}v199-dev158-mohammad-sync-init`;
+// dev145 assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js','./shared-sync.js',
   './data-mode.js',
+  './real-herd-seed.js',
   './voice-bridge.js',
   './floot-migration.js',
   './manifest.webmanifest',
-  './icons/loay-palestine-rabbit.svg',
+  './icons/mohammed-rabbit.svg',
   './test-data/herd-50-demo.json',
-  './data/loay-real-herd-2026.json'
 ];
 
 self.addEventListener('install', event => {
@@ -43,9 +43,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isAppCode = request.mode === 'navigate' || /\.(?:html|js)$/.test(url.pathname);
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+    if (!isAppCode) {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+    }
 
     try {
       const response = await fetch(request);
@@ -55,6 +58,10 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
+      if (isAppCode) {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+      }
       if (request.mode === 'navigate') {
         const shell = await caches.match('./index.html');
         if (shell) return shell;

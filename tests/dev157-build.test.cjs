@@ -12,14 +12,14 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 
 test('dev157 package metadata and twin identity are consistent', () => {
-  assert.match(pkg.version, /dev\.157$/);
+  assert.match(pkg.version, /dev\.158$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev157/);
+  assert.match(html, /dev158/);
   assert.match(css, /\.build-version/);
 });
 
@@ -42,13 +42,13 @@ test('sync initialization failures do not prevent settings buttons from binding'
   }
 });
 
-test('shared-sync controls receive click listeners before application initialization', () => {
+test('shared-sync client initializes before its controls bind and before the rest of app startup', () => {
   const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
-  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
   const syncClientInit = app.indexOf('let sharedSyncClient;');
+  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
   const lastUiInit = app.indexOf('installPanelCloseButtons();');
-  assert.ok(bindAt >= 0 && firstEarlyListener > bindAt);
-  assert.ok(firstEarlyListener < syncClientInit);
+  assert.ok(bindAt >= 0 && syncClientInit > bindAt);
+  assert.ok(syncClientInit < firstEarlyListener);
   assert.ok(firstEarlyListener < lastUiInit);
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
     assert.ok(app.includes("['" + id + "',"), id + ' early binding');
@@ -58,7 +58,7 @@ test('shared-sync controls receive click listeners before application initializa
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes('v198-dev157-mohammad-sync-hotfix'));
+  assert.ok(sw.includes('v199-dev158-mohammad-sync-init'));
 });
 
 test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
@@ -87,7 +87,8 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
     saveConfig(value) { calls.push(['saveConfig', value]); },
     async signIn(email, password) { calls.push(['signIn', email, password]); },
     async getState() { calls.push(['getState']); return {state:{rabbits:[{}],matings:[],litters:[]},revision:7}; },
-    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; }
+    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; },
+    async ensureLegacyRabbitIdentities(state) { calls.push(['ensureLegacyRabbitIdentities', state]); return {assigned:0,identity:{ready:true}}; }
   };
   let queued = 0;
   const context = {
