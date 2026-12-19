@@ -729,6 +729,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
   if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token){if(manual)status.textContent='أدخل إعدادات المزرعة المشتركة وسجّل الدخول أولاً.';return}
   // dev157 sync safety guard regression: protect both directions on first pairing.
+  let allowFirstTransfer=false;
   // Protect both directions on first pairing: ordinary saves must never trigger
   // an unreviewed first upload or download before a shared baseline exists.
   if(!sharedSyncClient.readBase()){
@@ -742,11 +743,13 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
     if(!manual){status.textContent='السجل المحلي يحتوي بيانات والسحابة فارغة. أوقفنا الرفع التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الرفع الأول.';return}
     const summary='تأكيد الرفع الأول إلى السجل المشترك الفارغ: '+collections.map(key=>key+' '+localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
     if(!confirm(summary)){status.textContent='أُلغيت عملية الرفع الأول؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    allowFirstTransfer=true;
    }
    if(localEmpty&&!remoteEmpty){
     if(!manual){status.textContent='السجل المحلي فارغ والسجل السحابي يحتوي بيانات. أوقفنا التنزيل التلقائي؛ راجع الأعداد ثم اضغط «مزامنة الآن» لتأكيد الاستعادة.';return}
     const summary='تأكيد استعادة السجل المشترك إلى هذا الجهاز: '+collections.map(key=>key+' '+remoteCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
     if(!confirm(summary)){status.textContent='أُلغيت الاستعادة؛ بقيت بيانات الهاتف والسحابة كما هي.';return}
+    allowFirstTransfer=true;
    }
   }
   status.textContent='جارٍ فحص السجلين ومزامنة التغييرات الآمنة…';
@@ -759,7 +762,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
    lastSavedDb=JSON.parse(raw);
   }
   const localSnapshot=JSON.stringify(db);
-  const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot));
+  const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot),undefined,allowFirstTransfer);
   if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
   if(result.status==='download'||result.status==='synced'){
    if(JSON.stringify(result.state)!==localSnapshot)persistSharedSnapshot(result.state,'قبل تنزيل أو دمج السجل المشترك');
