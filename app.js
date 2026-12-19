@@ -1526,6 +1526,8 @@ function answerVoiceQuestion(transcript){
  const financeMonthKeys=[...new Set([...db.sales,...db.expenses].map(row=>normalizeDateInput(row?.date)).filter(validDate).map(date=>date.slice(0,7)))].sort();
  const financeMonths=Object.fromEntries(financeMonthKeys.map(key=>{const [year,month]=key.split('-').map(Number),from=key+'-01',to=key+'-'+String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0');return [key,financeTotals(db.sales,db.expenses,from,to)];}));
  const weightQuestion=/(?:وزن|اوزان|وزنه|وزنها|الوزن|غرام|جرام|زيادة|نقصان|زاد|نقص|معدل النمو)/.test(t);
+ const rabbitIdMatch=String(raw||'').match(/\b(?:F|M|B)\s*[-_]?\s*\d+\b/i);
+ const mentionedRabbit=rabbitIdMatch?findRabbitByInputId(rabbitIdMatch[0]):null;
  const weightIdMatch=String(raw||'').match(/\b(?:F|M|B)\s*[-_]?\s*\d+\b/i);
  const weightRabbit=weightQuestion&&weightIdMatch?findRabbitByInputId(weightIdMatch[0]):null;
  const aiContext={
@@ -1535,6 +1537,7 @@ function answerVoiceQuestion(transcript){
   archivedRabbits:db.rabbits.filter(r=>r.archived).slice(0,100).map(r=>({id:r.id,archiveReason:r.archiveReason||'مؤرشف',archiveDate:r.archiveDate||r.archivedAt||''})),
   rabbits:active.slice(0,100).map(r=>{const latest=latestRabbitWeight(r);return {id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',birth:r.birth||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||'',latestWeight:latest?.value??null,latestWeightDate:latest?.date||''}}),
   weightFocus:weightRabbit?{id:weightRabbit.id,weights:(weightRabbit.weights||[]).slice(-12).map(w=>({value:w.value,date:w.date,cage:w.cage||weightRabbit.cage||''}))}:null,
+  rabbitFocus:mentionedRabbit?{id:mentionedRabbit.id,sex:mentionedRabbit.sex,status:mentionedRabbit.status,birth:mentionedRabbit.birth||'',cage:mentionedRabbit.cage||'',weights:(mentionedRabbit.weights||[]).slice(-12),birthHistory:(mentionedRabbit.birthHistory||[]).slice(-12),healthHistory:(mentionedRabbit.healthHistory||[]).slice(-8),matings:db.matings.filter(m=>m.female===mentionedRabbit.id||m.male===mentionedRabbit.id).slice(-12).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:db.litters.filter(l=>l.mother===mentionedRabbit.id||l.father===mentionedRabbit.id).slice(-12).map(l=>({date:l.date,count:l.count,mother:l.mother||'',father:l.father||''}))}:null,
   selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,sex:rabbitContext.rabbit.sex,status:rabbitContext.rabbit.status,birth:rabbitContext.rabbit.birth||'',cage:rabbitContext.rabbit.cage||'',healthHistory:(rabbitContext.rabbit.healthHistory||[]).slice(-8),weights:(rabbitContext.rabbit.weights||[]).slice(-8),birthHistory:rabbitContext.rabbit.birthHistory||[],offspring:{born:rabbitContext.born,currentlyActive:rabbitContext.liveKits},matings:rabbitContext.matings.slice(0,8).map(m=>({date:m.date,due:m.due,outcome:m.outcome,done:m.done,actualBirth:m.actualBirth||''})),litters:rabbitContext.litters.slice(0,8).map(l=>({date:l.date,count:l.count,father:l.father||''}))}:null,
   expectedBirths:pending.slice(0,50).map(m=>({female:db.rabbits.find(r=>r.id===m.female)?.id||m.female,due:m.due})),
   finance:{...financeTotals(db.sales,db.expenses),months:financeMonths}
