@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v210-dev160-gemini`;
+const CACHE_NAME = `${CACHE_PREFIX}v211-dev160-sync-fix`;
 // dev160 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -43,9 +43,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isAppCode = request.mode === 'navigate' || /\\.(?:html|js)$/.test(url.pathname);
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+    if (!isAppCode) {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+    }
 
     try {
       const response = await fetch(request);
@@ -55,6 +58,10 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
+      if (isAppCode) {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+      }
       if (request.mode === 'navigate') {
         const shell = await caches.match('./index.html');
         if (shell) return shell;
