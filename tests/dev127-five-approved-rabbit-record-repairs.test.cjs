@@ -42,7 +42,7 @@ test('archived rabbits are counted in statistics and the count opens the archive
 
 test('selling or recording the death of a female cancels pending pregnancy without erasing its history', () => {
   assert.match(app, /cancelPendingMatingsForRabbit\(r,'تم بيعه',item\.date\)/);
-  assert.match(app, /cancelPendingMatingsForRabbit\(r,value,today\(\)\)/);
+  assert.match(app, /archiveRabbitWithReason\(r,value,today\(\)\)/);
   assert.match(app, /m\.cancelledAt=date\|\|today\(\);m\.cancelReason=reason;m\.cancelledDue=m\.due\|\|null;m\.done=true/);
 });
 
