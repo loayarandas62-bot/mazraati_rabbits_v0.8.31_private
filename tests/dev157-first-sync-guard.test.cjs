@@ -24,3 +24,17 @@ test('dev157 confirms all seven collections before first transfer', () => {
   assert.match(app, /const collections=\['rabbits','matings','litters','reminders','alerts','expenses','sales'\]/);
   assert.match(app, /collections\.map\(key=>key\+' '\+remoteCounts\[key\]\)/);
 });
+
+test('dev157 sync engine refuses first upload/download unless explicitly approved', () => {
+  const sync = fs.readFileSync('shared-sync.js', 'utf8');
+  assert.match(sync, /async function synchronize\(localState,operationId,allowFirstTransfer=false\)/);
+  assert.match(sync, /if\(localEmpty&&!remoteEmpty&&!allowFirstTransfer\)return \{status:'first-transfer-confirmation-required',direction:'download'/);
+  assert.match(sync, /if\(remoteEmpty&&!localEmpty&&!allowFirstTransfer\)return \{status:'first-transfer-confirmation-required',direction:'upload'/);
+});
+
+test('dev157 fallback sync button also requires confirmation before first transfer', () => {
+  const fallback = fs.readFileSync('sync-ui-guard.js', 'utf8');
+  assert.match(fallback, /if\(!sync\.readBase\(\)\)/);
+  assert.match(fallback, /root\.confirm\(summary\)/);
+  assert.match(fallback, /sync\.synchronize\(current\.state,undefined,allowFirstTransfer\)/);
+});
