@@ -2,7 +2,7 @@ name: dev157 Mohammad sync safety regression
 
 on:
   push:
-    branches: [fix/dev157-mohammad-first-sync-guard]
+    branches: [build/dev158-mohammad-sync-init]
   pull_request:
     branches: [build/dev157-mohammad-repaired]
 
