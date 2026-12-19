@@ -47,7 +47,7 @@ test('dev160 restores safe automatic shared sync on app open and foreground', ()
 
 
 test('dev160 Android package loads and caches the real sync button handlers', () => {
-  assert.match(html, /app\.js\?v=0\\.8\\.47-dev\\.160/);
+  assert.match(html, /app\.js\?v=0\.8\.47-dev\.160/);
   assert.ok(sw.includes("'./sync-ui-guard.js'"));
   assert.ok(syncBuild.includes("'sync-ui-guard.js'"));
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
