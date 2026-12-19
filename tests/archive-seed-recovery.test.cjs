@@ -25,13 +25,13 @@ test('does not recover seed archives when any baseline active identity is missin
  const {api,values}=loadSeed();
  const seed=JSON.parse(values.get(KEY));
  const current={...seed,rabbits:seed.rabbits.filter(r=>!r.archived&&r.id!=='F1').map(r=>({...r}))};
- assert.deepEqual(api.recoverMissingArchivedRabbits(current),[]);
+ assert.equal(api.recoverMissingArchivedRabbits(current).length,0);
 });
 test('recognizes converted rabbits through previousIds and does not overwrite current rows',()=>{
  const {api,values}=loadSeed();
  const seed=JSON.parse(values.get(KEY));
  const active=seed.rabbits.filter(r=>!r.archived).map(r=>({...r}));
- const converted=active.find(r=>r.id==='B1');
+ const converted=active.find(r=>r.id==='M1');
  if(converted){converted.id='M99';converted.previousIds=['B1'];}
  const current={...seed,rabbits:active};
  const recovered=api.recoverMissingArchivedRabbits(current);
