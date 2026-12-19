@@ -25,6 +25,15 @@ test('veterinary mode no longer branches into a reduced context before farm inte
   assert.doesNotMatch(body, /if\(typeof veterinaryConsultationPending!=='undefined'&&veterinaryConsultationPending\)\s*\{[\s\S]*?void askMazraatiAI\(raw,vetContext\);return;\s*\}/);
   assert.match(body, /const financeMonthKeys=/);
   assert.match(body, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
+  assert.match(body, /weightFocus/);
+  assert.match(body, /latestWeight/);
+  assert.match(body, /userQuestion:String\(raw\|\|''\)/);
+  assert.match(app, /function updateAssistantTranscript\(question,answer\)/);
+  assert.match(app, /updateAssistantTranscript\(clean,''\)/);
+  assert.match(app, /updateAssistantTranscript\(undefined,lastVoiceAnswer\)/);
+  assert.match(html, /id="assistantTranscript"/);
+  assert.match(html, /id="assistantQuestion"/);
+  assert.match(html, /id="assistantAnswer"/);
   assert.match(body, /weights:\(rabbitContext\.rabbit\.weights\|\|\[\]\)\.slice\(-8\)/);
   assert.match(body, /void askMazraatiAI\(raw,\{\.\.\.aiContext,consultationMode:veterinaryMode\?'veterinary':'general'\}\)/);
 });
