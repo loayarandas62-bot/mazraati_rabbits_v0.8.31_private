@@ -14,7 +14,7 @@ const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
 const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
 test('dev160 package metadata and twin identity are consistent', () => {
-  assert.match(pkg.version, /dev\.160$/);
+  assert.match(pkg.version, /dev\.161$/);
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
@@ -47,7 +47,7 @@ test('dev160 restores safe automatic shared sync on app open and foreground', ()
 
 
 test('dev160 Android package loads and caches the real sync button handlers', () => {
-  assert.match(html, /app\.js\?v=0\.8\.47-dev\.160/);
+  assert.match(html, /app\.js\?v=0\.8\.(?:47|48)-dev\.161/);
   assert.ok(sw.includes("'./sync-ui-guard.js'"));
   assert.ok(syncBuild.includes("'sync-ui-guard.js'"));
   for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
