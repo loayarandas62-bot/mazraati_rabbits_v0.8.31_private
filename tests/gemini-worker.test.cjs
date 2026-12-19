@@ -186,7 +186,7 @@ test('Gemini supports broad knowledge, correct Arabic, rabbit weight history, an
   vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
   const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'ما حالة الطقس اليوم في غزة؟', context: { userQuestion: 'ما حالة الطقس اليوم في غزة؟', weightFocus: { id: 'F1', weights: [{ value: 3950, date: '2026-11-27' }, { value: 4200, date: '2026-12-06' }, { value: 4350, date: '2026-12-11' }] } })
+    body: JSON.stringify({ message: 'ما حالة الطقس اليوم في غزة؟', context: { userQuestion: 'ما حالة الطقس اليوم في غزة؟', weightFocus: { id: 'F1', weights: [{ value: 3950, date: '2026-11-27' }, { value: 4200, date: '2026-12-06' }, { value: 4350, date: '2026-12-11' }] } } })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 200);
   assert.equal(calls.length, 3);
