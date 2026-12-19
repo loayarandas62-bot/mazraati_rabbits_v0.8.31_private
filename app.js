@@ -1254,7 +1254,6 @@ async function askMazraatiAI(raw,context){
  const veterinaryMode=context?.consultationMode==='veterinary';
  const message=String(raw||'').trim();
 
- const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
  const requestGeneration=++voiceRequestGeneration;
  activeVoiceAnswerController=controller;
