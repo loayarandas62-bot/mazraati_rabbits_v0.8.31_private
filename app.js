@@ -934,6 +934,7 @@ function requestedVoiceLocale(){
 async function preferredArabicSpeechLanguage(){return requestedVoiceLocale();}
 
 function updateAssistantTranscript(question,answer){
+ if(typeof $!=='function')return;
  const panel=$('assistantTranscript');
  if(!panel)return;
  if(question!==undefined)$('assistantQuestion').textContent=String(question||'');
