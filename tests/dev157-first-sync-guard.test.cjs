@@ -17,7 +17,7 @@ test('dev157 first shared download is blocked during automatic saves', () => {
 });
 
 test('dev157 first pairing with two populated registries is never auto-merged', () => {
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات ولا توجد نقطة أساس مشتركة/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status!=='equal'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
 });
 
 test('dev157 confirms all seven collections before first transfer', () => {
