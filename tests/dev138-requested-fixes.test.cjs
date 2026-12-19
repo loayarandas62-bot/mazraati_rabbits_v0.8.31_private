@@ -45,7 +45,7 @@ test('dev140 advances the offline cache namespace', () => {
 test('dev158 keeps Mohammad on its independent Android package', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.equal(pkg.version, '0.8.48-dev.158');
+  assert.equal(pkg.version, '0.8.48-dev.159');
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
   assert.equal(cfg.appName, 'مزرعة محمد');
   assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay');
