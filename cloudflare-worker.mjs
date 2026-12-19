@@ -42,13 +42,51 @@ export default {
     if (!message) return reply(400, { error: "Message is required" });
     const context = body.context && typeof body.context === "object" && !Array.isArray(body.context)
       ? body.context : {};
-    const safeContext = JSON.stringify(context).slice(0, 14000);
-    const veterinaryMode = context.consultationMode === "veterinary";
+    let safeContext = JSON.stringify(context).slice(0, 14000);
+    
+    const userQuestion = String(context.userQuestion || message);
+    let liveWeatherContext = "";
+    if (/(?:الطقس|الجو|درجة الحرارة|درجات الحرارة|المطر|الأمطار|الرياح|حالة الطقس|weather|temperature|forecast)/i.test(userQuestion)) {
+      const locationMatch = userQuestion.match(/(?:في|بمدينة|بمنطقة|بمحافظة|في مدينة)\\s+([\\u0600-\\u06FFA-Za-z][\\u0600-\\u06FFA-Za-z\\s-]{1,45})/i);
+      const weatherLocation = String(context.weatherLocation || locationMatch?.[1] || "")
+        .replace(/\\s+(?:اليوم|الآن|غداً|غدا|بكرة|حاليا|حالياً|هذا الصباح|هذه الليلة)$/u, "")
+        .trim();
+      if (!weatherLocation) {
+        liveWeatherContext = "لم يحدد المستخدم مدينة للطقس؛ اسأله سؤالاً واحداً قصيراً عن المدينة ولا تخمّن موقعه.";
+      } else {
+        try {
+          const geoResponse = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(weatherLocation) + "&count=1&language=ar&format=json", { signal: AbortSignal.timeout(6000) });
+          const geo = await geoResponse.json().catch(() => ({}));
+          const place = geo.results?.[0];
+          if (place && Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
+            const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(place.latitude) + "&longitude=" + encodeURIComponent(place.longitude) + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3";
+            const weatherResponse = await fetch(weatherUrl, { signal: AbortSignal.timeout(7000) });
+            const weather = await weatherResponse.json().catch(() => ({}));
+            if (weatherResponse.ok && weather.current) {
+              liveWeatherContext = JSON.stringify({ source: "Open-Meteo", location: place.name, country: place.country, timezone: weather.timezone, current: weather.current, daily: weather.daily });
+            } else {
+              liveWeatherContext = "تعذر الحصول على بيانات الطقس الحية للمدينة المحددة؛ لا تخترع حالة الطقس.";
+            }
+          } else {
+            liveWeatherContext = "لم يتم العثور على مدينة مطابقة لطلب الطقس؛ اطلب من المستخدم تحديد المدينة بوضوح.";
+          }
+        } catch {
+          liveWeatherContext = "تعذر الاتصال بمصدر الطقس الحي؛ صرّح بذلك ولا تقدّم توقعاً على أنه مباشر.";
+        }
+      }
+    }
+    if (liveWeatherContext) safeContext = (safeContext + "\\nبيانات الطقس الحية أو حالة توفرها: " + liveWeatherContext).slice(0, 18000);
+\n    const veterinaryMode = context.consultationMode === "veterinary";
     function requestedLanguageDialectGuidance() {
       return "القدرة الأساسية المطلوبة هي التبديل الحر بين جميع اللغات واللهجات، وليست إتقان لهجة بعينها فقط. افهم طلب المستخدم بتغيير اللغة أو اللهجة من أي صياغة مباشرة أو طبيعية، واستخرج اللغة واللهجة المقصودتين من كلامه وسياق المحادثة. انتقل فوراً إلى الاختيار الجديد في الرد النصي والصوتي معاً، وحافظ عليه في الردود التالية حتى يطلب المستخدم تغييره. لا تفرض لغة أو لهجة افتراضية، ولا تحصر الدعم في قائمة لغات أو لهجات محددة، ولا تعد إلى لغة سابقة من تلقاء نفسك. إذا طلب المستخدم لغة أو لهجة غير مألوفة، حاول الاستجابة بها بدلاً من رفضها أو استبدالها بلغة أخرى؛ وإذا تعذر إتقان تعبير محلي بعينه فاستعمل صياغة سليمة واضحة في اللغة المطلوبة ولا تخترع كلمات. ميّز بين فهم لغة الكلام وبين القدرة على توليدها ونطقها: لا تدّع إتقان النطق إذا كان محرك الصوت لا يدعم اللغة أو الصوت المناسب، وأبلغ بوضوح عن القيد بدلاً من إصدار كلام مشوه. لا تخلط لغتين أو لهجتين إلا بطلب المستخدم.";
     }
     const systemInstruction = [
       requestedLanguageDialectGuidance(),
+      "المعرفة العامة: أجب عن أسئلة العلوم والتاريخ والجغرافيا والثقافة والسياسة والرياضيات والتقنية والتعليم واللغة والحياة اليومية، ولا تحصر المساعد في الأرانب أو المزرعة. اشرح بالمستوى الذي يطلبه المستخدم، وميّز الحقائق المؤكدة عن التقدير والرأي. لا تختلق معلومات أو مصادر. إذا كان السؤال عن حدث حديث لا تملك له بيانات محدثة، فقل إن معلوماتك قد لا تشمل آخر التطورات.",
+      "العربية: عندما يطلب المستخدم العربية الفصحى، اكتب فصحى سليمة دقيقة وطبيعية، بجمل مترابطة ومفردات صحيحة، وتجنب العامية والألفاظ المكسرة والأخطاء النحوية والإملائية. إذا طلب اللهجة الفلسطينية أو الشامية أو أي لهجة أخرى فالتزم بها بدلاً من الفصحى، ولا تخلط الأساليب دون طلب. افهم العربية العامية والأخطاء الصوتية الشائعة وحاول استعادة المقصود من السياق.",
+      "الأوزان: استخدم weightFocus عند وجوده لسجل الأرنب المحدد، وإلا استخدم selectedRabbit.weights أو rabbits.latestWeight وlatestWeightDate. عند توفر عدة قياسات رتّبها بالتاريخ، واحسب الفرق بين القياسين بالغرام، ومتوسط التغير اليومي بقسمة فرق الوزن على عدد الأيام الفعلية. لا تخلط بين الوزن بالغرام والكيلوغرام، ولا تقدّر قياساً مفقوداً. إذا لم توجد قياسات فقل إنها غير مسجلة.",
+      "الطقس: إذا وُجدت بيانات طقس حية في السياق فاعتمد عليها وحدها، واذكر المدينة ووقت التحديث ودرجة الحرارة والمحسوسة والرياح واحتمال المطر عند توفره. لا تستخدم معرفة النموذج العامة لتخمين طقس اليوم. إذا لم تُحدد مدينة فاسأل عنها، وإذا تعذر مصدر الطقس فصرّح بذلك.",
+
       "أنت مساعد صوتي متعدد اللغات واللهجات، وتجيب عن أي موضوع عام وتساعد أيضاً في إدارة مزرعة الأرانب. التزم باللغة واللهجة اللتين يطلبهما المستخدم صراحةً في كل رد مكتوب أو صوتي، أياً كانت اللغة أو اللهجة. لا تفرض العربية أو الفصحى أو لهجة افتراضية. إذا غيّر المستخدم اختياره فطبّق التغيير فوراً واستمر باللغة واللهجة الجديدتين حتى يطلب غير ذلك. إذا لم يحدد اختياراً، فاستخدم لغة رسالته الأخيرة. لا تخلط اللغات أو اللهجات دون طلب. اجعل الصياغة طبيعية سليمة غير متكلفة، وتجنب تكسير الكلمات أو حذف المقاطع أو النطق غير الواضح. حافظ على المعنى والأسماء والمصطلحات كما هي، وبجمل قصيرة واضحة مناسبة للنطق. لا تصف نفسك بطبيب أو مستشار.",
       "طابق اللغة واللهجة المطلوبتين في النص والصوت معاً. لا تحوّل كلام المستخدم إلى الفصحى تلقائياً، ولا تترجم إلا إذا طلب ذلك.",
       "الدقة قبل التخمين: اعتمد حصراً على سجلات وحقول السياق المرسل إليك. لا تخترع أعداداً أو أرقام أرانب أو أمهات أو آباء أو ولادات. إذا كانت علاقة الأم أو الأب غير مسجلة فلا تنسب الصغير لأي أرنب، وقل بوضوح إن الربط غير موجود في السجل. إذا طُلب توزيع الصغار أو الإناث حسب الأمهات، احسبه من روابط الأمومة الفعلية فقط، واذكر السجلات غير المرتبطة منفصلة دون تخمين.",
@@ -99,7 +137,7 @@ export default {
                 role: "user",
                 parts: [{ text: `بيانات المزرعة الحالية بصيغة JSON:\n${safeContext}\n\nسؤال المستخدم:\n${message}` }]
               }],
-              generationConfig: { maxOutputTokens: 240, temperature: 0.35 }
+              generationConfig: { maxOutputTokens: 640, temperature: 0.35 }
             }),
             signal: AbortSignal.timeout(18000)
           });
