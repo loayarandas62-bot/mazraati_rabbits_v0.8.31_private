@@ -224,14 +224,31 @@ test('first sync uploads local data only when the cloud snapshot is empty',async
  assert.equal(JSON.parse(calls[1].body).p_state.rabbits[0].syncId,rabbitSyncId);
  assert.equal(api.readBase().revision,1);
 });
-test('first sync never overwrites two different populated snapshots',async()=>{
- const storage=storageMock(),local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
- const cloud=syncState([{id:'F2',syncId:'123e4567-e89b-42d3-a456-426614174032',name:'F2'}]);
- let writes=0;
+test('first sync safely unions distinct populated snapshots after explicit approval',async()=>{
+ const storage=storageMock(),local=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}],[{id:'E1',item:'feed',amount:5}]);
+ const cloud=syncState([{id:'F2',syncId:'123e4567-e89b-42d3-a456-426614174032',name:'F2'}],[{id:'E2',item:'hay',amount:7}]);
+ const calls=[];
+ const api=MazraatiSharedSync.create(storage,async(url,opts)=>{calls.push({url,body:opts.body});return {ok:true,status:200,json:async()=>url.includes('get_shared')?{farm_id:valid.farmId,revision:2,state:cloud}:{ok:true,revision:3}}});
+ api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
+ const preview=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042',false);
+ assert.equal(preview.status,'first-reconciliation-confirmation-required');assert.equal(calls.length,1);
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042',true);
+ assert.equal(result.status,'reconciled');assert.equal(result.state.rabbits.length,2);assert.equal(result.state.expenses.length,2);
+ assert.equal(JSON.parse(calls[2].body).p_state.rabbits.length,2);assert.equal(api.readBase().revision,3);
+});
+test('initial union refuses same-ID divergent records without writing',async()=>{
+ const storage=storageMock(),local=syncState([{id:'F1',syncId:rabbitSyncId,name:'local'}]);
+ const cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'cloud'}]);let writes=0;
  const api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state:cloud})}});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
- const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042');
- assert.equal(result.status,'needs-reconciliation');assert.equal(writes,0);
+ const result=await api.synchronize(local,'123e4567-e89b-42d3-a456-426614174042',true);
+ assert.equal(result.status,'initial-conflict');assert.equal(writes,0);assert.equal(api.readBase(),null);
+});
+test('initial union refuses missing or duplicate collection IDs without writing',()=>{
+ const api=MazraatiSharedSync.create(storageMock(),async()=>{throw Error('network not expected')});
+ const local=syncState([{id:'F1',syncId:rabbitSyncId}]);
+ const missing=syncState([],[{item:'feed'}]);
+ assert.throws(()=>api.mergeInitialSnapshots(local,missing),/معرّف مفقود/);
 });
 test('sync downloads a populated cloud snapshot only when local data is empty',async()=>{
  const storage=storageMock(),cloud=syncState([{id:'F1',syncId:rabbitSyncId,name:'F1'}]);
