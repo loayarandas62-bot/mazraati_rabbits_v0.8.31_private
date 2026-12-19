@@ -2,7 +2,7 @@ name: dev157 shared-sync safety regression
 
 on:
   push:
-    branches: [fix/dev157-autosync-first-sync-guard]
+    branches: [build/dev158-loay-sync-init]
   pull_request:
     branches: [build/dev157-loay-autosync]
 
