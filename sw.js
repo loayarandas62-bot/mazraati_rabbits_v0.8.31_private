@@ -43,7 +43,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isAppCode = request.mode === 'navigate' || /\\.(?:html|js)$/.test(url.pathname);
+  const isAppCode = request.mode === 'navigate' || /\.(?:html|js)$/.test(url.pathname);
   event.respondWith((async () => {
     if (!isAppCode) {
       const cached = await caches.match(request, { ignoreSearch: true });
