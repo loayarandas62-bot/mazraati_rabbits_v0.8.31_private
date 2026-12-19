@@ -49,5 +49,5 @@ test('dev158 keeps Mohammad on its independent Android package', () => {
   assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
   assert.equal(cfg.appName, 'مزرعة محمد');
   assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.match(fs.readFileSync('.github/workflows/dev157-mohammad-sync-guard.yml', 'utf8'), /build\\/dev158-mohammad-sync-init/);
+  assert.ok(fs.readFileSync('.github/workflows/dev157-mohammad-sync-guard.yml', 'utf8').includes('build/dev158-mohammad-sync-init'));
 });
