@@ -15,7 +15,6 @@ const $=id=>document.getElementById(id);
 // Bind sync controls before application startup so unrelated startup errors cannot leave them inert.
 let sharedSyncClient;
 let sharedSyncInitError=null;
-let sharedSyncInitError=null;
 try{
  const createSyncClient=globalThis.MazraatiSharedSync?.create;
  if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
