@@ -34,7 +34,7 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.ok(app.includes("const cageNumber=x.rabbit.cage||x.weight.cage||'—'"));
   assert.ok(app.includes('القفص الحالي ${esc(cageNumber)}'));
-  assert.match(app, /القفص \$\{esc\(cageNumber\)\}/);
+  assert.ok(app.includes('القفص وقت القياس: ${esc(x.weight.cage)}'));
 });
 
 test('weight form preserves the selected rabbit after rerendering', () => {
