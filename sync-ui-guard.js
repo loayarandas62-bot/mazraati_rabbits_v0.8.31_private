@@ -11,7 +11,7 @@
    if(!root.MazraatiSharedSync){say('ملف shared-sync.js لم يُحمّل؛ أوقفنا المزامنة.');return}
    if(!root.MazraatiDataMode){say('ملف data-mode.js لم يُحمّل؛ أوقفنا المزامنة.');return}
    if(bound)return;
-   const sync=root.MazraatiSharedSync.create(root.localStorage);
+   const sync=root.__mazraatiSharedSyncClient||root.MazraatiSharedSync.create(root.localStorage);
    const dataKey=root.MazraatiDataMode.REAL_DATA_KEY;
    const keys=['rabbits','matings','litters','reminders','alerts','expenses','sales'];
    function localState(){
