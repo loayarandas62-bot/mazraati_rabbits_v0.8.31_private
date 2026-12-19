@@ -227,7 +227,7 @@
    }
    return conflicts.length?{ok:false,reason:'conflict',conflicts}:{ok:true,state:merged,conflicts:[]};
   }
-  async function synchronize(localState,operationId){
+  async function synchronize(localState,operationId,allowFirstTransfer=false){
    validateState(localState);
    const localIdentity=auditRabbitIdentity(localState);
    if(!localIdentity.ready)return {status:'identity-required',localIdentity};
@@ -238,6 +238,8 @@
    if(!baseRecord){
     const localEmpty=empty(localState),remoteEmpty=empty(remoteState);
     if(canonicalState(localState)===canonicalState(remoteState)){writeBase(remoteState,remote.revision);return {status:'equal',state:remoteState,revision:remote.revision}}
+    if(localEmpty&&!remoteEmpty&&!allowFirstTransfer)return {status:'first-transfer-confirmation-required',direction:'download',revision:remote.revision};
+    if(remoteEmpty&&!localEmpty&&!allowFirstTransfer)return {status:'first-transfer-confirmation-required',direction:'upload',revision:remote.revision};
     if(localEmpty&&!remoteEmpty){writeBase(remoteState,remote.revision);return {status:'download',state:remoteState,revision:remote.revision}}
     if(remoteEmpty&&!localEmpty){
      const result=await putState(localState,remote.revision,operationId||secureUuid());
