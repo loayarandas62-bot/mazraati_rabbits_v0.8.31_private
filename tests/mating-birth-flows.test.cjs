@@ -204,8 +204,8 @@ test('latest serial display uses the highest number in the most recently used ra
   ];
   assert.equal(context.latest(rabbits), 'F4');
   const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
-  assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
-  assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
+  assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/);
 });
 
 test('birth registration requires a valid active father and never creates an unlinked litter', () => {
