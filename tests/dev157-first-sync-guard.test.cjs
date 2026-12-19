@@ -89,3 +89,29 @@ test('dev157 sync engine performs no first upload unless the caller explicitly a
   assert.equal(approved.status, 'uploaded');
   assert.equal(uploads, 1, 'one cloud write occurs after explicit approval');
 });
+
+test('dev157 three-way merge carries additions from all seven farm collections', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync('shared-sync.js', 'utf8');
+  const storage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const context = { TextEncoder, Uint8Array, Map, Set, JSON, Error, Object, Array, String, Number, Promise, RegExp };
+  context.globalThis = context;
+  vm.runInNewContext(source, context);
+  const client = context.MazraatiSharedSync.create(storage, async () => { throw new Error('network not expected'); });
+  const base = { rabbits: [], matings: [], litters: [], reminders: [], alerts: [], expenses: [], sales: [] };
+  const local = {
+    rabbits: [{ id: 'F1', syncId: '11111111-1111-4111-8111-111111111111' }],
+    matings: [{ id: 'T1' }],
+    litters: [{ id: 'L1' }],
+    reminders: [{ id: 'R1' }],
+    alerts: [{ id: 'A1' }],
+    expenses: [{ id: 'E1' }],
+    sales: [{ id: 'S1' }]
+  };
+  const merged = client.mergeSnapshots(base, local, base);
+  assert.equal(merged.ok, true);
+  for (const key of Object.keys(base)) {
+    assert.equal(merged.state[key].length, 1, key + ' must be merged');
+    assert.equal(merged.state[key][0].id, local[key][0].id, key + ' record id must be retained');
+  }
+});
