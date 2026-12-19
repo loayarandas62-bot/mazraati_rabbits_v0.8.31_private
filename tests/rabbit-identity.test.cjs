@@ -40,8 +40,8 @@ test('registered birth allocates the complete reserved kit batch before writing 
  assert.match(handler,/const kitId=kitIds\[i-1\]/);
 });
 
-test('finance purchase allocates reserved IDs while sex editing does not',()=>{
- assert.doesNotMatch(app,/allocateRabbitIds\(desiredPrefix,1\)/);
+test('finance purchase and gender conversion both allocate IDs with their required prefixes',()=>{
+ assert.match(app,/allocateRabbitIds\(desiredPrefix,1\)/);
  assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
