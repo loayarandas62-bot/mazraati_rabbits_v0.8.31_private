@@ -809,7 +809,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const localSnapshot=JSON.stringify(db);
   const result=await sharedSyncClient.synchronize(JSON.parse(localSnapshot),undefined,allowFirstTransfer);
   if(JSON.stringify(db)!==localSnapshot){status.textContent='حُفظت التغييرات الجديدة محلياً؛ ستُعاد المزامنة بعد انتهائها دون استبدالها.';return}
-  if(result.status==='download'||result.status==='synced'){
+  if(result.status==='download'||result.status==='synced'||result.status==='reconciled'){
    if(JSON.stringify(result.state)!==localSnapshot)persistSharedSnapshot(result.state,'قبل تنزيل أو دمج السجل المشترك');
    status.textContent=result.status==='download'?'تم استلام السجل المشترك وحفظه محلياً.':'تمت مزامنة تغييرات الجهازين بنجاح. إصدار السجل: '+result.revision;
   }else if(result.status==='uploaded')status.textContent='تم رفع السجل المحلي إلى المزرعة المشتركة. إصدار السجل: '+result.revision;
