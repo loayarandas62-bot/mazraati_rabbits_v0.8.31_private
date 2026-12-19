@@ -156,6 +156,7 @@
         <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
       </form>
+      <h3>نقل القفص من سجل الأوزان</h3><form id="farmWeightCageMoveForm" class="form-card"><label>رقم الأرنب<select id="farmWeightMoveRabbit" required></select></label><div class="two-cols"><label>رقم القفص الجديد<input id="farmWeightNewCage" type="text" inputmode="text" autocomplete="off" required></label><label>تاريخ النقل<input id="farmWeightMoveDate" type="date" lang="ar-EG" required></label></div><button class="primary" type="submit">حفظ النقل</button></form>
       <h3>البحث في سجل الأوزان</h3><div class="form-card"><div class="two-cols"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><label>ابحث برقم القفص<input id="farmWeightCageSearch" type="search" inputmode="text" placeholder="مثال C5"></label></div><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
