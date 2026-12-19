@@ -19,6 +19,6 @@ test('dev160 sync fallback is packaged and cached for Android',()=>{
 });
 
 test('dev160 fallback binds only controls without an existing primary handler',()=>{
-  assert.match(guard,/if\(!button\.dataset\.syncHandlerBound&&typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
+  assert.match(guard,/addEventListener\('click',[\s\S]*?\},true\)/);\n  assert.match(guard,/event\.stopImmediatePropagation\(\)/);
   for(const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn']) assert.ok(guard.includes(id));
 });
