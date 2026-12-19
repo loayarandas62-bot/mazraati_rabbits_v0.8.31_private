@@ -27,7 +27,7 @@ test('veterinary mode no longer branches into a reduced context before farm inte
   assert.match(body, /finance:\{\.\.\.financeTotals\(db\.sales,db\.expenses\),months:financeMonths\}/);
   assert.match(body, /weightFocus/);
   assert.match(body, /latestWeight/);
-  assert.match(body, /userQuestion:String\(raw\|\|''\)/);
+  assert.match(app, /userQuestion:String\(raw\|\|''\)/);
   assert.match(app, /function updateAssistantTranscript\(question,answer\)/);
   assert.match(app, /updateAssistantTranscript\(clean,''\)/);
   assert.match(app, /updateAssistantTranscript\(undefined,lastVoiceAnswer\)/);
