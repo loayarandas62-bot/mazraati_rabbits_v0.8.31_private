@@ -39,17 +39,15 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v194-dev152-loay-real-only/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v199-dev158-mohammad-sync-init/);
 });
 
-test('dev140 installs as the permanent Loay package alongside older builds and uses persistent signing', () => {
+test('dev158 keeps Mohammad on its independent Android package', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  const workflow = fs.readFileSync('.github/workflows/dev140-android.yml', 'utf8');
-  assert.equal(pkg.version, '0.8.47-dev.152');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.match(workflow, /versionCode 152/);
-  assert.match(workflow, /versionName '0.8.32-dev152'/);
-  assert.match(workflow, /Configure isolated dev152 package and stable Loay signing/);
-  assert.match(workflow, /Verify stable Loay APK signature/);
+  assert.equal(pkg.version, '0.8.48-dev.158');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
+  assert.equal(cfg.appName, 'مزرعة محمد');
+  assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay');
+  assert.match(fs.readFileSync('.github/workflows/dev157-mohammad-sync-guard.yml', 'utf8'), /build\\/dev158-mohammad-sync-init/);
 });
