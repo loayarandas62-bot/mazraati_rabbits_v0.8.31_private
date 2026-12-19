@@ -20,4 +20,5 @@ jobs:
       - run: node --check shared-sync.js
       - run: node --test tests/dev157-first-sync-guard.test.cjs
       - run: node --test tests/shared-sync-client.test.cjs tests/dev140-pending-mating-and-sync.test.cjs
+      - run: npm run sync:web
       - run: npm test
