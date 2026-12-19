@@ -16,8 +16,14 @@ test('dev157 first shared download is blocked during automatic saves', () => {
   assert.match(app, /if\(!confirm\(summary\)\)\{status\.textContent='أُلغيت الاستعادة/);
 });
 
+test('dev157 prepares local legacy rabbit identities before read-only first-pair inspection', () => {
+  assert.ok(app.indexOf('ensureLegacyRabbitIdentities(db)') < app.indexOf('inspectSync(db)'));
+  assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
+  assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
+});
+
 test('dev157 first pairing with two populated registries is never auto-merged', () => {
-  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status!=='equal'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
+  assert.match(app, /if\(!localEmpty&&!remoteEmpty&&firstCheck\.status==='different'\)\{status\.textContent='الجهاز والسحابة يحتويان بيانات مختلفة/);
 });
 
 test('dev157 confirms all seven collections before first transfer', () => {
