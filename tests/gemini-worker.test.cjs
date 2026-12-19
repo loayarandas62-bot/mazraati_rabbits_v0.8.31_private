@@ -162,3 +162,60 @@ test('voice endpoint rejects oversized payloads and disallowed methods', async (
   const method = await worker.fetch(new Request('https://worker.example/api/voice', { method: 'GET' }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(method.status, 405);
 });
+
+test('Gemini supports broad knowledge, correct Arabic, rabbit weight history, and live weather', async () => {
+  let upstreamBody = null;
+  const calls = [];
+  const mockFetch = async (url, options) => {
+    calls.push(String(url));
+    if (String(url).startsWith('https://geocoding-api.open-meteo.com/')) {
+      return new Response(JSON.stringify({ results: [{ name: 'غزة', country: 'Palestine', latitude: 31.5, longitude: 34.45 }] }), { status: 200 });
+    }
+    if (String(url).startsWith('https://api.open-meteo.com/')) {
+      return new Response(JSON.stringify({
+        timezone: 'Asia/Gaza',
+        current: { temperature_2m: 22, apparent_temperature: 23, relative_humidity_2m: 65, wind_speed_10m: 12, precipitation: 0, weather_code: 1 },
+        daily: { time: ['2026-12-19'], temperature_2m_max: [25], temperature_2m_min: [17], precipitation_probability_max: [10] }
+      }), { status: 200 });
+    }
+    upstreamBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'الطقس في غزة معتدل.' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'ما حالة الطقس اليوم في غزة؟', context: { userQuestion: 'ما حالة الطقس اليوم في غزة؟', weightFocus: { id: 'F1', weights: [{ value: 3950, date: '2026-11-27' }, { value: 4200, date: '2026-12-06' }, { value: 4350, date: '2026-12-11' }] } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 3);
+  assert.match(upstreamBody.contents[0].parts[0].text, /Open-Meteo/);
+  assert.match(upstreamBody.contents[0].parts[0].text, /temperature_2m/);
+  const prompt = upstreamBody.systemInstruction.parts[0].text;
+  assert.match(prompt, /المعرفة العامة/);
+  assert.match(prompt, /العربية/);
+  assert.match(prompt, /weightFocus/);
+  assert.match(prompt, /الطقس/);
+  assert.match(prompt, /لا تستخدم معرفة النموذج العامة لتخمين طقس اليوم/);
+});
+
+test('weather questions without a city ask for the city instead of inventing location', async () => {
+  let upstreamBody = null;
+  let calls = 0;
+  const mockFetch = async (_url, options) => {
+    calls++;
+    upstreamBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'في أي مدينة تريد معرفة الطقس؟' }] } }] }), { status: 200 });
+  };
+  const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
+  vm.createContext(isolated);
+  vm.runInContext(source.replace('export default', 'module.exports ='), isolated);
+  const response = await isolated.module.exports.fetch(new Request('https://worker.example/api/voice', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'كيف الطقس اليوم؟', context: { userQuestion: 'كيف الطقس اليوم؟' } })
+  }), { GEMINI_API_KEY: 'test-key' });
+  assert.equal(response.status, 200);
+  assert.equal(calls, 1);
+  assert.match(upstreamBody.contents[0].parts[0].text, /لم يحدد المستخدم مدينة للطقس/);
+});
