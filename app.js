@@ -1579,7 +1579,7 @@ function answerVoiceQuestion(transcript){
  const financeMonthKeys=[...new Set([...db.sales,...db.expenses].map(row=>normalizeDateInput(row?.date)).filter(validDate).map(date=>date.slice(0,7)))].sort();
  const financeMonths=Object.fromEntries(financeMonthKeys.map(key=>{const [year,month]=key.split('-').map(Number),from=key+'-01',to=key+'-'+String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0');return [key,financeTotals(db.sales,db.expenses,from,to)];}));
  const weightQuestion=/(?:وزن|اوزان|وزنه|وزنها|الوزن|غرام|جرام|زيادة|نقصان|زاد|نقص|معدل النمو)/.test(t);
- const weightIdMatch=String(raw||'').match(/\\b(?:F|M|B)\\s*[-_]?\\s*\\d+\\b/i);
+ const weightIdMatch=String(raw||'').match(/\b(?:F|M|B)\s*[-_]?\s*\\d+\b/i);
  const weightRabbit=weightQuestion&&weightIdMatch?findRabbitByInputId(weightIdMatch[0]):null;
  const aiContext={
   currentDate:today(),serial:{lastUsed:latestUsedSerial(),latestAssignedId:latestAssignedRabbitId(db.rabbits)},
