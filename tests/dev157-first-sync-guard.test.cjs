@@ -1,3 +1,4 @@
+  assert.match(ui, /if\(!button\.dataset\.syncHandlerBound&&typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,8 +22,8 @@ test('dev157 prepares local legacy rabbit identities before read-only first-pair
   const previewEnd = app.indexOf('async function handleSharedSyncConnectEarly()', previewStart);
   const preview = app.slice(previewStart, previewEnd);
   assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
-  assert.match(preview, /makeBackup\\(JSON\\.parse\\(before\\)/);
-  assert.match(preview, /lastSavedDb=JSON\\.parse\\(raw\\)/);
+  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));
+  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));
   assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
@@ -135,7 +136,7 @@ test('Loay dev157 saves locally before queueing shared sync and binds all four s
   const saveBody = app.slice(saveStart, saveEnd);
   assert.ok(saveBody.indexOf('localStorage.setItem(KEY,raw)') < saveBody.indexOf('queueSharedSync(false)'));
   assert.match(ui, /const IDS=\['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn'\]/);
-  assert.match(ui, /IDS\.forEach\(id=>\{const button=required\(id\);if\(typeof button\.onclick!=='function'\)button\.onclick=handlers\[id\]/);
+  assert.match(app, /button\.dataset\.syncHandlerBound='true';button\.addEventListener\('click'/);
   assert.match(ui, /sync\.synchronize\(current\.state,undefined,allowFirstTransfer\)/);
   assert.match(ui, /preview\.status==='different'/);
 });
