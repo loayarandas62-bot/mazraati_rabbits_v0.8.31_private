@@ -96,7 +96,7 @@ test('new male and female IDs and the last-used display omit leading zeroes',()=
  assert.equal(context.api.latestAssignedRabbitId(context.db.rabbits),'B9');
 });
 
-test('offspring gender assignment changes only sex and preserves parent links and ID',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/); assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/); assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/); });
+test('offspring gender assignment reserves a matching ID and preserves parent links',()=>{ const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||''; assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/); assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/); assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/); });
 
 
 test('migrate padded historical rabbit IDs and preserve every linked reference without collisions',()=>{
