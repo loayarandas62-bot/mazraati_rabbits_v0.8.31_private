@@ -12,11 +12,11 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
 
-test('rabbit gender conversion changes sex without replacing its ID',()=>{
+test('rabbit gender conversion reserves a new ID matching the selected sex',()=>{
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
- assert.match(handler,/data\.name=r\.name\|\|r\.id;Object\.assign\(r,data\)/);
- assert.doesNotMatch(handler,/allocateRabbitIds\(desiredPrefix/);
- assert.doesNotMatch(handler,/replaceRabbitId\(r\.id,nextId/);
+ assert.match(handler,/allocateRabbitIds\(desiredPrefix,1\)/);
+ assert.match(handler,/replaceRabbitId\(oldId,requestedId\)/);
+ assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),oldId\]/);
 });
 
 test('manual rabbit creation allocates a reserved ID and never falls back to a local counter',()=>{
