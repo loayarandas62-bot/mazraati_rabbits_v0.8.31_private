@@ -11,11 +11,11 @@ test('Mohammad dev158 keeps its distinct app identity and independent Android pa
  assert.equal(capacitor.appId,'com.mazraati.rabbits.mohammad');
  assert.equal(capacitor.appName,'مزرعة محمد');
  assert.match(html,/dev158/);assert.match(html,/مزرعة محمد/);
- assert.match(html,/icons\\/mohammed-rabbit\\.svg/);
+ assert.ok(html.includes('icons/mohammed-rabbit.svg'));
  assert.equal(manifest.name,'مزرعة محمد');
  assert.ok(manifest.icons.some(icon=>icon.src==='./icons/mohammed-rabbit.svg'));
  assert.match(sw,/v199-dev158-mohammad-sync-init/);
- assert.match(sw,/icons\\/mohammed-rabbit\\.svg/);
+ assert.ok(sw.includes('icons/mohammed-rabbit.svg'));
 });
 test('web and Android launcher artwork uses Mohammad rabbit identity',()=>{
  const svg=fs.readFileSync('icons/mohammed-rabbit.svg','utf8');
