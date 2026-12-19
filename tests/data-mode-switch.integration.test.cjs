@@ -8,7 +8,7 @@ test('Mohammad app is permanently pinned to the real registry and never switches
  assert.doesNotMatch(app,/switchFarmDataMode|dataModeToggleTop/);
  assert.doesNotMatch(html,/dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
  assert.match(html,/مزرعة محمد/);assert.match(html,/المساعد الذكي/);
- assert.match(html,/data-mode\.js/);assert.match(sw,/v213-dev161-sex-reservation/);
+ assert.match(html,/data-mode\.js/);assert.match(sw,/v213-dev160-sex-reservation/);
 });
 test('real data, quarantine protection, and sync remain enabled without demo selection',()=>{
  const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('shared-sync.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
