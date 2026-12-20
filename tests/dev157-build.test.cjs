@@ -23,13 +23,14 @@ test('dev157 package metadata and twin identity are consistent', () => {
   assert.match(css, /\.build-version/);
 });
 
-test('dev157 weaning details include weight, calculated age, and growth rate', () => {
+test('dev160 keeps only the two requested weaning values inside the rabbit record', () => {
   for (const field of ['weanWeight', 'weanAge', 'saveWeaningData']) assert.ok(app.includes(field), field);
-  assert.match(app, /weaningDate/);
   assert.match(app, /weaningWeight/);
-  assert.match(app, /Number\(r\.weaningWeight\)>0\|\|Number\(r\.weaningAge\)>0/);
   assert.match(app, /r\.weaningAge=Number\(age\)/);
   assert.match(app, /r\.weaningWeight=Number\(weight\)/);
+  assert.doesNotMatch(app, /renderWeaning\(/, 'no separate weaning dashboard renderer');
+  assert.match(app, /<b>العمر عند الفطام:<\/b>/);
+  assert.match(app, /<b>الوزن عند الفطام:<\/b>/);
 });
 
 test('sync initialization failures do not prevent settings buttons from binding', () => {
