@@ -83,15 +83,15 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.47-dev.161', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 161');
           gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+160/);
+          assert.match(gradle, /versionCode\s+161/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
@@ -110,7 +110,7 @@ jobs:
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='160'" apk-metadata.txt
+          grep -F "versionCode='161'" apk-metadata.txt
           grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
       - uses: actions/upload-artifact@v4
         with:
