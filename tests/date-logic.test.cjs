@@ -114,7 +114,7 @@ assert.match(age(iso(oneYearAgo)), /1 سنة/);
 const twoMonthsAgo = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth()-2, todayDate.getUTCDate()));
 assert.match(age(iso(twoMonthsAgo)), /2 شهر/);
 assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /activePendingMatings\(\)\.filter\(m=>!m\.seen\)/, 'birth alert stays visible until acknowledged');
-assert.match(src, /تاريخ الفطام يجب أن يكون صحيحاً بين تاريخ الميلاد واليوم/);
+assert.match(src, /أدخل عمر الفطام بالأيام كرقم صحيح أكبر من صفر/);\nassert.match(src, /أدخل وزن فطام صحيحاً أكبر من صفر غرام/);\nassert.match(src, /if\(age\)r\.weaningAge=Number\(age\)/);\nassert.match(src, /if\(weight\)r\.weaningWeight=Number\(weight\)/);
 assert.match(src, /تاريخ نقل صحيحاً ليس في المستقبل/);
 
 assert.match(src.match(/function renderAlerts\(\).*$/m)?.[0] || '', /reminders\.filter\(r=>!r\.seen\)/, 'acknowledged personal reminders are hidden');
