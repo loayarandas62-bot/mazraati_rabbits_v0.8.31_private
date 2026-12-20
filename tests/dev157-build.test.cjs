@@ -135,7 +135,7 @@ test('dev160 exposes weaning age and weight in the upper kit edit fields and pre
   assert.match(app, /Object\.assign\(r,data\)/);
   const vm = require('node:vm');
   const eligibility = app.match(/function isWeaningRecord\(r\)\{[^}]+\}/);
-  const reader = app.match(/function readWeaningFormValues\(r,ageValue,weightValue\)\{[^}]+\}/);
+  const reader = app.match(/function readWeaningFormValues\([^\n]+/);
   assert.ok(eligibility && reader, 'eligibility and form-save helpers exist');
   const context = {};
   vm.runInNewContext(eligibility[0] + ';' + reader[0], context);
