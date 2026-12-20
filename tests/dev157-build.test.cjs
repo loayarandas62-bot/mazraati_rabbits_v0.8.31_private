@@ -115,3 +115,15 @@ test('dev157 shared-sync buttons execute their real click handlers in a DOM harn
   assert.equal(queued, 1);
   for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn']) assert.equal(elements[id].disabled, false);
 });
+
+test('weaning fields apply to B kits and converted B rabbits, not existing adult rabbits', () => {
+  const vm = require('node:vm');
+  const match = app.match(/function isWeaningRecord\\(r\\)\\{[^}]+\\}/);
+  assert.ok(match, 'weaning eligibility rule exists');
+  const eligible = vm.runInNewContext('(' + match[0].replace('function isWeaningRecord(r)', 'function(r)') + ')');
+  assert.equal(eligible({id:'B24'}), true, 'current B kit is eligible from now on');
+  assert.equal(eligible({id:'M24', previousIds:['B24']}), true, 'converted B kit keeps access to weaning data');
+  assert.equal(eligible({id:'F25', previousIds:['B25'], weaningAge:35, weaningWeight:650}), true, 'saved weaning values remain eligible after conversion');
+  assert.equal(eligible({id:'M1'}), false, 'existing adult rabbit is excluded');
+  assert.equal(eligible({id:'F2', litterId:'old-litter'}), false, 'legacy adult without a B identifier is excluded');
+});
