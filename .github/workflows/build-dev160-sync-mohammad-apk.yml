@@ -55,11 +55,11 @@ jobs:
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
-          marker = '<activity android:name=".MainActivity"'
-          if marker not in s:
-              raise SystemExit("MainActivity manifest declaration not found")
-          start = s.index(marker)
-          end = s.index('</activity>', start) + len('</activity>')
+          import re
+          match = re.search(r'<activity\\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', s, re.S)
+          if not match:
+              raise SystemExit("MainActivity activity element not found in generated manifest")
+          start, end = match.span()
           activity = s[start:end]
           if 'com.mazraati.rabbits.mohammad' not in activity:
               activity = activity.replace('</activity>', '''<intent-filter android:autoVerify="false"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.mazraati.rabbits.mohammad" android:host="auth" android:path="/callback"/></intent-filter></activity>''')
