@@ -108,9 +108,21 @@
    // an earlier app listener was registered incorrectly or never reached.
    if(!root.document.__mazraatiSyncCaptureBound){
     root.document.addEventListener('click',event=>{
-     const button=event.target&&event.target.closest?event.target.closest('#'+IDS.join(',#')):null;
+     let button=null;
+     const path=typeof event.composedPath==='function'?event.composedPath():[];
+     for(const node of path){
+      if(node&&node.nodeType===1&&IDS.includes(node.id)){button=node;break}
+     }
+     if(!button){
+      let target=event.target;
+      if(target&&target.nodeType===3)target=target.parentElement;
+      while(target&&target!==root.document){
+       if(target.nodeType===1&&IDS.includes(target.id)){button=target;break}
+       target=target.parentElement;
+      }
+     }
      if(!button)return;
-     const id=button.id,handler=handlers[id];
+     const handler=handlers[button.id];
      if(typeof handler!=='function')return;
      event.preventDefault();
      event.stopImmediatePropagation();
