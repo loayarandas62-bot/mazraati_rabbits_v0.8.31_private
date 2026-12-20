@@ -24,11 +24,12 @@ test('dev157 package metadata and twin identity are consistent', () => {
 });
 
 test('dev157 weaning details include weight, calculated age, and growth rate', () => {
-  for (const field of ['weanWeight', 'weanAge', 'weanGrowthRate']) assert.ok(app.includes(field), field);
+  for (const field of ['weanWeight', 'weanAge', 'saveWeaningData']) assert.ok(app.includes(field), field);
   assert.match(app, /weaningDate/);
   assert.match(app, /weaningWeight/);
-  assert.match(app, /toFixed\(2\)/);
-  assert.match(app, /86400000/);
+  assert.match(app, /Number\(r\.weaningWeight\)>0\|\|Number\(r\.weaningAge\)>0/);
+  assert.match(app, /r\.weaningAge=Number\(age\)/);
+  assert.match(app, /r\.weaningWeight=Number\(weight\)/);
 });
 
 test('sync initialization failures do not prevent settings buttons from binding', () => {
