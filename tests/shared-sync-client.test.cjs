@@ -101,12 +101,17 @@ test('read-only inspection treats reordered JSON object keys as the same data',a
  assert.equal(result.status,'equal');
 });
 
-test('legacy rabbit records without stable UUIDs require explicit identity reconciliation',async()=>{
- const state={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
- const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>({ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state})}));
+test('read-only inspection derives deterministic identities for legacy cloud rabbits without writing',async t=>{
+ if(!globalThis.crypto?.subtle?.digest){t.skip('WebCrypto digest is unavailable');return}
+ const local={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ const cloud={rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+ let writes=0;
+ const storage=storageMock(),api=MazraatiSharedSync.create(storage,async(url)=>{if(url.includes('put_shared'))writes++;return {ok:true,status:200,json:async()=>({farm_id:valid.farmId,revision:2,state:cloud})}});
  api.saveConfig(valid);storage.setItem(MazraatiSharedSync.SESSION_KEY,JSON.stringify({access_token:'token'}));
- const result=await api.inspectSync(state);
- assert.equal(result.status,'identity-required');assert.equal(result.localIdentity.missing,1);assert.equal(result.cloudIdentity.missing,1);
+ await api.ensureLegacyRabbitIdentities(local);
+ const result=await api.inspectSync(local);
+ assert.equal(result.status,'equal');assert.equal(result.localIdentity.ready,true);assert.equal(result.cloudIdentity.ready,true);
+ assert.equal(local.rabbits[0].syncId,cloud.rabbits[0].syncId);assert.equal(writes,0);
 });
 test('write rejects missing or duplicate stable rabbit UUIDs before network transmission',async()=>{
  let calls=0;const storage=storageMock(),api=MazraatiSharedSync.create(storage,async()=>{calls++;throw Error('network must not be called')});
