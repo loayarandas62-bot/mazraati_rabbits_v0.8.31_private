@@ -56,7 +56,7 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           s = manifest.read_text()
           import re
-          match = re.search(r'<activity\\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', s, re.S)
+          match = re.search(r'<activity\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', s, re.S)
           if not match:
               raise SystemExit("MainActivity activity element not found in generated manifest")
           start, end = match.span()
