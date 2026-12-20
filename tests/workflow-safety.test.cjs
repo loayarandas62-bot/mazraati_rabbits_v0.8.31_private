@@ -37,7 +37,7 @@ test('migration and app scripts do not redeclare top-level lexical bindings', ()
 });
 
 test('dev101 keeps the isolated-data package identity and refreshes the purple app cache', () => {
-  assert.ok(pkg.version === '0.8.48-dev.160');
+  assert.ok(pkg.version === '0.8.48-dev.161');
   assert.equal(pkg.dependencies['@capacitor/filesystem'], '^7.0.1');
   assert.equal(pkg.dependencies['@capacitor/share'], '^7.0.1');
   assert.match(sw, /CACHE_NAME.*v213-dev160-sex-reservation/);
