@@ -189,6 +189,8 @@
   async function inspectSync(localState){
    const localIdentity=auditRabbitIdentity(localState);
    const remote=await getState();
+   // Derive deterministic legacy rabbit IDs in the fetched snapshot only; this is read-only.
+   await ensureLegacyRabbitIdentities(remote.state);
    const remoteIdentity=auditRabbitIdentity(remote.state);
    const localSerialized=canonicalState(localState);
    const remoteSerialized=canonicalState(remote.state);
