@@ -349,7 +349,7 @@ test('the signed-in app sync client uses its stored session for rabbit ID reserv
 test('password recovery requests use the allowlisted callback URL',async()=>{
  const calls=[],api=MazraatiSharedSync.create(storageMock(),async(url,opts)=>{calls.push({url,body:opts.body});return {ok:true,status:200,json:async()=>({})}});
  api.saveConfig(valid);await api.requestPasswordRecovery('mohammad@example.com','com.mazraati.rabbits.mohammad://auth/callback');
- assert.match(calls[0].url,/auth\\/v1\\/recover\\?redirect_to=/);
+ assert.ok(calls[0].url.includes('/auth/v1/recover?redirect_to='));
  assert.equal(decodeURIComponent(calls[0].url.split('redirect_to=')[1]),'com.mazraati.rabbits.mohammad://auth/callback');
  assert.deepEqual(JSON.parse(calls[0].body),{email:'mohammad@example.com'});
 });
@@ -360,7 +360,7 @@ test('password recovery callback stores temporary session and updates password t
  api.acceptRecoveryTokens('com.mazraati.rabbits.mohammad://auth/callback#access_token=recovery-access&refresh_token=recovery-refresh&type=recovery');
  assert.equal(api.session().access_token,'recovery-access');
  await api.updateRecoveredPassword('new-secure-password');
- assert.match(calls[0].url,/auth\\/v1\\/user$/);
+ assert.ok(calls[0].url.endsWith('/auth/v1/user'));
  assert.equal(calls[0].opts.method,'PUT');
  assert.equal(JSON.parse(calls[0].opts.body).password,'new-secure-password');
  assert.equal(calls[0].opts.headers.Authorization,'Bearer recovery-access');
