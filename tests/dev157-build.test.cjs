@@ -34,6 +34,17 @@ test('dev160 weaning details include weight, calculated age, and growth rate', (
   assert.match(app, /r\.weaningWeight=Number\(weight\)/);
 });
 
+test('dev160 weaning details are displayed at the top of the rabbit record and use English digits', () => {
+  const detailStart = app.indexOf('function detail(r)');
+  const detailHtml = app.slice(detailStart, app.indexOf('showAppDialog($(' + "'detailDialog'" + ')', detailStart));
+  assert.ok(detailHtml.indexOf('تاريخ الميلاد') < detailHtml.indexOf('id="weanForm"'));
+  assert.ok(detailHtml.indexOf('id="weanForm"') < detailHtml.indexOf('ملاحظات'));
+  assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
+  assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
+  assert.match(app, /input\.value=input\.value\.replace\(\/\[٠-٩۰-۹\]\/g/);
+  assert.ok(html.includes('dir="ltr" lang="en"'));
+});
+
 test('dev160 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v210-dev160-gemini`;"));
 });
