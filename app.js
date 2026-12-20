@@ -64,7 +64,7 @@ async function handleSharedSyncSetPassword(){
  catch(error){status.textContent='تعذر تحديث كلمة المرور: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
-window.addEventListener('mazraatiAuthUrl',event=>{try{sharedSyncClient.acceptRecoveryTokens(event.detail);$('sharedSyncRecoveryBox').hidden=false;$('sharedSyncStatus').textContent='وصل رابط الاستعادة. أدخل كلمة المرور الجديدة ثم اضغط حفظ.';}catch(error){$('sharedSyncStatus').textContent='تعذر فتح رابط الاستعادة: '+(error.message||'رابط غير صالح');}});
+if(typeof window!=='undefined')window.addEventListener('mazraatiAuthUrl',event=>{try{sharedSyncClient.acceptRecoveryTokens(event.detail);$('sharedSyncRecoveryBox').hidden=false;$('sharedSyncStatus').textContent='وصل رابط الاستعادة. أدخل كلمة المرور الجديدة ثم اضغط حفظ.';}catch(error){$('sharedSyncStatus').textContent='تعذر فتح رابط الاستعادة: '+(error.message||'رابط غير صالح');}});
 $('sharedSyncRecoverBtn')?.addEventListener('click',handleSharedSyncRecover);
 $('sharedSyncSetPasswordBtn')?.addEventListener('click',handleSharedSyncSetPassword);
 for(const [id,handler] of [['sharedSyncTestBtn',handleSharedSyncTestEarly],['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly],['sharedSyncNowBtn',()=>queueSharedSync(true)],['sharedSyncConnectBtn',handleSharedSyncConnectEarly]]){
