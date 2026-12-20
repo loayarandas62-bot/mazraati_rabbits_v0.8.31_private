@@ -68,7 +68,7 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v213-dev160-sex-reservation`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v214-dev160-sync-auth-ui-refresh`/);
 });
 
 test('weights section has a dedicated cage transfer form that saves cage history independently of weight entry', () => {
