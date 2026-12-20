@@ -59,7 +59,7 @@ test('dev160 Android package loads and caches the real sync button handlers', ()
 
 test('weaning fields apply to B kits and converted B rabbits, not existing adult rabbits', () => {
   const vm = require('node:vm');
-  const match = app.match(/function isWeaningRecord\\(r\\)\\{[^}]+\\}/);
+  const match = app.match(/function isWeaningRecord\(r\)\{[^}]+\}/);
   assert.ok(match, 'weaning eligibility rule exists');
   const eligible = vm.runInNewContext('(' + match[0].replace('function isWeaningRecord(r)', 'function(r)') + ')');
   assert.equal(eligible({id:'B24'}), true, 'current B kit is eligible from now on');
