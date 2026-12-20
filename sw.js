@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v213-dev160-sex-reservation`;
+const CACHE_NAME = `${CACHE_PREFIX}v214-dev160-sync-auth-ui-refresh`;
 // dev160 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
