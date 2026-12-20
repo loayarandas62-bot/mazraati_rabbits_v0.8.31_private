@@ -56,6 +56,32 @@
    if(!persisted||persisted.access_token!==body.access_token||persisted.refresh_token!==body.refresh_token)throw Error('تعذر حفظ جلسة الدخول في تخزين هذا التطبيق؛ لم نعلن نجاح تسجيل الدخول. أعد المحاولة.');
    return {userId:body.user.id,email:body.user.email||''};
   }
+  async function requestPasswordRecovery(email,redirectTo){
+   const c=config();if(!c.url||!c.anonKey)throw Error('أدخل إعدادات Supabase أولاً');
+   const address=String(email||'').trim();if(!address)throw Error('أدخل البريد الإلكتروني أولاً');
+   const response=await request(c.url+'/auth/v1/recover',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address,redirect_to:redirectTo})});
+   const body=await response.json().catch(()=>({}));
+   if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('تعذر إرسال رابط الاستعادة ('+response.status+')'));
+   return true;
+  }
+  function acceptRecoveryTokens(url){
+   const parsed=new URL(String(url||''));
+   const query=parsed.searchParams,fragment=new URLSearchParams(parsed.hash.replace(/^#/,'') );
+   const type=query.get('type')||fragment.get('type');
+   const access=query.get('access_token')||fragment.get('access_token');
+   const refresh=query.get('refresh_token')||fragment.get('refresh_token');
+   if(type!=='recovery'||!access||!refresh)throw Error('رابط الاستعادة غير مكتمل أو منتهي الصلاحية؛ اطلب رابطاً جديداً.');
+   const value={access_token:access,refresh_token:refresh,token_type:'bearer',expires_in:Number(query.get('expires_in')||fragment.get('expires_in')||3600),expires_at:Math.floor(Date.now()/1000)+3600,user:{}};
+   storage.setItem(SESSION_KEY,JSON.stringify(value));
+   if(session()?.access_token!==access)throw Error('تعذر حفظ جلسة استعادة كلمة المرور.');
+   return true;
+  }
+  async function updateRecoveredPassword(password){
+   const value=String(password||'');if(value.length<8)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.');
+   const result=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:value})});
+   if(!result||!result.id)throw Error('لم يؤكد الخادم تحديث كلمة المرور.');
+   return true;
+  }
   function secureUuid(){
    const cryptoApi=root.crypto;
    if(!cryptoApi)throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');
@@ -301,7 +327,7 @@
    writeBase(merged.state,Number(result.revision));
    return {status:'synced',state:merged.state,revision:Number(result.revision)};
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,mergeInitialSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,requestPasswordRecovery,acceptRecoveryTokens,updateRecoveredPassword,getState,inspectSync,putState,synchronize,mergeSnapshots,mergeInitialSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
