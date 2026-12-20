@@ -110,7 +110,7 @@ jobs:
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='160'" apk-metadata.txt
+          grep -F "versionCode='161'" apk-metadata.txt
           grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
       - uses: actions/upload-artifact@v4
         with:
