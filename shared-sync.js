@@ -59,7 +59,7 @@
   async function requestPasswordRecovery(email,redirectTo){
    const c=config();if(!c.url||!c.anonKey)throw Error('أدخل إعدادات Supabase أولاً');
    const address=String(email||'').trim();if(!address)throw Error('أدخل البريد الإلكتروني أولاً');
-   const response=await request(c.url+'/auth/v1/recover',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address,redirect_to:redirectTo})});
+   const response=await request(c.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(String(redirectTo||'')),{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address})});
    const body=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('تعذر إرسال رابط الاستعادة ('+response.status+')'));
    return true;
