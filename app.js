@@ -318,7 +318,7 @@ function renderWeights(){
   const {rabbitQuery,cageQuery}=parseWeightSearch($('farmWeightSearch')?.value||'',$('farmWeightCageSearch')?.value||'');
   const all=db.rabbits;
   const searched=rabbitQuery?all.find(r=>normalizeRabbitLookup(r.id)===rabbitQuery||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===rabbitQuery)):null;
-  const base=rabbitQuery||cageQuery?all:active;
+  const base=rabbitQuery?all:active;
   const shown=base.filter(r=>{
     const rabbitMatch=!rabbitQuery||normalizeRabbitLookup(r.id)===rabbitQuery||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===rabbitQuery);
     const cageMatch=!cageQuery||normalizeCageId(r.cage||'')===cageQuery||(r.weights||[]).some(w=>normalizeCageId(w.cage||'')===cageQuery);
