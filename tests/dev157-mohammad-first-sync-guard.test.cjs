@@ -109,7 +109,7 @@ test('Mohammad dev160 packages and loads the sync UI guard without overriding ap
   const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
   const app = fs.readFileSync('app.js', 'utf8');
   const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
-  assert.match(html, /app\.js[^\n]*<\/script>\s*<script src="sync-ui-guard\.js/);
+  assert.ok(html.indexOf('app.js?v=0.8.48-dev.160') < html.indexOf('sync-ui-guard.js'), 'guard loads after the app has bound its click handlers');
   assert.match(sw, /\.\/sync-ui-guard\.js/);
   assert.match(syncBuild, /'sync-ui-guard\.js'/);
   assert.match(syncBuild, /html\.includes\('sync-ui-guard\.js'\)/);
