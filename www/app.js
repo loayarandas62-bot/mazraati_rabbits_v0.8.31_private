@@ -2006,9 +2006,9 @@ installPanelCloseButtons();
 $('settingsQuickBtn').onclick=()=>activateTab('settings');
 $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
 // dev72: general questions always reach the AI service; the dedicated veterinary button forces a safe veterinary consultation context.
-const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
-const aiEndpointInput=$('aiEndpointInput');
-aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
+const MAZRAATI_APPROVED_AI_ENDPOINT_DUPLICATE='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
+const aiEndpointInputDuplicate=$('aiEndpointInput');
+aiEndpointInputDuplicate.value=MAZRAATI_APPROVED_AI_ENDPOINT_DUPLICATE;
 try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
