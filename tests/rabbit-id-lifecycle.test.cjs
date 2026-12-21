@@ -97,7 +97,7 @@ test('weight history search uses canonical numeric and previous rabbit ID matchi
   const section=app.slice(start,end);
   assert.match(section,/rabbitIdMatchesQuery\(r\.id,query\)/);
   assert.ok(section.includes('(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))'));
-  assert.match(section,/searchMatches\\.length===1\\?searchMatches\\[0\\]:null/);
+  assert.match(section,/searchMatches\.length===1\?searchMatches\[0\]:null/);
 });
 
 test('serial display reports latest category serial including archived records', () => {
@@ -219,7 +219,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  };
  const context={
   db:{rabbits:[
-   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',birth:'2026-10-01',notes:'بيانات محفوظة',weaningDate:'2026-11-15',weaningWeight:1250,previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[{date:'2026-11-01',weight:1100}],cageHistory:[{from:'C2',to:'C1',date:'2026-11-10'}]},
+   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',cage:'C1',birth:'2026-10-01',notes:'بيانات محفوظة',weaningDate:'2026-11-15',weaningWeight:1250,previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[{date:'2026-11-01',weight:1100}],cageHistory:[{from:'C2',to:'C1',date:'2026-11-10'}]},
    {id:'F1',name:'F1',sex:'أنثى',parentIds:{}},
    {id:'M1',name:'M1',sex:'ذكر',parentIds:{}}
   ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
