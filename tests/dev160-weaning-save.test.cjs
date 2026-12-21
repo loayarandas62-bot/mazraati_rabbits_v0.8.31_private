@@ -23,3 +23,13 @@ test('weight cage search filters individual measurements by their recorded cage'
   assert.match(source, /\(r\.weights\|\|\[\]\)\.some\(w=>weightMatchesCage\(r,w,cageQuery\)\)/);
   assert.match(source, /if\(!weightMatchesCage\(r,w,cageQuery\)\)return/);
 });
+
+test('cage lookup accepts bare numeric cage numbers as C-number identifiers', () => {
+  assert.match(source, /function normalizeCageId\(value\)\{const raw=String\(value\?\?'\'\)\.trim\(\)\.toUpperCase\(\),match=\/\^\(\?:C\)\?0\*\(\\d\+\)\$\/\.exec\(raw\)/);
+});
+
+test('returning a converted rabbit to unspecified sex changes its ID back to B and offspring classification follows the current ID', () => {
+  assert.match(source, /if\(currentPrefix!==desiredPrefix\)\{/);
+  assert.match(source, /const isOffspringRecord=r=>Boolean\(r&&isKitRecord\(r\)\)/);
+  assert.match(source, /function isWeaningRecord\(r\)[\s\S]{0,220}previousIds/);
+});
