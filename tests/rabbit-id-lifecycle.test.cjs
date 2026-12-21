@@ -243,3 +243,14 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.equal(context.isOffspringRecord(rabbit),true);
  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.parentIds)),{mother:'F1',father:'M1'});
 });
+
+test('converted offspring without litterId retain their weaning record in rabbit details',()=>{
+ const start=app.indexOf('const isKitRecord='),end=app.indexOf('const latestAssignedRabbitId',start);
+ assert.ok(start>=0&&end>start);
+ const context={db:{rabbits:[]}};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;',context);
+ const converted={id:'M7',sex:'ذكر',previousIds:['B15'],weaningDate:'2026-12-10',weaningWeight:850};
+ assert.equal(context.isKitRecord(converted),false);
+ assert.equal(context.isOffspringRecord(converted),true);
+ assert.match(app,/\$\{isOffspringRecord\(r\)\?\`<form id="weanForm"/);
+});
