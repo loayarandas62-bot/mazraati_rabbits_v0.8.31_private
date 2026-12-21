@@ -55,3 +55,23 @@ test('a dated cage transfer reconciles only affected measurement cage labels',()
   assert.equal(rabbit.weights[0].cage,'C7','measurements before transfer retain their original cage');
   assert.equal(rabbit.weights[1].cage,'C5','measurements on/after transfer receive the new cage');
 });
+
+test('dated cage history overrides stale cage labels saved on measurements',()=>{
+ const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('function normalizeRabbitCageFields',normStart);
+ const helperStart=app.indexOf('function getWeightCageAtDate('),transferStart=app.indexOf('function applyRabbitCageTransfer(',helperStart);
+ assert(normStart>=0&&normEnd>normStart&&helperStart>=0&&transferStart>helperStart);
+ const source=app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,transferStart);
+ const sandbox={normalizeDateInput:value=>String(value||''),validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||'')),today:()=> '2026-12-22'};
+ vm.runInNewContext(source+'\\nthis.get=getWeightCageAtDate;',sandbox);
+ const rabbit={cage:'C5',cageHistory:[{from:'C7',to:'C5',date:'2026-12-20'}]};
+ assert.equal(sandbox.get(rabbit,{date:'2026-12-18',cage:'C7'}),'C7');
+ assert.equal(sandbox.get(rabbit,{date:'2026-12-21',cage:'C7'}),'C5');
+});
+test('transfer click explicitly commits the visible Arabic date before reading it',()=>{
+ const start=app.indexOf("$('farmWeightTransferBtn').addEventListener('click'");
+ const end=app.indexOf("$('farmWeightForm').onsubmit",start);
+ assert(start>=0&&end>start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/commitArabicDateInput\\(transferDateDisplay,transferDateInput\\)/);
+ assert.match(handler,/normalizeDateInput\\(transferDateInput\\.value\\)/);
+});
