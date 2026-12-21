@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev160-weaning-save-loay
+      - build/dev160-loay-gemini
+      - fix/dev160-weaning-correction-loay
       - fix/dev160-weaning-correction-loay
 
 permissions:
