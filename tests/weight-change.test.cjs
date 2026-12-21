@@ -38,7 +38,7 @@ for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc
   const cageLookup = source.match(/^function getWeightCageAtDate\(rabbit,weight\)\{.*?^\}/ms)?.[0];
   const matcher = source.match(/^function matchesWeightCageSearch\(rabbit,weight,query\)\{.*?^\}/ms)?.[0];
   assert(normalizer && cageLookup && matcher, label + ': cage search helpers exist');
-  const helpers = new Function(normalizer + '\\n' + cageLookup + '\\n' + matcher + '\\nreturn {normalizeCageId,getWeightCageAtDate,matchesWeightCageSearch};')();
+  const helpers = new Function(normalizer + '\n' + cageLookup + '\n' + matcher + '\\nreturn {normalizeCageId,getWeightCageAtDate,matchesWeightCageSearch};')();
   const rabbit = {
     cage: 'C9',
     cageHistory: [
