@@ -47,9 +47,9 @@ test('a dated cage transfer reconciles only affected measurement cage labels',()
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function applyRabbitCageTransfer(',helperStart);
   const transferStart=helperEnd,transferEnd=app.indexOf('function matchesWeightCageSearch(',transferStart);
   assert(normStart>=0&&normEnd>normStart&&helperStart>=0&&helperEnd>helperStart&&transferEnd>transferStart);
-  const source=app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,helperEnd);
-  const sandbox={normalizeDateInput:value=>String(value||''),validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||'')),today:()=> '2026-12-22'};
-  vm.runInNewContext(source+'\\n'+app.slice(transferStart,transferEnd)+'\\nthis.apply=applyRabbitCageTransfer;',sandbox);
+  const source=app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd);
+  const sandbox={normalizeDateInput:value=>String(value||''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')),today:()=> '2026-12-22'};
+  vm.runInNewContext(source+'\n'+app.slice(transferStart,transferEnd)+'\nthis.apply=applyRabbitCageTransfer;',sandbox);
   const rabbit={cage:'C7',cageHistory:[],weights:[{date:'2026-12-18',value:4200,cage:'C7'},{date:'2026-12-21',value:4300,cage:'C7'}]};
   const result=sandbox.apply(rabbit,'C5','2026-12-20');
   assert.equal(result.ok,true);assert.equal(rabbit.cage,'C5');
