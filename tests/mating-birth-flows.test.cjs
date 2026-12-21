@@ -204,7 +204,8 @@ test('latest serial display uses the highest number in the most recently used ra
   ];
   assert.equal(context.latest(rabbits), 'F4');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
-  assert.match(app, /currentPrefix!==desiredPrefix/);\n  assert.match(app, /previousMatchingId=oldIds\.slice\(\)\.reverse\(\)\.find/);
+  assert.match(app, /currentPrefix!==desiredPrefix/);
+  assert.match(app, /previousMatchingId=oldIds\.slice\(\)\.reverse\(\)\.find/);
 });
 
 test('birth registration requires a valid active father and never creates an unlinked litter', () => {
@@ -251,7 +252,7 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(birthSave, /weights:\[\]/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.cage=next/);
-  assert.match(app, /const cageNumber=x\.weight\.cage\|\|x\.rabbit\.cage\|\|'—'/);
+  assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
 
