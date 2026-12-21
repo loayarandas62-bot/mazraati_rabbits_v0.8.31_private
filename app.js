@@ -2056,3 +2056,4 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 
 // dev160: force a verified rebuild with the weaning and cache corrections.
 // dev160: trigger final checks after aligning cache regression expectations.
+// dev160: final cache test alignment before release build.
