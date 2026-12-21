@@ -204,7 +204,7 @@ test('latest serial display uses the highest number in the most recently used ra
   ];
   assert.equal(context.latest(rabbits), 'F4');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
-  assert.match(app, /currentPrefix==='B'\|\|currentPrefix!==desiredPrefix/);
+  assert.match(app, /currentPrefix!==desiredPrefix/);\n  assert.match(app, /previousMatchingId=oldIds\.slice\(\)\.reverse\(\)\.find/);
 });
 
 test('birth registration requires a valid active father and never creates an unlinked litter', () => {
