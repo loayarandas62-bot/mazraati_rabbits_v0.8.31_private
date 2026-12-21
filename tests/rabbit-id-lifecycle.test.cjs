@@ -256,3 +256,14 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.weights)),[{date:'2026-11-01',weight:1100}]);
  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C2',to:'C1',date:'2026-11-10'}]);
 });
+
+ 
+test('weaning age and weight are visible in the rabbit record and age is derived from the calendar date',()=>{
+ assert.match(app,/العمر عند الفطام:<\\\/b>/);
+ assert.match(app,/الوزن عند الفطام:<\\\/b>/);
+ assert.match(app,/id="weanDate" type="date"/);
+ assert.match(app,/id="weanAge" type="number" readonly/);
+ assert.match(app,/dateInput\.onchange=refreshMetrics/);
+ assert.match(app,/r\.weaningDate=date\|\|null/);
+ assert.match(app,/r\.weaningWeight=Number\(weight\)/);
+});
