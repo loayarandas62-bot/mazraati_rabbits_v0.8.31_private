@@ -8,8 +8,9 @@ const html = fs.readFileSync('index.html', 'utf8');
 test('dev138 searches weight records by current cage or cage recorded with a measurement', () => {
   assert.match(html, /id="farmWeightCageSearch"/);
   assert.match(app, /normalizeCageId\(\$\('farmWeightCageSearch'\)\?\.value\|\|''\)/);
-  assert.match(app, /normalizeCageId\(r\.cage\|\|'\'\)===cageQuery/);
-  assert.match(app, /normalizeCageId\(w\.cage\|\|'\'\)===cageQuery/);
+  assert.match(app, /const weightCageAtDate=\(rabbit,weight\)=>/);
+  assert.match(app, /if\(cageQuery&&cage!==cageQuery\)return/);
+  assert.match(app, /weightCageAtDate\(r,w\)/);
   assert.match(app, /\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
 });
 
@@ -27,7 +28,6 @@ test('dev138 keeps finance amount adjacent to each transaction title', () => {
 
 test('dev139 normalizes cage numbers in the main rabbit search', () => {
   assert.match(app, /const cageLookup=normalizeCageId\(q\)/);
-  assert.match(app, /normalizeCageId\(r\.cage\|\|'\'\)===cageLookup/);
   assert.match(app, /const exactCage=q\?active\.filter\(r=>normalizeCageId\(r\.cage\|\|'\'\)===cageLookup\)/);
 });
 
