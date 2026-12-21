@@ -30,6 +30,8 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isOffspringRecord({id:'B5'}), true);
   assert.equal(isKitRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
+  assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],parentIds:{mother:'F001',father:'M001'}}), true);
+  assert.match(app,/\$\{isOffspringRecord\(r\)\?`<form id=\\"weanForm\\"/);
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
   assert.match(app,/active\.filter\(isKitRecord\)\.length/);
