@@ -102,3 +102,19 @@ test('Mohammad dev157 saves locally before queueing shared sync and binds all fo
   assert.match(app, /\['sharedSyncNowBtn',\(\)=>queueSharedSync\(true\)\]/);
   assert.match(app, /\['sharedSyncConnectBtn',handleSharedSyncConnectEarly\]/);
 });
+
+test('Mohammad dev160 packages and loads the sync UI guard without overriding app click handlers', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
+  const app = fs.readFileSync('app.js', 'utf8');
+  const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
+  assert.match(html, /app\.js[^\n]*<\/script>\s*<script src="sync-ui-guard\.js/);
+  assert.match(sw, /\.\/sync-ui-guard\.js/);
+  assert.match(syncBuild, /'sync-ui-guard\.js'/);
+  assert.match(syncBuild, /html\.includes\('sync-ui-guard\.js'\)/);
+  assert.match(guard, /!button\.dataset\.syncHandlerBound/);
+  assert.match(app, /button\.dataset\.syncHandlerBound='true';button\.addEventListener\('click'/);
+  assert.match(guard, /root\.MazraatiSharedSync/);
+  assert.match(guard, /root\.MazraatiDataMode/);
+});
