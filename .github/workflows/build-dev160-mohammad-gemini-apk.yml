@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - fix/dev160-weaning-save-mohammad
+      - build/dev160-mohammad-gemini
+      - fix/dev160-weaning-correction-mohammad
       - fix/dev160-weaning-correction-mohammad
 
 permissions:
