@@ -13,7 +13,7 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
 });
 
 test('rabbit gender conversion keeps the same internal identity',()=>{
- const start=app.indexOf("if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix))");
+ const start=app.indexOf("const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=");
  const end=app.indexOf("}else data.name=r.name||r.id",start);
  assert.ok(start>=0&&end>start);
  const conversion=app.slice(start,end);
@@ -41,7 +41,7 @@ test('registered birth allocates the complete reserved kit batch before writing 
 });
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
- assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(app,/await allocateRabbitIdForSexConversion\(desiredPrefix\)/);
  assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
