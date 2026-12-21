@@ -30,6 +30,6 @@ test('cage lookup accepts bare numeric cage numbers as C-number identifiers', ()
 
 test('returning a converted rabbit to unspecified sex changes its ID back to B and offspring classification follows the current ID', () => {
   assert.match(source, /if\(currentPrefix!==desiredPrefix\)\{/);
-  assert.match(source, /const isOffspringRecord=r=>Boolean\(r&&isKitRecord\(r\)\)/);
+  assert.match(source, /const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\)\)/);
   assert.match(source, /function isWeaningRecord\(r\)[\s\S]{0,220}previousIds/);
 });
