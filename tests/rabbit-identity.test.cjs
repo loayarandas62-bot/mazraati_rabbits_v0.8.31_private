@@ -40,8 +40,9 @@ test('registered birth allocates the complete reserved kit batch before writing 
  assert.match(handler,/const kitId=kitIds\[i-1\]/);
 });
 
-test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
- assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+test('rabbit sex conversion can use a local ID when unauthenticated; finance purchase still allocates reserved IDs',()=>{
+ assert.match(app,/nextId=await allocateRabbitIdForConversion\(desiredPrefix\)/);
+ assert.match(app,/if\(!hasAuthenticatedSharedSync\(cfg,session\)\)return nextLocalRabbitIds\(prefix,1\)\[0\]/);
  assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
