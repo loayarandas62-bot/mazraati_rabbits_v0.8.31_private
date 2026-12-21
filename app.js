@@ -2344,7 +2344,8 @@ if(typeof document!=='undefined'){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)});
  if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)},30000);
 }
-const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
+// Reuse LAST_VOICE_ANSWER_STORAGE_KEY declared earlier.
+
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
 let voiceOutputActive=false;
