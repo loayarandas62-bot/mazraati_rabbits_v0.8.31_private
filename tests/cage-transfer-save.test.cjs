@@ -40,3 +40,18 @@ test('historical cage transfer keeps its selected date after saving',()=>{
  assert.match(handler,/normalizeDateInput\(\$\('farmWeightTransferDate'\)\.value\)/);
  assert.doesNotMatch(handler,/farmWeightTransferDate'\)\.value=today\(\)/,'selected historical date must not be reset to today');
 });
+
+test('a dated cage transfer reconciles only affected measurement cage labels',()=>{
+  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('function normalizeRabbitCageFields',normStart);
+  const helperStart=app.indexOf('function getWeightCageAtDate('),transferStart=app.indexOf('function applyRabbitCageTransfer(',helperStart);
+  const transferEnd=app.indexOf('function matchesWeightCageSearch(',transferStart);
+  assert(normStart>=0&&normEnd>normStart&&helperStart>=0&&transferStart>helperStart&&transferEnd>transferStart);
+  const source=app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd=transferStart);
+  const sandbox={normalizeDateInput:value=>String(value||''),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')),today:()=> '2026-12-22'};
+  vm.runInNewContext(source+'\n'+app.slice(transferStart,transferEnd)+'\nthis.apply=applyRabbitCageTransfer;',sandbox);
+  const rabbit={cage:'C7',cageHistory:[],weights:[{date:'2026-12-18',value:4200,cage:'C7'},{date:'2026-12-21',value:4300,cage:'C7'}]};
+  const result=sandbox.apply(rabbit,'C5','2026-12-20');
+  assert.equal(result.ok,true);assert.equal(rabbit.cage,'C5');
+  assert.equal(rabbit.weights[0].cage,'C7','measurements before transfer retain their original cage');
+  assert.equal(rabbit.weights[1].cage,'C5','measurements on/after transfer receive the new cage');
+});
