@@ -23,7 +23,7 @@ test('converted offspring keep the upper weaning summary but hide the lower entr
 
   assert.ok(app.includes('r.weaningDate=date||null;if(weight)r.weaningWeight=Number(weight)'),
     'weaning date and weight must continue to save to the rabbit record');
-  assert.ok(detail.includes('ageInput.value=days?String(days):'),
+  assert.ok(app.includes('ageInput.value=days?String(days):'),
     'weaning age must remain calculated from the selected calendar date');
 });
 
