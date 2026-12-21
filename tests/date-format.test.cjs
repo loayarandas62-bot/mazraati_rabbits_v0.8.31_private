@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const app = fs.readFileSync('app.js', 'utf8');
 const validDate = app.match(/const validDate=date=>\{[^\n]+?\};/);
 const match = app.match(/const formatDate=date=>\{[^\n]+?\};/);
-assert.ok(validDate && match, 'date validator and formatter exist');
+assert.ok(validDate && digits && match, 'date validator, digit normalizer, and formatter exist');
 const context = {};
 vm.createContext(context);
 vm.runInContext(validDate[0] + '\n' + match[0] + '\nthis.formatDate=formatDate;', context);
