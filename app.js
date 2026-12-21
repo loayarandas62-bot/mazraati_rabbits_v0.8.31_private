@@ -336,6 +336,12 @@ function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  rabbit.cageHistory.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const latest=rabbit.cageHistory.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).at(-1);
  if(latest?.to)rabbit.cage=normalizeCageId(latest.to);
+ // Reconcile only measurements on/after this move; earlier historical measurements remain untouched.
+ (rabbit.weights||[]).forEach(weight=>{
+  if(!weight||!weight.date||String(weight.date)<date)return;
+  const historicalCage=getWeightCageAtDate(rabbit,{date:weight.date,cage:''});
+  if(historicalCage)weight.cage=historicalCage;
+ });
  return {ok:true,changed:true,from,cage,date};
 }
 function matchesWeightCageSearch(rabbit,weight,query){
