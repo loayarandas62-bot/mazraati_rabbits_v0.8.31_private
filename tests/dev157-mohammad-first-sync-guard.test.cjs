@@ -114,7 +114,7 @@ test('Mohammad dev160 packages and loads the sync UI guard without overriding ap
   assert.match(syncBuild, /'sync-ui-guard\.js'/);
   assert.match(syncBuild, /html\.includes\('sync-ui-guard\.js'\)/);
   assert.match(guard, /!button\.dataset\.syncHandlerBound/);
-  assert.match(app, /button\.addEventListener\('click'[\s\S]*?button\.dataset\.syncHandlerBound='true'/);
+  assert.match(app, /button\.addEventListener\('click'[\s\S]*?button&&button\.dataset&&button\.dataset\.syncHandlerBound='true'/);
   assert.match(guard, /root\.MazraatiSharedSync/);
   assert.match(guard, /root\.MazraatiDataMode/);
 });
