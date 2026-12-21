@@ -103,7 +103,8 @@ function financeAudit(sales=[],expenses=[],from='',to=''){
  legacyAudit.included=countedLegacy;
  return {sales:inspect(sales,'مبيعات'),expenses:inspect(normalExpenses,'مصاريف'),legacySales:legacyAudit,excluded,legacySaleRows:countedLegacy,duplicateCount:ledger.duplicates.length};
 }
-const formatDate=date=>{if(!validDate(date))return String(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return `${d} ${months[m-1]} ${y}`};
+const toEnglishDigits=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660));
+const formatDate=date=>{if(!validDate(date))return toEnglishDigits(date||'—');const [y,m,d]=date.split('-').map(Number),months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];return toEnglishDigits(`${d} ${months[m-1]} ${y}`)};
 const formatDateTime=value=>{const raw=String(value||'');const match=raw.match(/^(\d{4}-\d{2}-\d{2})(?:T| )(\d{2}:\d{2})/);return match?`${formatDate(match[1])} · ${match[2]}`:formatDate(raw)};
 const validDateTime=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return false;const [date,time]=value.split('T');if(!validDate(date))return false;const [h,m]=time.split(':').map(Number);return h>=0&&h<=23&&m>=0&&m<=59};
 const dateAdd=(date,days)=>{if(!validDate(date)||!Number.isInteger(days))throw Error('تاريخ غير صالح');const [y,m,d]=date.split('-').map(Number),base=new Date(Date.UTC(y,m-1,d));base.setUTCDate(base.getUTCDate()+days);return `${base.getUTCFullYear()}-${String(base.getUTCMonth()+1).padStart(2,'0')}-${String(base.getUTCDate()).padStart(2,'0')}`};
@@ -347,7 +348,7 @@ function migratePaddedRabbitIds(){
  return changed;
 }
 const normalizeRabbitLookup=value=>String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)).trim().replace(/[\u064B-\u065F\u0670]/g,'').toLocaleUpperCase().replace(/\s+/g,'').replace(/^([MFB])0+(\d+)$/,'$1$2');
-function parseWeightSearch(rabbitValue,cageValue=''){const query=normalizeRabbitLookup(rabbitValue||''),explicitCage=normalizeCageId(cageValue||''),queryCage=/^C?\d+$/.test(normalizeCageId(query))?normalizeCageId(query):'';return {rabbitQuery:queryCage?'':query,cageQuery:explicitCage||queryCage};}
+function parseWeightSearch(rabbitValue,cageValue=''){const rabbitText=String(rabbitValue??'').trim(),cageText=String(cageValue??'').trim(),query=normalizeRabbitLookup(rabbitText),explicitCage=normalizeCageId(cageText),normalizedQueryCage=normalizeCageId(rabbitText),queryIsCage=/^C\d+$/.test(normalizedQueryCage);return {rabbitQuery:queryIsCage?'':query,cageQuery:explicitCage||(queryIsCage?normalizedQueryCage:'')};}
 const findRabbitByInputId=value=>{const key=normalizeRabbitLookup(value),matches=db.rabbits.filter(r=>normalizeRabbitLookup(r.id)===key);return matches.length===1?matches[0]:null};
 const rabbitIdMatchesQuery=(id,query)=>{const q=normalizeRabbitLookup(query),candidate=normalizeRabbitLookup(id);if(!q)return true;if(candidate===q)return true;if(/^\d+$/.test(q))return /^[MFB]0*\d+$/i.test(candidate)&&Number(candidate.slice(1))===Number(q);return false};
 function render(){const active=activeRabbits(),pending=activePendingMatings();$('totalCount').textContent=active.length;$('femaleCount').textContent=active.filter(r=>r.sex==='أنثى').length;$('maleCount').textContent=active.filter(r=>r.sex==='ذكر').length;$('kitCount').textContent=active.filter(isKitRecord).length;$('dueCount').textContent=countUpcomingBirths(pending);$('archivedCount').textContent=db.rabbits.filter(r=>r.archived).length;$('lastUsedId').textContent=latestAssignedRabbitId(db.rabbits);
@@ -381,7 +382,7 @@ function renderWeights(){
   const base=rabbitQuery?all:active;
   const shown=base.filter(r=>{
     const rabbitMatch=!rabbitQuery||normalizeRabbitLookup(r.id)===rabbitQuery||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===rabbitQuery);
-    const cageMatch=!cageQuery||normalizeCageId(r.cage||'')===cageQuery||(r.weights||[]).some(w=>normalizeCageId(w.cage||'')===cageQuery);
+    const cageMatch=!cageQuery||[r.cage,...(r.weights||[]).map(w=>w?.cage)].some(value=>String(value??'').trim()!==''&&normalizeCageId(value)===cageQuery);
     return rabbitMatch&&cageMatch;
   });
   const rows=[];
@@ -404,6 +405,8 @@ function renderWeights(){
     result.innerHTML=`<article class="search-result-summary"><h3>${esc(searched.id)}</h3><p>المكان الحالي: ${esc(place)} · الحالة: ${esc(searched.archived?'مؤرشف':searched.status||'نشط')}</p><p>${esc(moveText)}</p><p>عدد قياسات الوزن: ${(searched.weights||[]).length}</p></article>`;
    }
   }
+ if($('farmWeightList'))$('farmWeightList').innerHTML=toEnglishDigits($('farmWeightList').innerHTML);
+ if(result)result.innerHTML=toEnglishDigits(result.innerHTML);
 }
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
