@@ -330,7 +330,7 @@ async function allocateRabbitIdForConversion(prefix){
  }
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
- const isOffspringRecord=r=>Boolean(r&&isKitRecord(r));
+ const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
  if(!Array.isArray(rabbits)||!rabbits.length)return '—';
  const hasAssignmentDates=rabbits.some(r=>r.idAssignedAt||r.createdAt);
