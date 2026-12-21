@@ -199,7 +199,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  const identityEnd=app.indexOf('\\nconst latestAssignedRabbitId',identityStart);
  assert.ok(identityStart>=0&&identityEnd>identityStart);
  const elements={
-  rabbitId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
+  rabbitForm:{},rabbitId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
   rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
  };
  const context={
