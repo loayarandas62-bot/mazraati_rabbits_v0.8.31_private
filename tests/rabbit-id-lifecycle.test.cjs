@@ -259,8 +259,8 @@ test('B to M and back to B restores the original rabbit identifier and kit class
 
  
 test('weaning age and weight are visible in the rabbit record and age is derived from the calendar date',()=>{
- assert.match(app,/العمر عند الفطام:<\\\/b>/);
- assert.match(app,/الوزن عند الفطام:<\\\/b>/);
+ assert.ok(app.includes("<b>العمر عند الفطام:</b>"));
+ assert.ok(app.includes("<b>الوزن عند الفطام:</b>"));
  assert.match(app,/id="weanDate" type="date"/);
  assert.match(app,/id="weanAge" type="number" readonly/);
  assert.match(app,/dateInput\.onchange=refreshMetrics/);
