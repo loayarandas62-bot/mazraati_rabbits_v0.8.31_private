@@ -39,7 +39,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v214-dev160-sync-auth-ui-refresh/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v215-dev160-weaning-fix/);
 });
 
 test('dev158 keeps Mohammad on its independent Android package', () => {
