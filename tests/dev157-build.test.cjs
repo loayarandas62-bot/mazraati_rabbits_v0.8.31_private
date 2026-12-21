@@ -126,7 +126,7 @@ test('weaning fields apply to B kits and converted B rabbits, not existing adult
   assert.equal(eligible({id:'M24', previousIds:['B24']}), true, 'converted B kit keeps access to weaning data');
   assert.equal(eligible({id:'F25', previousIds:['B25'], weaningAge:35, weaningWeight:650}), true, 'saved weaning values remain eligible after conversion');
   assert.equal(eligible({id:'M1'}), false, 'existing adult rabbit is excluded');
-  assert.equal(eligible({id:'F2', litterId:'old-litter'}), true, 'a kit linked to a litter remains eligible even if its current ID changed');
+  assert.equal(eligible({id:'F2', litterId:'old-litter'}), false, 'legacy adult without a B identifier is excluded');
 });
 
 test('dev160 keeps weaning values read-only in the rabbit details row and editable only in the lower weaning log', () => {
