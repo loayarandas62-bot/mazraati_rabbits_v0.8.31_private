@@ -30,4 +30,4 @@ jobs:
       - name: Syntax check application
         run: node --check app.js
       - name: Run complete test suite
-        run: npm test
+        run: npm run sync:web && npm test
