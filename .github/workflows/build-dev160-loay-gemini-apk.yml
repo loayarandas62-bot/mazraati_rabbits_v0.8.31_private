@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/dev160-weaning-save-loay
+      - fix/dev160-weaning-correction-loay
 
 permissions:
   contents: read
