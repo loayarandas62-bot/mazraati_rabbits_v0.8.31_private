@@ -225,7 +225,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
   ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
   $:id=>elements[id],normalizeCageId:value=>value,normalizeDateInput:value=>value,
   normalizeRabbitLookup:value=>String(value||'').trim().toUpperCase(),
-  validDate:value=>Boolean(value)&&/^\\d{4}-\\d{2}-\\d{2}$/.test(value),today:()=>'2026-12-21',
+  validDate:value=>Boolean(value)&&/^\d{4}-\d{2}-\d{2}$/.test(value),today:()=>'2026-12-21',
   closeAppDialog:()=>{},save:()=>true,alert:()=>{},
   allocateRabbitIdForSexConversion:async prefix=>prefix+'4'
  };
