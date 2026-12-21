@@ -54,6 +54,7 @@ test('weights transfer handler verifies persisted current cage before success me
   const handler=app.match(/\$\('farmWeightTransferBtn'\)\.onclick=\(\)=>\{[\s\S]*?\};/)?.[0];
   assert(handler,'transfer button handler exists');
   assert.match(handler,/const saved=save\(\)/);
-  assert.match(handler,/normalizeCageId\(savedRabbit\.cage\)!==transfer\.cage/);
+  assert.match(handler,/JSON\.parse\(localStorage\.getItem\(KEY\)\|\|'null'\)/);
+  assert.match(handler,/normalizeCageId\(persistedRabbit\.cage\)!==transfer\.cage/);
   assert.match(handler,/لم يُحفظ نقل القفص/);
 });
