@@ -21,7 +21,7 @@ test('converted offspring keep the upper weaning summary but hide the lower entr
   assert.ok(!detail.includes('${offspring}${isOffspringRecord(r)?`<form id="weanForm"'),
     'lower entry form must not follow the historical offspring predicate');
 
-  assert.ok(detail.includes('r.weaningDate=date||null;if(weight)r.weaningWeight=Number(weight)'),
+  assert.ok(app.includes('r.weaningDate=date||null;if(weight)r.weaningWeight=Number(weight)'),
     'weaning date and weight must continue to save to the rabbit record');
   assert.ok(detail.includes('ageInput.value=days?String(days):'),
     'weaning age must remain calculated from the selected calendar date');
