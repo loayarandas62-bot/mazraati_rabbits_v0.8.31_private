@@ -32,3 +32,11 @@ test('cage transfer history persists chronological moves and updates current cag
   assert.match(app,/\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
   assert.match(app,/matchesWeightCageSearch\(r,w,cageQuery\)/);
 });
+test('historical cage transfer keeps its selected date after saving',()=>{
+ const start=app.indexOf("$('farmWeightTransferBtn').addEventListener('click'");
+ const end=app.indexOf("$('farmWeightForm').onsubmit",start);
+ assert(start>=0&&end>start,'weight-screen transfer handler exists');
+ const handler=app.slice(start,end);
+ assert.match(handler,/normalizeDateInput\(\$\('farmWeightTransferDate'\)\.value\)/);
+ assert.doesNotMatch(handler,/farmWeightTransferDate'\)\.value=today\(\)/,'selected historical date must not be reset to today');
+});
