@@ -92,7 +92,7 @@ test('rabbit search accepts numeric-only IDs, current IDs, and previous IDs with
 
 test('weight history search uses canonical numeric and previous rabbit ID matching', () => {
   const start=app.indexOf('function renderWeights(){');
-  const end=app.indexOf('\\nfunction ',start+20);
+  const end=app.indexOf('\nfunction ',start+20);
   assert.ok(start>=0&&end>start);
   const section=app.slice(start,end);
   assert.match(section,/rabbitIdMatchesQuery\\(r\\.id,query\\)/);
