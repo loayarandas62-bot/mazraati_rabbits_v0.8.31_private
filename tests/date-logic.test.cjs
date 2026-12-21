@@ -9,11 +9,12 @@ const normalizeDateInputLine = src.match(/^const normalizeDateInput=.*;$/m)?.[0]
 const ageLine = src.match(/^function age\(b\).*$/m)?.[0];
 const validDateTimeLine = src.match(/^const validDateTime=.*;$/m)?.[0];
 const formatDateLine = src.match(/^const formatDate=.*;$/m)?.[0];
+const toEnglishDigitsLine = src.match(/^const toEnglishDigits=.*;$/m)?.[0];
 const formatDateTimeLine = src.match(/^const formatDateTime=.*;$/m)?.[0];
 const matingValidationLine = src.match(/^const matingValidation=.*;$/m)?.[0];
 const findReplaceableMatingLine = src.match(/^const findReplaceableMating=.*;$/m)?.[0];
 const normalizeImportedBlock = src.match(/^function normalizeImported\(d\)\{[\s\S]*?^\}/m)?.[0];
-assert(validDateLine && dateAddLine && todayLine && normalizeDateInputLine && ageLine && validDateTimeLine && formatDateLine && formatDateTimeLine && matingValidationLine && findReplaceableMatingLine && normalizeImportedBlock, 'date, mating, and import helpers exist');
+assert(validDateLine && dateAddLine && todayLine && normalizeDateInputLine && ageLine && validDateTimeLine && formatDateLine && toEnglishDigitsLine && formatDateTimeLine && matingValidationLine && findReplaceableMatingLine && normalizeImportedBlock, 'date, mating, and import helpers exist');
 const context = {};
 vm.createContext(context);
 vm.runInContext(`${todayLine}\n${normalizeDateInputLine}\n${validDateLine}\n${validDateTimeLine}\n${formatDateLine}\n${formatDateTimeLine}\n${dateAddLine}\n${matingValidationLine}\n${findReplaceableMatingLine}\n${ageLine}\nconst fresh=()=>({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});\n${normalizeImportedBlock}\nthis.api={validDate,validDateTime,formatDate,formatDateTime,dateAdd,matingValidation,findReplaceableMating,age,today,normalizeDateInput,normalizeImported};`, context);
