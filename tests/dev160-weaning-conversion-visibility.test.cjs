@@ -14,8 +14,10 @@ test('converted offspring keep the upper weaning summary but hide the lower entr
   assert.ok(detailStart >= 0 && detailEnd > detailStart, 'rabbit detail renderer must exist');
   const detail = app.slice(detailStart, detailEnd);
 
-  assert.ok(detail.includes('${isOffspringRecord(r)?`<div class="detail-row"><b>العمر عند الفطام:</b>'),
-    'upper weaning age/weight summary must remain visible for converted offspring');
+  assert.ok(detail.includes('${isOffspringRecord(r)?`<div class="detail-row weaning-summary-fields">'),
+    'upper weaning age/weight value fields must remain visible for converted offspring');
+  assert.ok(detail.includes('<b>العمر عند الفطام:</b><input type="text"') && detail.includes('<b>الوزن عند الفطام:</b><input type="text"'),
+    'upper weaning summary must render separate read-only value fields');
   assert.ok(detail.includes('${offspring}${isKitRecord(r)?`<form id="weanForm"'),
     'lower weaning data-entry form must appear only while the current ID is B');
   assert.ok(!detail.includes('${offspring}${isOffspringRecord(r)?`<form id="weanForm"'),
