@@ -334,9 +334,10 @@ function renderWeights(){
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const cageQuery=normalizeCageId($('farmWeightCageSearch')?.value||'');
   const all=db.rabbits;
-  const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;
+  const searchMatches=query?all.filter(r=>rabbitIdMatchesQuery(r.id,query)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))):[];
+  const searched=searchMatches.length===1?searchMatches[0]:null;
   const base=query?all:active;
-  const shown=base.filter(r=>!query||normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query));
+  const shown=base.filter(r=>!query||rabbitIdMatchesQuery(r.id,query)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query)));
   const rows=[];
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
