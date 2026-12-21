@@ -177,7 +177,7 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 });
 
 test('local rabbit serial allocation remains independent across male female and kit prefixes',()=>{
- const start=app.indexOf('const idWasUsed='),end=app.indexOf('\\nfunction render()',start);
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
  assert.ok(start>=0&&end>start);
  const context={db:{rabbits:[{id:'M3',previousIds:['M5']},{id:'F12',archived:true},{id:'B15',previousIds:['B16']},{id:'F2'}]}};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.api={nextLocalRabbitIds};',context);
