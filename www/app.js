@@ -209,6 +209,13 @@ async function allocateRabbitIds(prefix,count=1){
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
  return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
+async function allocateRabbitIdForConversion(prefix){
+ const client=globalThis.__mazraatiSharedSyncClient||sharedSyncClient;
+ const cfg=client.config(),session=client.session();
+ if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)return nextLocalRabbitIds(prefix,1)[0];
+ try{return (await client.allocateRabbitIds(prefix,1))[0]}
+ catch(error){console.warn('Shared rabbit ID allocation failed during sex conversion; using a local ID.',error);return nextLocalRabbitIds(prefix,1)[0]}
+}
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
 const latestAssignedRabbitId=rabbits=>{
@@ -263,27 +270,48 @@ function renderWeights(){
   $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
+  const cageQuery=normalizeCageId($('farmWeightCageSearch')?.value||'');
   const all=db.rabbits;
   const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;
-  const shown=query?(searched?[searched]:[]):active;
+  const base=query?all:active;
+  const matchesCage=(rabbit,weight)=>!cageQuery||normalizeCageId(weight?.cage||rabbit?.cage||'')===cageQuery;
+  const shown=base.filter(r=>{
+    const rabbitMatch=!query||normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query);
+    const cageMatch=!cageQuery||(r.weights||[]).some(w=>matchesCage(r,w));
+    return rabbitMatch&&cageMatch;
+  });
   const rows=[];
-  shown.forEach(r=>{const weights=(r.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));weights.forEach((w,index)=>rows.push({rabbit:r,weight:w,index,change:index?calculateWeightChange(weights[index-1],w):null}))});
+  shown.forEach(r=>{
+    const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
+    weights.forEach((entry,index)=>{
+      const w=entry.weight;
+      if(!matchesCage(r,w))return;
+      rows.push({rabbit:r,weight:w,index,weightIndex:entry.weightIndex,change:index?calculateWeightChange(weights[index-1].weight,w):null});
+    });
+  });
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
-  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('ar')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · ${Number(x.weight.value).toLocaleString('ar')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))} · القفص وقت القياس: ${esc(x.weight.cage||'غير مسجل في القياسات القديمة')}</div><div class="muted">${changeText}</div></div><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button></article>`}).join(''):'<div class="empty">'+(query&&searched?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
+  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
+    const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('en-US')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';
+    const cageNumber=x.weight.cage||x.rabbit.cage||'—';
+    return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · القفص ${esc(cageNumber)} · ${Number(x.weight.value).toLocaleString('en-US')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))}</div><div class="muted">${changeText}</div></div><div class="button-row"><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button><button class="small-btn" type="button" data-weight-edit="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">تعديل القياس</button><button class="small-btn danger-btn" type="button" data-weight-delete="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">حذف القياس</button></div></article>`;
+  }).join(''):'<div class="empty">'+(query&&searched&&!cageQuery?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':cageQuery?'لا توجد قياسات أوزان مسجلة لهذا القفص.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
   const result=$('farmWeightSearchResult');
   if(result){
-   if(!query)result.innerHTML='';
-   else if(!searched)result.innerHTML='<div class="empty">لم يُعثر على أرنب بهذا الرقم.</div>';
-   else{
-    const moves=(searched.cageHistory||[]).slice().sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),lastMove=moves.at(-1);
-    const cage=searched.archived?(searched.cageBeforeArchive||searched.cage||'غير مسجل'):(searched.cage||'غير محدد');
-    const place=searched.archived?'الأرشيف':`القفص ${cage}`;
-    const moveText=lastMove?`آخر نقل: ${formatDate(lastMove.date)} · من ${lastMove.from||'—'} إلى ${lastMove.to||'—'}`:'لا يوجد نقل قفص مسجل';
-    result.innerHTML=`<article class="search-result-summary"><h3>${esc(searched.id)}</h3><p>المكان الحالي: ${esc(place)} · الحالة: ${esc(searched.archived?'مؤرشف':searched.status||'نشط')}</p><p>${esc(moveText)}</p><p>عدد قياسات الوزن: ${(searched.weights||[]).length}</p></article>`;
-   }
+    if(!query&&!cageQuery)result.innerHTML='';
+    else if(cageQuery){
+      const ids=[...new Set(rows.map(row=>row.rabbit.id))];
+      result.innerHTML=`<article class="search-result-summary"><h3>القفص ${esc(cageQuery)}</h3><p>عدد الأرانب المطابقة: ${ids.length} · عدد قياسات الوزن: ${rows.length}</p><p>${ids.length?ids.map(esc).join('، '):'لا توجد أرانب مطابقة'}</p></article>`;
+    }else if(query&&!searched)result.innerHTML='<div class="empty">لم يُعثر على أرنب بهذا الرقم.</div>';
+    else{
+      const moves=(searched.cageHistory||[]).slice().sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),lastMove=moves.at(-1);
+      const cage=searched.archived?(searched.cageBeforeArchive||searched.cage||'غير مسجل'):(searched.cage||'غير محدد');
+      const place=searched.archived?'الأرشيف':`القفص ${cage}`;
+      const moveText=lastMove?`آخر نقل: ${formatDate(lastMove.date)} · من ${lastMove.from||'—'} إلى ${lastMove.to||'—'}`:'لا يوجد نقل قفص مسجل';
+      result.innerHTML=`<article class="search-result-summary"><h3>${esc(searched.id)}</h3><p>المكان الحالي: ${esc(place)} · الحالة: ${esc(searched.archived?'مؤرشف':searched.status||'نشط')}</p><p>${esc(moveText)}</p><p>عدد قياسات الوزن: ${(searched.weights||[]).length}</p></article>`;
+    }
   }
- }
- function renderCages(){
+}
+function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
  const html=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([cage,rows])=>`<article class="rabbit-card"><div><h3>القفص ${esc(cage)}</h3><div class="muted">${rows.length} أرنب · ${rows.map(r=>esc(r.name)).join('، ')}</div></div><strong>${rows.length}</strong></article>`).join('');
  $('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
@@ -428,7 +456,7 @@ $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');
 function updatePurchaseRabbitId(){$('purchaseRabbitIdPreview').value='سيُحجز الرقم الآمن عند تأكيد الشراء'} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase'){updatePurchaseRabbitId();updatePurchaseRabbitAge()}};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;
 function updatePurchaseRabbitAge(){const birth=normalizeDateInput($('purchaseRabbitBirth').value),purchase=normalizeDateInput($('financeDate').value);$('purchaseRabbitAge').value=birth&&purchase?ageAtDate(birth,purchase):''}
 $('purchaseRabbitBirth').onchange=updatePurchaseRabbitAge;$('financeDate').addEventListener('change',updatePurchaseRabbitAge);$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>closeAppDialog($('detailDialog'));$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
-$('rabbitForm').onsubmit=async e=>{e.preventDefault();const rid=$('rabbitId').value;const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:normalizeCageId($('rabbitCage').value),birth:normalizeDateInput($('rabbitBirth').value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix)){let nextId;try{nextId=(await allocateRabbitIds(desiredPrefix,1))[0]}catch(error){alert('تعذر حجز رقم التحويل: '+(error.message||'خطأ غير معروف')+'. بقي سجل الأرنب كما هو.');return}if(idWasUsed(nextId)){alert('الرقم المحجوز مستخدم محلياً؛ لم يتغير سجل الأرنب.');return}r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';let id;try{id=(await allocateRabbitIds(prefix,1))[0]}catch(error){alert('تعذر حجز رقم أرنب آمن: '+(error.message||'خطأ غير معروف')+'. لم يُحفظ السجل.');return}if(idWasUsed(id)){alert('الرقم المحجوز مستخدم في السجل المحلي؛ أوقفنا الإضافة دون حفظ.');return}data.name=id;const createdAt=new Date().toISOString();db.rabbits.push({id,syncId:MazraatiSharedSync.createRabbitSyncId(),...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}closeAppDialog($('rabbitDialog'));save()};
+$('rabbitForm').onsubmit=async e=>{e.preventDefault();const rid=$('rabbitId').value;const data={name:'',sex:$('rabbitSex').value,breed:$('rabbitBreed').value.trim(),cage:normalizeCageId($('rabbitCage').value),birth:normalizeDateInput($('rabbitBirth').value),notes:$('rabbitNotes').value.trim()};if(data.birth&&(!validDate(data.birth)||data.birth>today())){alert('تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل.');return}if(rid){const r=db.rabbits.find(x=>x.id===rid);if(!r){alert('لم أجد سجل الأرنب المطلوب؛ لم يتم الحفظ.');return}if(String(r.cage||'')!==data.cage){r.cageHistory ||= [];r.cageHistory.push({from:r.cage||'',to:data.cage,date:today()})}const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=/^([MFB])/.exec(r.id)?.[1];if(data.sex!=='غير محدد'&&currentPrefix!==desiredPrefix){let nextId;try{nextId=await allocateRabbitIdForConversion(desiredPrefix)}catch(error){alert('تعذر إنشاء رقم التحويل: '+(error.message||'خطأ غير معروف')+'. بقي سجل الأرنب كما هو.');return}if(idWasUsed(nextId)){alert('الرقم الجديد مستخدم في سجل سابق؛ لم يتغير سجل الأرنب.');return}r.previousIds=[...(r.previousIds||[]),r.id];replaceRabbitId(r.id,nextId);r.id=nextId;r.idAssignedAt=new Date().toISOString();data.name=nextId}else data.name=r.name||r.id;Object.assign(r,data)}else{const prefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B';let id;try{id=(await allocateRabbitIds(prefix,1))[0]}catch(error){alert('تعذر حجز رقم أرنب آمن: '+(error.message||'خطأ غير معروف')+'. لم يُحفظ السجل.');return}if(idWasUsed(id)){alert('الرقم المحجوز مستخدم في السجل المحلي؛ أوقفنا الإضافة دون حفظ.');return}data.name=id;const createdAt=new Date().toISOString();db.rabbits.push({id,syncId:MazraatiSharedSync.createRabbitSyncId(),...data,status:'سليم',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt,idAssignedAt:createdAt})}closeAppDialog($('rabbitDialog'));save()};
 $('rabbitList').onclick=e=>{const edit=e.target.closest('[data-edit]'),det=e.target.closest('[data-detail]');if(edit)openRabbit(db.rabbits.find(r=>r.id===edit.dataset.edit));if(det)detail(db.rabbits.find(r=>r.id===det.dataset.detail))};
 $('femaleProduction').onclick=e=>{const b=e.target.closest('[data-female-detail]');if(!b)return;const mother=db.rabbits.find(r=>r.id===b.dataset.femaleDetail&&!r.archived&&r.sex==='أنثى');if(mother)detail(mother)};
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
@@ -470,7 +498,7 @@ $('demoHerdBtn').onclick=switchFarmDataMode;
 $('seedDemoBtn').onclick=switchFarmDataMode;
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
-$('farmWeightSearch').oninput=renderWeights;
+$('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}const oldCage=String(r.cage||'').trim();if(oldCage!==cage){r.cageHistory||=[];r.cageHistory.push({from:oldCage,to:cage,date});r.cage=cage;}r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=r.cage||cage;alert(oldCage!==cage?'تم حفظ الوزن وتحديث القفص مع تسجيل حركة النقل.':'تم حفظ قياس الوزن في سجل الأرنب.')}};
 $('farmWeightList').onclick=e=>{const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
 setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{e.preventDefault();const female=$('matingFemale').value,male=$('matingMale').value,date=normalizeDateInput($('matingDate').value),error=matingValidation(female,male,date,db.rabbits,db.matings);if(error){alert(error);return}const existing=findReplaceableMating(female,db.matings),due=dateAdd(date,30);if(existing){if(!confirm(`لدى هذه الأنثى سجل تزاوج سابق بتاريخ ${formatDate(existing.date)}. هل أنت متأكد من استبدال تاريخ التزاوج القديم بتاريخ ${formatDate(date)}؟`))return;existing.history||=[];existing.history.push({date:existing.date,due:existing.due,male:existing.male||'',outcome:existing.outcome||'بانتظار الفحص',done:Boolean(existing.done),changedAt:today(),reason:'استبدال بمحاولة تزاوج جديدة'});existing.date=date;existing.due=due;existing.male=male;existing.done=false;existing.outcome='بانتظار الفحص';existing.seen=false;delete existing.closedAt;delete existing.actualBirth;delete existing.litterId;if(save())alert('تم استبدال سجل التزاوج السابق وحساب موعد الولادة المتوقع الجديد.');return}db.matings.push({id:uid(),female,male,date,due,done:false,outcome:'بانتظار الفحص',history:[]});if(save())alert('تم حفظ التزاوج وحساب موعد الولادة المتوقع.')};
