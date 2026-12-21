@@ -252,7 +252,7 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(birthSave, /weights:\[\]/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.cage=next/);
-  assert.ok(app.includes("const cageNumber=x.weight.cage||x.rabbit.cage||'—'"));
+  assert.ok(app.includes("const cageNumber=x.cage||'—'"));
   assert.ok(app.includes('القفص ${esc(cageNumber)}'));
 });
 
