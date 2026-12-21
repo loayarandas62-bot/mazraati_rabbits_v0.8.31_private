@@ -224,7 +224,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  };
  const context={
   db:{rabbits:[
-   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',birth:'2026-10-01',notes:'بيانات محفوظة',weaningDate:'2026-11-15',weaningWeight:1250,previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[{date:'2026-11-01',weight:1100}],cageHistory:[{from:'C2',to:'C1',date:'2026-11-10'}]},
+   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',cage:'C1',birth:'2026-10-01',notes:'بيانات محفوظة',weaningDate:'2026-11-15',weaningWeight:1250,previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[{date:'2026-11-01',weight:1100}],cageHistory:[{from:'C2',to:'C1',date:'2026-11-10'}]},
    {id:'F1',name:'F1',sex:'أنثى',parentIds:{}},
    {id:'M1',name:'M1',sex:'ذكر',parentIds:{}}
   ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
