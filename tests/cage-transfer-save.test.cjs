@@ -6,12 +6,12 @@ const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weight-screen transfer has a separate action outside the weight form and verifies persistence',()=>{
+test('weight-screen transfer action is outside the weight form and verifies persistence',()=>{
   const formStart=html.indexOf('<form id="farmWeightForm"');
   const formEnd=html.indexOf('</form>',formStart);
   const transferButton=html.indexOf('id="farmWeightTransferBtn"');
   assert(formStart>=0&&formEnd>formStart&&transferButton>formEnd,'transfer action must be outside the weight form');
-  assert.match(app,/farmWeightTransferBtn'\)\.addEventListener\('click'/);
+  assert.match(app,/farmWeightTransferBtn'\)\.onclick=event=>/);
   assert.match(app,/event\.preventDefault\(\);event\.stopPropagation\(\)/);
   assert.match(app,/localStorage\.getItem\(KEY\)/);
   assert.match(app,/const savedMove=persisted\?\.cageHistory\?\.some/);
@@ -32,8 +32,9 @@ test('cage transfer history persists chronological moves and updates current cag
   assert.match(app,/\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
   assert.match(app,/matchesWeightCageSearch\(r,w,cageQuery\)/);
 });
+
 test('successful historical cage transfer keeps the selected transfer date visible',()=>{
-  const start=app.indexOf("$('farmWeightTransferBtn').addEventListener('click'");
+  const start=app.indexOf("$('farmWeightTransferBtn').onclick=event=>");
   const end=app.indexOf("$('farmWeightForm').onsubmit",start);
   assert(start>=0&&end>start,'weight-screen transfer handler exists');
   const handler=app.slice(start,end);
@@ -42,12 +43,11 @@ test('successful historical cage transfer keeps the selected transfer date visib
 });
 
 test('weight history and cage search use the rabbit current cage after transfer',()=>{
-  const helper=app.match(/^function getWeightCageAtDate\\(rabbit,weight\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+  const helper=app.match(/^function getWeightCageAtDate\(rabbit,weight\)\{[\s\S]*?^\}/m)?.[0];
   assert(helper,'current-cage helper exists');
-  const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\\s+/g,'');const match=/^C?0*(\\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
+  const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');const match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
   const sandbox={normalizeCageId};
-  vm.runInNewContext(helper+'\\nthis.get=getWeightCageAtDate;',sandbox);
+  vm.runInNewContext(helper+'\nthis.get=getWeightCageAtDate;',sandbox);
   assert.equal(sandbox.get({cage:'C5',cageHistory:[{from:'C7',to:'C5',date:'2026-12-20'}]},{cage:'C7',date:'2026-12-18'}),'C5');
-  assert.match(app,/const cage=getWeightCageAtDate\\(r,w\\)/);
-  assert.match(app,/farmWeightTransferBtn'\\)\\.onclick=event=>/);
+  assert.match(app,/const cage=getWeightCageAtDate\(r,w\)/);
 });
