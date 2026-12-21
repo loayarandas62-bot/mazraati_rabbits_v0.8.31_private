@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
+      - work/dev160-roundtrip-guard-mohammad-2026-12-21
 
 permissions:
   contents: read
