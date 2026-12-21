@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/dev160-roundtrip-guard-loay-2026-12-21
+      - work/dev160-weaning-summary-loay-2026-12-21
       - work/dev160-roundtrip-guard-mohammad-2026-12-21
     paths:
       - '.github/workflows/dev160-protected-tests.yml'
