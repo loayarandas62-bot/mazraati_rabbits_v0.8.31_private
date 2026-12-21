@@ -33,11 +33,11 @@ test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbe
 
 test('weight cage search matches the cage recorded at each measurement date', () => {
   const vm=require('node:vm');
-  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\\n',normStart);
+  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\n',normStart);
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function renderWeights(',helperStart);
   assert.ok(normStart>=0&&normEnd>normStart&&helperStart>normEnd&&helperEnd>helperStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
+  vm.runInNewContext(app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
   const rabbit={cage:'C9',cageHistory:[{from:'C5',to:'C7',date:'2026-12-10'},{from:'C7',to:'C9',date:'2026-12-15'}]};
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-01'}),'C5');
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-12'}),'C7');
