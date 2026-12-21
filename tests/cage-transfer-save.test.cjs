@@ -40,3 +40,14 @@ test('successful historical cage transfer keeps the selected transfer date visib
   assert.match(handler,/normalizeDateInput\(\$\('farmWeightTransferDate'\)\.value\)/);
   assert.doesNotMatch(handler,/farmWeightTransferDate'\)\.value=today\(\)/,'saving a historical transfer must not replace its date with today');
 });
+
+test('weight history and cage search use the rabbit current cage after transfer',()=>{
+  const helper=app.match(/^function getWeightCageAtDate\\(rabbit,weight\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+  assert(helper,'current-cage helper exists');
+  const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\\s+/g,'');const match=/^C?0*(\\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
+  const sandbox={normalizeCageId};
+  vm.runInNewContext(helper+'\\nthis.get=getWeightCageAtDate;',sandbox);
+  assert.equal(sandbox.get({cage:'C5',cageHistory:[{from:'C7',to:'C5',date:'2026-12-20'}]},{cage:'C7',date:'2026-12-18'}),'C5');
+  assert.match(app,/const cage=getWeightCageAtDate\\(r,w\\)/);
+  assert.match(app,/farmWeightTransferBtn'\\)\\.onclick=event=>/);
+});
