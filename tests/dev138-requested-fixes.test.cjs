@@ -8,7 +8,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 test('dev160 searches only weight measurements recorded in the requested cage', () => {
   assert.match(html, /id="farmWeightCageSearch"/);
   assert.match(app, /normalizeCageId\(\$\('farmWeightCageSearch'\)\?\.value\|\|''\)/);
-  assert.match(app, /const weightMatchesCage=.*normalizeCageId\\(weight\\?\\.cage\\|\\|''\\).*normalizeCageId\\(rabbit\\?\\.cage\\|\\|''\\)/);
+  assert.match(app, /const weightMatchesCage=.*normalizeCageId\(weight\?\.cage\|\|''\).*normalizeCageId\(rabbit\?\.cage\|\|''\)/);
   assert.match(app, /\(r\.weights\|\|\[\]\)\.some\(w=>weightMatchesCage\(r,w,cageQuery\)\)/);
   assert.match(app, /if\(!weightMatchesCage\(r,w,cageQuery\)\)return/);
   assert.match(app, /\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
