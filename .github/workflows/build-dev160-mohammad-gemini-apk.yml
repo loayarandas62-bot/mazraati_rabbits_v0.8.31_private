@@ -86,7 +86,7 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة محمد', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.48-dev.160', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
