@@ -185,3 +185,48 @@ test('local rabbit serial allocation remains independent across male female and 
  assert.deepEqual(Array.from(context.api.nextLocalRabbitIds('F',2)),['F13','F14']);
  assert.deepEqual(Array.from(context.api.nextLocalRabbitIds('B',2)),['B17','B18']);
 });
+
+test('B to M and back to B restores the original rabbit identifier and kit classification',async()=>{
+ const marker="closeAppDialog($('rabbitDialog'));save()};";
+ const handlerStart=app.indexOf("$('rabbitForm').onsubmit=");
+ const handlerEnd=app.indexOf(marker,handlerStart);
+ assert.ok(handlerStart>=0&&handlerEnd>handlerStart);
+ const handler=app.slice(handlerStart,handlerEnd+marker.length);
+ const replaceStart=app.indexOf('function replaceRabbitId(');
+ const replaceEnd=app.indexOf('\\nfunction migratePaddedRabbitIds',replaceStart);
+ assert.ok(replaceStart>=0&&replaceEnd>replaceStart);
+ const identityStart=app.indexOf('const isKitRecord=');
+ const identityEnd=app.indexOf('\\nconst latestAssignedRabbitId',identityStart);
+ assert.ok(identityStart>=0&&identityEnd>identityStart);
+ const elements={
+  rabbitId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
+  rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
+ };
+ const context={
+  db:{rabbits:[
+   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[],cageHistory:[]},
+   {id:'F1',name:'F1',sex:'أنثى',parentIds:{}},
+   {id:'M1',name:'M1',sex:'ذكر',parentIds:{}}
+  ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
+  $:id=>elements[id],normalizeCageId:value=>value,normalizeDateInput:value=>value,
+  validDate:value=>!value||/^\\d{4}-\\d{2}-\\d{2}$/.test(value),today:()=>'2026-12-21',
+  closeAppDialog:()=>{},save:()=>true,alert:()=>{},
+  allocateRabbitIdForSexConversion:async prefix=>prefix+'4'
+ };
+ const vm=require('node:vm');
+ vm.runInNewContext(app.slice(replaceStart,replaceEnd)+'\\n'+app.slice(identityStart,identityEnd)+'\\n'+handler+';this.handler=$("rabbitForm").onsubmit;this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;',context);
+ const event={preventDefault(){}};
+ const rabbit=context.db.rabbits[0];
+ await context.handler(event);
+ assert.equal(rabbit.id,'M4');assert.equal(rabbit.sex,'ذكر');
+ assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
+ assert.equal(context.isKitRecord(rabbit),false);
+ assert.equal(context.isOffspringRecord(rabbit),true);
+ elements.rabbitId.value='M4';elements.rabbitSex.value='غير محدد';
+ await context.handler(event);
+ assert.equal(rabbit.id,'B1');assert.equal(rabbit.sex,'غير محدد');
+ assert.deepEqual(Array.from(rabbit.previousIds),['M4']);
+ assert.equal(context.isKitRecord(rabbit),true);
+ assert.equal(context.isOffspringRecord(rabbit),true);
+ assert.deepEqual(JSON.parse(JSON.stringify(rabbit.parentIds)),{mother:'F1',father:'M1'});
+});
