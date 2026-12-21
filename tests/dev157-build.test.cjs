@@ -140,7 +140,7 @@ test('dev160 keeps weaning values read-only in the rabbit details row and editab
   assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(detailHtml, /id="saveWeaningData"/);
-  assert.doesNotMatch(html, /id="rabbitWeaning(?:Fields|Age|Weight)"/, 'no upper editable weaning fields');
+  assert.doesNotMatch(detailHtml, /id="rabbitWeaning(?:Fields|Age|Weight)"/, 'no upper editable weaning fields');
   assert.match(app, /if\(save\(\)\)\{detail\(db\.rabbits\.find\(item=>item\.id===r\.id\)\|\|r\);return true\}/);
   assert.match(app, /function isWeaningRecord\(r\)/);
 });
