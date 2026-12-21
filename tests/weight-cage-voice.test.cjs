@@ -80,3 +80,33 @@ test('weights section has a dedicated cage transfer form that saves cage history
   assert.match(app, /farmWeightCageMoveForm/);
   assert.match(app, /r\.cageHistory\.push\(\{from:previous,to:next,date\}\)/);
 });
+
+test('weight search accepts C5, C7, C9 and plain cage numbers in the rabbit search field', () => {
+  const vm=require('node:vm');
+  const cageStart=app.indexOf('function normalizeCageId('),cageEnd=app.indexOf('function normalizeRabbitCageFields',cageStart);
+  const lookupStart=app.indexOf('const normalizeRabbitLookup='),lookupEnd=app.indexOf('const findRabbitByInputId',lookupStart);
+  assert.ok(cageStart>=0&&cageEnd>cageStart&&lookupStart>=0&&lookupEnd>lookupStart);
+  const sandbox={};
+  vm.runInNewContext(app.slice(cageStart,cageEnd)+'\\n'+app.slice(lookupStart,lookupEnd)+'\\nthis.parseWeightSearch=parseWeightSearch;',sandbox);
+  const parse=sandbox.parseWeightSearch;
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('C5'))),{rabbitQuery:'',cageQuery:'C5'});
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('7'))),{rabbitQuery:'',cageQuery:'C7'});
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('C9'))),{rabbitQuery:'',cageQuery:'C9'});
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('M6'))),{rabbitQuery:'M6',cageQuery:''});
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('M6','C5'))),{rabbitQuery:'M6',cageQuery:'C5'});
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('C٥'))),{rabbitQuery:'',cageQuery:'C5'});
+ });
+ 
+test('rabbit detail displays weaning weight and calculated age as read-only summary fields', () => {
+  assert.match(app, /الوزن عند الفطام/);
+  assert.match(app, /العمر عند الفطام/);
+  assert.match(app, /const weaningSummary=/);
+  assert.match(app, /weaningAgeDays/);
+  assert.match(app, /id="weanWeight"/);
+  assert.match(app, /id="weanAge"/);
+ });
+ 
+test('numeric UI formatting uses English digits', () => {
+  assert.doesNotMatch(app, /toLocaleString\('ar'\)/);
+  assert.match(app, /toLocaleString\('en'\)/);
+ });
