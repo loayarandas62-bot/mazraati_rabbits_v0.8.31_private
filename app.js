@@ -2314,7 +2314,8 @@ try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}cat
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
 $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // dev158: initialize the shared-sync client before binding controls and before other startup work.
- let sharedSyncQueue=Promise.resolve();
+ // sharedSyncQueue is initialized earlier; reuse the existing queue.
+ 
  function persistSharedSnapshot(state,reason){
   const imported=normalizeImported(JSON.parse(JSON.stringify(state)));
   const raw=JSON.stringify(imported);
