@@ -2,6 +2,7 @@ const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert');
 const src = fs.readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
+const webviewSrc = fs.readFileSync(require('path').join(__dirname, '..', 'www', 'app.js'), 'utf8');
 const helper = src.match(/^function calculateWeightChange\(previous,current\).*$/m)?.[0];
 assert(helper, 'weight change calculator exists');
 const context = {};
@@ -24,6 +25,7 @@ console.log('Weight change calculations passed');
 
 
 assert.match(src, /calculateWeightChange\(previousSameCage\.weight,w\)/);
+assert.match(webviewSrc, /calculateWeightChange\(previousSameCage\.weight,w\)/);
 assert.match(src, /فرق الوزن:/);
 assert.match(src, /غ\/اليوم/);
 assert.match(src, /لا يوجد قياس سابق/);
