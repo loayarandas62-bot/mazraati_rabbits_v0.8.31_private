@@ -22,7 +22,7 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
   assert.equal(sandbox.normalizeCageId('c0004'),'C4');
 });
 
-test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
+test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbers', () => {\n  const vm=require('node:vm');\n  const start=app.indexOf('function normalizeCageId('),end=app.indexOf('function normalizeRabbitCageFields',start);\n  assert.ok(start>=0&&end>start);\n  const sandbox={};\n  vm.runInNewContext(app.slice(start,end)+';this.normalizeCageId=normalizeCageId;',sandbox);\n  for(const [input,expected] of [['5','C5'],['C5','C5'],['c05','C5'],['C 7','C7'],['٩','C9'],['C٧','C7']])assert.equal(sandbox.normalizeCageId(input),expected);\n});\n\ntest('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /id="farmWeightRabbit"/);
   assert.match(html, /class="weight-field-stack"[\s\S]*id="farmWeightValue"[\s\S]*id="farmWeightCage"/);
   assert.match(html, /id="farmWeightCage"[^>]*required/);
