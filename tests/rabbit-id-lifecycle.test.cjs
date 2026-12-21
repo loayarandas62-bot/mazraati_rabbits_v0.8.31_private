@@ -192,19 +192,22 @@ test('local conversion serials advance independently for M, F and B and reserve 
 });
 
 test('B to M and back to B restores the original rabbit identifier and kit classification',async()=>{
- const marker="closeAppDialog($('rabbitDialog'));save()};";
+ const marker="closeAppDialog($('rabbitDialog'))};";
  const handlerStart=app.indexOf("$('rabbitForm').onsubmit=");
  const handlerEnd=app.indexOf(marker,handlerStart);
  assert.ok(handlerStart>=0&&handlerEnd>handlerStart);
  const handler=app.slice(handlerStart,handlerEnd+marker.length);
  const replaceStart=app.indexOf('function replaceRabbitId(');
- const replaceEnd=app.indexOf('\\nfunction migratePaddedRabbitIds',replaceStart);
+ const replaceEnd=app.indexOf('function migratePaddedRabbitIds',replaceStart);
  assert.ok(replaceStart>=0&&replaceEnd>replaceStart);
  const identityStart=app.indexOf('const isKitRecord=');
- const identityEnd=app.indexOf('\\nconst latestAssignedRabbitId',identityStart);
+ const identityEnd=app.indexOf('const latestAssignedRabbitId',identityStart);
  assert.ok(identityStart>=0&&identityEnd>identityStart);
+ const previousStart=app.indexOf('function findPreviousRabbitIdForPrefix(');
+ const previousEnd=app.indexOf('\n',previousStart);
+ assert.ok(previousStart>=0&&previousEnd>previousStart);
  const elements={
-  rabbitForm:{},rabbitId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
+  rabbitForm:{},rabbitId:{value:'B1'},rabbitDisplayId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
   rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
  };
  const context={
@@ -214,12 +217,17 @@ test('B to M and back to B restores the original rabbit identifier and kit class
    {id:'M1',name:'M1',sex:'ذكر',parentIds:{}}
   ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
   $:id=>elements[id],normalizeCageId:value=>value,normalizeDateInput:value=>value,
-  validDate:value=>!value||/^\\d{4}-\\d{2}-\\d{2}$/.test(value),today:()=>'2026-12-21',
+  normalizeRabbitLookup:value=>String(value||'').trim().toUpperCase(),
+  validDate:value=>!value,today:()=>'2026-12-21',
   closeAppDialog:()=>{},save:()=>true,alert:()=>{},
   allocateRabbitIdForSexConversion:async prefix=>prefix+'4'
  };
  const vm=require('node:vm');
- vm.runInNewContext(app.slice(replaceStart,replaceEnd)+'\\n'+app.slice(identityStart,identityEnd)+'\\n'+handler+';this.handler=$("rabbitForm").onsubmit;this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;',context);
+ vm.runInNewContext(
+  app.slice(previousStart,previousEnd)+'\n'+app.slice(replaceStart,replaceEnd)+'\n'+app.slice(identityStart,identityEnd)+'\n'+handler+
+  ';this.handler=$("rabbitForm").onsubmit;this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;',
+  context
+ );
  const event={preventDefault(){}};
  const rabbit=context.db.rabbits[0];
  await context.handler(event);
@@ -227,7 +235,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
  assert.equal(context.isKitRecord(rabbit),false);
  assert.equal(context.isOffspringRecord(rabbit),true);
- elements.rabbitId.value='M4';elements.rabbitSex.value='غير محدد';
+ elements.rabbitId.value='M4';elements.rabbitDisplayId.value='M4';elements.rabbitSex.value='غير محدد';
  await context.handler(event);
  assert.equal(rabbit.id,'B1');assert.equal(rabbit.sex,'غير محدد');
  assert.deepEqual(Array.from(rabbit.previousIds),['M4']);
