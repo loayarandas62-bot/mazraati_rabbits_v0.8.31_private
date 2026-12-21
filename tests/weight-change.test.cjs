@@ -23,7 +23,7 @@ assert.equal(x.gramsPerDay, null);
 console.log('Weight change calculations passed');
 
 
-assert.match(src, /calculateWeightChange\(weights\[index-1\]\.weight,w\)/);
+assert.match(src, /calculateWeightChange\(previousSameCage\.weight,w\)/);
 assert.match(src, /فرق الوزن:/);
 assert.match(src, /غ\/اليوم/);
 assert.match(src, /لا يوجد قياس سابق/);
