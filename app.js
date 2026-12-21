@@ -117,7 +117,7 @@ function createSafeRabbitSyncId(){try{return sharedSyncClient.createRabbitSyncId
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
 function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
-const weightMatchesCage=(rabbit,weight,cageQuery)=>!cageQuery||normalizeCageId(weight?.cage||rabbit?.cage||'')===cageQuery;
+const weightMatchesCage=(rabbit,weight,cageQuery)=>!cageQuery||normalizeCageId(weight?.cage||'')===cageQuery||normalizeCageId(rabbit?.cage||'')===cageQuery;
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let storageLoadError=null;
@@ -263,7 +263,11 @@ const hasAuthenticatedSharedSync=(cfg,session)=>Boolean(cfg?.url&&cfg?.anonKey&&
 async function allocateRabbitIdForConversion(prefix){
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
  if(!hasAuthenticatedSharedSync(cfg,session))return nextLocalRabbitIds(prefix,1)[0];
- return (await sharedSyncClient.allocateRabbitIds(prefix,1))[0];
+ try{return (await sharedSyncClient.allocateRabbitIds(prefix,1))[0]}
+ catch(error){
+  console.warn('Shared rabbit ID allocation failed during sex conversion; using a local ID.',error);
+  return nextLocalRabbitIds(prefix,1)[0];
+ }
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)));
