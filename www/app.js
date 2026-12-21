@@ -264,9 +264,9 @@ function renderWeights(){
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const all=db.rabbits;
-  const cageKey=value=>{const key=normalizeCageId(value);return /^\\d+$/.test(key)?'C'+String(Number(key)):key};
+  const cageKey=value=>{const key=normalizeCageId(value);return /^\d+$/.test(key)?'C'+String(Number(key)):key};
   const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;
-  const cageSearch=!searched&&/^C?\\d+$/.test(query);
+  const cageSearch=!searched&&/^C?\d+$/.test(query);
   const targetCage=cageSearch?cageKey(query):'';
   const cageMatches=cageSearch?all.filter(r=>(r.weights||[]).some(w=>cageKey(w.cage)===targetCage)):[];
   const matchedRabbits=searched?[searched]:cageMatches;
