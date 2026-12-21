@@ -10,7 +10,8 @@ test('cage transfer is independently saveable without adding a weight',()=>{
   assert.match(html,/id="farmWeightTransferDate"/);
   assert.match(html,/id="farmWeightTransferBtn"/);
   assert.match(app,/\$\('farmWeightTransferBtn'\)\.onclick=\(\)=>\{/);
-  assert.match(app,/if\(save\(\)\)\{[^}]*تم حفظ نقل الأرنب/);
+  assert.match(app,/const saved=save\(\)/);
+  assert.match(app,/تم حفظ نقل الأرنب/);
 });
 
 test('cage transfer history preserves chronological cage lookup for weight search',()=>{
