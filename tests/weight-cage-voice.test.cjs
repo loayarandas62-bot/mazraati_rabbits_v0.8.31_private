@@ -20,6 +20,7 @@ test('old padded cage IDs normalize to C1, C2 and update transfer history withou
   assert.equal(rabbit.cage,'C1');assert.equal(rabbit.cageBeforeArchive,'C2');
   assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C1',to:'C3',date:'2026-12-01'}]);
   assert.equal(sandbox.normalizeCageId('c0004'),'C4');
+  assert.equal(sandbox.normalizeCageId('5'),'C5');
 });
 
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
