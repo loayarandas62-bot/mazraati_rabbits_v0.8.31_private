@@ -44,7 +44,7 @@ test('dev160 weaning details are displayed at the top of the rabbit record and u
   assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(app, /input\.value=input\.value\.replace\(\/\[٠-٩۰-۹\]\/g/);
-  assert.ok(html.includes('dir="ltr" lang="en"'));
+  assert.ok(detailHtml.includes('dir="ltr" lang="en"'));
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
