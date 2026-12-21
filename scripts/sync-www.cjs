@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
-const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'data-mode.js', 'real-herd-seed.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
+const files = ['index.html', 'styles.css', 'app.js', 'shared-sync.js', 'sync-ui-guard.js', 'data-mode.js', 'real-herd-seed.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
 function syncFile(relativePath) {
   const source = path.join(root, relativePath);
@@ -30,8 +30,8 @@ if (fs.existsSync(staleRealData)) {
 const html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(target, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
-if (!html.includes('data-mode.js') || html.includes('dataModeToggleTop') || html.includes('demoHerdBtn') || html.includes('seedDemoBtn')) {
-  throw new Error('Android HTML must load the data safety helper without exposing demo controls.');
+if (!html.includes('sync-ui-guard.js') || !sw.includes('sync-ui-guard.js') || !html.includes('data-mode.js') || html.includes('dataModeToggleTop') || html.includes('demoHerdBtn') || html.includes('seedDemoBtn')) {
+  throw new Error('Android HTML and offline cache must load the sync and data safety helpers without exposing demo controls.');
 }
 if (!app.includes('const KEY=REAL_DATA_KEY;') || !app.includes('const IS_DEMO_MODE=false;') || app.includes('switchFarmDataMode') || app.includes('switchFarmDataMode') || app.includes('dataModeToggleTop')) {
   throw new Error('Android app must be pinned to the real registry with no demo switching code.');
