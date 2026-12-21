@@ -43,6 +43,10 @@ test('dev160 weaning details are displayed at the top of the rabbit record and u
   assert.ok(detailHtml.indexOf('ملاحظات') < detailHtml.indexOf('id="weanForm"'));
   assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
+  assert.match(detailHtml, /id="weanDate" type="date"[^>]*required/);
+  assert.match(app, /r\.weaningDate=date/);
+  assert.match(app, /function normalizeEnglishDigits\(root\)/);
+  assert.match(app, /const toEnglishDigits=value=>/);
   assert.match(app, /input\.value=input\.value\.replace\(\/\[٠-٩۰-۹\]\/g/);
   assert.ok(detailHtml.includes('dir="ltr" lang="en"'));
 });
@@ -79,7 +83,7 @@ test('weaning fields apply to B kits and converted B rabbits, not existing adult
   assert.equal(eligible({id:'M24', previousIds:['B24']}), true, 'converted B kit keeps access to weaning data');
   assert.equal(eligible({id:'F25', previousIds:['B25'], weaningAge:35, weaningWeight:650}), true, 'saved weaning values remain eligible after conversion');
   assert.equal(eligible({id:'M1'}), false, 'existing adult rabbit is excluded');
-  assert.equal(eligible({id:'F2', litterId:'old-litter'}), false, 'legacy adult without a B identifier is excluded');
+  assert.equal(eligible({id:'F2', litterId:'old-litter'}), true, 'a kit linked to a litter remains eligible even if its current ID changed');
 });
 
 test('dev160 keeps weaning values read-only in the rabbit details row and editable only in the lower weaning log', () => {
