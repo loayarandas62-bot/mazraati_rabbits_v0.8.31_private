@@ -87,7 +87,7 @@ test('weight search accepts C5, C7, C9 and plain cage numbers in the rabbit sear
   const lookupStart=app.indexOf('const normalizeRabbitLookup='),lookupEnd=app.indexOf('const findRabbitByInputId',lookupStart);
   assert.ok(cageStart>=0&&cageEnd>cageStart&&lookupStart>=0&&lookupEnd>lookupStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(cageStart,cageEnd)+'\n'+app.slice(lookupStart,lookupEnd)+'\\nthis.parseWeightSearch=parseWeightSearch;',sandbox);
+  vm.runInNewContext(app.slice(cageStart,cageEnd)+'\n'+app.slice(lookupStart,lookupEnd)+'\nthis.parseWeightSearch=parseWeightSearch;',sandbox);
   const parse=sandbox.parseWeightSearch;
   assert.deepEqual(JSON.parse(JSON.stringify(parse('C5'))),{rabbitQuery:'',cageQuery:'C5'});
   assert.deepEqual(JSON.parse(JSON.stringify(parse('7'))),{rabbitQuery:'',cageQuery:'C7'});
