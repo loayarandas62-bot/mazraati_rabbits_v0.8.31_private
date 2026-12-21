@@ -457,7 +457,7 @@ $('rabbitBirth').addEventListener('change',updateRabbitAge);
 function openRabbit(r){$('dialogTitle').textContent=r?'تعديل سجل الأرنب':'إضافة أرنب';$('rabbitId').value=r?.id||'';$('rabbitDisplayId').value=r?.id||'سيُنشأ تلقائياً عند الحفظ';$('rabbitDisplayId').readOnly=!r;$('rabbitDisplayId').inputMode='text';$('rabbitDisplayId').autocomplete='off';$('rabbitName').value=r?.name||'';$('rabbitSex').value=r?.sex||'غير محدد';$('rabbitBreed').value=r?.breed||'';$('rabbitCage').value=r?.cage||'';setDateFieldValue($('rabbitBirth'),r?.birth||'');$('rabbitNotes').value=r?.notes||'';updateRabbitAge();showAppDialog($('rabbitDialog'))}
 function calculateWeightChange(previous,current){if(!previous||!current)return null;const days=Math.round((new Date(current.date+'T12:00:00')-new Date(previous.date+'T12:00:00'))/86400000),diff=Number(current.value)-Number(previous.value);return {days,diff,gramsPerDay:days>0?diff/days:null}}
 // Weaning data starts with B-litter kits; converted rabbits retain their B identifier in previousIds.
-function isWeaningRecord(r){return /^B/i.test(String(r?.id||''))||(Array.isArray(r?.previousIds)&&r.previousIds.some(id=>/^B/i.test(String(id))))||Boolean(r?.litterId)||Boolean(r?.weaningDate)||Number(r?.weaningWeight)>0||Number(r?.weaningAge)>0}
+function isWeaningRecord(r){return /^B/i.test(String(r?.id||''))||(Array.isArray(r?.previousIds)&&r.previousIds.some(id=>/^B/i.test(String(id))))||Boolean(r?.weaningDate)||Number(r?.weaningWeight)>0||Number(r?.weaningAge)>0}
 function detail(r){$('detailTitle').textContent=`سجل ${r.id}`;
  const linkedPurchase=r.purchaseFinanceId?db.expenses.find(x=>x.id===r.purchaseFinanceId&&x.kind==='purchase'):null;
  const linkedSale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;
