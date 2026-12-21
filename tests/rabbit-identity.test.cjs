@@ -13,7 +13,7 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
 });
 
 test('rabbit gender conversion keeps the same internal identity',()=>{
- const start=app.indexOf("if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix))");
+ const start=app.indexOf("if(currentPrefix!==desiredPrefix)");
  const end=app.indexOf("}else data.name=r.name||r.id",start);
  assert.ok(start>=0&&end>start);
  const conversion=app.slice(start,end);
