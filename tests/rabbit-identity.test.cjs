@@ -95,3 +95,16 @@ test('safe sync identity falls back only when shared sync is not configured',()=
  const online=factory({createRabbitSyncId(){throw Error('WebView UUID unavailable')}},{config(){return {url:'https://example.test',anonKey:'key',farmId:'farm'}}},()=> 'offline-uuid');
  assert.throws(()=>online(),/هوية المزامنة الآمنة/);
 });
+
+test('sex conversion falls back to a unique local ID when shared sync is incomplete',async()=>{
+ const start=app.indexOf('async function allocateRabbitIdForSexConversion(');
+ const end=app.indexOf('\nconst isKitRecord',start);
+ assert.ok(start>=0&&end>start);
+ const factory=new Function('sharedSyncClient','nextLocalRabbitIds',app.slice(start,end)+';return allocateRabbitIdForSexConversion;');
+ const offline=factory({
+  config:()=>({url:'https://example.supabase.co',anonKey:'',farmId:'farm'}),
+  session:()=>null,
+  allocateRabbitIds:async()=>{throw Error('must not call shared allocation')}
+ },(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(7+i)));
+ assert.equal(await offline('M'),'M7');
+});
