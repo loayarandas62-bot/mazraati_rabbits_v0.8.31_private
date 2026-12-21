@@ -519,6 +519,7 @@ function calculateWeightChange(previous,current){if(!previous||!current)return n
 // Weaning data starts with B-litter kits; converted rabbits retain their B identifier in previousIds.
 // Weaning age is derived from birth and actual weaning dates; it is never entered manually.
 // Validation checkpoint: retain calculated age and positive weight validation.
+// Android web assets now share the same automatic weaning calculation.
 function weaningAgeDays(birth,weaningDate){if(!validDate(birth)||!validDate(weaningDate)||weaningDate<birth)return null;const [by,bm,bd]=birth.split('-').map(Number),[wy,wm,wd]=weaningDate.split('-').map(Number);return Math.round((Date.UTC(wy,wm-1,wd)-Date.UTC(by,bm-1,bd))/86400000)}
 function isWeaningRecord(r){return /^B/i.test(String(r?.id||''))||(Array.isArray(r?.previousIds)&&r.previousIds.some(id=>/^B/i.test(String(id))))||Boolean(r?.weaningDate)||Number(r?.weaningWeight)>0||Number(r?.weaningAge)>0}
 function detail(r){$('detailTitle').textContent=`سجل ${r.id}`;
