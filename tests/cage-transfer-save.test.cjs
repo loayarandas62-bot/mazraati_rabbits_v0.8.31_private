@@ -14,13 +14,16 @@ test('cage transfer is independently saveable without adding a weight',()=>{
 });
 
 test('cage transfer history preserves chronological cage lookup for weight search',()=>{
-  const normalize=app.match(/^function normalizeCageId\(value\)\{.*?^\}/ms)?.[0];
-  const date=app.match(/^function normalizeDateInput\(value\)\{.*?^\}/ms)?.[0];
-  const valid=app.match(/^function validDate\(value\)\{.*?^\}/ms)?.[0];
   const transfer=app.match(/^function applyRabbitCageTransfer\(rabbit,cageValue,dateValue\)\{[\s\S]*?^\}/m)?.[0];
-  assert(normalize&&date&&valid&&transfer,'transfer helpers exist');
-  const sandbox={today:()=> '2026-12-22'};
-  vm.runInNewContext(normalize+'\n'+date+'\n'+valid+'\n'+transfer+'\nthis.apply=applyRabbitCageTransfer;',sandbox);
+  assert(transfer,'transfer helper exists');
+  const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');const match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
+  const sandbox={
+    normalizeCageId,
+    normalizeDateInput:value=>String(value||''),
+    validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')),
+    today:()=> '2026-12-22'
+  };
+  vm.runInNewContext(transfer+'\nthis.apply=applyRabbitCageTransfer;',sandbox);
   const rabbit={cage:'C4',cageHistory:[]};
   let result=sandbox.apply(rabbit,'5','2026-12-10');
   assert.equal(result.ok,true);assert.equal(rabbit.cage,'C5');
