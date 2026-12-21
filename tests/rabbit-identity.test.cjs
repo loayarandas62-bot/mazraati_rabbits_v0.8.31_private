@@ -13,7 +13,7 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
 });
 
 test('rabbit gender conversion keeps the same internal identity',()=>{
- const start=app.indexOf("if(data.sex!=='غير محدد'&&(currentPrefix==='B'||currentPrefix!==desiredPrefix))");
+ const start=app.indexOf("const desiredPrefix=data.sex==='ذكر'?'M':data.sex==='أنثى'?'F':'B',currentPrefix=");
  const end=app.indexOf("}else data.name=r.name||r.id",start);
  assert.ok(start>=0&&end>start);
  const conversion=app.slice(start,end);
@@ -41,7 +41,7 @@ test('registered birth allocates the complete reserved kit batch before writing 
 });
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
- assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(app,/await allocateRabbitIdForSexConversion\(desiredPrefix\)/);
  assert.match(app,/\$\('financeForm'\)\.noValidate=true;\$\('financeForm'\)\.onsubmit=async e=>[\s\S]*?await allocateRabbitIds\(prefix,1\)/);
 });
 
@@ -94,4 +94,43 @@ test('safe sync identity falls back only when shared sync is not configured',()=
  assert.equal(offline(),'offline-uuid');
  const online=factory({createRabbitSyncId(){throw Error('WebView UUID unavailable')}},{config(){return {url:'https://example.test',anonKey:'key',farmId:'farm'}}},()=> 'offline-uuid');
  assert.throws(()=>online(),/هوية المزامنة الآمنة/);
+});
+
+test('rabbit edit snapshots previous IDs before sex conversion',()=>{
+ const formStart=app.indexOf("$('rabbitForm').onsubmit=");
+ const snapshot=app.indexOf('const oldIds=(r.previousIds||[]).slice();',formStart);
+ const conversion=app.indexOf('const desiredPrefix=data.sex',formStart);
+ assert.ok(formStart>=0&&snapshot>formStart&&conversion>snapshot);
+ assert.ok(app.slice(conversion,conversion+900).includes('oldIds.filter(id=>id!==nextId)'));
+});
+
+test('sex conversion restores the previous ID when changing back from M or F to B',()=>{
+ const start=app.indexOf('function findPreviousRabbitIdForPrefix(');
+ const end=app.indexOf('async function allocateRabbitIdForSexConversion(',start);
+ assert.ok(start>=0&&end>start);
+ const sandbox={};
+ new Function('sandbox',app.slice(start,end)+';sandbox.findPreviousRabbitIdForPrefix=findPreviousRabbitIdForPrefix;')(sandbox);
+ const rabbit={id:'B30',previousIds:[]};
+ const male=sandbox.findPreviousRabbitIdForPrefix(rabbit,'M');
+ assert.equal(male,null);
+ rabbit.previousIds.push(rabbit.id);
+ rabbit.id='M7';
+ assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'B'),'B30');
+ rabbit.previousIds=rabbit.previousIds.filter(id=>id!=='B30');
+ rabbit.previousIds.push(rabbit.id);
+ rabbit.id='B30';
+ assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'M'),'M7');
+});
+
+test('sex conversion falls back to a unique local ID when shared sync is incomplete',async()=>{
+ const start=app.indexOf('async function allocateRabbitIdForSexConversion(');
+ const end=app.indexOf('\nconst isKitRecord',start);
+ assert.ok(start>=0&&end>start);
+ const factory=new Function('sharedSyncClient','nextLocalRabbitIds',app.slice(start,end)+';return allocateRabbitIdForSexConversion;');
+ const offline=factory({
+  config:()=>({url:'https://example.supabase.co',anonKey:'',farmId:'farm'}),
+  session:()=>null,
+  allocateRabbitIds:async()=>{throw Error('must not call shared allocation')}
+ },(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(7+i)));
+ assert.equal(await offline('M'),'M7');
 });

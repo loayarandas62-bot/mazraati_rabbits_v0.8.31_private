@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/dev160-mohammad-gemini
+      - fix/dev160-cage-search-sex-mohammad
 
 permissions:
   contents: read
