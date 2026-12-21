@@ -52,7 +52,7 @@ test('dev160 weaning details are displayed at the top of the rabbit record and u
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v211-dev160-weaning-correction`;"));
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v210-dev160-gemini`;"));
 });
 
 test('dev160 restores safe automatic shared sync on app open and foreground', () => {
