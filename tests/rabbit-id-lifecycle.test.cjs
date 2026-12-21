@@ -90,6 +90,16 @@ test('rabbit search accepts numeric-only IDs, current IDs, and previous IDs with
   assert.match(app,/\(r\.previousIds\|\|\[\]\)\.some\(id=>rabbitIdMatchesQuery\(id,q\)\)/);
 });
 
+test('weight history search uses canonical numeric and previous rabbit ID matching', () => {
+  const start=app.indexOf('function renderWeights(){');
+  const end=app.indexOf('\\nfunction ',start+20);
+  assert.ok(start>=0&&end>start);
+  const section=app.slice(start,end);
+  assert.match(section,/rabbitIdMatchesQuery\\(r\\.id,query\\)/);
+  assert.match(section,/previousIds\\|\\|\\[\\]\\)\\.some\\(id=>rabbitIdMatchesQuery\\(id,query\\)\\)/);
+  assert.match(section,/searchMatches\\.length===1\\?searchMatches\\[0\\]:null/);
+});
+
 test('serial display reports latest category serial including archived records', () => {
   const start = app.indexOf('const idWasUsed=');
   const end = app.indexOf('\nfunction render()', start);
