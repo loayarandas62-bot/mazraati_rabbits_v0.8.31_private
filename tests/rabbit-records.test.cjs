@@ -48,7 +48,7 @@ test('weight entry and rabbit-ID lookup are centralized in the dedicated weight 
   assert.ok(farmWeight.includes('r.weights.push({value,date,cage})'));
   assert.match(html, /id="farmWeightSearch"/);
   assert.match(html, /id="farmWeightSearchResult"/);
-  assert.match(app, /parseWeightSearch\\(\\$\\('farmWeightSearch'\\)\\?\\.value\\|\\|''/);
+  assert.match(app, /parseWeightSearch\(\$\('farmWeightSearch'\)\?\.value\|\|''/);
   assert.ok(app.includes('المكان الحالي: ${esc(place)}'));
   assert.doesNotMatch(detail, /weightForm|weightHtml|سجل الأوزان/);
   assert.match(detail, /cageForm/);
