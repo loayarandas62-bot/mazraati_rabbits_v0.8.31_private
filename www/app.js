@@ -296,7 +296,7 @@ function renderWeights(){
     weights.forEach((entry,index)=>{
       const w=entry.weight,cage=getWeightCageAtDate(r,w);
       if(!matchesWeightCageSearch(r,w,cageQuery))return;
-      rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:index?calculateWeightChange(weights[index-1].weight,w):null});
+      rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===cage);rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
