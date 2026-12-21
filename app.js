@@ -338,7 +338,8 @@ function renderWeights(){
     weights.forEach((entry,index)=>{
       const w=entry.weight,cage=weightCageAtDate(r,w);
       if(cageQuery&&cage!==cageQuery)return;
-      rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:index?calculateWeightChange(weights[index-1].weight,w):null});
+      const previousSameCage=weights.slice(0,index).reverse().find(candidate=>weightCageAtDate(r,candidate.weight)===cage);
+      rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
