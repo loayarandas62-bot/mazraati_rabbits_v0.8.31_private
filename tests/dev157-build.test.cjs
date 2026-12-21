@@ -38,8 +38,9 @@ test('dev160 keeps only the two requested weaning values inside the rabbit recor
 test('dev160 weaning details are displayed at the top of the rabbit record and use English digits', () => {
   const detailStart = app.indexOf('function detail(r)');
   const detailHtml = app.slice(detailStart, app.indexOf('showAppDialog($(' + "'detailDialog'" + ')', detailStart));
-  assert.ok(detailHtml.indexOf('تاريخ الميلاد') < detailHtml.indexOf('id="weanForm"'));
-  assert.ok(detailHtml.indexOf('id="weanForm"') < detailHtml.indexOf('ملاحظات'));
+  assert.ok(detailHtml.indexOf('تاريخ الميلاد') < detailHtml.indexOf('العمر عند الفطام'));
+  assert.ok(detailHtml.indexOf('العمر عند الفطام') < detailHtml.indexOf('ملاحظات'));
+  assert.ok(detailHtml.indexOf('ملاحظات') < detailHtml.indexOf('id="weanForm"'));
   assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
   assert.match(app, /input\.value=input\.value\.replace\(\/\[٠-٩۰-۹\]\/g/);
@@ -81,24 +82,18 @@ test('weaning fields apply to B kits and converted B rabbits, not existing adult
   assert.equal(eligible({id:'F2', litterId:'old-litter'}), false, 'legacy adult without a B identifier is excluded');
 });
 
-test('dev160 exposes weaning age and weight in the upper kit edit fields and preserves them through sex conversion', () => {
-  for (const id of ['rabbitWeaningFields', 'rabbitWeaningAge', 'rabbitWeaningWeight']) assert.ok(html.includes('id="' + id + '"'), id + ' exists in the rabbit edit dialog');
-  assert.match(app, /rabbitWeaningFields.*isWeaningRecord\(r\)/);
-  assert.match(app, /readWeaningFormValues\(existingForWeaning/);
-  assert.match(app, /Object\.assign\(r,data\)/);
-  const vm = require('node:vm');
-  const eligibility = app.match(/function isWeaningRecord\(r\)\{[^}]+\}/);
-  const reader = app.match(/function readWeaningFormValues\([^\n]+/);
-  assert.ok(eligibility && reader, 'eligibility and form-save helpers exist');
-  const context = {};
-  vm.runInNewContext(eligibility[0] + ';' + reader[0], context);
-  for (const rabbit of [{id:'B24'}, {id:'M24',previousIds:['B24']}, {id:'F25',previousIds:['B25']}]) {
-    const saved = context.readWeaningFormValues(rabbit, '42', '780');
-    assert.equal(saved.weaningAge, 42);
-    assert.equal(saved.weaningWeight, 780);
-    Object.assign(rabbit, saved);
-    assert.equal(rabbit.weaningAge, 42);
-    assert.equal(rabbit.weaningWeight, 780);
-  }
-  assert.deepEqual({...context.readWeaningFormValues({id:'M1'}, '42', '780')}, {});
+test('dev160 keeps weaning values read-only in the rabbit details row and editable only in the lower weaning log', () => {
+  const detailStart = app.indexOf('function detail(r)');
+  const detailHtml = app.slice(detailStart, app.indexOf("showAppDialog($('detailDialog')", detailStart));
+  assert.match(detailHtml, /<b>العمر عند الفطام:<\/b>/);
+  assert.match(detailHtml, /<b>الوزن عند الفطام:<\/b>/);
+  assert.ok(detailHtml.indexOf('تاريخ الميلاد') < detailHtml.indexOf('العمر عند الفطام'));
+  assert.ok(detailHtml.indexOf('العمر عند الفطام') < detailHtml.indexOf('ملاحظات'));
+  assert.ok(detailHtml.indexOf('ملاحظات') < detailHtml.indexOf('id="weanForm"'));
+  assert.match(detailHtml, /id="weanAge" type="text"[^>]*dir="ltr" lang="en"/);
+  assert.match(detailHtml, /id="weanWeight" type="text"[^>]*dir="ltr" lang="en"/);
+  assert.match(detailHtml, /id="saveWeaningData"/);
+  assert.doesNotMatch(html, /id="rabbitWeaning(?:Fields|Age|Weight)"/, 'no upper editable weaning fields');
+  assert.match(app, /if\(save\(\)\)\{detail\(db\.rabbits\.find\(item=>item\.id===r\.id\)\|\|r\);return true\}/);
+  assert.match(app, /function isWeaningRecord\(r\)/);
 });
