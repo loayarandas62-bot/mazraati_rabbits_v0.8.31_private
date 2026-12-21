@@ -71,7 +71,7 @@ const hasBirthInMonth=(femaleId,date,litters,rabbits,excludeLitterId='',excludeL
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
-function normalizeCageId(value){const raw=String(value??'').trim().toUpperCase(),match=/^C0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
+function normalizeCageId(value){const digits=String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)),raw=digits.trim().toUpperCase().replace(/\s+/g,''),match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let storageLoadError=null;
