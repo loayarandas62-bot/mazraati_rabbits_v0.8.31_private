@@ -2025,7 +2025,7 @@ setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{
 };
 $('matingFemale').addEventListener('change',renderBirths);
 $('kitList').addEventListener('click',e=>{const b=e.target.closest('[data-kit-edit]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.kitEdit);if(rabbit)openRabbit(rabbit)}});
-let dateEditTarget=null;
+dateEditTarget=null;
 function openDateEditor(target){
  dateEditTarget=target;
  const isBirth=target.type==='birth';
