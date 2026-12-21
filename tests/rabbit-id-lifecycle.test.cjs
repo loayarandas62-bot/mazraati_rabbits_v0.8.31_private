@@ -96,7 +96,7 @@ test('weight history search uses canonical numeric and previous rabbit ID matchi
   assert.ok(start>=0&&end>start);
   const section=app.slice(start,end);
   assert.match(section,/rabbitIdMatchesQuery\\(r\\.id,query\\)/);
-  assert.match(section,/previousIds\\|\\|\\[\\]\\)\\.some\\(id=>rabbitIdMatchesQuery\\(id,query\\)\\)/);
+  assert.ok(section.includes('(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))'));
   assert.match(section,/searchMatches\\.length===1\\?searchMatches\\[0\\]:null/);
 });
 
