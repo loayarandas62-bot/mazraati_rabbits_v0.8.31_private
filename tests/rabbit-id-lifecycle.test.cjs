@@ -112,7 +112,7 @@ test('archived and historical IDs remain reserved beyond 999', () => {
   assert.equal(context.api.idWasUsed('M999'), true);
   assert.equal(context.api.idWasUsed('M1001'), true);
   assert.equal(context.api.idWasUsed('M1002'), true);
-  assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(app,/await allocateRabbitIdForSexConversion\(desiredPrefix\)/);
 });
 
 test('last used serial is calculated independently for each rabbit prefix', () => {
@@ -140,7 +140,7 @@ test('offspring gender assignment keeps mother and father links while changing B
  assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
  assert.match(handler,/replaceRabbitId\(r\.id,nextId\)/);
- assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\),r\.id\]/);
+  assert.match(handler,/r\.previousIds=\(oldIds\.filter\(id=>id!==nextId\)\)/);
 });
 
 
