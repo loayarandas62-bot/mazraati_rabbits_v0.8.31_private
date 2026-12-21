@@ -266,6 +266,19 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
   $('matingList').innerHTML=(activeHtml||'<div class="empty">لا توجد حالات تزاوج جارية حالياً.</div>')+failedHtml;
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderStats();if($('backupList'))renderBackups();}
 
+function getWeightCageAtDate(rabbit,weight){
+ const recorded=String(weight?.cage||'').trim();
+ if(recorded)return normalizeCageId(recorded);
+ const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!history.length)return normalizeCageId(rabbit.cage||'');
+ let cage=String(history[0].from||'').trim();
+ for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
+ return cage?normalizeCageId(cage):'';
+}
+function matchesWeightCageSearch(rabbit,weight,query){
+ const normalized=normalizeCageId(query||'');
+ return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
+}
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
@@ -277,21 +290,12 @@ function renderWeights(){
   const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;
   const base=query?all:active;
   const shown=base.filter(r=>!query||normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query));
-  const weightCageAtDate=(rabbit,weight)=>{
-    const recorded=String(weight?.cage||'').trim();
-    if(recorded)return normalizeCageId(recorded);
-    const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    if(!history.length)return normalizeCageId(rabbit.cage||'');
-    let cage=String(history[0].from||'').trim();
-    for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
-    return cage?normalizeCageId(cage):'';
-  };
   const rows=[];
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
     weights.forEach((entry,index)=>{
-      const w=entry.weight,cage=weightCageAtDate(r,w);
-      if(cageQuery&&cage!==cageQuery)return;
+      const w=entry.weight,cage=getWeightCageAtDate(r,w);
+      if(!matchesWeightCageSearch(r,w,cageQuery))return;
       rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:index?calculateWeightChange(weights[index-1].weight,w):null});
     });
   });
