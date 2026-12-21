@@ -42,12 +42,17 @@ test('successful historical cage transfer keeps the selected transfer date visib
   assert.doesNotMatch(handler,/farmWeightTransferDate'\)\.value=today\(\)/,'saving a historical transfer must not replace its date with today');
 });
 
-test('weight history and cage search use the rabbit current cage after transfer',()=>{
-  const helper=app.match(/^function getWeightCageAtDate\(rabbit,weight\)\{[\s\S]*?^\}/m)?.[0];
-  assert(helper,'current-cage helper exists');
-  const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');const match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
-  const sandbox={normalizeCageId};
-  vm.runInNewContext(helper+'\nthis.get=getWeightCageAtDate;',sandbox);
-  assert.equal(sandbox.get({cage:'C5',cageHistory:[{from:'C7',to:'C5',date:'2026-12-20'}]},{cage:'C7',date:'2026-12-18'}),'C5');
-  assert.match(app,/const cage=getWeightCageAtDate\(r,w\)/);
+test('a dated cage transfer reconciles only affected measurement cage labels',()=>{
+  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('function normalizeRabbitCageFields',normStart);
+  const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function applyRabbitCageTransfer(',helperStart);
+  const transferStart=helperEnd,transferEnd=app.indexOf('function matchesWeightCageSearch(',transferStart);
+  assert(normStart>=0&&normEnd>normStart&&helperStart>=0&&helperEnd>helperStart&&transferEnd>transferStart);
+  const source=app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,helperEnd);
+  const sandbox={normalizeDateInput:value=>String(value||''),validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||'')),today:()=> '2026-12-22'};
+  vm.runInNewContext(source+'\\n'+app.slice(transferStart,transferEnd)+'\\nthis.apply=applyRabbitCageTransfer;',sandbox);
+  const rabbit={cage:'C7',cageHistory:[],weights:[{date:'2026-12-18',value:4200,cage:'C7'},{date:'2026-12-21',value:4300,cage:'C7'}]};
+  const result=sandbox.apply(rabbit,'C5','2026-12-20');
+  assert.equal(result.ok,true);assert.equal(rabbit.cage,'C5');
+  assert.equal(rabbit.weights[0].cage,'C7','measurements before transfer retain their original cage');
+  assert.equal(rabbit.weights[1].cage,'C5','measurements on/after transfer receive the new cage');
 });
