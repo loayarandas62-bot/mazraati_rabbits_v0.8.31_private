@@ -35,3 +35,14 @@ test('B-to-F/M conversion retains the B alias so returning to B restores the ent
   assert.ok(app.includes("id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase()"),
     'previous B identifiers must remain discoverable');
 });
+
+test('open rabbit detail refreshes after saving a sex conversion', () => {
+  assert.ok(app.includes('let activeDetailRabbitKey=null;'),
+    'the currently open rabbit detail must be tracked by stable identity');
+  assert.ok(app.includes('activeDetailRabbitKey=r.syncId||r.id;'),
+    'opening a rabbit detail must remember its stable identity');
+  assert.ok(app.includes("if(detailDialog?.open&&activeDetailRabbitKey){const currentDetailRabbit=db.rabbits.find(r=>r.syncId===activeDetailRabbitKey||r.id===activeDetailRabbitKey);if(currentDetailRabbit)detail(currentDetailRabbit);"),
+    'saving a conversion must redraw the open detail from the updated rabbit record');
+  assert.ok(app.includes("$('closeDetail').onclick=()=>{closeAppDialog($('detailDialog'));activeDetailRabbitKey=null};"),
+    'closing the detail must clear its active identity');
+});
