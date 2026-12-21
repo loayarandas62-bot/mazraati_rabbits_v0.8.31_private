@@ -264,16 +264,22 @@ function renderWeights(){
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const all=db.rabbits;
+  const cageKey=value=>{const key=normalizeCageId(value);return /^\\d+$/.test(key)?'C'+String(Number(key)):key};
   const searched=query?all.find(r=>normalizeRabbitLookup(r.id)===query||(r.previousIds||[]).some(id=>normalizeRabbitLookup(id)===query)):null;
-  const shown=query?(searched?[searched]:[]):active;
+  const cageSearch=!searched&&/^C?\\d+$/.test(query);
+  const targetCage=cageSearch?cageKey(query):'';
+  const cageMatches=cageSearch?all.filter(r=>(r.weights||[]).some(w=>cageKey(w.cage)===targetCage)):[];
+  const matchedRabbits=searched?[searched]:cageMatches;
+  const shown=query?matchedRabbits:active;
   const rows=[];
-  shown.forEach(r=>{const weights=(r.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));weights.forEach((w,index)=>rows.push({rabbit:r,weight:w,index,change:index?calculateWeightChange(weights[index-1],w):null}))});
+  shown.forEach(r=>{const weights=(r.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));weights.forEach((w,index)=>{if(!cageSearch||cageKey(w.cage)===targetCage)rows.push({rabbit:r,weight:w,index,change:index?calculateWeightChange(weights[index-1],w):null})})});
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
   $('farmWeightList').innerHTML=rows.length?rows.map(x=>{const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('ar')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · ${Number(x.weight.value).toLocaleString('ar')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))} · القفص وقت القياس: ${esc(x.weight.cage||'غير مسجل في القياسات القديمة')}</div><div class="muted">${changeText}</div></div><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button></article>`}).join(''):'<div class="empty">'+(query&&searched?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
   const result=$('farmWeightSearchResult');
   if(result){
    if(!query)result.innerHTML='';
-   else if(!searched)result.innerHTML='<div class="empty">لم يُعثر على أرنب بهذا الرقم.</div>';
+   else if(!matchedRabbits.length)result.innerHTML='<div class="empty">لم يُعثر على أرنب أو قياس بهذا الرقم.</div>';
+   else if(cageSearch)result.innerHTML=`<article class="search-result-summary"><h3>نتائج القفص ${esc(targetCage)}</h3><p>عدد الأرانب التي لها قياسات مسجلة في هذا القفص: ${matchedRabbits.length}</p><p>${matchedRabbits.map(r=>esc(r.id)).join(' · ')}</p></article>`;
    else{
     const moves=(searched.cageHistory||[]).slice().sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),lastMove=moves.at(-1);
     const cage=searched.archived?(searched.cageBeforeArchive||searched.cage||'غير مسجل'):(searched.cage||'غير محدد');
