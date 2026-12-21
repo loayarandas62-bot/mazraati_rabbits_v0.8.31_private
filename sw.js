@@ -4,6 +4,7 @@
 const CACHE_PREFIX = 'mazraati-rabbits-';
 const CACHE_NAME = `${CACHE_PREFIX}v210-dev160-gemini`;
 // dev160 Gemini assistant update: reinstall changed app assets.
+// dev160 weaning correction: reinstall the updated rabbit-detail and calendar assets.
 const APP_SHELL = [
   './',
   './index.html',

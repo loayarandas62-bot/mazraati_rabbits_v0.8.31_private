@@ -5,11 +5,12 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
-test('dev138 searches weight records by current cage or cage recorded with a measurement', () => {
+test('dev160 searches only weight measurements recorded in the requested cage', () => {
   assert.match(html, /id="farmWeightCageSearch"/);
   assert.match(app, /normalizeCageId\(\$\('farmWeightCageSearch'\)\?\.value\|\|''\)/);
-  assert.match(app, /normalizeCageId\(r\.cage\|\|'\'\)===cageQuery/);
-  assert.match(app, /normalizeCageId\(w\.cage\|\|'\'\)===cageQuery/);
+  assert.match(app, /const weightMatchesCage=.*normalizeCageId\(weight\?\.cage\|\|''\).*normalizeCageId\(rabbit\?\.cage\|\|''\)/);
+  assert.match(app, /\(r\.weights\|\|\[\]\)\.some\(w=>weightMatchesCage\(r,w,cageQuery\)\)/);
+  assert.match(app, /if\(!weightMatchesCage\(r,w,cageQuery\)\)return/);
   assert.match(app, /\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
 });
 
