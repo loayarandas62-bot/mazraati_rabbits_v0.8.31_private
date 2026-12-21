@@ -41,7 +41,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v210-dev160-gemini/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v211-dev160-cache-refresh/);
 });
 
 test('dev158 keeps Loay on its independent Android package', () => {
