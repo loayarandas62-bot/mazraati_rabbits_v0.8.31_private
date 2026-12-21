@@ -1,13 +1,13 @@
 {
   "name": "مزرعة لؤي",
-  "short_name": "مزرعتي",
+  "short_name": "مزرعة لؤي",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#e3d9f3",
   "theme_color": "#39246f",
-  "description": "تطبيق مزرعتي للأرانب — مزرعة لؤي",
+  "description": "تطبيق مزرعتي للأرانب — مزرعة لؤي — dev160",
   "icons": [
     {
       "src": "./icons/loay-palestine-rabbit.svg",
