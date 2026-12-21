@@ -95,7 +95,7 @@ test('weight history search uses canonical numeric and previous rabbit ID matchi
   const end=app.indexOf('\nfunction ',start+20);
   assert.ok(start>=0&&end>start);
   const section=app.slice(start,end);
-  assert.match(section,/rabbitIdMatchesQuery\\(r\\.id,query\\)/);
+  assert.match(section,/rabbitIdMatchesQuery\(r\.id,query\)/);
   assert.ok(section.includes('(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))'));
   assert.match(section,/searchMatches\\.length===1\\?searchMatches\\[0\\]:null/);
 });
@@ -215,7 +215,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.ok(previousStart>=0&&previousEnd>previousStart);
  const elements={
   rabbitForm:{},rabbitId:{value:'B1'},rabbitDisplayId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
-  rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
+  rabbitBirth:{value:'2026-10-01'},rabbitNotes:{value:'بيانات محفوظة'},rabbitDialog:{}
  };
  const context={
   db:{rabbits:[
