@@ -1,4 +1,5 @@
 name: Build and verify dev160-weaning-save-mohammad APK
+# Trigger the corrected dev160 package after restoring the lower date calendar.
 
 on:
   workflow_dispatch:
