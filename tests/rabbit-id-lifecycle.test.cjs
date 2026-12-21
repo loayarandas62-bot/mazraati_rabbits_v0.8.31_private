@@ -177,7 +177,7 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 });
 
 test('local conversion serials advance independently for M, F and B and reserve historical IDs', () => {
-  const start=app.indexOf('const idWasUsed='),end=app.indexOf('\\nfunction render()',start);
+  const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
   assert.ok(start>=0&&end>start);
   const context={db:{rabbits:[
     {id:'M3',previousIds:['M5']},
