@@ -175,3 +175,18 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
  assert.equal(context.db.expenses[0].rabbitId,'M2');
  assert.equal(saves,1);
 });
+
+test('local conversion serials advance independently for M, F and B and reserve historical IDs', () => {
+  const start=app.indexOf('const idWasUsed='),end=app.indexOf('\\nfunction render()',start);
+  assert.ok(start>=0&&end>start);
+  const context={db:{rabbits:[
+    {id:'M3',previousIds:['M5']},
+    {id:'F12',archived:true},
+    {id:'B15',previousIds:['B16']},
+    {id:'F2'}
+  ]}};
+  require('node:vm').runInNewContext(app.slice(start,end)+';this.api={nextLocalRabbitIds,latestUsedSerial};',context);
+  assert.deepEqual(Array.from(context.api.nextLocalRabbitIds('M',2)),['M6','M7']);
+  assert.deepEqual(Array.from(context.api.nextLocalRabbitIds('F',2)),['F13','F14']);
+  assert.deepEqual(Array.from(context.api.nextLocalRabbitIds('B',2)),['B17','B18']);
+});
