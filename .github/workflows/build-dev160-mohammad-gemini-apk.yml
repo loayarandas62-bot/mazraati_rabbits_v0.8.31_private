@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/dev160-weaning-save-mohammad
+      - fix/dev160-weaning-correction-mohammad
 
 permissions:
   contents: read
