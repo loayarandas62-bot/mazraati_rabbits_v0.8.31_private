@@ -196,7 +196,7 @@ function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activ
 function cancelPendingMatingsForRabbit(rabbit,reason,date,matings=db.matings){if(!rabbit?.id)return 0;let n=0;for(const m of matings){if(m.female!==rabbit.id||m.done||m.actualBirth||m.litterId)continue;m.cancelledAt=date||today();m.cancelReason=reason;m.cancelledDue=m.due||null;m.done=true;m.outcome=reason==='تم بيعه'?'أُلغي بسبب بيع الأنثى':'أُلغي بسبب نفوق الأنثى';n++}return n}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
 const allRabbitIdentifiers=()=>db.rabbits.flatMap(r=>[r.id,...(r.previousIds||[])]).map(id=>String(id||'').trim().toUpperCase());
-const latestUsedSerial=prefix=>Math.max(0,...allRabbitIdentifiers().filter(id=>id.startsWith(prefix)).map(id=>Number(id.slice(prefix.length))).filter(Number.isSafeInteger));
+const latestUsedSerial=prefix=>Math.max(prefix?0:db.rabbits.length,...allRabbitIdentifiers().map(id=>Number(prefix?(id.startsWith(prefix)?id.slice(prefix.length):''):('MFB'.includes(id[0])?id.slice(1):''))).filter(Number.isSafeInteger));
 function nextLocalRabbitIds(prefix,count){
  if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
  let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
@@ -1742,7 +1742,7 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev56: rebuild after aligning Android workflow with this branch.
 
 // dev78: voice test assertions synchronized with guarded dispatch and logged failures.
-,'i').exec(id)).filter(Boolean).map(m=>Number(m[1])));
+const latestUsedSerial=prefix=>Math.max(prefix?0:db.rabbits.length,...allRabbitIdentifiers().map(id=>Number(prefix?(id.startsWith(prefix)?id.slice(prefix.length):''):('MFB'.includes(id[0])?id.slice(1):''))).filter(Number.isSafeInteger));
 function nextLocalRabbitIds(prefix,count){
  if(!['M','F','B'].includes(prefix)||!Number.isInteger(count)||count<1||count>1000)throw Error('نوع أو عدد الأرقام المطلوبة غير صالح');
  let serial=latestUsedSerial(prefix)+1;const taken=new Set(allRabbitIdentifiers()),ids=[];
