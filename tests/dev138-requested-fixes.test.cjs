@@ -6,14 +6,14 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
 test('dev138 searches weight records by current cage or cage recorded with a measurement', () => {
-  assert.match(html, /id="farmWeightCageSearch"/);
-  assert.match(app, /normalizeCageId\\(\\$\\('farmWeightCageSearch'\\)\\?\\.value\\|\\|''\\)/);
-  assert.match(app, /function getWeightCageAtDate\\(rabbit,weight\\)/);
-  assert.match(app, /function matchesWeightCageSearch\\(rabbit,weight,query\\)/);
-  assert.match(app, /if\\(!matchesWeightCageSearch\\(r,w,cageQuery\\)\\)return/);
-  assert.match(app, /cage=getWeightCageAtDate\\(r,w\\)/);
-  assert.match(app, /getWeightCageAtDate\\(r,candidate\\.weight\\)/);
-  assert.match(app, /\\$\\('farmWeightCageSearch'\\)\\.oninput=renderWeights/);
+  assert.ok(html.includes('id="farmWeightCageSearch"'));
+  assert.ok(app.includes("normalizeCageId($('farmWeightCageSearch')?.value||'')"));
+  assert.ok(app.includes('function getWeightCageAtDate(rabbit,weight)'));
+  assert.ok(app.includes('function matchesWeightCageSearch(rabbit,weight,query)'));
+  assert.ok(app.includes('if(!matchesWeightCageSearch(r,w,cageQuery))return;'));
+  assert.ok(app.includes('cage=getWeightCageAtDate(r,w)'));
+  assert.ok(app.includes('getWeightCageAtDate(r,candidate.weight)'));
+  assert.ok(app.includes("$('farmWeightCageSearch').oninput=renderWeights"));
 });
 
 test('dev138 allows editing a rabbit ID and keeps linked records updated', () => {
