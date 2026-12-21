@@ -28,7 +28,7 @@ test('dev160 package metadata and twin identity are consistent', () => {
 test('dev160 keeps only the two requested weaning values inside the rabbit record', () => {
   for (const field of ['weanWeight', 'weanAge', 'saveWeaningData']) assert.ok(app.includes(field), field);
   assert.match(app, /weaningWeight/);
-  assert.match(app, /r\.weaningAge=Number\(age\)/);
+  assert.match(app, /r\\.weaningAge=calculatedAge/);
   assert.match(app, /r\.weaningWeight=Number\(weight\)/);
   assert.doesNotMatch(app, /renderWeaning\(/, 'no separate weaning dashboard renderer');
   assert.match(app, /<b>العمر عند الفطام:<\/b>/);
