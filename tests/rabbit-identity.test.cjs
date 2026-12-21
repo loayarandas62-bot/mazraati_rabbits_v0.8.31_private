@@ -114,6 +114,24 @@ test('sex conversion restores the previous ID when changing back from M or F to 
  assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'M'),'M7');
 });
 
+test('sex conversion restores the previous ID when changing back from M or F to B',()=>{
+ const start=app.indexOf('function findPreviousRabbitIdForPrefix(');
+ const end=app.indexOf('async function allocateRabbitIdForSexConversion(',start);
+ assert.ok(start>=0&&end>start);
+ const sandbox={};
+ new Function('sandbox',app.slice(start,end)+';sandbox.findPreviousRabbitIdForPrefix=findPreviousRabbitIdForPrefix;')(sandbox);
+ const rabbit={id:'B30',previousIds:[]};
+ const male=sandbox.findPreviousRabbitIdForPrefix(rabbit,'M');
+ assert.equal(male,null);
+ rabbit.previousIds.push(rabbit.id);
+ rabbit.id='M7';
+ assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'B'),'B30');
+ rabbit.previousIds=rabbit.previousIds.filter(id=>id!=='B30');
+ rabbit.previousIds.push(rabbit.id);
+ rabbit.id='B30';
+ assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'M'),'M7');
+});
+
 test('sex conversion falls back to a unique local ID when shared sync is incomplete',async()=>{
  const start=app.indexOf('async function allocateRabbitIdForSexConversion(');
  const end=app.indexOf('\nconst isKitRecord',start);
