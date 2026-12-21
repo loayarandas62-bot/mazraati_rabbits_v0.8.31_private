@@ -112,7 +112,7 @@ test('archived and historical IDs remain reserved beyond 999', () => {
   assert.equal(context.api.idWasUsed('M999'), true);
   assert.equal(context.api.idWasUsed('M1001'), true);
   assert.equal(context.api.idWasUsed('M1002'), true);
-  assert.match(app,/await allocateRabbitIds\(desiredPrefix,1\)/);
+  assert.match(app,/nextId=await allocateRabbitIdForConversion\(desiredPrefix\)/);
 });
 
 test('last used serial is calculated independently for each rabbit prefix', () => {
