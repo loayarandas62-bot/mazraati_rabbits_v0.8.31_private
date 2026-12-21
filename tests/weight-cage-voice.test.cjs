@@ -111,3 +111,10 @@ test('numeric UI formatting uses English digits', () => {
   assert.doesNotMatch(app, /toLocaleString\('ar'\)/);
   assert.match(app, /toLocaleString\('en'\)/);
  });
+
+
+test('weaning entry controls are shown only while the rabbit is still a B kit; summary data remains available after conversion', () => {
+  assert.match(app, /\$\{r\.litterId&&isKitRecord\(r\)\?`<form id="weanForm"/);
+  assert.match(app, /const weaningSummary=/);
+  assert.match(app, /ageInput\.value=days===null\?'':String\(days\)/);
+});
