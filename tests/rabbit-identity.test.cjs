@@ -96,6 +96,14 @@ test('safe sync identity falls back only when shared sync is not configured',()=
  assert.throws(()=>online(),/هوية المزامنة الآمنة/);
 });
 
+test('rabbit edit snapshots previous IDs before sex conversion',()=>{
+ const formStart=app.indexOf("$('rabbitForm').onsubmit=");
+ const snapshot=app.indexOf('const oldIds=(r.previousIds||[]).slice();',formStart);
+ const conversion=app.indexOf('const desiredPrefix=data.sex',formStart);
+ assert.ok(formStart>=0&&snapshot>formStart&&conversion>snapshot);
+ assert.ok(app.slice(conversion,conversion+900).includes('oldIds.filter(id=>id!==nextId)'));
+});
+
 test('sex conversion restores the previous ID when changing back from M or F to B',()=>{
  const start=app.indexOf('function findPreviousRabbitIdForPrefix(');
  const end=app.indexOf('async function allocateRabbitIdForSexConversion(',start);
