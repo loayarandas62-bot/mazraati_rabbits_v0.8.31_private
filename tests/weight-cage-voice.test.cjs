@@ -95,3 +95,11 @@ test('voice replies follow the requested language while preserving grounded pare
 test('dev84 advances the offline cache', () => {
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v210-dev160-gemini`/);
 });
+
+test('weight screen supports an independent cage transfer without adding a weight', () => {
+  assert.match(html, /id="farmCageMoveForm"/);
+  assert.match(html, /id="farmCageMoveRabbit"/);
+  assert.match(app, /\$\('farmCageMoveForm'\)\.onsubmit=/);
+  assert.match(app, /r\.cageHistory\.push\(\{from:old,to:next,date\}\);r\.cage=next/);
+  assert.match(app, /setDateFieldValue\(\$\('farmCageMoveDate'\),today\(\)\)/);
+});
