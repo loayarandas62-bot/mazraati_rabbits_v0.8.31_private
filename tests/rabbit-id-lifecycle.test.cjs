@@ -148,7 +148,7 @@ test('offspring gender assignment keeps mother and father links while changing B
  assert.deepEqual(Array.from(context.db.rabbits[2].previousIds),['B1']);
  const handler=app.split('\n').find(line=>line.includes("$('rabbitForm').onsubmit="))||'';
  assert.match(handler,/replaceRabbitId\(r\.id,nextId\)/);
-  assert.match(handler,/r\.previousIds=\(oldIds\.filter\(id=>id!==nextId\)\)/);
+  assert.match(handler,/r\.previousIds=\[\.\.\.\(r\.previousIds\|\|\[\]\)\.filter\(id=>id!==nextId\)\]/);
 });
 
 
