@@ -43,6 +43,38 @@ async function handleSharedSyncPreviewEarly(){
  catch(error){status.textContent='تعذرت المعاينة: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
+async function handleSharedSyncRecover(){
+ const button=$('sharedSyncRecoverBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
+ button.disabled=true;status.textContent='جارٍ إرسال طلب الاستعادة…';
+ try{sharedSyncClient.saveConfig({url:$('sharedSupabaseUrl').value,anonKey:$('sharedSupabaseAnonKey').value,farmId:$('sharedFarmId').value});await sharedSyncClient.requestPasswordRecovery($('sharedSyncEmail').value,'com.mazraati.rabbits.mohammad://auth/callback');status.textContent='تم إرسال طلب الاستعادة إن كان البريد مسجلاً؛ افتح الرابط من هاتف محمد.';}
+ catch(error){status.textContent='تعذر إرسال رابط الاستعادة: '+(error.message||'خطأ غير معروف');}
+ finally{button.disabled=false;}
+}
+async function handleSharedSyncSetPassword(){
+ const button=$('sharedSyncSetPasswordBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
+ const password=$('sharedSyncNewPassword')?.value||'';
+ button.disabled=true;status.textContent='جارٍ تحديث كلمة المرور…';
+ try{await sharedSyncClient.updateRecoveredPassword(password);$('sharedSyncNewPassword').value='';$('sharedSyncRecoveryBox').hidden=true;status.textContent='أكد Supabase تحديث كلمة المرور. يمكنك الآن تسجيل الدخول.';sharedSyncClient.clearSession();}
+ catch(error){status.textContent='تعذر تحديث كلمة المرور: '+(error.message||'خطأ غير معروف');}
+ finally{button.disabled=false;}
+}
+function handleMohammadAuthRecoveryUrl(url){
+ try{
+  sharedSyncClient.acceptRecoveryTokens(url);
+  const box=$('sharedSyncRecoveryBox'),status=$('sharedSyncStatus');
+  if(box)box.hidden=false;
+  if(status)status.textContent='وصل رابط الاستعادة. أدخل كلمة المرور الجديدة ثم اضغط حفظ.';
+  return true;
+ }catch(error){
+  const status=$('sharedSyncStatus');
+  if(status)status.textContent='تعذر فتح رابط الاستعادة: '+(error.message||'رابط غير صالح');
+  return false;
+ }
+}
+if(typeof window!=='undefined'){
+ window.__mazraatiHandleAuthUrl=handleMohammadAuthRecoveryUrl;
+ window.addEventListener('mazraatiAuthUrl',event=>handleMohammadAuthRecoveryUrl(event.detail));
+}
 async function handleSharedSyncConnectEarly(){
  const button=$('sharedSyncConnectBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ التحقق من الاتصال وتسجيل الدخول…';
@@ -50,7 +82,7 @@ async function handleSharedSyncConnectEarly(){
  catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
-for(const [id,handler] of [['sharedSyncTestBtn',handleSharedSyncTestEarly],['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly],['sharedSyncNowBtn',()=>queueSharedSync(true)],['sharedSyncConnectBtn',handleSharedSyncConnectEarly]]){
+for(const [id,handler] of [['sharedSyncRecoverBtn',handleSharedSyncRecover],['sharedSyncSetPasswordBtn',handleSharedSyncSetPassword],['sharedSyncTestBtn',handleSharedSyncTestEarly],['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly],['sharedSyncNowBtn',()=>queueSharedSync(true)],['sharedSyncConnectBtn',handleSharedSyncConnectEarly]]){
  const button=$(id);if(button)button.addEventListener('click',event=>{try{const result=handler(event);if(result&&typeof result.catch==='function')return result.catch(error=>{const status=$('sharedSyncStatus');if(status)status.textContent='تعذر تنفيذ الأمر: '+(error.message||'خطأ غير معروف')})}catch(error){const status=$('sharedSyncStatus');if(status)status.textContent='لم تكتمل تهيئة التطبيق: '+(error.message||'خطأ غير معروف')}});if(button&&button.dataset)button.dataset.syncHandlerBound='true'
 }
 
