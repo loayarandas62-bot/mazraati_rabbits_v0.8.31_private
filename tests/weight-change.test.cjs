@@ -32,7 +32,7 @@ assert.match(src, /لا يوجد قياس سابق/);
 console.log('Weight history display and daily rate passed');
 
 
-// Historical cage lookup must keep old weight rows attached to the cage occupied on that date.
+// Weight history and cage search must follow the rabbit's current cage after a move.
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
   const normalizer = source.match(/^function normalizeCageId\(value\)\{.*?^\}/ms)?.[0];
   const cageLookup = source.match(/^function getWeightCageAtDate\(rabbit,weight\)\{.*?^\}/ms)?.[0];
@@ -46,11 +46,11 @@ for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc
       {from:'C7',to:'C9',date:'2026-12-10'}
     ]
   };
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27'}),'C5',label + ': first cage');
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C7',label + ': second cage');
+  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27'}),'C9',label + ': current cage shown for old measurement');
+  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C9',label + ': current cage shown for middle measurement');
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-11'}),'C9',label + ': current cage');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C 7'),true,label + ': spaced cage query');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C5'),false,label + ': excludes other cage');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C 9'),true,label + ': current cage query');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C7'),false,label + ': excludes former cage');
   assert.equal(helpers.normalizeCageId('٠٧'),'C7',label + ': Arabic digits');
 }
 for (const file of ['index.html', 'www/index.html']) {
@@ -60,4 +60,4 @@ for (const file of ['index.html', 'www/index.html']) {
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
   assert.match(source, /\$\('farmWeightCageSearch'\)\.oninput=renderWeights/, label + ': cage input triggers refresh');
 }
-console.log('Historical C5/C7/C9 cage search passed in web and Android sources');
+console.log('Current C9 cage search passed in web and Android sources');
