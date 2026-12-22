@@ -18,7 +18,7 @@ test('weaning inputs remain visible for converted B rabbits through previousIds'
   assert.match(app, /const weaningSummary=isWeaningRecord\(r\)/);
 });
 
-test('weaning save persists date, calculated age, and positive weight', () => {
+test('sex conversion preserves the original B identifier so weaning history stays visible', () => {\n  assert.match(app, /r\\.previousIds=\\[\\.\\.\\.\\(r\\.previousIds\\|\\|\\[\\]\\)\\.filter\\(id=>id!==nextId\\)\\]/);\n  assert.match(app, /Boolean\\(r\\?\\.litterId\\)\\|\\|isKitRecord\\(r\\)/);\n});\n\ntest('weaning save persists date, calculated age, and positive weight', () => {
   assert.match(app, /r\.weaningDate=date\|\|null;r\.weaningAge=days/);
   assert.match(app, /r\.weaningWeight=Number\(weight\)/);
   assert.match(app, /weaningAgeDays\(r\.birth,date\)/);
