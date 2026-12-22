@@ -8,7 +8,7 @@ const workflow = fs.readFileSync('.github/workflows/build-dev160-mohammad-gemini
 
 test('Mohammad recovery client validates and stores Supabase recovery tokens', () => {
   assert.match(sync, /requestPasswordRecovery\(email,redirectTo\)/);
-  assert.match(sync, /type!=='recovery'\|\|!access\|\|!refresh/);
+  assert.match(sync, /code_challenge_method:'s256'/);\n  assert.match(sync, /grant_type=pkce/);\n  assert.match(sync, /token_hash:tokenHash,type:'recovery'/);\n  assert.match(sync, /type!=='recovery'/);
   assert.match(sync, /updateRecoveredPassword\(password\)/);
   assert.match(sync, /return Object\.freeze\(\{saveConfig,signIn,requestPasswordRecovery,acceptRecoveryTokens,updateRecoveredPassword/);
 });
@@ -17,7 +17,7 @@ test('Mohammad recovery UI exposes send-link and new-password actions', () => {
   assert.match(html, /id="sharedSyncRecoverBtn"/);
   assert.match(html, /id="sharedSyncRecoveryBox"/);
   assert.match(html, /id="sharedSyncNewPassword"/);
-  assert.match(app, /window\.__mazraatiHandleAuthUrl=handleMohammadAuthRecoveryUrl/);
+  assert.match(app, /window\.__mazraatiHandleAuthUrl=handleMohammadAuthRecoveryUrl/);\n  assert.match(app, /await sharedSyncClient\.acceptRecoveryTokens\(url\)/);
   assert.match(app, /sharedSyncSetPasswordBtn/);
 });
 
