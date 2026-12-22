@@ -74,9 +74,9 @@
    const query=parsed.searchParams,fragment=new URLSearchParams(parsed.hash.replace(/^#/,''));
    const get=key=>query.get(key)||fragment.get(key);
    const type=get('type');
-   if(type!=='recovery')throw Error('رابط الاستعادة غير مكتمل أو منتهي الصلاحية.');
    const access=get('access_token'),refresh=get('refresh_token');
    if(access&&refresh){
+    if(type!=='recovery')throw Error('رابط الاستعادة غير مكتمل أو منتهي الصلاحية.');
     const expires=Number(get('expires_in')||3600);
     const value={access_token:access,refresh_token:refresh,token_type:'bearer',expires_in:expires,expires_at:Math.floor(Date.now()/1000)+expires,user:{}};
     storage.setItem(SESSION_KEY,JSON.stringify(value));
@@ -97,6 +97,7 @@
    }
    const tokenHash=get('token_hash');
    if(tokenHash){
+    if(type!=='recovery')throw Error('نوع رمز الاستعادة غير صحيح.');
     const c=config();
     const response=await request(c.url+'/auth/v1/verify',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({token_hash:tokenHash,type:'recovery'})});
     const body=await response.json().catch(()=>({}));
