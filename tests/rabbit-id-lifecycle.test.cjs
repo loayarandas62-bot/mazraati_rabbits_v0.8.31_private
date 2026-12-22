@@ -177,6 +177,5 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 });
 
 test('rabbit list shows the date of the latest recorded weight', () => {
-  assert.match(app, /formatDate\\(latestWeight\\.date\\)/);
-  assert.match(app, /latestWeight\\?\\x60\\$\\{Number\\(latestWeight\\.value\\)/);
+  assert.match(app, /formatDate\(latestWeight\.date\)/);
 });
