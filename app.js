@@ -375,16 +375,13 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderStats();if($('backupList'))renderBackups();}
 
 function getWeightCageAtDate(rabbit,weight){
- const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- // Dated transfer history is authoritative; stored weight.cage may be stale.
- if(history.length){
-  let cage=String(history[0].from||'').trim();
-  for(const move of history){if(String(move.date)>String(weight?.date||''))break;if(move.to)cage=String(move.to).trim();}
-  if(cage)return normalizeCageId(cage);
- }
  const recorded=String(weight?.cage||'').trim();
  if(recorded)return normalizeCageId(recorded);
- return normalizeCageId(rabbit?.cage||'');
+ const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!history.length)return normalizeCageId(rabbit.cage||'');
+ let cage=String(history[0].from||'').trim();
+ for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
+ return cage?normalizeCageId(cage):'';
 }
 function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  const cage=normalizeCageId(cageValue),date=normalizeDateInput(dateValue);
@@ -399,6 +396,12 @@ function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  rabbit.cageHistory.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const latest=rabbit.cageHistory.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).at(-1);
  if(latest?.to)rabbit.cage=normalizeCageId(latest.to);
+ // Reconcile only measurements on/after this move; preserve earlier historical cages.
+ (rabbit.weights||[]).forEach(weight=>{
+  if(!weight||!weight.date||String(weight.date)<date)return;
+  const historicalCage=getWeightCageAtDate(rabbit,{date:weight.date,cage:''});
+  if(historicalCage)weight.cage=historicalCage;
+ });
  return {ok:true,changed:true,from,cage,date};
 }
 function matchesWeightCageSearch(rabbit,weight,query){
