@@ -33,7 +33,7 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],parentIds:{mother:'F001',father:'M001'}}), true);
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
-  assert.ok(app.includes('${weaningSummary}${isOffspringRecord(r)?`<form id="weanForm"'));
+  assert.ok(app.includes('${weaningSummary}${isWeaningRecord(r)?`<form id="weanForm"'));
   assert.match(app,/id="weanForm"/);
   assert.match(app,/id="weanWeight" type="number"/);
   assert.match(app,/\$\('weanForm'\)\.onsubmit=/);
@@ -190,9 +190,9 @@ test('rabbit list shows the date of the latest recorded weight', () => {
 
 
 test('all offspring records retain the original editable weaning form',()=>{
- assert.match(app, /\$\{weaningSummary\}\$\{isOffspringRecord\(r\)\?\`<form id="weanForm"/);
+ assert.match(app, /\$\{weaningSummary\}\$\{isWeaningRecord\(r\)\?\`<form id="weanForm"/);
  assert.match(app, /\$\('weanForm'\)\.onsubmit=/);
- assert.match(app, /r\.weaningDate=date\|\|null;if\(weight\)r\.weaningWeight=Number\(weight\)/);
+ assert.match(app, /r\.weaningDate=date\|\|null;r\.weaningAge=days;if\(weight\)r\.weaningWeight=Number\(weight\)/);
 });
 
 test('weight history and cage search use the rabbit current cage after a transfer',()=>{
