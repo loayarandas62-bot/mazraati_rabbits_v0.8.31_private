@@ -49,7 +49,7 @@
   function base64Url(bytes){
    let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
    const encoded=root.btoa(binary);
-   return encoded.replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+   return encoded.replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');
   }
   async function requestPasswordRecovery(email,redirectTo){
    const c=config();if(!c.url||!c.anonKey)throw Error('أدخل إعدادات Supabase أولاً');
