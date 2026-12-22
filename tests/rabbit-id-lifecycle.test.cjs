@@ -33,10 +33,10 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],parentIds:{mother:'F001',father:'M001'}}), true);
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
-  assert.ok(app.includes('${weaningSummary}${isKitRecord(r)?`<form id="weanForm"'));
-  assert.match(app,/id="weanSummaryForm"/);
-  assert.match(app,/id="weanSummaryWeight" type="number"/);
-  assert.match(app,/\$\('weanSummaryForm'\)\.onsubmit=/);
+  assert.ok(app.includes('${weaningSummary}${isOffspringRecord(r)?`<form id="weanForm"'));
+  assert.match(app,/id="weanForm"/);
+  assert.match(app,/id="weanWeight" type="number"/);
+  assert.match(app,/\$\('weanForm'\)\.onsubmit=/);
   assert.ok(app.includes('الوزن عند الفطام'));
   assert.ok(app.includes('العمر عند الفطام'));
   assert.equal((app.match(/toLocaleString\('ar'\)/g)||[]).length,0);
@@ -189,10 +189,10 @@ test('rabbit list shows the date of the latest recorded weight', () => {
 });
 
 
-test('converted offspring keep editable upper weaning inputs and save their values',()=>{
- assert.match(app,/isOffspringRecord\(r\)&&!isKitRecord\(r\)\?\`<form id="weanSummaryForm"/);
- assert.match(app,/\$\('weanSummaryForm'\)\.onsubmit=/);
- assert.match(app,/r\.weaningDate=date\|\|null;if\(weight\)r\.weaningWeight=Number\(weight\)/);
+test('all offspring records retain the original editable weaning form',()=>{
+ assert.match(app, /\$\{weaningSummary\}\$\{isOffspringRecord\(r\)\?\`<form id="weanForm"/);
+ assert.match(app, /\$\('weanForm'\)\.onsubmit=/);
+ assert.match(app, /r\.weaningDate=date\|\|null;if\(weight\)r\.weaningWeight=Number\(weight\)/);
 });
 
 test('weight history and cage search use the rabbit current cage after a transfer',()=>{
