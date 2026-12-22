@@ -178,9 +178,9 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 
 test('weight history follows the rabbit current cage after a cage move and shows latest weight date', () => {
   const cageStart = app.indexOf('function normalizeCageId(');
-  const cageEnd = app.indexOf('\\nfunction normalizeRabbitCageFields', cageStart);
+  const cageEnd = app.indexOf('\nfunction normalizeRabbitCageFields', cageStart);
   const resolverStart = app.indexOf('function getWeightCageAtDate(');
-  const resolverEnd = app.indexOf('\\nfunction matchesWeightCageSearch', resolverStart);
+  const resolverEnd = app.indexOf('\nfunction matchesWeightCageSearch', resolverStart);
   assert.ok(cageStart >= 0 && cageEnd > cageStart && resolverStart >= 0 && resolverEnd > resolverStart);
   const context = {};
   require('node:vm').runInNewContext(app.slice(cageStart, cageEnd) + '\\n' + app.slice(resolverStart, resolverEnd) + ';this.resolve=getWeightCageAtDate;', context);
