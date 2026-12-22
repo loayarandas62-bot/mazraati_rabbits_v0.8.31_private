@@ -8,6 +8,7 @@ on:
       - fix/dev160-cage-search-sex-mohammad
       - work/dev160-roundtrip-guard-mohammad-2026-12-21
       - work/dev160-weaning-summary-mohammad-2026-12-21
+      - fix/dev160-mohammad-cage-transfer-date-search-2026-12-22
 
 permissions:
   contents: read
