@@ -34,6 +34,9 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
   assert.ok(app.includes('${weaningSummary}${isKitRecord(r)?`<form id="weanForm"'));
+  assert.match(app,/id="weanSummaryForm"/);
+  assert.match(app,/id="weanSummaryWeight" type="number"/);
+  assert.match(app,/\$\('weanSummaryForm'\)\.onsubmit=/);
   assert.ok(app.includes('الوزن عند الفطام'));
   assert.ok(app.includes('العمر عند الفطام'));
   assert.equal((app.match(/toLocaleString\('ar'\)/g)||[]).length,0);
@@ -183,4 +186,21 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
 
 test('rabbit list shows the date of the latest recorded weight', () => {
   assert.match(app, /formatDate\(latestWeight\.date\)/);
+});
+
+
+test('converted offspring keep editable upper weaning inputs and save their values',()=>{
+ assert.match(app,/isOffspringRecord\(r\)&&!isKitRecord\(r\)\?\`<form id="weanSummaryForm"/);
+ assert.match(app,/\$\('weanSummaryForm'\)\.onsubmit=/);
+ assert.match(app,/r\.weaningDate=date\|\|null;if\(weight\)r\.weaningWeight=Number\(weight\)/);
+});
+
+test('weight history and cage search use the rabbit current cage after a transfer',()=>{
+ const start=app.indexOf('function getWeightCageAtDate('),end=app.indexOf('\nfunction matchesWeightCageSearch',start);
+ assert.ok(start>=0&&end>start);
+ const context={normalizeCageId:value=>String(value||'').trim().toUpperCase()};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.lookup=getWeightCageAtDate;',context);
+ assert.equal(context.lookup({cage:'C1',cageHistory:[{from:'C4',to:'C1',date:'2026-12-22'}]},{cage:'C4',date:'2026-12-10'}),'C1');
+ assert.equal(context.lookup({cage:'C1'},{cage:'C4'}),'C1');
+ assert.match(app,/\$\('farmCageMoveForm'\)\.onsubmit=/);
 });
