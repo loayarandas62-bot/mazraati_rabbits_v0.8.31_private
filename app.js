@@ -58,12 +58,12 @@ async function handleSharedSyncSetPassword(){
  catch(error){status.textContent='تعذر تحديث كلمة المرور: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
-function handleMohammadAuthRecoveryUrl(url){
+async function handleMohammadAuthRecoveryUrl(url){
  try{
-  sharedSyncClient.acceptRecoveryTokens(url);
+  await sharedSyncClient.acceptRecoveryTokens(url);
   const box=$('sharedSyncRecoveryBox'),status=$('sharedSyncStatus');
   if(box)box.hidden=false;
-  if(status)status.textContent='وصل رابط الاستعادة. أدخل كلمة المرور الجديدة ثم اضغط حفظ.';
+  if(status)status.textContent='تم التحقق من رابط الاستعادة. أدخل كلمة المرور الجديدة ثم اضغط حفظ.';
   return true;
  }catch(error){
   const status=$('sharedSyncStatus');
