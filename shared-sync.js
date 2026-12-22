@@ -158,12 +158,12 @@
    if(typeof serialized!=='string'||new TextEncoder().encode(serialized).length>1048576)throw Error('حجم سجل المزرعة يتجاوز الحد الآمن (1 ميغابايت)');
    return serialized;
   }
-  async function getState(){
+  async function getState(persistRevision=true){
    const c=config();const body=await api('/rest/v1/rpc/mazraati_get_shared_state',{method:'POST',body:JSON.stringify({p_farm_id:c.farmId})});
    const revision=Number(body?.revision);
    if(!body||body.farm_id!==c.farmId||!Number.isSafeInteger(revision)||revision<0)throw Error('هوية المزرعة أو رقم إصدار السجل السحابي غير صالح');
    validateState(body.state);
-   storage.setItem(REVISION_KEY,String(revision));
+   if(persistRevision)storage.setItem(REVISION_KEY,String(revision));
    return body;
   }
   function canonicalState(state){
@@ -177,7 +177,7 @@
   }
   async function inspectSync(localState){
    const localIdentity=auditRabbitIdentity(localState);
-   const remote=await getState();
+   const remote=await getState(false);
    const remoteIdentity=auditRabbitIdentity(remote.state);
    const localSerialized=canonicalState(localState);
    const remoteSerialized=canonicalState(remote.state);

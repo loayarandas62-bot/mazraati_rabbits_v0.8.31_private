@@ -16,20 +16,21 @@ test('dev157 first shared download is blocked during automatic saves', () => {
   assert.match(app, /if\(!confirm\(summary\)\)\{status\.textContent='أُلغيت الاستعادة/);
 });
 
-test('dev157 prepares local legacy rabbit identities before read-only first-pair inspection', () => {
+test('dev160 sync preview is strictly read-only and never creates legacy rabbit identities', () => {
   const previewStart = app.indexOf('async function handleSharedSyncPreviewEarly()');
   const previewEnd = app.indexOf('async function handleSharedSyncConnectEarly()', previewStart);
   const preview = app.slice(previewStart, previewEnd);
-  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
-  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));
-  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));
-  assert.match(app, /!firstCheck\.localIdentity\?\.ready/);
-  assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
+  assert.ok(preview.includes('inspectSync(db)'));
+  assert.doesNotMatch(preview, /ensureLegacyRabbitIdentities/);
+  assert.doesNotMatch(preview, /localStorage\.setItem/);
+  assert.doesNotMatch(preview, /makeBackup/);
+  assert.doesNotMatch(preview, /lastSavedDb\s*=/);
+  assert.match(preview, /لم تُعدّل بيانات الهاتف أو السحابة/);
 });
 
 test('dev157 first pairing with two populated registries requires explicit review before union', () => {
   assert.match(app, /different:'السجلان مختلفان؛ أوقفنا النقل لتجنب استبدال أي بيانات/);
-  assert.match(app, /لم يحدث نقل للبيانات/);
+  assert.match(app, /أوقفنا النقل لتجنب استبدال أي بيانات/);
   const sync = fs.readFileSync('shared-sync.js', 'utf8');
   assert.match(sync, /function mergeInitialSnapshots\(local,remote\)/);
   assert.match(sync, /first-reconciliation-confirmation-required/);
