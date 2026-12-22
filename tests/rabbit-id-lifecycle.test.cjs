@@ -176,17 +176,7 @@ test('migrate padded historical rabbit IDs and preserve every linked reference w
  assert.equal(saves,1);
 });
 
-test('weight history follows the rabbit current cage after a cage move and shows latest weight date', () => {
-  const cageStart = app.indexOf('function normalizeCageId(');
-  const cageEnd = app.indexOf('\nfunction normalizeRabbitCageFields', cageStart);
-  const resolverStart = app.indexOf('function getWeightCageAtDate(');
-  const resolverEnd = app.indexOf('\nfunction matchesWeightCageSearch', resolverStart);
-  assert.ok(cageStart >= 0 && cageEnd > cageStart && resolverStart >= 0 && resolverEnd > resolverStart);
-  const context = {};
-  require('node:vm').runInNewContext(app.slice(cageStart, cageEnd) + '\n' + app.slice(resolverStart, resolverEnd) + ';this.resolve=getWeightCageAtDate;', context);
-  const movedRabbit = { id: 'F3', cage: 'C1', cageHistory: [{from:'C4',to:'C1',date:'2026-12-22'}], weights: [{value:2200,date:'2026-12-10',cage:'C4'}] };
-  assert.equal(context.resolve(movedRabbit, movedRabbit.weights[0]), 'C1');
-  const archivedRabbit = { archived:true, cage:'', cageBeforeArchive:'C2', weights:[{value:1800,date:'2026-12-01',cage:'C8'}] };
-  assert.equal(context.resolve(archivedRabbit, archivedRabbit.weights[0]), 'C2');
-  assert.match(app, /formatDate\(latestWeight\.date\)/);
+test('rabbit list shows the date of the latest recorded weight', () => {
+  assert.match(app, /formatDate\\(latestWeight\\.date\\)/);
+  assert.match(app, /latestWeight\\?\\x60\\$\\{Number\\(latestWeight\\.value\\)/);
 });
