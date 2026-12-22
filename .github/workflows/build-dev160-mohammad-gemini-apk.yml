@@ -48,6 +48,63 @@ jobs:
           cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+      - name: Configure Mohammad password recovery deep link
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          match = re.search(r'<activity\\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', source, re.S)
+          if not match:
+              raise SystemExit("MainActivity activity element not found")
+          activity = match.group(0)
+          if 'android:scheme="com.mazraati.rabbits.mohammad"' not in activity:
+              activity = activity.replace('</activity>', '''<intent-filter android:autoVerify="false"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.mazraati.rabbits.mohammad" android:host="auth" android:path="/callback"/></intent-filter></activity>''')
+              source = source[:match.start()] + activity + source[match.end():]
+              manifest.write_text(source)
+          PY
+          mkdir -p android/app/src/main/java/com/mazraati/rabbits/mohammad
+          cat > android/app/src/main/java/com/mazraati/rabbits/mohammad/MainActivity.java <<'JAVA'
+          package com.mazraati.rabbits.mohammad;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              dispatchAuthIntent(getIntent());
+            }
+            @Override public void onNewIntent(Intent intent) {
+              super.onNewIntent(intent);
+              setIntent(intent);
+              dispatchAuthIntent(intent);
+            }
+            private void dispatchAuthIntent(Intent intent) {
+              Uri data = intent == null ? null : intent.getData();
+              if (data == null || !"com.mazraati.rabbits.mohammad".equals(data.getScheme()) || !"auth".equals(data.getHost()) || !"/callback".equals(data.getPath())) return;
+              final String url = data.toString();
+              final long deadline = System.currentTimeMillis() + 30000L;
+              final Handler handler = new Handler(Looper.getMainLooper());
+              final Runnable[] attempt = new Runnable[1];
+              attempt[0] = () -> {
+                if (getBridge() == null || getBridge().getWebView() == null) {
+                  if (System.currentTimeMillis() < deadline) handler.postDelayed(attempt[0], 250);
+                  return;
+                }
+                String script = "(function(){if(typeof window.__mazraatiHandleAuthUrl==='function'){return window.__mazraatiHandleAuthUrl(" + org.json.JSONObject.quote(url) + ")?'handled':'rejected';}return 'waiting';})()";
+                getBridge().getWebView().evaluateJavascript(script, result -> {
+                  if (!"\"handled\"".equals(result) && System.currentTimeMillis() < deadline) handler.postDelayed(attempt[0], 250);
+                });
+              };
+              handler.post(attempt[0]);
+            }
+          }
+          JAVA
       - name: Configure persistent Mohammad signing key
         run: |
           set -euo pipefail
