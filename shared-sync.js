@@ -61,11 +61,13 @@
    const verifier=Array.from(random,b=>b.toString(16).padStart(2,'0')).join('');
    const digest=new Uint8Array(await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
    const challenge=base64Url(digest);
-   const response=await request(c.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address,code_challenge:challenge,code_challenge_method:'s256'})});
-   const body=await response.json().catch(()=>({}));
-   if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('تعذر إرسال رابط الاستعادة ('+response.status+')'));
    storage.setItem(RECOVERY_VERIFIER_KEY,verifier);
-   return true;
+   try{
+    const response=await request(c.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address,code_challenge:challenge,code_challenge_method:'s256'})});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('تعذر إرسال رابط الاستعادة ('+response.status+')'));
+    return true;
+   }catch(error){storage.removeItem(RECOVERY_VERIFIER_KEY);throw error;}
   }
   async function acceptRecoveryTokens(url){
    const parsed=new URL(String(url||''));
