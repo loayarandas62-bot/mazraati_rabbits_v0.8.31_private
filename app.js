@@ -68,7 +68,7 @@ function handleMohammadAuthRecoveryUrl(url){
  }catch(error){
   const status=$('sharedSyncStatus');
   if(status)status.textContent='تعذر فتح رابط الاستعادة: '+(error.message||'رابط غير صالح');
-  return false;
+  return true;
  }
 }
 if(typeof window!=='undefined'){
