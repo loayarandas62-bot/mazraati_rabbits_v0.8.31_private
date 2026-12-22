@@ -37,8 +37,8 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.match(app,/id="weanForm"/);
   assert.match(app,/id="weanWeight" type="number"/);
   assert.match(app,/\$\('weanForm'\)\.onsubmit=/);
-  assert.ok(app.includes('الوزن عند الفطام'));
-  assert.ok(app.includes('العمر عند الفطام'));
+  assert.ok(app.includes('وزن الفطام (غرام)'));
+  assert.ok(app.includes('العمر عند الفطام (بالأيام)'));
   assert.equal((app.match(/toLocaleString\('ar'\)/g)||[]).length,0);
   assert.match(app,/active\.filter\(isKitRecord\)\.length/);
   assert.match(app,/db\.rabbits\.filter\(r=>isOffspringRecord\(r\)&&!r\.archived\)/);
