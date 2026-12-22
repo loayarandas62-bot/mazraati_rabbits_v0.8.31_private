@@ -37,7 +37,8 @@ test('historical cage transfer keeps its selected date after saving',()=>{
  const end=app.indexOf("$('farmWeightForm').onsubmit",start);
  assert(start>=0&&end>start,'weight-screen transfer handler exists');
  const handler=app.slice(start,end);
- assert.match(handler,/commitArabicDateInput\(transferDateDisplay,transferDateInput\)/);\n assert.match(handler,/normalizeDateInput\(transferDateInput\.value\)/);
+ assert.match(handler,/commitArabicDateInput\(transferDateDisplay,transferDateInput\)/);
+ assert.match(handler,/normalizeDateInput\(transferDateInput\.value\)/);
  assert.doesNotMatch(handler,/farmWeightTransferDate'\)\.value=today\(\)/,'selected historical date must not be reset to today');
 });
 
