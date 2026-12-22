@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
+      - repair/dev160-mohammad-password-recovery-isolated-2026-12-22
 
 permissions:
   contents: read
@@ -56,7 +57,7 @@ jobs:
           import re
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           source = manifest.read_text()
-          match = re.search(r'<activity\\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', source, re.S)
+          match = re.search(r'<activity\b(?=[^>]*MainActivity)[^>]*>.*?</activity>', source, re.S)
           if not match:
               raise SystemExit("MainActivity activity element not found")
           activity = match.group(0)
