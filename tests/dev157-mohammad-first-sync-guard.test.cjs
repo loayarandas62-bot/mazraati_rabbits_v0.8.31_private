@@ -18,14 +18,17 @@ test('Mohammad dev157 blocks first transfer during automatic sync and asks for m
   assert.match(app, /firstCheck\.cloudIdentity\?\.duplicates/);
 });
 
-test('Mohammad dev158 prepares and safely saves legacy rabbit identities before read-only preview', () => {
+test('Mohammad dev160 sync preview is strictly read-only and never creates legacy rabbit identities', () => {
   const app = fs.readFileSync('app.js', 'utf8');
   const start = app.indexOf('async function handleSharedSyncPreviewEarly()');
   const end = app.indexOf('async function handleSharedSyncConnectEarly()', start);
   const preview = app.slice(start, end);
-  assert.ok(preview.indexOf('ensureLegacyRabbitIdentities(db)') < preview.indexOf('inspectSync(db)'));
-  assert.ok(preview.includes('makeBackup(JSON.parse(before)'));
-  assert.ok(preview.includes('lastSavedDb=JSON.parse(raw)'));
+  assert.ok(preview.includes('inspectSync(db)'));
+  assert.doesNotMatch(preview, /ensureLegacyRabbitIdentities/);
+  assert.doesNotMatch(preview, /localStorage\.setItem/);
+  assert.doesNotMatch(preview, /makeBackup/);
+  assert.doesNotMatch(preview, /lastSavedDb\s*=/);
+  assert.match(preview, /لم تُعدّل بيانات الهاتف أو السحابة/);
 });
 
 test('Mohammad dev157 engine blocks both first-transfer directions without explicit approval', () => {
