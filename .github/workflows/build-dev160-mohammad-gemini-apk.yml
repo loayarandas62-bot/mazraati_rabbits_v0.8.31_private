@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
+      - fix/dev160-mohammad-preview-readonly
 
 permissions:
   contents: read
