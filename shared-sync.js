@@ -4,6 +4,7 @@
  const SESSION_KEY='mazraati_shared_sync_session_v1';
  const REVISION_KEY='mazraati_shared_sync_revision_v1';
  const DEVICE_KEY='mazraati_shared_sync_device_v1';
+ const RECOVERY_VERIFIER_KEY='mazraati_shared_sync_recovery_verifier_v1';
  const ID_BLOCKS_KEY='mazraati_shared_sync_id_blocks_v1';
  const BASE_KEY='mazraati_shared_sync_base_v1';
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -45,33 +46,70 @@
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
   }
+  function base64Url(bytes){
+   let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+   const encoded=root.btoa(binary);
+   return encoded.replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  }
   async function requestPasswordRecovery(email,redirectTo){
    const c=config();if(!c.url||!c.anonKey)throw Error('أدخل إعدادات Supabase أولاً');
    const address=String(email||'').trim();if(!address)throw Error('أدخل البريد الإلكتروني أولاً');
    const target=String(redirectTo||'');
    if(target!=='com.mazraati.rabbits.mohammad://auth/callback')throw Error('عنوان استعادة غير معتمد لهذا التطبيق');
-   const response=await request(c.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address})});
+   if(!root.crypto?.getRandomValues||!root.crypto?.subtle?.digest)throw Error('هذا الجهاز لا يدعم إنشاء مفتاح استعادة آمن');
+   const random=new Uint8Array(32);root.crypto.getRandomValues(random);
+   const verifier=Array.from(random,b=>b.toString(16).padStart(2,'0')).join('');
+   const digest=new Uint8Array(await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+   const challenge=base64Url(digest);
+   const response=await request(c.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(target),{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({email:address,code_challenge:challenge,code_challenge_method:'s256'})});
    const body=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(body.msg||body.message||body.error_description||body.error||('تعذر إرسال رابط الاستعادة ('+response.status+')'));
+   storage.setItem(RECOVERY_VERIFIER_KEY,verifier);
    return true;
   }
-  function acceptRecoveryTokens(url){
+  async function acceptRecoveryTokens(url){
    const parsed=new URL(String(url||''));
    const query=parsed.searchParams,fragment=new URLSearchParams(parsed.hash.replace(/^#/,''));
-   const type=query.get('type')||fragment.get('type');
-   const access=query.get('access_token')||fragment.get('access_token');
-   const refresh=query.get('refresh_token')||fragment.get('refresh_token');
-   if(type!=='recovery'||!access||!refresh)throw Error('رابط الاستعادة غير مكتمل أو منتهي الصلاحية.');
-   const expires=Number(query.get('expires_in')||fragment.get('expires_in')||3600);
-   const value={access_token:access,refresh_token:refresh,token_type:'bearer',expires_in:expires,expires_at:Math.floor(Date.now()/1000)+expires,user:{}};
-   storage.setItem(SESSION_KEY,JSON.stringify(value));
-   if(session()?.access_token!==access)throw Error('تعذر حفظ جلسة استعادة كلمة المرور.');
-   return true;
+   const get=key=>query.get(key)||fragment.get(key);
+   const type=get('type');
+   if(type!=='recovery')throw Error('رابط الاستعادة غير مكتمل أو منتهي الصلاحية.');
+   const access=get('access_token'),refresh=get('refresh_token');
+   if(access&&refresh){
+    const expires=Number(get('expires_in')||3600);
+    const value={access_token:access,refresh_token:refresh,token_type:'bearer',expires_in:expires,expires_at:Math.floor(Date.now()/1000)+expires,user:{}};
+    storage.setItem(SESSION_KEY,JSON.stringify(value));
+    if(session()?.access_token!==access)throw Error('تعذر حفظ جلسة استعادة كلمة المرور.');
+    return true;
+   }
+   const code=get('code');
+   if(code){
+    const verifier=String(storage.getItem(RECOVERY_VERIFIER_KEY)||'');
+    if(!verifier)throw Error('رابط الاستعادة يستخدم PKCE لكن مفتاح الطلب غير موجود على هذا الجهاز؛ لم تتغير كلمة المرور.');
+    const c=config();
+    const response=await request(c.url+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({auth_code:code,code_verifier:verifier})});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok||!body.access_token||!body.refresh_token)throw Error(body.msg||body.message||body.error_description||'تعذر تبادل رمز PKCE؛ لم تتغير كلمة المرور.');
+    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
+    storage.removeItem(RECOVERY_VERIFIER_KEY);
+    return true;
+   }
+   const tokenHash=get('token_hash');
+   if(tokenHash){
+    const c=config();
+    const response=await request(c.url+'/auth/v1/verify',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey},body:JSON.stringify({token_hash:tokenHash,type:'recovery'})});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok||!body.access_token||!body.refresh_token)throw Error(body.msg||body.message||body.error_description||'تعذر التحقق من رمز الاستعادة؛ لم تتغير كلمة المرور.');
+    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
+    storage.removeItem(RECOVERY_VERIFIER_KEY);
+    return true;
+   }
+   throw Error('الرابط لا يحتوي رمز استعادة صالحاً.');
   }
   async function updateRecoveredPassword(password){
    const value=String(password||'');if(value.length<8)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.');
    const result=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:value})});
    if(!result||!result.id)throw Error('لم يؤكد الخادم تحديث كلمة المرور.');
+   storage.removeItem(RECOVERY_VERIFIER_KEY);
    return true;
   }
   function secureUuid(){
