@@ -1,0 +1,45 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const app=fs.readFileSync('app.js','utf8');
+const helper=app.match(/^function cancelPendingBirthForNoPregnancy\\([^\\n]+/m)?.[0];
+const active=app.match(/^function activePendingMatings\\([^\\n]+/m)?.[0];
+const count=app.match(/^function countUpcomingBirths\\([^\\n]+/m)?.[0];
+assert.ok(helper&&active&&count,'linked cancellation helpers must exist');
+const context={};
+vm.runInNewContext('const today=()=>\"2026-12-23\";\\n'+helper+'\\n'+active+'\\n'+count+'\\nthis.api={cancelPendingBirthForNoPregnancy,activePendingMatings,countUpcomingBirths};',context);
+const api=context.api;
+test('cancel closes linked pending mating and removes it from active expected births while preserving history',()=>{
+ const rabbits=[{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'}];
+ const pending={id:'MAT1',female:'F1',male:'M1',date:'2026-12-01',due:'2026-12-31',done:false,outcome:'بانتظار الفحص'};
+ const completed={id:'MAT2',female:'F1',done:true,outcome:'تمت الولادة',actualBirth:'2026-12-01',litterId:'L2'};
+ const matings=[pending,completed];
+ assert.equal(api.cancelPendingBirthForNoPregnancy('MAT1',matings,[]),true);
+ assert.equal(pending.done,true);
+ assert.equal(pending.outcome,'لم يحدث حمل');
+ assert.equal(pending.cancelReason,'ثبوت عدم الحمل');
+ assert.equal(pending.cancelledAt,'2026-12-23');
+ assert.equal(matings.length,2);
+ const current=api.activePendingMatings(matings,rabbits);
+ assert.equal(current.length,0);
+ assert.equal(api.countUpcomingBirths(current),0);
+ assert.equal(completed.outcome,'تمت الولادة');
+});
+test('cancel refuses completed or litter-linked mating without mutation',()=>{
+ const done={id:'DONE',female:'F1',done:true,outcome:'تمت الولادة',litterId:'L1'};
+ const linked={id:'LINKED',female:'F1',done:false,outcome:'بانتظار الفحص'};
+ assert.equal(api.cancelPendingBirthForNoPregnancy('DONE',[done],[]),false);
+ assert.equal(api.cancelPendingBirthForNoPregnancy('LINKED',[linked],[{id:'L1',matingId:'LINKED'}]),false);
+ assert.equal(linked.done,false);
+ assert.equal(linked.cancelledAt,undefined);
+});
+test('breeding screen offers cancellation with confirmation and active views use pending mating helper',()=>{
+ assert.match(app,/data-cancel-mating/);
+ assert.match(app,/cancelPendingBirthForNoPregnancy\\(id\\)/);
+ assert.match(app,/إلغاء التزاوج والولادة المتوقعة/);
+ assert.match(app,/هل تؤكد إلغاء سجل التزاوج والولادة المتوقعة المرتبط به/);
+ assert.match(app,/function renderAlerts\\(\\)[^\\n]*activePendingMatings\\(\\)/);
+ assert.match(app,/function renderStats\\(\\)[\\s\\S]*?activePendingMatings\\(\\)/);
+});
