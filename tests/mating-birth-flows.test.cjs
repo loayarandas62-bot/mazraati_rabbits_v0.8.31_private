@@ -278,12 +278,25 @@ test('mating form does not capture weight or expected litter count', () => {
 
 
 
-test('removing an upcoming birth hides only the due item and preserves the mating record', () => {
-  assert.match(app, /!m\.upcomingBirthRemovedAt/);
-  const handler=app.split('\n').find(line=>line.includes("$('matingList').onclick="))||'';
-  assert.match(handler, /m\.upcomingBirthRemovedAt=today\(\)/);
-  assert.match(handler, /سجل التزاوج وبياناته محفوظة دون تغيير/);
-  assert.doesNotMatch(handler, /db\.matings\.splice|delete db\.matings|db\.litters\.splice|db\.rabbits\.splice/);
+test('cancelling an upcoming birth cancels only its pending mating and preserves recorded births', () => {
+  const helper=app.match(/function cancelPendingBirthForNoPregnancy\(matingId,matings=db\.matings,litters=db\.litters,date=today\(\)\)\{[\s\S]*?\n\}/)?.[0]||'';
+  assert.ok(helper,'cancellation helper exists');
+  const context={};vm.createContext(context);
+  vm.runInContext(helper+';this.cancel=cancelPendingBirthForNoPregnancy',context);
+  const matings=[{id:'M1',due:'2026-12-30'},{id:'M2',done:true},{id:'M3',litterId:'L3',actualBirth:'2026-12-20'}];
+  const litters=[{id:'L3',matingId:'M3'}];
+  assert.equal(context.cancel('M1',matings,litters,'2026-12-23'),true);
+  assert.equal(matings[0].done,true);
+  assert.equal(matings[0].outcome,'لم يحدث حمل');
+  assert.equal(matings[0].cancelledAt,'2026-12-23');
+  assert.equal(context.cancel('M2',matings,litters,'2026-12-23'),false);
+  assert.equal(context.cancel('M3',matings,litters,'2026-12-23'),false);
+  assert.equal(litters.length,1);
+  assert.equal(matings.length,3);
+  const handler=app.split('\\n').find(line=>line.includes("$('matingList').onclick="))||'';
+  assert.match(handler,/cancelPendingBirthForNoPregnancy\(id\)/);
+  assert.match(handler,/التزاوج المرتبط به/);
+  assert.doesNotMatch(handler,/upcomingBirthRemovedAt/);
 });
 
 test('mating is used only for upcoming birth dates; actual birth remains independent', () => {
