@@ -388,6 +388,21 @@ function getWeightCageAtDate(rabbit,weight){
  for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
  return cage?normalizeCageId(cage):'';
 }
+function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
+ const cage=normalizeCageId(cageValue),date=normalizeDateInput(dateValue);
+ if(!rabbit||rabbit.archived||!cage||!validDate(date)||date>today())return {ok:false,changed:false,reason:'invalid'};
+ const history=Array.isArray(rabbit.cageHistory)?rabbit.cageHistory:[];
+ const ordered=history.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ let from=normalizeCageId(ordered[0]?.from||rabbit.cage||'');
+ for(const move of ordered){if(String(move.date)>=date)break;if(move.to)from=normalizeCageId(move.to);}
+ if(from===cage)return {ok:true,changed:false,from,cage,date};
+ rabbit.cageHistory=history;
+ rabbit.cageHistory.push({from,to:cage,date});
+ rabbit.cageHistory.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const latest=rabbit.cageHistory.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).at(-1);
+ if(latest?.to)rabbit.cage=normalizeCageId(latest.to);
+ return {ok:true,changed:true,from,cage,date};
+}
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
  return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
