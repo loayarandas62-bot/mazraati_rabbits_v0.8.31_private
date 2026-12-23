@@ -45,6 +45,8 @@
       <button class="tab" data-tab="archive">الأرشيف</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
       <button class="tab" data-tab="weights">الأوزان</button>
+      <button class="tab" data-tab="weaning">سجل الفطام</button>
+      <button class="tab" data-tab="cages">سجل الأقفاص</button>
       <button class="tab" data-tab="stats">الإحصائيات</button>
       <button class="tab" data-tab="backups">النسخ الاحتياطي</button>
       <button class="tab" data-tab="settings">الإعدادات</button>
@@ -160,9 +162,16 @@
       <h3>البحث في سجل الأوزان</h3><div class="form-card"><div class="two-cols"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><label>ابحث برقم القفص<input id="farmWeightCageSearch" type="search" inputmode="text" placeholder="مثال C5"></label></div><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
+    <section id="weaningPanel" class="panel hidden">
+      <div class="section-head"><div><h2>سجل الفطام</h2><p>عرض بيانات الفطام المسجلة لكل صغير، دون إنشاء أو تعديل بيانات تلقائياً</p></div></div>
+      <div id="weaningList" class="rabbit-list"></div>
+    </section>
+
     <section id="cagesPanel" class="panel hidden">
-      <div class="section-head"><div><h2>إدارة الأقفاص</h2><p>عدد الأرانب في كل قفص ومراجعة أماكنها الحالية</p></div></div>
+      <div class="section-head"><div><h2>إدارة الأقفاص</h2><p>عدد الأرانب في كل قفص وسجل حركات النقل</p></div></div>
       <div id="cageSummary" class="rabbit-list"></div>
+      <h3>سجل حركة الأقفاص</h3>
+      <div id="cageHistoryList" class="rabbit-list"></div>
     </section>
 
     <section id="statsPanel" class="panel hidden">
