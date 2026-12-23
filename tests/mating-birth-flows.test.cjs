@@ -167,7 +167,8 @@ test('birth form uses the concise requested label without the word actual',()=>{
 test('mating and birth share one combined breeding section in app navigation', () => {
   assert.match(html, /data-tab="breeding"/);
   assert.match(html, /id="breedingPanel"/);
-  assert.match(html, /مسار واحد: سجّل التزاوج والموعد المتوقع/);
+  assert.match(html, /يمكن تسجيل الولادة من تزاوج قائم، أو تسجيل ولادة مستقلة/);
+  assert.match(html, /id="independentBirthForm"/);
   assert.match(html, /id="matingForm"/);
   assert.match(html, /id="birthForm"/);
   assert.ok(app.includes('function activateTab(name)'));
