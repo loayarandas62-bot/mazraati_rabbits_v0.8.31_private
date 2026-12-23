@@ -311,18 +311,18 @@ function nextLocalRabbitIds(prefix,count){
 }
 async function allocateRabbitIds(prefix,count=1){
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
- if(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token)return sharedSyncClient.allocateRabbitIds(prefix,count);
- return nextLocalRabbitIds(prefix,count);
+ const configured=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
+ const complete=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId);
+ if(!configured)return nextLocalRabbitIds(prefix,count);
+ if(!complete)throw Error('إعداد المزامنة غير مكتمل؛ أكمل بيانات المزرعة قبل تخصيص الأرقام المشتركة.');
+ if(!session?.access_token)throw Error('سجّل الدخول إلى حساب المزرعة قبل تخصيص الأرقام المشتركة.');
+ return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
 function findPreviousRabbitIdForPrefix(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
 async function allocateRabbitIdForSexConversion(prefix){
- const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
- if(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token){
-  const ids=await sharedSyncClient.allocateRabbitIds(prefix,1);
-  if(!Array.isArray(ids)||!ids[0])throw Error('تعذر حجز رقم التحويل المشترك');
-  return ids[0];
- }
- return nextLocalRabbitIds(prefix,1)[0];
+ const ids=await allocateRabbitIds(prefix,1);
+ if(!Array.isArray(ids)||!ids[0])throw Error('تعذر حجز رقم التحويل');
+ return ids[0];
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(Array.isArray(r.previousIds)&&r.previousIds.some(id=>/^B\d+$/i.test(String(id||'').trim())))));
