@@ -78,8 +78,7 @@ test('Android workflow builds the stable-signed dev160 package and verifies its 
   assert.ok(androidWorkflow.includes('keytool -printcert -jarfile'));
   assert.ok(androidWorkflow.includes('C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86'));
   assert.ok(androidWorkflow.includes('uses: actions/checkout@v4'));
-  assert.ok(androidWorkflow.includes('0.8.47-dev.160'));
-  assert.ok(androidWorkflow.includes('0.8.48-dev.160'));
+  assert.match(androidWorkflow, /require\('\.\/package\.json'\)\.version/);
   assert.ok(androidWorkflow.includes('versionCode 160'));
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="speakerBtn"/);
