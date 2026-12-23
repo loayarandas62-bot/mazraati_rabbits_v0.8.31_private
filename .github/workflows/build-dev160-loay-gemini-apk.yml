@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-loay-gemini
       - work/dev160-births-independent-loay-latest
+      - fix/dev160-mating-delete-independent-births-loay
       - fix/dev160-cage-search-sex-loay
       - fix/dev160-loay-preview-readonly
 
