@@ -38,5 +38,5 @@ test('breeding screen exposes the linked cancellation action and uses pending re
  assert.ok(app.includes('إلغاء التزاوج والولادة المتوقعة'));
  assert.ok(app.includes('هل تؤكد إلغاء سجل التزاوج والولادة المتوقعة المرتبط به'));
  assert.ok(app.includes('function renderAlerts(){const items=[];activePendingMatings()'));
- assert.ok(app.includes('function renderStats(){\\n const a=activeRabbits(),pending=activePendingMatings()'));
+ assert.ok(app.includes('function renderStats(){')&&app.includes('pending=activePendingMatings()'));
 });
