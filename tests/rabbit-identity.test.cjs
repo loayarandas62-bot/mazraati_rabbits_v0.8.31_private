@@ -122,15 +122,10 @@ test('sex conversion restores the previous ID when changing back from M or F to 
  assert.equal(sandbox.findPreviousRabbitIdForPrefix(rabbit,'M'),'M7');
 });
 
-test('sex conversion falls back to a unique local ID when shared sync is incomplete',async()=>{
+test('sex conversion refuses unsafe local numbering when shared sync is partially configured',async()=>{
  const start=app.indexOf('async function allocateRabbitIdForSexConversion(');
  const end=app.indexOf('\nconst isKitRecord',start);
  assert.ok(start>=0&&end>start);
- const factory=new Function('sharedSyncClient','nextLocalRabbitIds',app.slice(start,end)+';return allocateRabbitIdForSexConversion;');
- const offline=factory({
-  config:()=>({url:'https://example.supabase.co',anonKey:'',farmId:'farm'}),
-  session:()=>null,
-  allocateRabbitIds:async()=>{throw Error('must not call shared allocation')}
- },(prefix,count)=>Array.from({length:count},(_,i)=>prefix+(7+i)));
- assert.equal(await offline('M'),'M7');
+ const conversion=new Function('allocateRabbitIds',app.slice(start,end)+';return allocateRabbitIdForSexConversion;')(async()=>{throw Error('إعداد المزامنة غير مكتمل')});
+ await assert.rejects(()=>conversion('M'),/إعداد المزامنة غير مكتمل/);
 });
