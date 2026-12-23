@@ -58,7 +58,7 @@
     </section>
 
     <section id="breedingPanel" class="panel hidden">
-      <div class="section-head"><div><h2>التزاوج والولادات</h2><p>مسار واحد: سجّل التزاوج والموعد المتوقع، ثم سجّل تاريخ الولادة الحقيقي مرة واحدة.</p></div></div>
+      <div class="section-head"><div><h2>التزاوج والولادات</h2><p>سجّل التزاوج وموعده المتوقع بشكل مستقل، وسجّل الولادة عند حدوثها دون اشتراط سجل تزاوج.</p></div></div>
       <div class="form-card breeding-combined-card">
         <h3>التزاوج والولادة</h3>
         <form id="matingForm" class="breeding-subform">
@@ -71,11 +71,12 @@
         </form>
         <div class="breeding-separator" aria-hidden="true"></div>
         <form id="birthForm" class="breeding-subform">
-          <select id="birthMating" required hidden></select>
+          <label>الأم<select id="birthMother" required></select></label>
           <div class="two-cols">
             <label>تاريخ الولادة<input id="birthDate" type="date" lang="ar-EG" required></label>
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
           </div>
+          <label>ملاحظات الولادة (اختياري)<textarea id="birthNotes" rows="2" placeholder="ملاحظات إضافية عن الولادة"></textarea></label>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
         </form>
       </div>
