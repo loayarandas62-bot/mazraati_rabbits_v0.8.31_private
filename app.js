@@ -300,7 +300,7 @@ function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activ
 function countUpcomingBirths(matings){return matings.filter(m=>m.outcome!=='لم يحدث حمل'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')).length}
 function cancelPendingBirthForNoPregnancy(matingId,matings=db.matings,litters=db.litters,date=today()){
  const mating=matings.find(item=>item&&item.id===matingId);
- if(!mating||mating.done||mating.actualBirth||mating.litterId||litters.some(litter=>litter&&(litter.matingId===mating.id||litter.id===mating.litterId)))return false;
+ if(!mating||mating.done||mating.actualBirth||mating.litterId||litters.some(litter=>litter&&(litter.matingId===mating.id||(mating.litterId&&litter.id===mating.litterId))))return false;
  mating.done=true;mating.outcome='لم يحدث حمل';mating.cancelledAt=date||today();mating.cancelReason='ثبوت عدم الحمل';mating.cancelledDue=mating.due||null;
  return true;
 }
