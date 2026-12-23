@@ -706,12 +706,11 @@ $('independentBirthForm').onsubmit=async e=>{
  if(fatherId&&!father){alert('الأب المحدد غير نشط أو ليس ذكراً.');return}
  if(!validDate(date)||date>today()||!Number.isInteger(count)||count<1||count>30){alert('أدخل تاريخ ولادة صحيحاً حتى اليوم، وعدداً صحيحاً من 1 إلى 30.');return}
  if(hasBirthInMonth(motherId,date,db.litters,db.rabbits)){alert('تم تسجيل ولادة لهذه الأنثى في الشهر نفسه؛ راجع سجل الولادات قبل المتابعة.');return}
- let kitIds;
- try{kitIds=await allocateRabbitIds('B',count)}catch(error){alert('تعذر تخصيص أرقام الصغار: '+(error.message||'خطأ غير معروف')+'. لم تُحفظ الولادة.');return}
+ const kitIds=nextLocalRabbitIds('B',count);
  if(kitIds.some(id=>idWasUsed(id))){alert('يوجد تعارض في أرقام الصغار؛ لم تُحفظ الولادة.');return}
  const litterId=uid(),now=new Date().toISOString();
  db.litters.push({id:litterId,mother:motherId,father:fatherId,date,count,independent:true});
- for(const kitId of kitIds)db.rabbits.push({id:kitId,syncId:createSafeRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage:mother.cage||'',birth:date,notes:'مولود جديد - ولادة مستقلة',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:now,litterId,parentIds:{mother:motherId,father:fatherId},weaningDate:null});
+ for(const kitId of kitIds)db.rabbits.push({id:kitId,syncId:createLocalRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage:mother.cage||'',birth:date,notes:'مولود جديد - ولادة مستقلة',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:now,litterId,parentIds:{mother:motherId,father:fatherId},weaningDate:null});
  mother.birthHistory||=[];
  mother.birthHistory.push({date,count,litterId});
  mother.lastBirth=date;
