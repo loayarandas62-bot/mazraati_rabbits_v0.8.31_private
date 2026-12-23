@@ -7,7 +7,7 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
- const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
+ const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId|createLocalRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
  assert.equal(creations.length,9,'independent birth registration adds one reviewed rabbit creation path');
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
