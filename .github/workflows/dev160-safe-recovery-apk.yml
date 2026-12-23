@@ -1,0 +1,156 @@
+name: Build and verify protected dev160 recovery APK
+
+on:
+  push:
+    branches:
+      - work/dev160-safe-recovery-loay-2026-12-23
+      - work/dev160-safe-recovery-mohammad-2026-12-23
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/dev160-safe-recovery-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev160-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Verify exact dev160 identity and signing key
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('node:fs');
+          const p=require('./package.json');
+          const c=require('./capacitor.config.json');
+          const expected=process.env.GITHUB_REF_NAME.endsWith('-loay-2026-12-23')
+            ? {version:'0.8.47-dev.160',appId:'com.mazraati.rabbits.loay',name:'مزرعة لؤي'}
+            : {version:'0.8.48-dev.160',appId:'com.mazraati.rabbits.mohammad',name:'مزرعة محمد'};
+          if(p.version!==expected.version) throw new Error('Unexpected package version: '+p.version);
+          if(c.appId!==expected.appId || c.appName!==expected.name) throw new Error('Application identity mismatch');
+          for(const f of ['app.js','index.html','capacitor.config.json','signing/mazraati-debug.keystore']) {
+            if(!fs.existsSync(f) || fs.statSync(f).size===0) throw new Error('Missing required file: '+f);
+          }
+          console.log('Verified',expected);
+          NODE
+      - name: Install dependencies and run all project tests
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build:voice
+          npm run check
+          node <<'NODE'
+          const fs=require('node:fs');
+          const app=fs.readFileSync('www/app.js','utf8');
+          const html=fs.readFileSync('www/index.html','utf8');
+          new Function(app);
+          for(const id of ['independentBirthForm','farmWeightTransferBtn','farmWeightTransferDate','weaningPanel','weaningList','cageHistoryList']) {
+            if(!html.includes('id="'+id+'"')) throw new Error('Missing UI element '+id);
+          }
+          for(const tab of ['weaning','cages']) {
+            if(!html.includes('data-tab="'+tab+'"')) throw new Error('Missing tab '+tab);
+          }
+          const age=app.indexOf('id="weanAge"');
+          if(age<0 || app.slice(age,age+260).includes('readonly')) throw new Error('Weaning age is not editable');
+          if(!app.includes('r.weaningAge=Number(ageValue)')) throw new Error('Weaning age persistence is missing');
+          if(!app.includes('r.weaningWeight=Number(weight)')) throw new Error('Weaning weight persistence is missing');
+          if(!app.includes('function renderWeaning()')) throw new Error('Weaning list renderer is missing');
+          if(!app.includes('function renderCages()')) throw new Error('Cage history renderer is missing');
+          console.log('Verified dev160 recovery UI, editable weaning fields, and JavaScript syntax.');
+          NODE
+      - name: Add and synchronize Android project with matching farm icon
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+      - name: Apply dev160 version code and persistent signing key
+        run: |
+          set -euo pipefail
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          package=json.loads(Path('package.json').read_text())
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          if 'android {' not in s: raise SystemExit('Android Gradle block missing')
+          signing='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          s=s.replace('android {',signing,1)
+          s,n=re.subn(r'versionCode\s+\d+','versionCode 160',s,count=1)
+          if n!=1: raise SystemExit('Could not set versionCode 160')
+          s,n=re.subn(r'versionName\s+"[^"]+"',f'versionName "{package["version"]}"',s,count=1)
+          if n!=1: raise SystemExit('Could not set dev160 versionName')
+          p.write_text(s)
+          PY
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK assets and signing
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p /tmp/mazraati-dev160-check
+          unzip -q "$APK" -d /tmp/mazraati-dev160-check
+          BASE=/tmp/mazraati-dev160-check/assets/public
+          grep -q 'id="weanAge"' "$BASE/app.js"
+          grep -q 'r.weaningAge=Number(ageValue)' "$BASE/app.js"
+          grep -q 'r.weaningWeight=Number(weight)' "$BASE/app.js"
+          grep -q 'independentBirthForm' "$BASE/index.html"
+          grep -q 'weaningPanel' "$BASE/index.html"
+          test -s /tmp/mazraati-dev160-check/classes.dex
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-dev160-cert.txt
+          grep -q 'SHA256:' /tmp/mazraati-dev160-cert.txt
+      - name: Upload dev160 APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-dev160-${{ github.ref_name }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
