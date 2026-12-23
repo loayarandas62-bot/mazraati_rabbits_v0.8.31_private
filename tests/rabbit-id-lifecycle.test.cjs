@@ -97,7 +97,7 @@ test('weight history search uses canonical numeric and previous rabbit ID matchi
   const section=app.slice(start,end);
   assert.match(section,/rabbitIdMatchesQuery\(r\.id,query\)/);
   assert.ok(section.includes('(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))'));
-  assert.match(section,/searchMatches\\.length===1\\?searchMatches\\[0\\]:null/);
+  assert.match(section,/searchMatches\.length===1\?searchMatches\[0\]:null/);
 });
 
 test('serial display reports latest category serial including archived records', () => {
