@@ -1200,7 +1200,7 @@ async function handleVoiceBirthCommand(transcript){
  const mother=db.rabbits.find(r=>!r.archived&&r.sex==='أنثى'&&(String(r.id)===String(motherKey).trim()||String(r.name||'').trim().toLocaleLowerCase()===String(motherKey).trim().toLocaleLowerCase()));
  if(!mother){speakVoiceAnswer('لم أجد أنثى مطابقة لهذا الرقم أو الاسم. لم أحفظ شيئاً.');return true;}
  const date=today();
- if(hasBirthInMonth(mother.id,date,db.litters,db.rabbits)){speakVoiceAnswer('يوجد سجل ولادة لهذه الأم في هذا الشهر بالفعل. لن أكرر السجل.');return true;}
+ if(db.litters.some(x=>x.mother===mother.id&&x.date===date)){speakVoiceAnswer('يوجد سجل ولادة لهذه الأم اليوم بالفعل. لن أكرر السجل.');return true;}
  const cage=parsed.cage||mother.cage||'';
  const question=`سأسجل ولادة مستقلة بتاريخ ${date}: الأم ${mother.name}، العدد ${parsed.count}، قفص الصغار ${cage||'غير محدد'}، دون إنشاء أو تعديل سجل تزاوج. الأب اختياري ويمكن إضافته لاحقاً. هل تؤكد الحفظ؟`;
  if(!confirmVoiceAction(transcript,question))return true;

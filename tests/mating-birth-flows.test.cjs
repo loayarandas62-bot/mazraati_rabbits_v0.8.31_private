@@ -106,7 +106,7 @@ test('independent birth registration validates an active mother without requirin
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /const motherId=\$\('birthMother'\)\.value/);
   assert.match(handler, /mother\.archived\|\|mother\.sex!=='أنثى'/);
-  assert.doesNotMatch(handler, /birthMating|mating\.date|father\.archived/);
+  assert.doesNotMatch(handler, /birthMating|mating\.date/);
 });
 test('birth form reports success and resets only after a successful save', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
@@ -117,8 +117,8 @@ test('birth form reports success and resets only after a successful save', () =>
 test('independent birth registration creates litter and kits without changing mating records', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /db\.litters\.push\(litter\)/);
-  assert.match(handler, /const litterId=uid\(\),litter=\{id:litterId,mother:mother\.id,date,count,notes\}/);
-  assert.match(handler, /parentIds:\{mother:mother\.id\}/);
+  assert.match(handler, /litter=\{id:litterId,mother:mother\.id,father:father\?\.id\|\|''/);
+  assert.match(handler, /parentIds:father\?\{mother:mother\.id,father:father\.id\}:\{mother:mother\.id\}/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
   assert.doesNotMatch(handler, /db\.matings|mating\.done|mating\.actualBirth|matingId/);
 });
@@ -207,13 +207,15 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /findPreviousRabbitIdForPrefix\(r,desiredPrefix\)/);
 });
 
-test('manual birth does not require a father while voice birth keeps its existing parent validation', () => {
+test('manual and voice births allow an optional father without touching mating records', () => {
   const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.doesNotMatch(handler, /father|mating/);
+  assert.match(handler, /fatherId=\$\('birthFather'\)\.value/);
+  assert.match(handler, /if\(fatherId&&/);
+  assert.doesNotMatch(handler, /mating/);
   const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   const voiceHandler = app.slice(start, end);
-  assert.match(voiceHandler, /father\.archived\|\|father\.sex!=='ذكر'/);
+  assert.doesNotMatch(voiceHandler, /db\.matings|matingId|mating\.done|actualBirth/);
 });
 test('rabbit birth date accepts ISO and Arabic/localized calendar input on add and edit', () => {
   const helper = app.match(/^const normalizeDateInput=.*;$/m)?.[0];
