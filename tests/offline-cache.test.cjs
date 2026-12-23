@@ -1,0 +1,13 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const wwwSw = fs.readFileSync(path.join(root, 'www', 'sw.js'), 'utf8');
+assert.equal(sw, wwwSw, 'Service worker source must match www copy');
+assert.match(sw, /CACHE_PREFIX\s*=\s*'mazraati-rabbits-'/);
+assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Cleanup must be limited to this app cache namespace');
+assert.match(sw, /request\.mode\s*===\s*'navigate'/, 'Only navigation requests may use the HTML fallback');
+assert.match(sw, /url\.origin\s*!==\s*self\.location\.origin/, 'Cross-origin requests must not be intercepted');
+assert.match(sw, /status:\s*503/, 'Missing offline resources must fail explicitly');
+console.log('Offline cache safety tests passed.');
