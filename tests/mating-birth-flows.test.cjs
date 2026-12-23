@@ -293,7 +293,7 @@ test('cancelling an upcoming birth cancels only its pending mating and preserves
   assert.equal(context.cancel('M3',matings,litters,'2026-12-23'),false);
   assert.equal(litters.length,1);
   assert.equal(matings.length,3);
-  const handler=app.split('\\n').find(line=>line.includes("$('matingList').onclick="))||'';
+  const handler=app.split('\n').find(line=>line.includes("$('matingList').onclick="))||'';
   assert.match(handler,/cancelPendingBirthForNoPregnancy\(id\)/);
   assert.match(handler,/التزاوج المرتبط به/);
   assert.doesNotMatch(handler,/upcomingBirthRemovedAt/);
