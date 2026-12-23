@@ -238,6 +238,12 @@ function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاري
 function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
 function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activeFemales=new Set(rabbits.filter(r=>!r.archived&&r.sex==='أنثى').map(r=>r.id));return matings.filter(m=>!m.done&&!m.cancelledAt&&activeFemales.has(m.female)&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||''))}
 function countUpcomingBirths(matings){return matings.filter(m=>m.outcome!=='لم يحدث حمل'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')).length}
+function cancelPendingBirthForNoPregnancy(matingId,matings=db.matings,litters=db.litters,date=today()){
+ const mating=matings.find(item=>item&&item.id===matingId);
+ if(!mating||mating.done||mating.actualBirth||mating.litterId||litters.some(litter=>litter&&(litter.matingId===mating.id||litter.id===mating.litterId)))return false;
+ mating.done=true;mating.outcome='لم يحدث حمل';mating.cancelledAt=date||today();mating.cancelReason='ثبوت عدم الحمل';mating.cancelledDue=mating.due||null;
+ return true;
+}
 function cancelPendingMatingsForRabbit(rabbit,reason,date,matings=db.matings){if(!rabbit?.id)return 0;let n=0;for(const m of matings){if(m.female!==rabbit.id||m.done||m.actualBirth||m.litterId)continue;m.cancelledAt=date||today();m.cancelReason=reason;m.cancelledDue=m.due||null;m.done=true;m.outcome=reason==='تم بيعه'?'أُلغي بسبب بيع الأنثى':reason==='تم ذبحه'?'أُلغي بسبب ذبح الأنثى':'أُلغي بسبب نفوق الأنثى';n++}return n}
 function archiveRabbitWithReason(rabbit,reason,date=today()){if(!rabbit||rabbit.archived||!['تم بيعه','نافق','تم ذبحه'].includes(reason))return false;rabbit.archived=true;cancelPendingMatingsForRabbit(rabbit,reason,date);rabbit.archiveReason=reason;rabbit.statusBeforeArchive=rabbit.status;rabbit.status=reason;rabbit.archivedAt=date;rabbit.archiveDate=date;rabbit.cageBeforeArchive=rabbit.cage;rabbit.cage='';return true;}
 const idWasUsed=id=>{const key=String(id||'').trim().toUpperCase();return db.rabbits.some(r=>[r.id,...(r.previousIds||[])].some(value=>String(value||'').trim().toUpperCase()===key))};
@@ -308,7 +314,7 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
  $('matingMale').value=males.some(r=>r.id===selectedMatingMale)?selectedMatingMale:'';
   const currentMatings=activePendingMatings().filter(m=>m.outcome!=='لم يحدث حمل');
   const failedMatings=db.matings.filter(m=>m.outcome==='لم يحدث حمل');
-  const activeHtml=currentMatings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);const left=Math.ceil((new Date(m.due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000),previous=(m.history||[]).map(h=>formatDate(h.date)).join('، ');return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">تاريخ التزاوج: ${esc(formatDate(m.date))} · الذكر: ${esc(male?.id||'غير محدد')}</div><div class="muted">موعد الولادة المتوقع: ${esc(formatDate(m.due))} · ${left>=0?`باقي ${left} يوم`:'تجاوز الموعد ولم تُسجّل الولادة بعد'}</div>${previous?`<div class="muted">محاولات سابقة محفوظة: ${esc(previous)}</div>`:''}</div></article>`}).join('');
+  const activeHtml=currentMatings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female),male=db.rabbits.find(r=>r.id===m.male);const left=Math.ceil((new Date(m.due+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000),previous=(m.history||[]).map(h=>formatDate(h.date)).join('، ');return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">تاريخ التزاوج: ${esc(formatDate(m.date))} · الذكر: ${esc(male?.id||'غير محدد')}</div><div class="muted">موعد الولادة المتوقع: ${esc(formatDate(m.due))} · ${left>=0?`باقي ${left} يوم`:'تجاوز الموعد ولم تُسجّل الولادة بعد'}</div>${previous?`<div class="muted">محاولات سابقة محفوظة: ${esc(previous)}</div>`:''}</div><div class="rabbit-actions"><button class="small-btn danger-btn" type="button" data-cancel-mating="${esc(m.id)}">إلغاء التزاوج والولادة المتوقعة</button></div></article>`}).join('');
   const failedHtml=failedMatings.length?'<h3>محاولات سابقة لم يحدث فيها حمل</h3>'+failedMatings.slice().reverse().map(m=>{const f=db.rabbits.find(r=>r.id===m.female);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أنثى غير موجودة')}</h3><div class="muted">تاريخ المحاولة: ${esc(formatDate(m.date))} · النتيجة: لم يحدث حمل</div></div></article>`}).join(''):'';
   $('matingList').innerHTML=(activeHtml||'<div class="empty">لا توجد حالات تزاوج جارية حالياً.</div>')+failedHtml;
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderStats();if($('backupList'))renderBackups();}
@@ -603,7 +609,7 @@ $('dateEditForm').onsubmit=e=>{
  if(save()){closeAppDialog($('dateEditDialog'));dateEditTarget=null;}
 };
 $('closeDateEdit').onclick=()=>{closeAppDialog($('dateEditDialog'));dateEditTarget=null};
-$('matingList').onclick=e=>{const b=e.target.closest('[data-edit-mating]');if(!b)return;const m=db.matings.find(x=>x.id===b.dataset.editMating);if(m)openMatingDateEditor(m.id)};
+$('matingList').onclick=e=>{const cancel=e.target.closest('[data-cancel-mating]');if(cancel){const id=cancel.dataset.cancelMating,m=db.matings.find(x=>x.id===id);if(!m)return;if(!confirm('هل تؤكد إلغاء سجل التزاوج والولادة المتوقعة المرتبط به؟ سيختفي من المواعيد النشطة والتنبيهات والإحصاءات، مع الاحتفاظ به في سجل المحاولات السابقة.'))return;if(!cancelPendingBirthForNoPregnancy(id)){alert('تعذر الإلغاء: السجل مكتمل أو مرتبط بولادة مسجلة. لم يتغير أي سجل.');return;}if(save())alert('تم إلغاء التزاوج والولادة المتوقعة المرتبطة به.');return;}const b=e.target.closest('[data-edit-mating]');if(!b)return;const m=db.matings.find(x=>x.id===b.dataset.editMating);if(m)openMatingDateEditor(m.id)};
 $('litterList').addEventListener('click',async e=>{
  const dateEdit=e.target.closest('[data-litter-date-edit]');
  if(dateEdit){openLitterDateEditor(dateEdit.dataset.litterDateEdit);return;}
