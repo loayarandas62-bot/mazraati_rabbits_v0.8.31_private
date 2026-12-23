@@ -4,13 +4,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
-const lines=app.split('\\n');
+const lines=app.split(String.fromCharCode(10));
 const helper=lines.find(line=>line.startsWith('function cancelPendingBirthForNoPregnancy('));
 const active=lines.find(line=>line.startsWith('function activePendingMatings('));
 const count=lines.find(line=>line.startsWith('function countUpcomingBirths('));
 assert.ok(helper&&active&&count,'linked cancellation helpers must exist');
 const context={};
-vm.runInNewContext('const today=()=>\"2026-12-23\";\\n'+helper+'\\n'+active+'\\n'+count+'\\nthis.api={cancelPendingBirthForNoPregnancy,activePendingMatings,countUpcomingBirths};',context);
+const nl=String.fromCharCode(10);vm.runInNewContext('const today=()=>\"2026-12-23\";'+nl+helper+nl+active+nl+count+nl+'this.api={cancelPendingBirthForNoPregnancy,activePendingMatings,countUpcomingBirths};',context);
 const api=context.api;
 test('cancelling an expected birth closes its linked mating and removes it from active views while retaining history',()=>{
  const rabbits=[{id:'F1',sex:'أنثى'},{id:'M1',sex:'ذكر'}];
