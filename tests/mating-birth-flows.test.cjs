@@ -283,7 +283,9 @@ test('removing an upcoming birth hides only the due item and preserves the matin
   const handler=app.split('\n').find(line=>line.includes("$('matingList').onclick="))||'';
   assert.match(handler, /m\.upcomingBirthRemovedAt=today\(\)/);
   assert.match(handler, /سجل التزاوج وبياناته محفوظة دون تغيير/);
-  assert.doesNotMatch(handler, /db\.matings\.splice|delete db\.matings|db\.litters\.splice|db\.rabbits\.splice/);
+  const removeBranch=handler.slice(handler.indexOf("const remove="),handler.indexOf("const del="));
+  assert.doesNotMatch(removeBranch, /db\.matings\.splice|delete db\.matings|db\.litters\.splice|db\.rabbits\.splice/);
+  assert.match(handler, /data-delete-mating/);
 });
 
 test('mating is used only for upcoming birth dates; actual birth remains independent', () => {
@@ -308,4 +310,13 @@ test('mating date editor changes only mating date; actual birth is separate', ()
   assert.doesNotMatch(openBirth, /db\.matings|matingId/);
   assert.doesNotMatch(applyBirth, /db\.matings|mating\.actualBirth|mating\.done/);
   assert.match(applyBirth, /l\.date=date/);
+});
+
+
+test('mating record deletion removes only the mating and detaches legacy litter links',()=>{
+ const handler=app.split('\n').find(line=>line.includes("$('matingList').onclick="))||'';
+ assert.match(handler,/data-delete-mating/);
+ assert.match(handler,/db\.matings\.splice\(index,1\)/);
+ assert.match(handler,/linkedLitters\.forEach\(l=>\{delete l\.matingId\}\)/);
+ assert.match(handler,/ستبقى الولادة المسجلة والصغار كما هي/);
 });
