@@ -1135,7 +1135,7 @@ function parseVoiceBirthCommand(transcript){
  if(!Number.isInteger(count)||count<1||count>30)return {error:'عدد الصغار يجب أن يكون من 1 إلى 30.'};
  const cageMatch=t.match(/(?:في\s+)?القفص\s+(?:رقم\s+)?([A-Za-z0-9_-]+)/i);
  const motherMatch=t.match(/(?:الأم|الام|الأرنبة|الارنبة)\s+(?:رقم\s+)?([A-Za-z0-9_-]+)/i);
- return {count,cage:cageMatch?cageMatch[1]:'',mother:motherMatch?motherMatch[1]:''};
+ return {count,cage:cageMatch?cageMatch[1]:'',mother:motherMatch?motherMatch[1]:'',independent:/(?:مستقلة|بدون\s+تزاوج|دون\s+تزاوج)/.test(raw)};
 }
 async function handleVoiceBirthCommand(transcript){
  const parsed=parseVoiceBirthCommand(transcript);if(!parsed)return false;
@@ -1147,17 +1147,29 @@ async function handleVoiceBirthCommand(transcript){
  if(!mother){speakVoiceAnswer('لم أجد أنثى مطابقة لهذا الرقم أو الاسم. لم أحفظ شيئاً.');return true;}
  const date=today();
  if(db.litters.some(x=>x.mother===mother.id&&x.date===date)){speakVoiceAnswer('يوجد سجل ولادة لهذه الأم اليوم بالفعل. لن أكرر السجل.');return true;}
+ if(parsed.independent){
+  const cage=parsed.cage||mother.cage||'';
+  const question=`سأسجل ولادة مستقلة اليوم ${date}: الأم ${mother.id}، العدد ${parsed.count}، قفص الصغار ${cage||'غير محدد'}، دون ربطها بأي تزاوج. هل تؤكد الحفظ؟`;
+  if(!confirmVoiceAction(transcript,question))return true;
+  let kitIds;try{kitIds=await allocateRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true;}
+  if(kitIds.some(id=>idWasUsed(id))){speakVoiceAnswer('تعارض رقم محجوز مع السجل المحلي؛ لم أسجل الولادة.');return true;}
+  const litterId=uid();db.litters.push({id:litterId,mother:mother.id,father:null,date,count:parsed.count});
+  for(let i=0;i<parsed.count;i++){const kitId=kitIds[i];db.rabbits.push({id:kitId,syncId:createSafeRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت - ولادة مستقلة',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id},weaningDate:null});}
+  mother.birthHistory||=[];mother.birthHistory.push({date,count:parsed.count,litterId});mother.lastBirth=date;
+  if(save())speakVoiceAnswer(`تم تسجيل الولادة المستقلة وإنشاء ${parsed.count} سجلات للصغار دون تعديل التزاوج.`);
+  return true;
+ }
  const candidates=db.matings.filter(m=>m.female===mother.id&&!m.done&&validDate(m.date)&&m.date<=date);
  if(candidates.length!==1){speakVoiceAnswer(candidates.length?'للأم أكثر من سجل تزاوج مفتوح. لن أخمّن أي سجل؛ سجّل الولادة من النموذج بعد تحديد التزاوج الصحيح.':'لم أجد سجل تزاوج مفتوحاً لهذه الأم بتاريخ لا يتجاوز اليوم. لم أحفظ الولادة.');return true;}
  const mating=candidates[0],father=db.rabbits.find(r=>r.id===mating.male);if(!father||father.archived||father.sex!=='ذكر'){speakVoiceAnswer('سجل التزاوج لا يحتوي أباً صالحاً ونشطاً. لم أحفظ الولادة؛ صحح سجل التزاوج أولاً.');return true;}const cage=parsed.cage||mother.cage||'';
  const question=`سأسجل ولادة اليوم ${date}: الأم ${mother.name}، العدد ${parsed.count}، قفص الصغار ${cage||'غير محدد'}، وسجل التزاوج بتاريخ ${mating.date}. هل تؤكد الحفظ؟`;
  if(!confirmVoiceAction(transcript,question))return true;
- let kitIds;try{kitIds=await allocateRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true}
- if(kitIds.some(id=>idWasUsed(id))){speakVoiceAnswer('تعارض رقم محجوز مع السجل المحلي؛ لم أسجل الولادة.');return true}
+ let kitIds;try{kitIds=await allocateRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true;}
+ if(kitIds.some(id=>idWasUsed(id))){speakVoiceAnswer('تعارض رقم محجوز مع السجل المحلي؛ لم أسجل الولادة.');return true;}
  const litterId=uid();db.litters.push({id:litterId,matingId:mating.id,mother:mother.id,father:mating.male,date,count:parsed.count});
- for(let i=1;i<=parsed.count;i++){const kitId=kitIds[i-1];db.rabbits.push({id:kitId,syncId:createSafeRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null})}
+ for(let i=1;i<=parsed.count;i++){const kitId=kitIds[i-1];db.rabbits.push({id:kitId,syncId:createSafeRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id,father:mating.male},weaningDate:null});}
  mating.done=true;mating.outcome='تمت الولادة';mating.actualBirth=date;mating.litterId=litterId;
- mother.birthHistory ||= [];mother.birthHistory.push({date,count:parsed.count,litterId});mother.lastBirth=date;
+ mother.birthHistory||=[];mother.birthHistory.push({date,count:parsed.count,litterId});mother.lastBirth=date;
  if(save())speakVoiceAnswer(`تم تسجيل الولادة وإنشاء ${parsed.count} سجلات للصغار في القفص ${cage||'غير المحدد'}.`);
  return true;
 }
