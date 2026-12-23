@@ -99,7 +99,8 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
 test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
-  assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
+  assert.match(app, /birthMother/);
+  assert.doesNotMatch(app, /birthMating|اختر الأم أولاً وسجّل تزاوجاً جارياً/);
   assert.match(app, /const IS_DEMO_MODE=false/);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
   assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode/);
