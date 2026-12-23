@@ -58,7 +58,7 @@
     </section>
 
     <section id="breedingPanel" class="panel hidden">
-      <div class="section-head"><div><h2>التزاوج والولادات</h2><p>مسار واحد: سجّل التزاوج والموعد المتوقع، ثم سجّل تاريخ الولادة الحقيقي مرة واحدة.</p></div></div>
+      <div class="section-head"><div><h2>التزاوج والولادات</h2><p>يمكن تسجيل الولادة من تزاوج قائم، أو تسجيل ولادة مستقلة دون إنشاء سجل تزاوج.</p></div></div>
       <div class="form-card breeding-combined-card">
         <h3>التزاوج والولادة</h3>
         <form id="matingForm" class="breeding-subform">
@@ -77,6 +77,20 @@
             <label>عدد الخلفة<input id="birthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
           </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
+        </form>
+        <div class="breeding-separator" aria-hidden="true"></div>
+        <form id="independentBirthForm" class="breeding-subform">
+          <h3>تسجيل ولادة مستقلة دون سجل تزاوج</h3>
+          <div class="two-cols">
+            <label>الأم<select id="independentBirthMother" required></select></label>
+            <label>الأب (اختياري)<select id="independentBirthFather"><option value="">غير محدد</option></select></label>
+          </div>
+          <div class="two-cols">
+            <label>تاريخ الولادة<input id="independentBirthDate" type="date" lang="ar-EG" required></label>
+            <label>عدد الخلفة<input id="independentBirthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label>
+          </div>
+          <label>قفص الصغار<input id="independentBirthCage" required placeholder="مثلاً: C4"></label>
+          <button class="primary" type="submit">حفظ الولادة المستقلة وإنشاء سجلات الصغار</button>
         </form>
       </div>
       <div id="matingList" class="rabbit-list"></div>
