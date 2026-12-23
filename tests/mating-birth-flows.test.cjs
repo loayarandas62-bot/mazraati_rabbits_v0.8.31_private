@@ -286,3 +286,15 @@ test('independent litter date edits do not require or modify a mating record', (
   assert.match(update, /if\(mating\)\{mating\.actualBirth=date/);
   assert.match(update, /l\.date=date/);
 });
+
+test('mating date editor changes only mating date; actual birth is separate', () => {
+  const openMating=app.match(/function openMatingDateEditor\(matingId\)\{[\s\S]*?\n\}/)?.[0]||'';
+  const openBirth=app.match(/function openLitterDateEditor\(litterId\)\{[\s\S]*?\n\}/)?.[0]||'';
+  const applyBirth=app.match(/function applyLitterBirthDate\(l,date\)\{[\s\S]*?\n\}/)?.[0]||'';
+  assert.match(openMating, /type:'mating'/);
+  assert.doesNotMatch(openMating, /db\.litters|type:'birth'/);
+  assert.match(openBirth, /type:'birth',litterId:l\.id,date:l\.date/);
+  assert.doesNotMatch(openBirth, /db\.matings|matingId/);
+  assert.doesNotMatch(applyBirth, /db\.matings|mating\.actualBirth|mating\.done/);
+  assert.match(applyBirth, /l\.date=date/);
+});
