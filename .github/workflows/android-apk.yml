@@ -144,7 +144,7 @@ jobs:
       - name: Prepare safe artifact name
         id: artifact
         shell: bash
-        run: echo "name=mazraati-${GITHUB_REF_NAME//\\//-}-dev160-apk" >> "$GITHUB_OUTPUT"
+        run: echo "name=mazraati-${GITHUB_REF_NAME#work/}-dev160-apk" >> "$GITHUB_OUTPUT"
 
       - name: Upload dev160 APK
         uses: actions/upload-artifact@v4
