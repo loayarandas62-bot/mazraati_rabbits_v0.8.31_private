@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-mohammad-gemini
       - work/dev160-births-independent-mohammad-latest
+      - work/dev160-birth-cancel-combined-mohammad-2026-12-23
       - fix/dev160-cage-search-sex-mohammad
       - fix/dev160-mohammad-preview-readonly
 
