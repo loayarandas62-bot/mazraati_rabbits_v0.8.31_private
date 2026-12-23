@@ -11,14 +11,14 @@ test('all new rabbit records use the instance UUID helper with a safe local-only
   assert.match(app, /syncId:createSafeRabbitSyncId\(\)/);
 });
 
-test('birth registration creates individual B records linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=") || '');
+test('birth registration creates individual B records linked to the mother and litter without requiring a father', () => {
+  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
   assert.match(handler, /allocateRabbitIds\('B',count\)/);
   assert.match(handler, /id:kitId,syncId:createSafeRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
+  assert.match(handler, /litterId,parentIds:\{mother:mother\.id\}/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
+  assert.doesNotMatch(handler, /mating\.done|matingId|father/);
 });
-
 test('sex conversion gives the kit the next M/F identifier without losing parentage', () => {
   assert.match(app, /r\.previousIds=\(oldIds\.filter\(id=>id!==nextId\)\);if\(!r\.previousIds\.includes\(r\.id\)\)r\.previousIds\.push\(r\.id\);replaceRabbitId\(r\.id,nextId\);r\.id=nextId/);
   assert.match(app, /if\(r\.parentIds\?\.mother===oldId\)r\.parentIds\.mother=newId;if\(r\.parentIds\?\.father===oldId\)r\.parentIds\.father=newId/);
