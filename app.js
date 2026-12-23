@@ -250,10 +250,9 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
- const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
- if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
- if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
- return sharedSyncClient.allocateRabbitIds(prefix,count);
+ const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
+ if(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token)return sharedSyncClient.allocateRabbitIds(prefix,count);
+ return nextLocalRabbitIds(prefix,count);
 }
 function findPreviousRabbitIdForPrefix(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
 async function allocateRabbitIdForSexConversion(prefix){
