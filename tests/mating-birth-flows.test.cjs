@@ -131,18 +131,22 @@ test('birth screen selects an active mother independently and continues to show 
   assert.match(render, /data-kit-edit/);
   assert.match(app, /activePendingMatings\(\)\.filter/);
 });
-test('actual birth date editor synchronizes the litter, mating record, mother history, and individual kits', () => {
+test('actual birth date editor updates only the litter, mother history, and individual kits', () => {
   assert.match(html, /id="dateEditDialog"/);
   assert.match(app, /data-litter-date-edit/);
-  assert.match(app, /function openMatingDateEditor\(matingId\)/);
-  assert.match(app, /function applyLitterBirthDate\(l,date\)/);
-  assert.match(app, /hasBirthInMonth\(l\.mother,date,db\.litters,db\.rabbits,l\.id,l\.date\)/);
-  assert.match(app, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
-  assert.match(app, /mating\.actualBirth=date;mating\.done=true/);
-  assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
+  const openMating=app.match(/function openMatingDateEditor\(matingId\)\{[\s\S]*?\n\}/)?.[0]||'';
+  const openBirth=app.match(/function openLitterDateEditor\(litterId\)\{[\s\S]*?\n\}/)?.[0]||'';
+  const applyBirth=app.match(/function applyLitterBirthDate\(l,date\)\{[\s\S]*?\n\}/)?.[0]||'';
+  assert.match(openMating, /type:'mating'/);
+  assert.doesNotMatch(openMating, /db\.litters|type:'birth'/);
+  assert.match(openBirth, /type:'birth',litterId:l\.id,date:l\.date/);
+  assert.doesNotMatch(openBirth, /db\.matings|matingId/);
+  assert.match(applyBirth, /hasBirthInMonth\(l\.mother,date,db\.litters,db\.rabbits,l\.id,l\.date\)/);
+  assert.match(applyBirth, /db\.rabbits\.filter\(r=>r\.litterId===l\.id\)\.forEach\(r=>r\.birth=date\)/);
+  assert.doesNotMatch(applyBirth, /db\.matings|mating\.actualBirth|mating\.done/);
+  assert.match(applyBirth, /mother\.lastBirth=/);
   assert.match(app, /تعديل تاريخ الولادة/);
 });
-
 test('editing litter count never deletes existing kit records', () => {
   const start=app.indexOf("$('litterList').addEventListener('click'");
   const end=app.indexOf("$('birthDate').value",start);
@@ -280,10 +284,15 @@ test('removing an upcoming birth hides only the due item and preserves the matin
   assert.doesNotMatch(handler, /db\.matings\.splice|delete db\.matings|db\.litters\.splice|db\.rabbits\.splice/);
 });
 
-test('independent litter date edits do not require or modify a mating record', () => {
-  assert.match(app, /function openLitterDateEditor\(litterId\)[\s\S]*?m\?\.id\|\|null/);
+test('mating is used only for upcoming birth dates; actual birth remains independent', () => {
+  const openMating=app.match(/function openMatingDateEditor\(matingId\)\{[\s\S]*?\n\}/)?.[0]||'';
+  const openBirth=app.match(/function openLitterDateEditor\(litterId\)\{[\s\S]*?\n\}/)?.[0]||'';
   const update=app.match(/function applyLitterBirthDate\(l,date\)\{[\s\S]*?\n\}/)?.[0]||'';
-  assert.match(update, /if\(mating\)\{mating\.actualBirth=date/);
+  assert.match(openMating, /type:'mating'/);
+  assert.doesNotMatch(openMating, /db\.litters|type:'birth'/);
+  assert.match(openBirth, /type:'birth',litterId:l\.id,date:l\.date/);
+  assert.doesNotMatch(openBirth, /db\.matings|matingId/);
+  assert.doesNotMatch(update, /db\.matings|mating\.actualBirth|mating\.done/);
   assert.match(update, /l\.date=date/);
 });
 
