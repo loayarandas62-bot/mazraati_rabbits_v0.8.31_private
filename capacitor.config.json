@@ -1,9 +1,0 @@
-{
-  "appId": "com.mazraati.rabbits.mohammad",
-  "appName": "مزرعة محمد",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
-}
