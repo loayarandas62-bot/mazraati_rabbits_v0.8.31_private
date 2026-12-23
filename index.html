@@ -78,6 +78,13 @@
           </div>
           <button id="birthSave" class="primary" type="submit" disabled>تسجيل الولادة وإنشاء سجلات الصغار</button>
         </form>
+        <div class="breeding-separator" aria-hidden="true"></div>
+        <h3>تسجيل ولادة مستقلة</h3><p class="muted">يمكن تسجيل الولادة دون تزاوج مسجل. الأم مطلوبة والأب اختياري.</p>
+        <form id="independentBirthForm" class="breeding-subform">
+          <div class="two-cols"><label>الأم<select id="independentBirthMother" required></select></label><label>الأب (اختياري)<select id="independentBirthFather"><option value="">غير محدد</option></select></label></div>
+          <div class="two-cols"><label>تاريخ الولادة<input id="independentBirthDate" type="date" lang="ar-EG" required></label><label>عدد الخلفة<input id="independentBirthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label></div>
+          <button id="independentBirthSave" class="primary" type="submit">حفظ الولادة المستقلة</button>
+        </form>
       </div>
       <div id="matingList" class="rabbit-list"></div>
       <h3>سجل الولادات</h3><div id="litterList" class="rabbit-list"></div>
