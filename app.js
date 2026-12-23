@@ -530,7 +530,7 @@ function renderBirths(){
  $('birthMother').innerHTML='<option value="">اختر الأم</option>'+birthFemales.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
  $('birthMother').value=birthFemales.some(r=>r.id===selectedBirthMother)?selectedBirthMother:'';
  $('birthSave').disabled=!birthFemales.length;
- $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother),father=db.rabbits.find(r=>r.id===l.father),mating=db.matings.find(m=>m.id===l.matingId);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أم غير موجودة')} · الولادة: ${esc(formatDate(l.date))}</h3><div class="muted">الموعد المتوقع: ${esc(mating?.due?formatDate(mating.due):'غير مسجل')} · الأب: ${esc(father?.id||'—')}</div><div class="muted">الخلفة: ${l.count} · السجلات الفردية: ${kits.length}</div>${l.notes?`<div class="muted">ملاحظات: ${esc(l.notes)}</div>`:''}</div><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-date-edit="${esc(l.id)}">تعديل تاريخ الولادة</button><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل العدد</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
+ $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أم غير موجودة')} · الولادة الفعلية: ${esc(formatDate(l.date))}</h3><div class="muted">الخلفة: ${l.count} · السجلات الفردية: ${kits.length}</div>${l.notes?`<div class="muted">ملاحظات: ${esc(l.notes)}</div>`:''}</div><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-date-edit="${esc(l.id)}">تعديل تاريخ الولادة</button><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل العدد</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
  const young=db.rabbits.filter(r=>isOffspringRecord(r)&&!r.archived).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));$('kitList').innerHTML=young.length?young.map(r=>{const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father);return `<article class="rabbit-card"><div><h3>${esc(r.id)} · ${esc(r.sex)}</h3><div class="muted">${esc(formatDate(r.birth))} · الأم ${esc(mother?.id||'—')} · الأب ${esc(father?.id||'—')} · القفص ${esc(r.cage||'—')} · الوزن ${esc(rabbitWeightLabel(r))}</div></div><button class="small-btn" type="button" data-kit-edit="${esc(r.id)}">تحديد الجنس / تعديل السجل</button></article>`}).join(''):'<div class="empty">لا توجد خلفة صغيرة مسجلة.</div>';
 }
 function renderAlerts(){const items=[];activePendingMatings().filter(m=>!m.seen).forEach(m=>{const f=db.rabbits.find(r=>r.id===m.female&&!r.archived);items.push({id:m.id,title:`موعد ولادة متوقع: ${f?.name||'أنثى'}`,at:m.due,kind:'mating',seen:false})});db.reminders.filter(r=>!r.seen).forEach(r=>items.push({...r,kind:'reminder'}));$('alertList').innerHTML=items.length?items.map(a=>`<article class="rabbit-card"><div><h3>${esc(a.title)}</h3><div class="muted">${esc(formatDateTime(a.at))} ${a.seen?'· تمت المشاهدة':'· لم تتم المشاهدة'}</div></div><button class="small-btn" data-seen="${a.id}" data-kind="${a.kind}">اطلعت</button></article>`).join(''):'<div class="empty">لا توجد تنبيهات غير مؤكدة حالياً.</div>'}
@@ -618,22 +618,18 @@ function openDateEditor(target){
 }
 function openMatingDateEditor(matingId){
  const m=db.matings.find(x=>x.id===matingId);if(!m)return;
- const l=db.litters.find(x=>x.matingId===m.id||x.id===m.litterId);
- openDateEditor(l?{type:'birth',matingId:m.id,litterId:l.id,date:m.actualBirth||l.date}:{type:'mating',matingId:m.id,date:m.date});
+ openDateEditor({type:'mating',matingId:m.id,date:m.date});
 }
 function openLitterDateEditor(litterId){
  const l=db.litters.find(x=>x.id===litterId);if(!l)return;
- const m=db.matings.find(x=>x.id===l.matingId||x.litterId===l.id);
- openDateEditor({type:'birth',matingId:m?.id||null,litterId:l.id,date:m?.actualBirth||l.date});
+ openDateEditor({type:'birth',litterId:l.id,date:l.date});
 }
 function applyLitterBirthDate(l,date){
- const mating=db.matings.find(m=>m.id===l.matingId||m.litterId===l.id);
- if(!validDate(date)||date>today()||(mating&&date<mating.date)){alert(mating?'تاريخ الولادة يجب أن يكون صحيحاً بين تاريخ التزاوج واليوم.':'أدخل تاريخ ولادة صحيحاً ليس في المستقبل.');return false;}
+ if(!validDate(date)||date>today()){alert('أدخل تاريخ ولادة صحيحاً ليس في المستقبل.');return false;}
  if(hasBirthInMonth(l.mother,date,db.litters,db.rabbits,l.id,l.date)){alert('يوجد سجل ولادة آخر لهذه الأنثى في الشهر نفسه؛ لم يتم تعديل التاريخ.');return false;}
  const oldDate=l.date,oldCount=l.count,mother=db.rabbits.find(r=>r.id===l.mother);
  l.date=date;
  db.rabbits.filter(r=>r.litterId===l.id).forEach(r=>r.birth=date);
- if(mating){mating.actualBirth=date;mating.done=true;mating.litterId=l.id;mating.outcome='تمت الولادة';}
  if(mother){
   mother.birthHistory||=[];
   const h=mother.birthHistory.find(x=>x.litterId===l.id)||mother.birthHistory.find(x=>!x.litterId&&x.date===oldDate&&Number(x.count)===Number(oldCount));
