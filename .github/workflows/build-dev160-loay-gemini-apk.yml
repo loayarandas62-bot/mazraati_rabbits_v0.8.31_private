@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/dev160-loay-gemini
+      - work/dev160-births-independent-loay
       - fix/dev160-cage-search-sex-loay
 
 permissions:
