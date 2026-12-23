@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
 const lines=app.split(String.fromCharCode(10));
-const helper=lines.find(line=>line.startsWith('function cancelPendingBirthForNoPregnancy('));
+const start=app.indexOf('function cancelPendingBirthForNoPregnancy(');const end=app.indexOf(String.fromCharCode(10)+'}',start);const helper=start>=0&&end>start?app.slice(start,end+2):'';
 const active=lines.find(line=>line.startsWith('function activePendingMatings('));
 const count=lines.find(line=>line.startsWith('function countUpcomingBirths('));
 assert.ok(helper&&active&&count,'linked cancellation helpers must exist');
