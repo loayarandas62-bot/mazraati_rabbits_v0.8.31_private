@@ -1,0 +1,121 @@
+name: Build dev157 Mohammad APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/dev157-mohammad-repaired
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Build target is pinned to dev157; never publish a different version.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install dependencies and run project checks
+        run: |
+          npm install --no-audit --no-fund
+          node --check real-herd-seed.js
+          node --check data-mode.js
+          node --check shared-sync.js
+          node --check app.js
+          node --check api/voice.js
+          npm run sync:web
+          npm run build:voice
+          node --test tests/dev157-build.test.cjs tests/service-worker-app-code-refresh.test.cjs
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+      - name: Configure persistent dev157 signing key
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle android block not found")
+          s = s.replace(marker, config, 1)
+          p.write_text(s)
+          PY
+      - name: Set and verify dev157 Android identity
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.mohammad
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const assert = require('assert');
+          const config = require('./capacitor.config.json');
+          const pkg = require('./package.json');
+          assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
+          assert.match(pkg.version, /dev\.157$/, 'Package version is not dev157');
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 157');
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          fs.writeFileSync(path, gradle);
+          assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
+          assert.match(gradle, /versionCode\s+157/);
+          assert(gradle.includes('versionName "' + pkg.version + '"'));
+          NODE
+      - name: Build APK
+        timeout-minutes: 10
+        run: |
+          cd android
+          ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
+      - name: Verify APK metadata
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.mohammad
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | tee apk-metadata.txt
+          grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
+          grep -F "versionCode='157'" apk-metadata.txt
+          grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev157-mohammad-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
