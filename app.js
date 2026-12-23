@@ -1195,7 +1195,7 @@ function parseVoiceBirthCommand(transcript){
  if(!Number.isInteger(count)||count<1||count>30)return {error:'عدد الصغار يجب أن يكون من 1 إلى 30.'};
  const cageMatch=t.match(/(?:في\s+)?القفص\s+(?:رقم\s+)?([A-Za-z0-9_-]+)/i);
  const motherMatch=t.match(/(?:الأم|الام|الأرنبة|الارنبة)\s+(?:رقم\s+)?([A-Za-z0-9_-]+)/i);
- return {count,cage:cageMatch?cageMatch[1]:'',mother:motherMatch?motherMatch[1]:'',independent:/(?:مستقلة|بدون\s+تزاوج|دون\s+تزاوج)/.test(raw)};
+ return {count,cage:cageMatch?cageMatch[1]:'',mother:motherMatch?motherMatch[1]:'',...(/(?:مستقلة|بدون\s+تزاوج|دون\s+تزاوج)/.test(raw)?{independent:true}:{})};
 }
 async function handleVoiceBirthCommand(transcript){
  const parsed=parseVoiceBirthCommand(transcript);if(!parsed)return false;
