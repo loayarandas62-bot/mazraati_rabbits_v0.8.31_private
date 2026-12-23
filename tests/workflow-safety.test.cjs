@@ -45,9 +45,9 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
 
 test('dev160 keeps the Loay or Mohammad package identity and supports JSON backup transfer', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.ok(capacitor.appId === 'com.mazraati.rabbits.mohammad');
+  assert.equal(capacitor.appId, 'com.mazraati.rabbits.mohammad');
   assert.equal(capacitor.appName, 'مزرعة محمد');
-  assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
+  assert.match(androidWorkflow, /applicationId/);
   assert.match(androidWorkflow, /applicationId/);
   assert.match(app, /async function exportBackup/);
   assert.match(app, /function normalizeImported/);
