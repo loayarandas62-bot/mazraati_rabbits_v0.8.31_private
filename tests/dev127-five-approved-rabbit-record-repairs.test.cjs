@@ -17,7 +17,7 @@ test('independent birth registration creates individual B records without mating
   assert.match(handler, /id:kitId,syncId:createLocalRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
   assert.match(handler, /litterId,parentIds:\{mother:motherId/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
-  assert.doesNotMatch(handler, /db\.matings|matingId|mating\.done/);
+  assert.match(handler, /const relatedPending=db\.matings\.filter\(m=>m\.female===motherId/);\n  assert.match(handler, /completedMating\.done=true;completedMating\.outcome='تمت الولادة';completedMating\.actualBirth=date/);\n  assert.doesNotMatch(handler, /matingId|litterId:[^,]*mating/);
 });
 
 test('sex conversion gives the kit the next M/F identifier without losing parentage', () => {
