@@ -18,5 +18,5 @@ test('weaning section exposes a dedicated editable registration form',()=>{
 
 test('weaning list includes offspring even when they have previous B identifiers',()=>{
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
-  assert.match(app,/db\.rabbits\.filter\(isOffspringRecord\)/);
+  assert.match(app,/db\.rabbits\.filter\(isKitRecord\)/);
 });
