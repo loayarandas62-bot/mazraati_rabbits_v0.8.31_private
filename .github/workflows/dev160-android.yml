@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/dev160-android.yml'
       - 'app.js'
+      - 'real-herd-seed.js'
+      - 'data/**'
       - 'index.html'
       - 'styles.css'
       - 'package.json'
