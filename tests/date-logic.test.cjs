@@ -126,7 +126,7 @@ assert.match(src, /now-lastAlarmAt>=60000/, 'unacknowledged due alerts repeat at
 assert.match(src, /أدخل عنواناً وموعداً صحيحاً للتذكير/);
 assert.match(src, /normalizeDateInput\(entered\)/, 'editing a mating date normalizes Arabic and Persian digits before validation');
 assert.match(src, /تاريخاً صحيحاً ليس في المستقبل/);
-assert.match(src, /اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل/);
+assert.match(src, /اختر أرنباً نشطاً له رقم قفص، وأدخل وزناً وتاريخاً صحيحين ليس في المستقبل/);
 assert.match(src, /await allocateRabbitIds\(prefix,1\)/, 'new rabbit records receive an automatically generated unique ID');
 assert.match(src, /تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل/);
 assert.match(src, /active.filter\(r=>r.sex==='أنثى'\)/);
