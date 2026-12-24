@@ -48,8 +48,8 @@ test('dev158 keeps Mohammad on its independent Android package', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   assert.equal(pkg.version, '0.8.48-dev.160');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.mohammad.independent');
   assert.equal(cfg.appName, 'مزرعة محمد');
-  assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay');
+  assert.notEqual(cfg.appId, 'com.mazraati.rabbits.loay.independent');
   assert.ok(fs.readFileSync('.github/workflows/dev157-mohammad-sync-guard.yml', 'utf8').includes('build/dev158-mohammad-sync-init'));
 });
