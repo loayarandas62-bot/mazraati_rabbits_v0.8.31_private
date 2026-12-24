@@ -5,21 +5,18 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weaning registration remains editable inside the rabbit detail record, not a standalone section',()=>{
-  assert.doesNotMatch(html,/id="weaningRecordForm"|id="weaningPanel"|data-tab="weaning"/);
-  assert.match(app,/id="weanForm"/);
-  assert.match(app,/id="weanDate"/);
-  assert.match(app,/id="weanWeight"/);
-  assert.match(app,/id="weanAge"/);
-  assert.match(app,/تاريخ الفطام الفعلي/);
-  assert.match(app,/وزن الفطام/);
-  assert.match(app,/العمر عند الفطام/);
-  assert.match(app,/r\.weaningDate=date\|\|null/);
-  assert.match(app,/r\.weaningWeight=Number\(weight\)/);
-  assert.match(app,/refreshMetrics/);
+test('weaning section exposes a dedicated editable registration form',()=>{
+  assert.match(html,/id="weaningRecordForm"/);
+  assert.match(html,/id="weaningRabbitSelect"/);
+  assert.match(html,/id="weaningEntryDate"/);
+  assert.match(html,/id="weaningEntryWeight"/);
+  assert.match(app,/function loadWeaningEntryFields\(\)/);
+  assert.match(app,/function updateWeaningEntryMetrics\(\)/);
+  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
+  assert.match(app,/if\(save\(\)\)alert\('تم حفظ بيانات الفطام/);
 });
 
-test('historical offspring records keep their weaning details, including converted identifiers',()=>{
+test('weaning list includes offspring even when they have previous B identifiers',()=>{
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
-  assert.ok(app.includes('id="weanForm"'));
+  assert.match(app,/db\.rabbits\.filter\(isOffspringRecord\)/);
 });

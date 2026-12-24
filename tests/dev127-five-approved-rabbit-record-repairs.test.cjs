@@ -13,8 +13,8 @@ test('all new rabbit records use the instance UUID helper with a safe local-only
 
 test('independent birth registration creates individual B records without mating links', () => {
   const handler = app.split('\n').find(line => line.includes("$('independentBirthForm').onsubmit=") || '');
-  assert.match(handler, /allocateRabbitIds\('B',count\)/);
-  assert.match(handler, /id:kitId,syncId:createSafeRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
+  assert.match(handler, /allocateBirthKitIds\(count\)/);
+  assert.match(handler, /id:kitId,syncId:createLocalRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
   assert.match(handler, /litterId,parentIds:\{mother:motherId/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
   assert.doesNotMatch(handler, /db\.matings|matingId|mating\.done/);
