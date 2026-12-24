@@ -11,6 +11,7 @@ on:
       - 'sw.js'
       - 'package.json'
       - 'package-lock.json'
+      # Run checks whenever regression tests change.
       - 'tests/**'
       - '.github/workflows/android-debug.yml'
   workflow_dispatch:
