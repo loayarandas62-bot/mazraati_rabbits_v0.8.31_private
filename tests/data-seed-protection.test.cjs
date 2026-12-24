@@ -28,7 +28,7 @@ test('an existing empty registry restores the newest verified user backup newer 
  const newer={...empty,rabbits:[{id:'F1',cage:'C1',cageHistory:[{date:'2026-12-22',to:'C1'}]}],litters:[{id:'L-new',date:'2026-12-23'}]};
  const backups=[
   {id:'old',at:'2026-12-10T10:00:00.000Z',data:JSON.stringify({...empty,rabbits:[{id:'OLD'}]})},
-  {id:'new',at:'2026-12-22T10:00:00.000Z',data:JSON.stringify(newer)}
+  {id:'new',at:'2026-12-24T10:00:00.000Z',data:JSON.stringify(newer)}
  ];
  const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
  assert.equal(result.status,'restored-recent-user-backup');
@@ -58,7 +58,7 @@ test('weaning records and all weaning fields survive backup restoration byte-for
   litters:[{id:'L-weaning',date:'2026-11-17',weaningDate:'2026-12-22'}]
  };
  const raw=JSON.stringify(weaning);
- const backups=[{id:'with-weaning',at:'2026-12-23T10:00:00.000Z',data:raw}];
+ const backups=[{id:'with-weaning',at:'2026-12-24T11:00:00.000Z',data:raw}];
  const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
  assert.equal(result.status,'restored-recent-user-backup');
  assert.equal(values.get(KEY),raw);
@@ -81,7 +81,7 @@ test('cage assignments and complete cage history survive backup restoration unch
   ]
  };
  const raw=JSON.stringify(herd);
- const backups=[{id:'with-cages',at:'2026-12-23T11:00:00.000Z',data:raw}];
+ const backups=[{id:'with-cages',at:'2026-12-24T12:00:00.000Z',data:raw}];
  const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
  assert.equal(result.status,'restored-recent-user-backup');
  assert.equal(values.get(KEY),raw);
