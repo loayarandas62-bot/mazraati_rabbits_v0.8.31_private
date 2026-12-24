@@ -23,7 +23,7 @@ test('weaning weight and age are editable and persisted',()=>{
 
 test('converting B kit to female or male clears its weaning fields',()=>{
   assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight;delete r\.weaningAge/);
-  assert.match(app,/const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
+  assert.ok(app.includes("const isKitRecord=r=>Boolean(r&&/^B\\d+$/.test(String(r.id||'')))"));
 });
 
 test('mating records remain independently deletable',()=>{
