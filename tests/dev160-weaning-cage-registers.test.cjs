@@ -18,7 +18,7 @@ test('weaning register reads all offspring records without writing farm data', (
   const end = app.indexOf('function renderCages(){', start);
   assert.ok(start >= 0 && end > start);
   const section = app.slice(start, end);
-  assert.ok(section.includes('db.rabbits.filter(isOffspringRecord)'));
+  assert.ok(section.includes('db.rabbits.filter(isKitRecord)'));
   assert.ok(section.includes('weaningDate'));
   assert.ok(section.includes('weaningWeight'));
   assert.ok(!/\bsave\s*\(/.test(section));
