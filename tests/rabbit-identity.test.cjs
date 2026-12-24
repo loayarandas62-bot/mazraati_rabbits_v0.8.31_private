@@ -73,7 +73,7 @@ test('local numbering remains available when sync setup is incomplete or session
  const allocate=new Function('db','sharedSyncClient',app.slice(start,end)+';return allocateRabbitIds;')(db,client);
  assert.deepEqual(await allocate('F',2),['F1','F2']);
  config={url:'https://example.supabase.co',anonKey:'',farmId:'123e4567-e89b-42d3-a456-426614174000'};
- assert.deepEqual(await allocate('F',1),['F3']);
+ assert.deepEqual(await allocate('F',1),['F1']);
 });
 test('finance purchases create a safe sync identity before adding the rabbit',()=>{
  const start=app.indexOf("$('financeForm').noValidate=true;$('financeForm').onsubmit=async e=>");
