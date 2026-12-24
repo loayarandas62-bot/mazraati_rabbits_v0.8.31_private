@@ -44,6 +44,6 @@ test('cage transfer is managed only from the rabbit record, not the weights scre
 });
 
 test('service worker cache is refreshed for this dev160 build',()=>{
- assert.match(sw,/v216-dev160-independent-birth-cage/);
+ assert.match(sw,/v217-dev160-independent-birth-weaning-cage-fix/);
  assert.match(sw,/const isAppCode = request\.mode === 'navigate'/);
 });
