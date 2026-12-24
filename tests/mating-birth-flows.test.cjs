@@ -183,7 +183,7 @@ test('independent birth requires an active mother and permits an optional active
   const handler=app.slice(start,end);
   assert.match(handler,/mother\.archived\|\|mother\.sex!=='أنثى'/);
   assert.match(handler,/fatherId&&\(!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
-  assert.doesNotMatch(handler,/db\.matings|matingId|mating\.done|actualBirth/);
+  assert.match(handler,/const relatedPending=db\.matings\.filter\(m=>m\.female===motherId/);assert.match(handler,/completedMating\.done=true/);assert.match(handler,/db\.litters\.push\(\{id:litterId,mother:motherId,father:fatherId,date,count\}\)/);assert.doesNotMatch(handler,/matingId|litterId:[^,]*mating/);
 });
 
 test('rabbit birth date accepts ISO and Arabic/localized calendar input on add and edit', () => {
