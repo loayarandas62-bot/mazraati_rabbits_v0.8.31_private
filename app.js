@@ -184,7 +184,7 @@ function save(){
   render();
   return false;
  }
- render();if($('backupList'))renderBackups();const detailDialog=$('detailDialog');if(detailDialog?.open&&activeDetailRabbitKey){const currentDetailRabbit=db.rabbits.find(r=>r.syncId===activeDetailRabbitKey||r.id===activeDetailRabbitKey);if(currentDetailRabbit)detail(currentDetailRabbit);else activeDetailRabbitKey=null}if(!IS_DEMO_MODE)queueSharedSync(false);return true;
+ render();if($('backupList'))renderBackups();const detailDialog=$('detailDialog');if(detailDialog?.open&&activeDetailRabbitKey){const currentDetailRabbit=db.rabbits.find(r=>r.syncId===activeDetailRabbitKey||r.id===activeDetailRabbitKey);if(currentDetailRabbit)detail(currentDetailRabbit);else activeDetailRabbitKey=null}if(!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false);return true;
 }
 function missingArchivedRabbitsFromBackups(rabbits,backups){
  const current=Array.isArray(rabbits)?rabbits:[];
