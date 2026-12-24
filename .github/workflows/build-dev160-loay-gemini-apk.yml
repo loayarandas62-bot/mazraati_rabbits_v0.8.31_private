@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - work/dev160-complete-update-loay
       - build/dev160-loay-gemini
       - fix/dev160-cage-search-sex-loay
       - fix/dev160-weaning-cage-repair-loay
