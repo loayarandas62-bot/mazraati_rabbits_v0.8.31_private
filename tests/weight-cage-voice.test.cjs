@@ -51,13 +51,15 @@ test('weight cage search matches the cage recorded at each measurement date', ()
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /id="farmWeightRabbit"/);
   assert.match(html, /class="weight-field-stack"[\s\S]*id="farmWeightValue"[\s\S]*id="farmWeightCage"/);
-  assert.match(html, /id="farmWeightCage"[^>]*required/);
+  assert.match(html, /id="farmWeightCage"[^>]*readonly/);
 });
 
-test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
+test('weights show the current cage but cannot move or edit it', () => {
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
-  assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
+  assert.doesNotMatch(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\)/);
+  assert.doesNotMatch(app, /farmWeightTransferBtn/);
+  assert.match(app, /\$\('cageForm'\)\.onsubmit=e=>/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
