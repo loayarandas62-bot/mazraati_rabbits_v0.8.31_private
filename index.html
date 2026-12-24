@@ -167,7 +167,13 @@
     </section>
 
     <section id="weaningPanel" class="panel hidden">
-      <div class="section-head"><div><h2>سجل الفطام</h2><p>عرض بيانات الفطام المسجلة لكل صغير، دون إنشاء أو تعديل بيانات تلقائياً</p></div></div>
+      <div class="section-head"><div><h2>سجل الفطام</h2><p>تسجيل تاريخ ووزن الفطام ومراجعة العمر ومعدل النمو لكل صغير</p></div></div>
+      <form id="weaningRecordForm" class="form-card">
+        <label>الصغير<select id="weaningRabbitSelect" required></select></label>
+        <div class="two-cols"><label>تاريخ الفطام<input id="weaningEntryDate" type="date" lang="ar-EG" required></label><label>وزن الفطام (غرام)<input id="weaningEntryWeight" type="number" min="1" step="1" inputmode="numeric" required></label></div>
+        <div class="two-cols"><label>العمر عند الفطام (يوم)<input id="weaningEntryAge" type="number" readonly></label><label>معدل النمو (غرام/يوم)<input id="weaningEntryGrowth" type="number" readonly></label></div>
+        <button class="primary" type="submit">حفظ بيانات الفطام</button>
+      </form>
       <div id="weaningList" class="rabbit-list"></div>
     </section>
 
