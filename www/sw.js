@@ -2,13 +2,13 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v199-dev158-mohammad-sync-init`;
-// dev145 assistant update: reinstall changed app assets.
+const CACHE_NAME = `${CACHE_PREFIX}v214-dev160-remove-linked-birth`;
+// dev160 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js','./shared-sync.js',
+  './app.js','./shared-sync.js','./sync-ui-guard.js',
   './data-mode.js',
   './real-herd-seed.js',
   './voice-bridge.js',
