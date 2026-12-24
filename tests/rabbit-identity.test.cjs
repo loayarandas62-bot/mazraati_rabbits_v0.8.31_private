@@ -36,7 +36,7 @@ test('independent birth allocates the complete reserved kit batch before writing
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
  assert.match(handler,/await allocateRabbitIds\('B',count\)/);
- assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push(litter)"));
+ assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push({id:litterId"));
  assert.match(handler,/const kitId=kitIds\[i-1\]/);
 });
 
