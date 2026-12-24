@@ -51,9 +51,7 @@ jobs:
         run: npm ci
 
       - name: Verify source and tests
-        run: |
-          node --check app.js
-          npm test
+        run: npm run check
 
       - name: Build web assets
         run: |
