@@ -35,6 +35,6 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(!html.includes('dataModeToggleTop'));
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=REAL_DATA_KEY'));
-  assert.ok(sw.includes('v214-dev160-remove-linked-birth'));
+  assert.ok(sw.includes('v216-dev160-independent-birth-cage'));
   assert.ok(html.includes('0.8.48-dev.160'));
 });
