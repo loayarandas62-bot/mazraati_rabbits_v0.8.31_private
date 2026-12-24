@@ -4,20 +4,24 @@ const assert = require('node:assert/strict');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
-test('dev160 keeps cage history reachable and has no standalone weaning tab', () => {
-  assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningList"/);
+test('dev160 exposes reachable weaning and cage-history registers', () => {
+  assert.ok(html.includes('data-tab="weaning"'));
+  assert.ok(html.includes('id="weaningPanel"'));
+  assert.ok(html.includes('id="weaningList"'));
   assert.ok(html.includes('data-tab="cages"'));
+  assert.ok(html.includes('id="cagesPanel"'));
   assert.ok(html.includes('id="cageHistoryList"'));
 });
 
-test('weaning fields stay inside the original rabbit detail record', () => {
-  assert.ok(app.includes('id="weanForm"'));
-  assert.ok(app.includes('id="weanDate"'));
-  assert.ok(app.includes('id="weanWeight"'));
-  assert.ok(app.includes('id="weanAge"'));
-  assert.ok(app.includes('r.weaningDate=date||null'));
-  assert.ok(app.includes('r.weaningWeight=Number(weight)'));
-  assert.ok(!app.includes('function renderWeaning(){'));
+test('weaning register reads all offspring records without writing farm data', () => {
+  const start = app.indexOf('function renderWeaning(){');
+  const end = app.indexOf('function renderCages(){', start);
+  assert.ok(start >= 0 && end > start);
+  const section = app.slice(start, end);
+  assert.ok(section.includes('db.rabbits.filter(isOffspringRecord)'));
+  assert.ok(section.includes('weaningDate'));
+  assert.ok(section.includes('weaningWeight'));
+  assert.ok(!/\bsave\s*\(/.test(section));
 });
 
 test('cage register shows historical movements without writing farm data', () => {
@@ -30,8 +34,10 @@ test('cage register shows historical movements without writing farm data', () =>
   assert.ok(!/\bsave\s*\(/.test(section));
 });
 
-test('main render refreshes cage history and its rows open the original rabbit record', () => {
-  assert.ok(app.includes('renderCages();renderStats();'));
+test('main render refreshes both registers and their rows open the original rabbit record', () => {
+  assert.ok(app.includes('renderCages();renderWeaning();renderStats();'));
+  assert.ok(app.includes('data-weaning-detail'));
   assert.ok(app.includes('data-cage-detail'));
+  assert.ok(app.includes("$('weaningList').addEventListener"));
   assert.ok(app.includes("$('cageHistoryList').addEventListener"));
 });

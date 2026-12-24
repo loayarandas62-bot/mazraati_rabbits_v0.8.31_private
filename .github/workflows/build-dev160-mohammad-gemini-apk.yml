@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - work/dev160-complete-update-mohammad
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
       - fix/dev160-weaning-cage-repair-mohammad
