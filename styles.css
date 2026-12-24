@@ -546,3 +546,24 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .assistant-transcript-entry+ .assistant-transcript-entry{margin-top:10px;padding-top:9px;border-top:1px solid var(--border,#ddd)}
 .assistant-transcript-entry strong{display:block;font-size:.82rem;color:var(--muted,#666);margin-bottom:4px}
 .assistant-transcript-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+
+
+/* dev160: compact visual spacing for the independent birth form only. */
+#breedingPanel .form-card:has(#independentBirthForm){
+  gap:7px;
+  padding:13px;
+  border-right:4px solid #27afa1;
+  background:linear-gradient(145deg,#f4fbf8,#f8f9ff);
+}
+#breedingPanel .form-card:has(#independentBirthForm)>h3{
+  margin:0;
+  line-height:1.4;
+  color:#1746a2;
+}
+#breedingPanel .form-card:has(#independentBirthForm)>p{
+  margin:0;
+  line-height:1.55;
+}
+#breedingPanel #independentBirthForm{gap:9px}
+#breedingPanel #independentBirthForm .two-cols{gap:9px}
+#breedingPanel #independentBirthForm label{gap:5px}
