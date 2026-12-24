@@ -8,6 +8,7 @@ on:
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
       - fix/dev160-weaning-cage-repair-mohammad
+      - repair/dev160-birth-weaning-preserve-mohammad-2026-12-24
 
 permissions:
   contents: read
