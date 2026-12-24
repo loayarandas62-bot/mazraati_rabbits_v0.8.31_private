@@ -1,37 +1,32 @@
-const fs = require('node:fs');
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const app = fs.readFileSync('app.js', 'utf8');
-const html = fs.readFileSync('index.html', 'utf8');
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const app=fs.readFileSync('app.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
 
-test('dev160 keeps cage history reachable and has no standalone weaning tab', () => {
-  assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningList"/);
-  assert.ok(html.includes('data-tab="cages"'));
-  assert.ok(html.includes('id="cageHistoryList"'));
+test('independent weaning tab lists only current active B kits',()=>{
+  assert.match(html,/data-tab="weaning"/);
+  assert.match(html,/id="weaningPanel"/);
+  assert.match(html,/id="weaningList"/);
+  assert.match(app,/function renderWeaning\(\)/);
+  assert.match(app,/db\.rabbits\.filter\(r=>isKitRecord\(r\)&&!r\.archived\)/);
+  assert.match(app,/data-weaning-open/);
 });
 
-test('weaning fields stay inside the original rabbit detail record', () => {
-  assert.ok(app.includes('id="weanForm"'));
-  assert.ok(app.includes('id="weanDate"'));
-  assert.ok(app.includes('id="weanWeight"'));
-  assert.ok(app.includes('id="weanAge"'));
-  assert.ok(app.includes('r.weaningDate=date||null'));
-  assert.ok(app.includes('r.weaningWeight=Number(weight)'));
-  assert.ok(!app.includes('function renderWeaning(){'));
+test('weaning weight and age are editable and persisted',()=>{
+  assert.match(app,/id="weanWeight" type="number"/);
+  assert.match(app,/id="weanAge" type="number" min="0" step="1"/);
+  assert.match(app,/r\.weaningWeight=Number\(weight\)/);
+  assert.match(app,/r\.weaningAge=weaningAge/);
+  assert.match(app,/weaningAge!==undefined/);
 });
 
-test('cage register shows historical movements without writing farm data', () => {
-  const start = app.indexOf('function renderCages(){');
-  const end = app.indexOf('function renderStats(){', start);
-  assert.ok(start >= 0 && end > start);
-  const section = app.slice(start, end);
-  assert.ok(section.includes('cageHistory'));
-  assert.ok(section.includes('cageHistoryList'));
-  assert.ok(!/\bsave\s*\(/.test(section));
+test('converting B kit to female or male clears its weaning fields',()=>{
+  assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight;delete r\.weaningAge/);
+  assert.match(app,/const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);
 });
 
-test('main render refreshes cage history and its rows open the original rabbit record', () => {
-  assert.ok(app.includes('renderCages();renderStats();'));
-  assert.ok(app.includes('data-cage-detail'));
-  assert.ok(app.includes("$('cageHistoryList').addEventListener"));
+test('mating records remain independently deletable',()=>{
+  assert.match(app,/data-delete-mating/);
+  assert.match(app,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);
 });
