@@ -56,7 +56,7 @@ test('weighing form places cage number directly below weight and keeps rabbit se
 
 test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
   assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
-  assert.match(app, /function applyRabbitCageTransfer\\(rabbit,cageValue,dateValue\\)/);
+  assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /القفص \$\{esc\(cageNumber\)\}/);
