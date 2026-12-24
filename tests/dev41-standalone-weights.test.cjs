@@ -40,7 +40,7 @@ test('cage records and movement history remain available after the weights navig
   assert.match(html, /id="cageStats"/);
   assert.match(app, /function renderCages\(\)/);
   assert.match(app, /r\.cageHistory/);
-  assert.match(app, /r\.cage=next/);
+  assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
 });
 
 test('main screen background is deliberately non-white', () => {

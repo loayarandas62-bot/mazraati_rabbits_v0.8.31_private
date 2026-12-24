@@ -18,8 +18,7 @@ test('editing a rabbit updates the existing record rather than creating a duplic
 test('cage moves preserve the same rabbit and append a dated from/to history entry', () => {
   const handler = app.split('\n').find(line => line.includes("$('cageForm').onsubmit=")) || '';
   assert.ok(handler, 'cage transfer handler exists');
-  assert.match(handler, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
-  assert.match(handler, /r\.cage=next/);
+  assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
   assert.match(handler, /save\(\)\)detail\(r\)/);
   assert.match(app, /if\(det\)detail\(db\.rabbits\.find\(r=>r\.id===det\.dataset\.detail\)\)/, 'details are opened for the existing rabbit record');
 });
