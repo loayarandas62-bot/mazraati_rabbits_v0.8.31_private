@@ -19,7 +19,8 @@ test('weaning registration remains editable inside the rabbit detail record, not
   assert.match(app,/refreshMetrics/);
 });
 
-test('historical offspring records keep their weaning details, including converted identifiers',()=>{
-  assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
+test('converted F and M records leave the weaning register while unconverted offspring keep it',()=>{
+  assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&r\.sex!=='ذكر'&&r\.sex!=='أنثى'&&\(/);
+  assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight/);
   assert.ok(app.includes('id="weanForm"'));
 });
