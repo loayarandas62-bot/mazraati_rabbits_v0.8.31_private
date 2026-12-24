@@ -121,6 +121,7 @@ function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[]
 function normalizeCageId(value){const digits=String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)),raw=digits.trim().toUpperCase().replace(/\s+/g,''),match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
+let birthLinkMigrationBackup=null;
 let storageLoadError=null;
 function load(){
  let raw=null;
@@ -133,6 +134,18 @@ function load(){
   let cagesChanged=false;
   d.rabbits.forEach(r=>{if(!r||typeof r!=='object'||Array.isArray(r))throw Error('invalid rabbit');r.weights ||= [];r.cageHistory ||= [];r.healthHistory ||= [];r.statusHistory ||= [];r.parentIds ||= {};cagesChanged=normalizeRabbitCageFields(r)||cagesChanged;});
   if(cagesChanged)cageMigrationBackup=raw;
+  // Detach only explicit, uniquely matched legacy birth links; preserve every birth and kit record.
+  let detachedBirthLinks=false;
+  for(const m of d.matings){
+   const candidates=d.litters.filter(l=>l.matingId===m.id||l.id===m.litterId);
+   const exact=candidates.length===1?candidates[0]:null;
+   if(exact){delete exact.matingId;delete m.actualBirth;delete m.litterId;detachedBirthLinks=true;continue;}
+   if(m.actualBirth&&validDate(m.actualBirth)){
+    const matches=d.litters.filter(l=>l.mother===m.female&&l.date===m.actualBirth&&(!m.male||!l.father||l.father===m.male));
+    if(matches.length===1){delete m.actualBirth;delete m.litterId;delete matches[0].matingId;detachedBirthLinks=true;}
+   }
+  }
+  if(detachedBirthLinks)birthLinkMigrationBackup=raw;
   return d;
  }catch(err){
   cageMigrationBackup=null;
@@ -1810,6 +1823,7 @@ $('speakerBtn')?.addEventListener('click',()=>{
  }
 });
 if(cageMigrationBackup){try{makeBackup(JSON.parse(cageMigrationBackup),'نسخة قبل توحيد ترقيم الأقفاص');if(save())cageMigrationBackup=null;}catch(error){console.error('cage-id-migration-backup',error);}}
+if(birthLinkMigrationBackup){try{makeBackup(JSON.parse(birthLinkMigrationBackup),'نسخة قبل فصل روابط الولادات القديمة عن التزاوج');if(save())birthLinkMigrationBackup=null;}catch(error){console.error('birth-link-migration-backup',error);}}
 try{if(!storageLoadError&&localStorage.getItem(KEY)&&!readBackups().length)makeBackup(db,'نسخة أولية من البيانات الموجودة')}catch(e){}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
