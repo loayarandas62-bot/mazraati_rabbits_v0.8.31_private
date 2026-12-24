@@ -60,6 +60,14 @@ function initialize(storage){
  if(storage.getItem(KEY)!==serialized)throw Error('real herd seed persistence verification failed');
  return {status:'seeded',rabbits:validation.rabbits,activeRabbits:validation.active,archivedRabbits:validation.archived,matings:validation.matings,litters:validation.litters,weights:validation.weights,weaning:validation.weaning};
 }
-root.MazraatiRealSeed=Object.freeze({initialize});
+function recoverMissingArchivedRabbits(state){
+ if(!state||!Array.isArray(state.rabbits))return [];
+ const representedIds=new Set(state.rabbits.flatMap(r=>[r?.id,...(Array.isArray(r?.previousIds)?r.previousIds:[])].map(id=>String(id||'').trim().toUpperCase()).filter(Boolean)));
+ const expectedActive=SEED.rabbits.filter(r=>!r.archived);
+ // Recover archive rows only when every current baseline active rabbit is represented; never overwrite an existing row.
+ if(!expectedActive.every(expected=>representedIds.has(String(expected.id).toUpperCase())))return [];
+ return SEED.rabbits.filter(r=>r.archived&&!representedIds.has(String(r.id).toUpperCase())).map(r=>JSON.parse(JSON.stringify(r)));
+}
+root.MazraatiRealSeed=Object.freeze({initialize,recoverMissingArchivedRabbits});
 try{root.MazraatiRealSeedResult=initialize(root.localStorage)}catch(error){root.MazraatiRealSeedError=String(error&&error.message||error)}
 })(globalThis);
