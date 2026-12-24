@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - work/dev160-complete-update-loay
+      - release/dev160-independent-birth-only-loay-2026-12-24
       - build/dev160-loay-gemini
       - fix/dev160-cage-search-sex-loay
       - fix/dev160-weaning-cage-repair-loay
