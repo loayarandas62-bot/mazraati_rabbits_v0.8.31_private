@@ -10,7 +10,7 @@ test('offline birth registration generates B IDs locally and saves without sync 
   assert.match(app,/syncId:createLocalRabbitSyncId\(\)/);
   assert.match(app,/if\(!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
   assert.match(app,/function nextLocalRabbitIds\(prefix,count\)/);
-  assert.match(app,/latestUsedSerial=\(prefix='?'?\)/);
+  assert.ok(app.includes("const latestUsedSerial=(prefix='')=>"));
 });
 
 test('partial or missing sync configuration falls back to local IDs',()=>{
