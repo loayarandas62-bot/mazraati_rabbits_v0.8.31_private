@@ -329,11 +329,12 @@ function nextLocalRabbitIds(prefix,count){
 }
 async function allocateRabbitIds(prefix,count=1){
  const activeClient=globalThis.__mazraatiSharedSyncClient||sharedSyncClient;
- const cfg=activeClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
- if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
- if(!cfg.url||!cfg.anonKey||!cfg.farmId)throw Error('إعداد المزامنة غير مكتمل؛ أكمل بيانات المشروع قبل إنشاء أرقام مشتركة');
- const activeSession=activeClient.session();
- if(!activeSession?.access_token)throw Error('جلسة دخول المزرعة غير محفوظة في هذا التطبيق؛ افتح المزامنة وسجّل الدخول من جديد ثم أعد تحويل الجنس.');
+ const cfg=activeClient.config();
+ const hasCompleteSyncSettings=Boolean(cfg.url&&cfg.anonKey&&cfg.farmId);
+ const activeSession=hasCompleteSyncSettings?activeClient.session():null;
+ // Birth/offspring registration must never be blocked by incomplete sync setup or a missing login.
+ // Use the farm's existing local registry in that case; shared reservations remain active when fully configured and signed in.
+ if(!hasCompleteSyncSettings||!activeSession?.access_token)return nextLocalRabbitIds(prefix,count);
  return activeClient.allocateRabbitIds(prefix,count);
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
