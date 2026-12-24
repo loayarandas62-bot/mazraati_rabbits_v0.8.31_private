@@ -8,6 +8,7 @@ on:
       - build/dev160-loay-gemini
       - fix/dev160-cage-search-sex-loay
       - fix/dev160-weaning-cage-repair-loay
+      - repair/dev160-birth-weaning-preserve-loay-2026-12-24
 
 permissions:
   contents: read
