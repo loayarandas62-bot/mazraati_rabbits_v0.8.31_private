@@ -34,14 +34,11 @@ test('only unconverted B kits have a single required weaning entry',()=>{
  assert.ok(!html.includes('id="weaningPanel"'));
  assert.ok(!html.includes('data-tab="weaning"'));
 });
-test('cage transfer is a separate action and its history is displayed',()=>{
- const formStart=html.indexOf('<form id="farmWeightForm"');
- const formEnd=html.indexOf('</form>',formStart);
- const transferButton=html.indexOf('id="farmWeightTransferBtn"');
- assert.ok(formStart>=0&&formEnd>formStart&&transferButton>formEnd);
- assert.match(app,/function applyRabbitCageTransfer\(/);
- assert.match(app,/farmWeightTransferBtn'\)\.addEventListener\('click'/);
- assert.match(app,/localStorage\.getItem\(KEY\)/);
+test('cage transfer is managed only from the rabbit record, not the weights screen',()=>{
+ assert.match(app,/\$\('cageForm'\)\.onsubmit=e=>/);
+ assert.match(app,/r\.cageHistory\.push\(\{from:r\.cage\|\|''\,to:next,date\}\)/);
+ assert.doesNotMatch(html,/farmWeightTransfer(Form|Btn|Date)/);
+ assert.doesNotMatch(app,/farmWeightTransferBtn/);
  assert.ok(html.includes('data-tab="cages"'));
  assert.ok(html.includes('id="cageHistoryList"'));
 });
