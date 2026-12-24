@@ -8,7 +8,7 @@ const path = require('node:path');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 test('dev160 uses a fresh independent cache namespace', () => {
-  assert.ok(serviceWorker.includes('v213-dev160-weaning-mating-delete'));
+  assert.ok(serviceWorker.includes('v214-dev160-rabbit-description-weaning-metrics'));
 });
 
 test('HTML and JavaScript refresh from network before offline cache fallback', () => {
