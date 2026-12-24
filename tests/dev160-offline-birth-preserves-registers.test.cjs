@@ -12,13 +12,12 @@ test('independent birth form remains separate from mating records',()=>{
  assert.match(app,/db\.litters\.push\(\{id:litterId,mother:motherId,father:fatherId,date,count\}\)/);
 });
 
-test('birth kits receive sequential local B IDs without mandatory cloud login',()=>{
- assert.match(app,/function nextLocalRabbitIds\(prefix,count\)/);
- assert.match(app,/async function allocateRabbitIds\(prefix,count=1\)/);
- assert.match(app,/if\(!cfg\.url\|\|!cfg\.anonKey\|\|!cfg\.farmId\|\|!session\?\.access_token\)return nextLocalRabbitIds\(prefix,count\)/);
- assert.match(app,/catch\(error\)\{return nextLocalRabbitIds\(prefix,count\)\}/);
- assert.match(app,/function createSafeRabbitSyncId\(\)\{try\{return sharedSyncClient\.createRabbitSyncId\(\)\}catch\(error\)\{return createLocalRabbitSyncId\(\)\}\}/);
- assert.match(app,/if\(!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
+test('only independent birth uses local B allocation when sync is not available',()=>{
+ assert.match(app,/async function allocateBirthKitIds\(count=1\)/);
+ assert.match(app,/return nextLocalRabbitIds\('B',count\)/);
+ assert.match(app,/kitIds=await allocateBirthKitIds\(count\)/);
+ assert.match(app,/id:kitId,syncId:createLocalRabbitSyncId\(\),name:kitId/);
+ assert.match(app,/async function allocateRabbitIds\(prefix,count=1\)[\s\S]*?if\(!cfg\.url\|\|!cfg\.anonKey\|\|!cfg\.farmId\|\|!sharedSyncClient\.session\(\)\?\.access_token\)throw Error/);
 });
 
 test('mating delete action remains available',()=>{
