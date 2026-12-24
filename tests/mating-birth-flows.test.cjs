@@ -245,3 +245,22 @@ test('mating form does not capture weight or expected litter count', () => {
 });
 
 
+
+test('deleting a mating detaches its birth record without deleting the litter or offspring',()=>{
+  const start=app.indexOf("$('matingList').onclick=");
+  const end=app.indexOf("$('litterList').addEventListener",start);
+  const handler=app.slice(start,end);
+  assert.match(handler,/db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId\}\)/);
+  assert.match(handler,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);
+  assert.doesNotMatch(handler,/db\.litters\s*=|db\.rabbits\s*=|db\.litters\.splice|db\.rabbits\.splice/);
+});
+
+test('voice birth recording creates an independent litter and never updates a mating',()=>{
+  const start=app.indexOf('async function handleVoiceBirthCommand(transcript){');
+  const end=app.indexOf('\nfunction parseVoiceFinanceCommand',start);
+  const handler=app.slice(start,end);
+  assert.ok(start>=0&&end>start,'voice birth handler must exist');
+  assert.match(handler,/db\.litters\.push\(\{id:litterId,mother:mother\.id,father:null,date,count:parsed\.count\}\)/);
+  assert.match(handler,/parentIds:\{mother:mother\.id\}/);
+  assert.doesNotMatch(handler,/db\.matings|matingId|mating\.done|actualBirth/);
+});
