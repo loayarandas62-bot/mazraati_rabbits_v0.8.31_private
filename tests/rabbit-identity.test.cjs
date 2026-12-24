@@ -7,7 +7,7 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
- const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
+ const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId|createLocalRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
  assert.equal(creations.length,8,'the removed mating-linked birth handler is no longer a rabbit creation path');
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
@@ -35,7 +35,7 @@ test('independent birth allocates the complete reserved kit batch before writing
  const end=app.indexOf("function parseFinanceRabbitIds",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
- assert.match(handler,/await allocateRabbitIds\('B',count\)/);
+ assert.match(handler,/await allocateBirthKitIds\(count\)/);
  assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push({id:litterId"));
  assert.match(handler,/const kitId=kitIds\[i\]/);
 });
