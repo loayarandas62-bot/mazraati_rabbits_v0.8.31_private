@@ -219,7 +219,7 @@ test('weight history is independent from mating and birth while cage stays in th
   const birthSave = app.split('\n').find(line => line.includes("$('independentBirthForm').onsubmit=")) || '';
   assert.match(birthSave, /cage:mother\.cage\|\|''/);
   assert.match(birthSave, /weights:\[\]/);
-  assert.match(app, /function applyRabbitCageTransfer\\(rabbit,cageValue,dateValue\\)/);
+  assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
