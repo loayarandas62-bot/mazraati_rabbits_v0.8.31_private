@@ -13,26 +13,33 @@ function runSeed(initial=null){
  return {result:context.globalThis.MazraatiRealSeedResult,error:context.globalThis.MazraatiRealSeedError,values};
 }
 function assertReviewedRealData(state){
- assert.equal(state.rabbits.length,41);
+ assert.equal(state.rabbits.length,58);
  const maleIds=state.rabbits.filter(r=>r.sex==='ذكر').map(r=>r.id).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
- assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6']);
- assert.equal(state.rabbits.filter(r=>!r.archived).length,28);
- assert.equal(state.rabbits.filter(r=>r.archived).length,13);
- assert.equal(state.matings.length,7);
- assert.equal(state.litters.length,5);
+ assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6','M7','M8']);
+ assert.equal(state.rabbits.filter(r=>!r.archived).length,37);
+ assert.equal(state.rabbits.filter(r=>r.archived).length,21);
+ assert.equal(state.rabbits.filter(r=>!r.archived&&r.sex==='أنثى').length,12);
+ assert.equal(state.rabbits.filter(r=>!r.archived&&r.sex==='ذكر').length,3);
+ assert.equal(state.rabbits.filter(r=>!r.archived&&r.sex==='غير محدد').length,22);
+ assert.equal(state.matings.length,9);
+ assert.equal(state.litters.length,7);
+ assert.equal(state.litters.filter(l=>!l.matingId).length,7);
+ assert.equal(state.litters.some(l=>l.mother==='F1'&&l.date==='2026-12-17'),true);
+ assert.equal(state.litters.some(l=>l.mother==='F2'&&l.date==='2026-12-23'),true);
  assert.equal(state.expenses.length,23);
  assert.equal(state.sales.length,8);
- assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
+ assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),119);
+ assert.equal(state.rabbits.filter(r=>r.weaningDate&&Number(r.weaningWeight)>0).length,8);
  assert.equal(state.expenses.reduce((n,x)=>n+Number(x.amount),0),4374);
  assert.equal(state.sales.reduce((n,x)=>n+Number(x.amount),0),400);
 }
-test('fresh real registry receives the complete reviewed dev133 real-farm records',()=>{
+test('fresh real registry receives all records from the verified 24-12 farm backup',()=>{
  const {result,values,error}=runSeed();
  assert.equal(error,undefined);
  assert.equal(result.status,'seeded');
  assertReviewedRealData(JSON.parse(values.get(KEY)));
 });
-test('known dev139 empty placeholder is preserved and never replaced by stale dev133 data',()=>{
+test('known empty registry is preserved and never replaced by the seed',()=>{
  const empty=JSON.stringify({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
  const {result,values,error}=runSeed(empty);
  assert.equal(error,undefined);
