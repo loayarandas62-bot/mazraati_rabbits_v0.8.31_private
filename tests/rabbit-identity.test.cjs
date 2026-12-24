@@ -37,7 +37,7 @@ test('independent birth allocates the complete reserved kit batch before writing
  const handler=app.slice(start,end);
  assert.match(handler,/await allocateRabbitIds\('B',count\)/);
  assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push({id:litterId"));
- assert.match(handler,/const kitId=kitIds[i]/);
+ assert.match(handler,/const kitId=kitIds\\[i\\]/);
 });
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
