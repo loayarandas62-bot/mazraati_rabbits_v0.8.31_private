@@ -5,6 +5,14 @@ on:
     branches:
       - build/dev160-restore-weaning-mating-delete-loay
       - build/dev160-restore-weaning-mating-delete-mohammad
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - '.github/workflows/android-debug.yml'
   workflow_dispatch:
 
 permissions:
