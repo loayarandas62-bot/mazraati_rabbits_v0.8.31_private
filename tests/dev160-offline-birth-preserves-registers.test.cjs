@@ -8,7 +8,7 @@ const html=fs.readFileSync('index.html','utf8');
 test('independent birth form remains separate from mating records',()=>{
  assert.ok(html.includes('id="independentBirthForm"'));
  assert.match(app,/\$\('independentBirthForm'\)\.onsubmit=async/);
- assert.match(app,/تم تسجيل الولادة المستقلة دون إنشاء أو تعديل أي سجل تزاوج/);
+ assert.match(app,/تم تسجيل الولادة المستقلة وإنهاء الولادة المتوقعة المرتبطة بها إن وُجدت/);
  assert.match(app,/db\.litters\.push\(\{id:litterId,mother:motherId,father:fatherId,date,count\}\)/);
 });
 
