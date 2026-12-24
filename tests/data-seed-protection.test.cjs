@@ -1,0 +1,45 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const KEY='mazraati_rabbits_v1';
+const BACKUPS='mazraati_rabbits_backups_v1';
+function run(initial={}){
+ const values=new Map(Object.entries(initial));
+ const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
+ const context={globalThis:{localStorage:storage}};
+ vm.runInNewContext(fs.readFileSync('real-herd-seed.js','utf8'),context);
+ return {result:context.globalThis.MazraatiRealSeedResult,values};
+}
+const empty={rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]};
+test('a first install with no registry still receives the reviewed seed',()=>{
+ const {result,values}=run();
+ assert.equal(result.status,'seeded');
+ assert.ok(JSON.parse(values.get(KEY)).rabbits.length>0);
+});
+test('an existing empty registry is preserved instead of being replaced by an older seed',()=>{
+ const raw=JSON.stringify(empty);
+ const {result,values}=run({[KEY]:raw});
+ assert.equal(result.status,'preserved-empty-placeholder');
+ assert.equal(values.get(KEY),raw);
+});
+test('an existing empty registry restores the newest verified user backup newer than the seed baseline',()=>{
+ const newer={...empty,rabbits:[{id:'F1',cage:'C1',cageHistory:[{date:'2026-12-22',to:'C1'}]}],litters:[{id:'L-new',date:'2026-12-23'}]};
+ const backups=[
+  {id:'old',at:'2026-12-10T10:00:00.000Z',data:JSON.stringify({...empty,rabbits:[{id:'OLD'}]})},
+  {id:'new',at:'2026-12-22T10:00:00.000Z',data:JSON.stringify(newer)}
+ ];
+ const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
+ assert.equal(result.status,'restored-recent-user-backup');
+ const restored=JSON.parse(values.get(KEY));
+ assert.equal(restored.rabbits[0].cageHistory[0].date,'2026-12-22');
+ assert.equal(restored.litters[0].date,'2026-12-23');
+});
+test('an older backup is not silently restored over an existing empty registry',()=>{
+ const raw=JSON.stringify(empty);
+ const backups=[{id:'old',at:'2026-12-10T10:00:00.000Z',data:JSON.stringify({...empty,rabbits:[{id:'OLD'}]})}];
+ const {result,values}=run({[KEY]:raw,[BACKUPS]:JSON.stringify(backups)});
+ assert.equal(result.status,'preserved-empty-placeholder');
+ assert.equal(values.get(KEY),raw);
+});
