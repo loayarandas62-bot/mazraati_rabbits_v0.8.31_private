@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-loay-gemini
       - fix/dev160-cage-search-sex-loay
+      - fix/dev160-weaning-cage-repair-loay
 
 permissions:
   contents: read
