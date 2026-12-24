@@ -9,7 +9,7 @@ function extractFunction(name){
  assert.notEqual(start,-1,name+' helper must exist');
  const end=source.indexOf('\n}',start);
  assert.notEqual(end,-1,name+' helper must close');
- return source.slice(start,end+2);
+ return source.slice(start,end+2).replace('function '+name+'(','function(');
 }
 const complete=vm.runInNewContext('('+extractFunction('completeExpectedBirthForMother')+')');
 const count=vm.runInNewContext('('+extractFunction('countUpcomingBirths')+')');
