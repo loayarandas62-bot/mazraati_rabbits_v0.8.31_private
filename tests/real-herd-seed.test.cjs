@@ -14,6 +14,7 @@ function runSeed(initial=null){
 }
 function assertReviewedRealData(state){
  assert.equal(state.rabbits.length,58);
+ assert.equal(state.metadata.asOf,'2026-12-24');assert.equal(state.metadata.activeRabbitCountExpected,37);assert.equal(state.metadata.birthKitCountExpected,22);
  assert.equal(state.rabbits.find(r=>r.id==='M1').birth,'2026-02-05');
  const maleIds=state.rabbits.filter(r=>r.sex==='ذكر').map(r=>r.id).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
  assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6','M7','M8']);
