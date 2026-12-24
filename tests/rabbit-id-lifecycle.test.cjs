@@ -31,7 +31,7 @@ test('offspring history retains converted rabbits while the dashboard counts onl
   assert.equal(isKitRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
   assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],parentIds:{mother:'F001',father:'M001'}}), true);
-  assert.ok(app.includes('${isOffspringRecord(r)?`<form id="weanForm"'));
+  assert.ok(app.includes(':isOffspringRecord(r)?`<form id="weanForm"'));
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
   assert.match(app,/active\.filter\(isKitRecord\)\.length/);
@@ -215,7 +215,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.ok(previousStart>=0&&previousEnd>previousStart);
  const elements={
   rabbitForm:{},rabbitId:{value:'B1'},rabbitDisplayId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
-  rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
+  rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDescription:{value:''},rabbitDialog:{}
  };
  const context={
   db:{rabbits:[
