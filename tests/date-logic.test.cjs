@@ -131,7 +131,7 @@ assert.match(src, /await allocateRabbitIds\(prefix,1\)/, 'new rabbit records rec
 assert.match(src, /تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل/);
 assert.match(src, /active.filter\(r=>r.sex==='أنثى'\)/);
 assert.match(src, /active.filter\(r=>r.sex==='ذكر'\)/);
-assert.match(src.match(/\$\('birthForm'\)\.onsubmit=.*$/m)?.[0] || '', /date<mating\.date/, 'birth date cannot precede mating');
+assert.match(src, /hasBirthInMonth\(motherId,date,db\.litters,db\.rabbits\)/, 'independent birth checks for duplicate monthly births');
 assert.match(src, /matingValidation\(female,male,date,db\.rabbits,db\.matings\)/, 'mating form validates female, male, and date before confirmed replacement');
 assert.match(src, /invalid backup structure/, 'backup imports require a valid data structure');
 assert.match(src, /missing or invalid mating female/, 'backup imports reject broken parent references');

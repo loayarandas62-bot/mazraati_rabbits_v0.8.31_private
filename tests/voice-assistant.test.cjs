@@ -43,7 +43,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v213-dev160-weaning-mating-delete`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v214-dev160-remove-linked-birth`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -97,7 +97,9 @@ test('Android voice uses the native Capacitor plugin and catches failures withou
 test('mating and birth selectors remain explicit and the real fixture stays packaged separately', () => {
   assert.match(app, /اختر الأم/);
   assert.match(app, /اختر الذكر/);
-  assert.match(app, /اختر الأم أولاً وسجّل تزاوجاً جارياً/);
+  assert.match(html, /id="independentBirthForm"/);
+  assert.match(html, /id="independentBirthMother"/);
+  assert.doesNotMatch(app, /birthMating|birthSave/);
   assert.match(app, /const IS_DEMO_MODE=false/);
   assert.match(app, /const KEY=REAL_DATA_KEY/);
   assert.doesNotMatch(app, /dataModeToggleTop|switchFarmDataMode/);

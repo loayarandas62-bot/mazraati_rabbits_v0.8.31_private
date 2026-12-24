@@ -8,7 +8,7 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
  const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
- assert.equal(creations.length,10,'update this assertion only when a new rabbit creation path is reviewed');
+ assert.equal(creations.length,9,'the removed mating-linked birth handler is no longer a rabbit creation path');
  assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
 });
 
@@ -30,14 +30,14 @@ test('manual rabbit creation allocates a reserved ID and never falls back to a l
  assert.match(handler,/تعذر حجز رقم أرنب آمن/);
 });
 
-test('registered birth allocates the complete reserved kit batch before writing the litter',()=>{
- const start=app.indexOf("$('birthForm').onsubmit=async e=>");
+test('independent birth allocates the complete reserved kit batch before writing the litter',()=>{
+ const start=app.indexOf("$('independentBirthForm').onsubmit=async e=>");
  const end=app.indexOf("function parseFinanceRabbitIds",start);
  assert.ok(start>=0&&end>start);
  const handler=app.slice(start,end);
  assert.match(handler,/await allocateRabbitIds\('B',count\)/);
- assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push(litter)"));
- assert.match(handler,/const kitId=kitIds\[i-1\]/);
+ assert.ok(handler.indexOf("allocateRabbitIds('B',count)")<handler.indexOf("db.litters.push({id:litterId"));
+ assert.match(handler,/const kitId=kitIds\[i\]/);
 });
 
 test('rabbit sex conversion and finance purchase allocate reserved IDs',()=>{
