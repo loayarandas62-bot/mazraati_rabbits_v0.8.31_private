@@ -8,7 +8,7 @@ const pkg=require('../package.json');
 const capacitor=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
 test('Mohammad dev159 keeps its distinct app identity and independent Android package',()=>{
  assert.equal(pkg.version,'0.8.48-dev.160');
- assert.equal(capacitor.appId,'com.mazraati.rabbits.mohammad');
+ assert.equal(capacitor.appId,'com.mazraati.rabbits.mohammad.independent');
  assert.equal(capacitor.appName,'مزرعة محمد');
  assert.match(html,/dev160/);assert.match(html,/مزرعة محمد/);
  assert.ok(html.includes('icons/mohammed-rabbit.svg'));
