@@ -93,5 +93,5 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v212-dev160-independent-birth`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v213-dev160-weaning-mating-delete`/);
 });
