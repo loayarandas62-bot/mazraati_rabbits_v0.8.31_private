@@ -27,8 +27,8 @@ test('deleting a mating detaches its link but preserves the birth and offspring 
 
 test('inline weaning fields disappear when a B kit is converted to F or M',()=>{
  assert.match(app,/\$\{isKitRecord\(r\)\?\`<form id="weanForm"/);
- assert.match(app,/r\.weaningDate=date\|\|null/);
- assert.match(app,/r\.weaningWeight=Number\(weight\)/);
+ assert.match(app,/r\.weaningDate=date/);
+ assert.match(app,/r\.weaningWeight=Number\(weight\)/);\n assert.match(app,/r\.weaningAge=days/);\n assert.match(app,/تم تسجيل الفطام لهذا الأرنب مسبقاً/);
  assert.ok(!html.includes('id="weaningPanel"'));
  assert.ok(!html.includes('data-tab="weaning"'));
 });
