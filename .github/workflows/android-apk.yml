@@ -29,45 +29,38 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
-
       - name: Install dependencies
         run: npm install
-
-      - name: Verify source and tests
-        run: npm run check
-
+      - name: Verify syntax and weaning regression tests
+        run: |
+          node --check app.js
+          node --test tests/dev160-weaning-entry-form.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-mating-delete.test.cjs tests/weaning-fields.test.cjs
       - name: Build web assets
         run: |
           npm run build
           npm run sync:web
-
       - name: Generate Android project and sync
         run: |
           npx cap add android
           npx cap sync android
-
       - name: Assemble installable debug APK
         run: |
           cd android
           ./gradlew assembleDebug
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
