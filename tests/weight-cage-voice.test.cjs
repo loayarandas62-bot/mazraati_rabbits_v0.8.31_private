@@ -51,7 +51,7 @@ test('weight cage search matches the cage recorded at each measurement date', ()
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /id="farmWeightRabbit"/);
   assert.match(html, /class="weight-field-stack"[\s\S]*id="farmWeightValue"[\s\S]*id="farmWeightCage"/);
-  assert.match(html, /id="farmWeightCage"[^>]*required/);
+  assert.match(html, /id="farmWeightCage"[^>]*readonly/);
 });
 
 test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
