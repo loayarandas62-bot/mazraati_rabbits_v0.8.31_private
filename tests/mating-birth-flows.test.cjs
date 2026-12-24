@@ -100,7 +100,10 @@ test('independent birth registration validates date and count without a mating r
   assert.match(handler, /!validDate\(date\)\|\|date>today\(\)/);
   assert.match(handler, /!Number\.isInteger\(count\)\|\|count<1\|\|count>30/);
   assert.match(handler, /hasBirthInMonth\(motherId,date,db\.litters,db\.rabbits\)/);
-  assert.match(handler, /const relatedPending=db\.matings\.filter\(m=>m\.female===motherId/);\n  assert.match(handler, /completedMating\.done=true/);\n  assert.match(handler, /db\.litters\.push\(\{id:litterId,mother:motherId,father:fatherId,date,count\}\)/);\n  assert.doesNotMatch(handler, /matingId|litterId:[^,]*mating/);
+  assert.match(handler, /const relatedPending=db\.matings\.filter\(m=>m\.female===motherId/);
+  assert.match(handler, /completedMating\.done=true/);
+  assert.match(handler, /db\.litters\.push\(\{id:litterId,mother:motherId,father:fatherId,date,count\}\)/);
+  assert.doesNotMatch(handler, /matingId|litterId:[^,]*mating/);
   assert.match(html, /id="independentBirthDate"/);
   assert.match(html, /id="independentBirthCount"/);
 });
