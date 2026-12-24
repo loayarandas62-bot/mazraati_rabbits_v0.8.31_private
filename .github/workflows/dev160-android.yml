@@ -1,0 +1,114 @@
+name: Build independent dev160 Android APK
+on:
+  push:
+    branches:
+      - work/dev160-independent-birth-weights-loay-2026-12-24
+      - work/dev160-independent-birth-weights-mohammad-2026-12-24
+    paths:
+      - '.github/workflows/dev160-android.yml'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'sw.js'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'android-resources/**'
+      - 'signing/mazraati-debug.keystore'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools;platforms;android-35;build-tools;35.0.0
+      - name: Install, build voice, and run full checks
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run check
+          node -e "const p=require('./package.json'),c=require('./capacitor.config.json');if(!/dev\\.160$/.test(p.version))throw Error('Not a dev160 build');if(!/com\\.mazraati\\.rabbits\\.(loay|mohammad)\\.independent$/.test(c.appId))throw Error('Android package is not isolated');console.log(c.appName,p.version,c.appId)"
+          echo "APP_ID=$(node -p "require('./capacitor.config.json').appId")" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=$(node -p "require('./capacitor.config.json').appName === 'مزرعة لؤي' ? 'loay' : 'mohammad'")" >> "$GITHUB_ENV"
+      - name: Create and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/
+          npx cap sync android
+      - name: Configure persistent signing and dev160 version
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          config='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if 'android {' not in s: raise SystemExit('Android Gradle block missing')
+          s=s.replace('android {',config,1)
+          s,n1=re.subn(r'versionCode\\s+\\d+','versionCode 160',s,count=1)
+          s,n2=re.subn(r'versionName\\s+"[^"]+"',f'versionName "{os.environ["APP_VERSION"]}"',s,count=1)
+          if n1!=1 or n2!=1: raise SystemExit('Could not set dev160 version metadata')
+          if f'applicationId "{os.environ["APP_ID"]}"' not in s: raise SystemExit('Generated Android package ID does not match Capacitor config')
+          p.write_text(s)
+          PY
+      - name: Build and verify APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          mkdir -p /tmp/mazraati-apk-check
+          unzip -q "$APK" -d /tmp/mazraati-apk-check
+          BASE=/tmp/mazraati-apk-check/assets/public
+          grep -q 'dev160' "$BASE/index.html"
+          grep -q 'id="farmWeightTransferBtn"' "$BASE/index.html"
+          grep -q 'id="cageHistoryList"' "$BASE/index.html"
+          grep -q 'function applyRabbitCageTransfer' "$BASE/app.js"
+          grep -q 'independentBirthForm' "$BASE/app.js"
+          grep -q 'weanGrowthRate' "$BASE/app.js"
+          keytool -printcert -jarfile "$APK" > /tmp/mazraati-apk-cert.txt
+          grep -qi 'C3:98:F9:13:C1:92:4B:21:92:56:57:1D:46:D8:59:AF:33:F5:E5:04:8D:B0:CA:62:40:98:6B:1E:02:02:9C:86' /tmp/mazraati-apk-cert.txt
+      - name: Upload independent dev160 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-dev160-${{ env.BUILD_NAME }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
