@@ -66,3 +66,25 @@ test('weaning records and all weaning fields survive backup restoration byte-for
  assert.deepEqual(restored.weaningRecords,weaning.weaningRecords);
  assert.deepEqual(restored.rabbits,weaning.rabbits);
 });
+
+test('cage assignments and complete cage history survive backup restoration unchanged',()=>{
+ const herd={
+  ...empty,
+  rabbits:[
+   {id:'F1',cage:'C3',cageNumber:'C3',cageHistory:[
+    {date:'2026-11-27',from:'C2',to:'C3',reason:'نقل القفص'},
+    {date:'2026-12-22',from:'C3',to:'C1',reason:'تحديث القفص'}
+   ]},
+   {id:'M2',cage:'C8',cageNumber:'C8',cageHistory:[
+    {date:'2026-12-20',from:'C7',to:'C8',reason:'نقل'}
+   ]}
+  ]
+ };
+ const raw=JSON.stringify(herd);
+ const backups=[{id:'with-cages',at:'2026-12-23T11:00:00.000Z',data:raw}];
+ const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
+ assert.equal(result.status,'restored-recent-user-backup');
+ assert.equal(values.get(KEY),raw);
+ const restored=JSON.parse(values.get(KEY));
+ assert.deepEqual(restored.rabbits,herd.rabbits);
+});
