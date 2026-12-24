@@ -45,7 +45,7 @@ test('dev101 keeps the isolated-data package identity and refreshes the purple a
 
 test('dev61 uses a separate package id so dev5 remains installed and its JSON backup can be transferred', () => {
   const capacitor = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
-  assert.ok(capacitor.appId === 'com.mazraati.rabbits.mohammad');
+  assert.ok(capacitor.appId === 'com.mazraati.rabbits.mohammad.independent');
   assert.equal(capacitor.appName, 'مزرعة محمد');
   assert.ok(androidWorkflow.includes('com\\.mazraati\\.rabbits\\.v2'));
   assert.match(androidWorkflow, /applicationId/);
