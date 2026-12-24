@@ -248,27 +248,28 @@ test('spoken birth parser extracts Arabic number words, mother identifier, and k
   assert.match(context.parse('ولدت أرنبة في القفص 3').error, /عدد الصغار/);
 });
 
-test('spoken birth handler validates mother and mating without automatic command execution', () => {
-  assert.match(app, /async function handleVoiceBirthCommand\(transcript\)/);
-  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\(t\)/);
-  assert.match(app, /لم تذكر رقم الأم/);
-  assert.match(app, /candidates\.length!==1/);
-  assert.match(app, /هل تؤكد الحفظ/);
-  assert.match(app, /mating\.done=true;mating\.outcome='تمت الولادة'/);
-  assert.match(app, /لن أكرر السجل/);
+test('spoken birth handler validates mother and asks for confirmation without requiring mating', () => {
+  const start=app.indexOf('async function handleVoiceBirthCommand(transcript)');
+  const end=app.indexOf('function parseVoiceFinanceCommand',start);
+  const handler=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.doesNotMatch(app.slice(app.indexOf('function answerVoiceQuestion(transcript)'), app.indexOf('let activeVoiceRecognition')), /handleVoiceBirthCommand\\(t\\)/);
+  assert.match(handler, /لم تذكر رقم الأم/);
+  assert.match(handler, /hasBirthInMonth/);
+  assert.match(handler, /هل تؤكد الحفظ/);
+  assert.doesNotMatch(handler, /candidates|mating\\.done|matingId|actualBirth|db\\.matings/);
 });
-
-test('spoken birth saves only after explicit confirmation and links kits to the uniquely matching mother and mating', async () => {
+test('spoken birth saves only after explicit confirmation and creates an independent litter', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
   assert.ok(start >= 0 && end > start);
   let id = 0; const spoken = [];
-  const mother = {id:'rabbit-15',name:'M015',sex:'أنثى',cage:'C001',breed:'بلدي'};
+  const mother = {id:'rabbit-15',name:'M015',sex:'أنثى',cage:'C001',breed:'بلدي',birthHistory:[]};
   const mating = {id:'mating-1',female:'rabbit-15',male:'rabbit-20',date:'2026-10-25',done:false};
   const context = {
     db:{rabbits:[mother,{id:'rabbit-20',name:'M020',sex:'ذكر',cage:'C002'}],matings:[mating],litters:[]},
-    today:()=> '2026-11-29', validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),
+    today:()=> '2026-11-29', validDate:x=>/^2026-\\d{2}-\\d{2}$/.test(x),hasBirthInMonth:()=>false,
     prompt:()=> 'M015', confirm:()=>true, uid:()=>`id-${++id}`,
     allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+String(i+1)),idWasUsed:()=>false,
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
@@ -279,22 +280,28 @@ test('spoken birth saves only after explicit confirmation and links kits to the 
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
   assert.equal(context.db.litters[0].mother,'rabbit-15');
+  assert.equal(context.db.litters[0].father,null);
   assert.equal(context.db.rabbits[2].cage,'3');
-  assert.equal(context.db.matings[0].done,true);
-  assert.match(spoken.at(-1),/تم تسجيل الولادة/);
+  assert.equal(context.db.matings[0].done,false);
+  assert.equal(context.db.matings[0].actualBirth,undefined);
+  assert.equal(context.db.litters[0].matingId,undefined);
+  assert.match(spoken.at(-1),/دون إنشاء أو تعديل أي سجل تزاوج/);
 });
 
-test('spoken birth refuses ambiguous mating history without mutating records', () => {
+test('spoken birth is recorded independently even when mating history is ambiguous', async () => {
   const vm = require('node:vm');
   const start = app.indexOf('function parseVoiceBirthCommand(transcript)');
   const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
-  let saved=0; const spoken=[];
-  const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1'};
-  const context={db:{rabbits:[mother],matings:[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}],litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\d{2}-\d{2}$/.test(x),prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',nextKitId:()=>`B${context.db.rabbits.filter(r=>/^B\d+$/.test(r.id)).length+1}`,save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
+  let saved=0; const spoken=[];let id=0;
+  const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1',birthHistory:[]};
+  const matings=[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}];
+  const context={db:{rabbits:[mother],matings,litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\\d{2}-\\d{2}$/.test(x),hasBirthInMonth:()=>false,prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+String(i+1)),idWasUsed:()=>false,MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`},save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
   vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
-  context.handle('اليوم ولدت أرنبة جابت خمسة');
-  assert.equal(context.db.litters.length,0);assert.equal(context.db.rabbits.length,1);assert.equal(saved,0);
-  assert.match(spoken.at(-1),/أكثر من سجل تزاوج مفتوح/);
+  await context.handle('اليوم ولدت أرنبة جابت خمسة');
+  assert.equal(context.db.litters.length,1);assert.equal(context.db.rabbits.length,6);assert.equal(saved,1);
+  assert.equal(context.db.litters[0].matingId,undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.db.matings)),JSON.parse(JSON.stringify(matings)));
+  assert.match(spoken.at(-1),/دون إنشاء أو تعديل أي سجل تزاوج/);
 });
 
 
