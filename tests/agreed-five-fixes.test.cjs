@@ -61,7 +61,8 @@ test('editing a birth keeps the litter count synchronized with individual kit re
 test('editing a litter recalculates the mother latest birth date', () => {
   assert.doesNotMatch(app, /mother\.lastBirth=mother\.birthHistory\.map\(h=>h\.date\)/);
   assert.match(app, /mother\.lastBirth=\(mother\.birthHistory\|\|\[\]\)\.map\(x=>x\.date\)\.filter\(validDate\)\.sort\(\)\.at\(-1\)\|\|null/);
-  assert.match(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
+  assert.doesNotMatch(app, /m=>m\.id===l\.matingId\|\|m\.litterId===l\.id/);
+  assert.match(app, /delete l\.matingId/);
 });
 
 

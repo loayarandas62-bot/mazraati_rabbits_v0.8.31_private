@@ -32,13 +32,13 @@ test('fresh real registry receives the complete reviewed dev133 real-farm record
  assert.equal(result.status,'seeded');
  assertReviewedRealData(JSON.parse(values.get(KEY)));
 });
-test('known dev139 empty placeholder is backed up byte-for-byte then restored from dev133',()=>{
+test('known dev139 empty placeholder is preserved and never replaced by stale dev133 data',()=>{
  const empty=JSON.stringify({rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
  const {result,values,error}=runSeed(empty);
  assert.equal(error,undefined);
- assert.equal(result.status,'restored-empty-placeholder');
+ assert.equal(result.status,'preserved-empty-placeholder');
+ assert.equal(values.get(KEY),empty);
  assert.equal(values.get(BACKUP_KEY),empty);
- assertReviewedRealData(JSON.parse(values.get(KEY)));
 });
 test('any existing non-empty real registry is preserved byte-for-byte',()=>{
  const original=JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});

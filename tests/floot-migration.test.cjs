@@ -30,7 +30,9 @@ test('converts Floot collections and preserves IDs/relationships', () => {
   assert.equal(out.rabbits.find(r => r.id === '3').litterId, '20');
   assert.equal(out.matings[0].due, '2026-11-19');
   assert.equal(out.matings[0].seen, true);
-  assert.equal(out.litters[0].matingId, '10');
+  assert.equal(out.litters[0].matingId, undefined);
+  assert.equal(out.matings[0].actualBirth, undefined);
+  assert.equal(out.migration.sourceBackup.data.breedings[0].actualBirth, '2026-11-19');
   assert.deepEqual(out.rabbits.find(r => r.id === '1').birthHistory, [{ date: '2026-11-19', count: 1, litterId: '20' }]);
   assert.equal(out.rabbits.find(r => r.id === '1').lastBirth, '2026-11-19');
   assert.equal(out.rabbits.find(r => r.id === '1').cageHistory[0].from, 'C0');
@@ -171,11 +173,12 @@ test('does not guess a kit litter when the same mother has multiple litters on t
 });
 
 
-test('does not guess a litter mating when several matching breeding records precede birth', () => {
+test('never infers a mating link for an independent birth, even with several matching breedings', () => {
   const input = sample();
   input.data.breedings.push({ id: 11, femaleId: 1, maleId: 2, date: '2026-10-25', outcome: 'تمت الولادة', done: true, history: [], actualBirth: '2026-11-19' });
   const out = convertFlootBackup(input);
   assert.equal(out.litters[0].matingId, undefined);
-  assert.ok(out.migration.warnings.some(w => w.includes('عدة سجلات تزاوج محتملة')));
+  assert.equal(out.litters[0].matingId, undefined);
+  assert.equal(out.matings.some(m => Object.hasOwn(m, 'actualBirth')), false);
   assert.equal(out.migration.sourceBackup.data.breedings.length, 2);
 });
