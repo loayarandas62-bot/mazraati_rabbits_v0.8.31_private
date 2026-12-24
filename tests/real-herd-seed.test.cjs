@@ -38,7 +38,7 @@ test('known dev139 empty placeholder is preserved and never replaced by stale de
  assert.equal(error,undefined);
  assert.equal(result.status,'preserved-empty-placeholder');
  assert.equal(values.get(KEY),empty);
- assert.equal(values.has(BACKUP_KEY),false);
+ assert.equal(values.get(BACKUP_KEY),empty);
 });
 test('any existing non-empty real registry is preserved byte-for-byte',()=>{
  const original=JSON.stringify({rabbits:[{id:'F1'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
