@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - work/dev160-complete-update-mohammad
+      - release/dev160-independent-birth-only-mohammad-2026-12-24
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
       - fix/dev160-weaning-cage-repair-mohammad
