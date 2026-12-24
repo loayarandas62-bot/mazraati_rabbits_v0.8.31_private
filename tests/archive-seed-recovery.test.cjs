@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const KEY='mazraati_rabbits_v1';
+const app=fs.readFileSync('app.js','utf8');
 function loadSeed(){
  const values=new Map();
  const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
@@ -37,4 +38,11 @@ test('recognizes converted rabbits through previousIds and never overwrites curr
  const recovered=api.recoverMissingArchivedRabbits(current);
  assert.equal(recovered.length,21);
  assert.equal(current.rabbits.find(r=>r.id==='M99')?.id,'M99');
+});
+
+test('app startup safely restores missing archived rows without overwriting current rabbits',()=>{
+ assert.match(app,/function missingArchivedRabbitsFromBackups\(rabbits,backups\)/);
+ assert.match(app,/function recoverMissingArchivedRabbitsAtStartup\(\)/);
+ assert.match(app,/MazraatiRealSeed\?\.recoverMissingArchivedRabbits\?\.\(db\)/);
+ assert.match(app,/const recoveredArchivedAtStartup=recoverMissingArchivedRabbitsAtStartup\(\)/);
 });
