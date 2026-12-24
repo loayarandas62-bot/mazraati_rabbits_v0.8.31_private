@@ -138,7 +138,7 @@ function load(){
    const exact=candidates.length===1?candidates[0]:null;
    if(exact){delete exact.matingId;delete m.actualBirth;delete m.litterId;detachedBirthLinks=true;continue;}
    if(m.actualBirth&&validDate(m.actualBirth)){
-    const matches=d.litters.filter(l=>l.mother===m.female&&l.date===m.actualBirth&&(!l.male||!m.male||l.father===m.male)&&(!l.matingId||l.matingId===m.id)&&(!m.litterId||l.id===m.litterId));
+    const matches=d.litters.filter(l=>l.mother===m.female&&l.date===m.actualBirth&&(!m.male||l.father===m.male)&&(!l.matingId||l.matingId===m.id)&&(!m.litterId||l.id===m.litterId));
     if(matches.length===1){delete m.actualBirth;delete m.litterId;delete matches[0].matingId;detachedBirthLinks=true;}
    }
   }
