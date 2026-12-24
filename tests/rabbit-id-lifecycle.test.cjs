@@ -20,22 +20,25 @@ test('voice-created rabbits receive assignment timestamps for the latest-used se
   assert.match(app.slice(start, start + 300), /createdAt,idAssignedAt:createdAt/);
 });
 
-test('offspring history retains converted rabbits while the dashboard counts only unsexed kits', () => {
+test('sex-converted offspring leave the weaning register but keep lineage', () => {
   const start = app.indexOf('const idWasUsed=');
-  const end = app.indexOf('\nfunction render()', start);
+  const end = app.indexOf('\\nfunction render()', start);
   const context = { db: { rabbits: [] } };
   require('node:vm').runInNewContext(app.slice(start, end) + ';this.isKitRecord=isKitRecord;this.isOffspringRecord=isOffspringRecord;', context);
   const isKitRecord=context.isKitRecord, isOffspringRecord=context.isOffspringRecord;
   assert.equal(isKitRecord({id:'B5'}), true);
   assert.equal(isOffspringRecord({id:'B5'}), true);
-  assert.equal(isKitRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), false);
-  assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}}), true);
-  assert.equal(isOffspringRecord({id:'M021',sex:'ذكر',previousIds:['B5'],parentIds:{mother:'F001',father:'M001'}}), true);
+  const converted={id:'M021',sex:'ذكر',previousIds:['B5'],litterId:'L1',parentIds:{mother:'F001',father:'M001'}};
+  assert.equal(isKitRecord(converted), false);
+  assert.equal(isOffspringRecord(converted), false);
+  assert.deepEqual(converted.parentIds,{mother:'F001',father:'M001'});
+  assert.equal(converted.litterId,'L1');
+  assert.ok(app.includes("if(wasOffspring&&['ذكر','أنثى'].includes(data.sex)){delete r.weaningDate;delete r.weaningWeight}"));
   assert.ok(app.includes('${isOffspringRecord(r)?`<form id="weanForm"'));
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
   assert.equal(isOffspringRecord({id:'M001',sex:'ذكر'}), false);
-  assert.match(app,/active\.filter\(isKitRecord\)\.length/);
-  assert.match(app,/db\.rabbits\.filter\(r=>isOffspringRecord\(r\)&&!r\.archived\)/);
+  assert.match(app,/active\\.filter\\(isKitRecord\\)\\.length/);
+  assert.match(app,/db\\.rabbits\\.filter\\(r=>isOffspringRecord\\(r\\)&&!r\\.archived\\)/);
 });
 
 test('sales resolve shortened IDs to one canonical active rabbit ID', () => {
@@ -219,7 +222,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  };
  const context={
   db:{rabbits:[
-   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[],cageHistory:[]},
+   {id:'B1',name:'B1',sex:'غير محدد',litterId:'L1',previousIds:[],parentIds:{mother:'F1',father:'M1'},weights:[],cageHistory:[],weaningDate:'2026-12-10',weaningWeight:900},
    {id:'F1',name:'F1',sex:'أنثى',parentIds:{}},
    {id:'M1',name:'M1',sex:'ذكر',parentIds:{}}
   ],matings:[],litters:[{id:'L1',mother:'F1',father:'M1'}],sales:[],expenses:[]},
@@ -241,12 +244,15 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.equal(rabbit.id,'M4');assert.equal(rabbit.sex,'ذكر');
  assert.deepEqual(Array.from(rabbit.previousIds),['B1']);
  assert.equal(context.isKitRecord(rabbit),false);
- assert.equal(context.isOffspringRecord(rabbit),true);
+ assert.equal(context.isOffspringRecord(rabbit),false);
+ assert.equal(rabbit.weaningDate,undefined);assert.equal(rabbit.weaningWeight,undefined);
+ assert.equal(rabbit.litterId,'L1');assert.deepEqual(JSON.parse(JSON.stringify(rabbit.parentIds)),{mother:'F1',father:'M1'});
  elements.rabbitId.value='M4';elements.rabbitDisplayId.value='M4';elements.rabbitSex.value='غير محدد';
  await context.handler(event);
  assert.equal(rabbit.id,'B1');assert.equal(rabbit.sex,'غير محدد');
  assert.deepEqual(Array.from(rabbit.previousIds),['M4']);
  assert.equal(context.isKitRecord(rabbit),true);
  assert.equal(context.isOffspringRecord(rabbit),true);
+ assert.equal(rabbit.weaningDate,undefined);assert.equal(rabbit.weaningWeight,undefined);
  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.parentIds)),{mother:'F1',father:'M1'});
 });
