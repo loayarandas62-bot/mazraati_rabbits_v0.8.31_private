@@ -21,7 +21,7 @@ test('weaning register reads offspring records and never writes farm data while 
   assert.ok(section.includes('db.rabbits.filter(isOffspringRecord)'));
   assert.ok(section.includes('weaningDate'));
   assert.ok(section.includes('weaningWeight'));
-  assert.ok(!/\\bsave\\s*\\(/.test(section));
+  assert.ok(!section.includes('save('));
 });
 
 test('cage register shows historical movements without writing farm data', () => {
@@ -31,7 +31,7 @@ test('cage register shows historical movements without writing farm data', () =>
   const section = app.slice(start, end);
   assert.ok(section.includes('cageHistory'));
   assert.ok(section.includes('cageHistoryList'));
-  assert.ok(!/\\bsave\\s*\\(/.test(section));
+  assert.ok(!section.includes('save('));
 });
 
 test('main render refreshes both registers and their rows open the original rabbit record', () => {
