@@ -18,6 +18,7 @@ on:
       - 'voice-bridge.mjs'
       - 'scripts/**'
       - 'tests/**'
+      - 'real-herd-seed.js'
 
 permissions:
   contents: read
