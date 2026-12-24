@@ -43,3 +43,26 @@ test('an older backup is not silently restored over an existing empty registry',
  assert.equal(result.status,'preserved-empty-placeholder');
  assert.equal(values.get(KEY),raw);
 });
+
+test('weaning records and all weaning fields survive backup restoration byte-for-byte',()=>{
+ const weaning={
+  ...empty,
+  rabbits:[
+   {id:'B1',weaningDate:'2026-12-22',weaningWeight:620,weaningAge:35,weaningGrowthRate:17.7},
+   {id:'B10',weaning:{date:'2026-12-22',weight:590,ageDays:35,growthRate:16.8}}
+  ],
+  weaningRecords:[
+   {id:'W-B1',rabbitId:'B1',date:'2026-12-22',weight:620,ageDays:35,growthRate:17.7},
+   {id:'W-B10',rabbitId:'B10',date:'2026-12-22',weight:590,ageDays:35,growthRate:16.8}
+  ],
+  litters:[{id:'L-weaning',date:'2026-11-17',weaningDate:'2026-12-22'}]
+ };
+ const raw=JSON.stringify(weaning);
+ const backups=[{id:'with-weaning',at:'2026-12-23T10:00:00.000Z',data:raw}];
+ const {result,values}=run({[KEY]:JSON.stringify(empty),[BACKUPS]:JSON.stringify(backups)});
+ assert.equal(result.status,'restored-recent-user-backup');
+ assert.equal(values.get(KEY),raw);
+ const restored=JSON.parse(values.get(KEY));
+ assert.deepEqual(restored.weaningRecords,weaning.weaningRecords);
+ assert.deepEqual(restored.rabbits,weaning.rabbits);
+});
