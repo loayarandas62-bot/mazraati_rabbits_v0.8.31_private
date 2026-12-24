@@ -59,8 +59,8 @@
 
     <section id="breedingPanel" class="panel hidden">
       <div class="section-head"><div><h2>التزاوج والولادات</h2><p>سجّل التزاوج والموعد المتوقع، وسجّل الولادة مستقلة عند حدوثها دون ربطها بالتزاوج.</p></div></div>
-      <div class="form-card breeding-combined-card">
-        <h3>التزاوج والولادات المستقلة</h3>
+      <div class="form-card">
+        <h3>سجل التزاوج</h3>
         <form id="matingForm" class="breeding-subform">
           <div class="two-cols">
             <label>الأم<select id="matingFemale" required></select></label>
@@ -69,8 +69,9 @@
           <label>تاريخ التزاوج<input id="matingDate" type="date" lang="ar-EG" required></label>
           <button class="primary" type="submit">حفظ التزاوج وحساب الموعد</button>
         </form>
-        <div class="breeding-separator" aria-hidden="true"></div>
-        <h3>تسجيل ولادة مستقلة</h3><p class="muted">يمكن تسجيل الولادة دون تزاوج مسجل. الأم مطلوبة والأب اختياري.</p>
+      </div>
+      <div class="form-card">
+        <h3>سجل الولادات المستقل</h3><p class="muted">سجّل الولادة الفعلية هنا بشكل مستقل؛ لا تُنشئ أو تعدّل أي عملية تزاوج. الأم مطلوبة والأب اختياري.</p>
         <form id="independentBirthForm" class="breeding-subform">
           <div class="two-cols"><label>الأم<select id="independentBirthMother" required></select></label><label>الأب (اختياري)<select id="independentBirthFather"><option value="">غير محدد</option></select></label></div>
           <div class="two-cols"><label>تاريخ الولادة<input id="independentBirthDate" type="date" lang="ar-EG" required></label><label>عدد الخلفة<input id="independentBirthCount" type="number" min="1" max="30" required placeholder="مثلاً: 6"></label></div>
