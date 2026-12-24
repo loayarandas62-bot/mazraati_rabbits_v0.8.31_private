@@ -7,9 +7,10 @@ const source=fs.readFileSync('app.js','utf8');
 function extractFunction(name){
  const start=source.indexOf('function '+name+'(');
  assert.notEqual(start,-1,name+' helper must exist');
- const end=source.indexOf('\n}',start);
- assert.notEqual(end,-1,name+' helper must close');
- return source.slice(start,end+2).replace('function '+name+'(','function(');
+ const firstLineEnd=source.indexOf('\n',start);
+ const firstLine=source.slice(start,firstLineEnd);
+ const text=firstLine.trimEnd().endsWith('}')?firstLine:source.slice(start,source.indexOf('\n}',start)+2);
+ return text.replace('function '+name+'(','function(');
 }
 const complete=vm.runInNewContext('('+extractFunction('completeExpectedBirthForMother')+')');
 const count=vm.runInNewContext('('+extractFunction('countUpcomingBirths')+')');
