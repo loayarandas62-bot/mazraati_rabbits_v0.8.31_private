@@ -11,12 +11,13 @@ test('all new rabbit records use the instance UUID helper with a safe local-only
   assert.match(app, /syncId:createSafeRabbitSyncId\(\)/);
 });
 
-test('birth registration creates individual B records linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=") || '');
+test('independent birth registration creates individual B records without mating links', () => {
+  const handler = app.split('\n').find(line => line.includes("$('independentBirthForm').onsubmit=") || '');
   assert.match(handler, /allocateRabbitIds\('B',count\)/);
   assert.match(handler, /id:kitId,syncId:createSafeRabbitSyncId\(\),name:kitId,sex:'غير محدد'/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
+  assert.match(handler, /litterId,parentIds:\{mother:motherId/);
   assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
+  assert.doesNotMatch(handler, /db\.matings|matingId|mating\.done/);
 });
 
 test('sex conversion gives the kit the next M/F identifier without losing parentage', () => {

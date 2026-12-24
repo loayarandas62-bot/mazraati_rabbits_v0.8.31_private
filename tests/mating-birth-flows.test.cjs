@@ -89,47 +89,29 @@ test('mating form saves only the parents and mating dates', () => {
   assert.match(html, /id="matingFemale"/);
   assert.match(html, /id="matingMale"/);
   assert.match(html, /id="matingDate"/);
-  assert.match(html, /<label>تاريخ الولادة<input id="birthDate"/);
-  assert.match(html, /<label>عدد الخلفة<input id="birthCount"/);
+  assert.doesNotMatch(html, /id="birthForm"|id="birthDate"|id="birthCount"/);
+  assert.match(html, /id="independentBirthForm"/);
+  assert.match(html, /id="independentBirthDate"/);
+  assert.match(html, /id="independentBirthCount"/);
 });
 
-test('birth form rejects invalid dates and counts outside 1..30', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)\|\|date<mating\.date/);
+test('independent birth registration validates date and count without a mating record', () => {
+  const handler = app.split('\n').find(line => line.includes("$('independentBirthForm').onsubmit=")) || '';
+  assert.match(handler, /!validDate\(date\)\|\|date>today\(\)/);
   assert.match(handler, /!Number\.isInteger\(count\)\|\|count<1\|\|count>30/);
-  assert.match(html, /id="birthDate"/);
-  assert.match(html, /id="birthCount"/);
+  assert.match(handler, /hasBirthInMonth\(motherId,date,db\.litters,db\.rabbits\)/);
+  assert.doesNotMatch(handler, /db\.matings|matingId|mating\.done|actualBirth/);
+  assert.match(html, /id="independentBirthDate"/);
+  assert.match(html, /id="independentBirthCount"/);
 });
 
-test('birth registration rejects reused mating records and invalid or archived parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /mating\.done\|\|db\.litters\.some\(l=>l\.matingId===mating\.id/);
-  assert.match(handler, /mother\.archived\|\|mother\.sex!=='أنثى'/);
-  assert.match(handler, /father\.archived\|\|father\.sex!=='ذكر'/);
-});
-
-test('birth form reports success and resets only after a successful save', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /if\(!save\(\)\)return;alert\(/);
-  assert.ok(handler.indexOf('if(!save())return;') < handler.indexOf("$('birthForm').reset()"));
-});
-
-test('recording a birth creates individual kits linked to the litter and both parents', () => {
-  const handler = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
-  assert.match(handler, /db\.litters\.push\(litter\)/);
-  assert.match(handler, /litterId,parentIds:\{mother:mating\.female,father:mating\.male\}/);
-  assert.match(handler, /mating\.done=true/);
-  assert.match(handler, /mating\.actualBirth=date/);
-  assert.match(handler, /mother\.birthHistory\.push\(\{date,count,litterId\}\)/);
-});
-
-test('birth screen lists pending matings and displays litter and parent links', () => {
+test('birth screen lists recorded litters and kits without a mating selector', () => {
   const render = app.match(/function renderBirths\(\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(render, /activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
   assert.match(render, /db\.litters\.slice\(\)\.reverse\(\)/);
   assert.match(render, /r\.parentIds\?\.mother/);
   assert.match(render, /r\.parentIds\?\.father/);
   assert.match(render, /data-kit-edit/);
+  assert.doesNotMatch(render, /birthMating|birthSave|activePendingMatings/);
 });
 
 test('actual birth date editor synchronizes the litter, mating record, mother history, and individual kits', () => {
@@ -146,7 +128,7 @@ test('actual birth date editor synchronizes the litter, mating record, mother hi
 
 test('editing litter count never deletes existing kit records', () => {
   const start=app.indexOf("$('litterList').addEventListener('click'");
-  const end=app.indexOf("$('birthDate').value",start);
+  const end=app.indexOf("$('independentBirthDate').value",start);
   const handler=app.slice(start,end);
   assert.match(handler, /const edit=e\.target\.closest\('\[data-litter-edit\]'\)/);
   assert.match(handler, /count<kits\.length/);
@@ -155,40 +137,24 @@ test('editing litter count never deletes existing kit records', () => {
 });
 
 
-test('birth form uses the concise requested label without the word actual',()=>{
-  assert.ok(html.includes('id="birthDate"'));
-  assert.ok(html.includes('تاريخ الولادة<input id="birthDate"'));
-  assert.ok(html.includes('تسجيل الولادة وإنشاء سجلات الصغار'));
-  assert.ok(!html.includes('تاريخ الولادة الفعلي'));
-  assert.ok(!html.includes('تسجيل الولادة الفعلية'));
-  assert.ok(!html.includes('سجل الولادات الفعلية'));
+test('breeding screen removes the mating-linked birth form and keeps independent birth entry',()=>{
+  assert.doesNotMatch(html,/id="birthForm"|id="birthMating"|id="birthSave"|id="birthDate"|id="birthCount"/);
+  assert.match(html,/id="matingForm"/);
+  assert.match(html,/id="independentBirthForm"/);
+  assert.match(html,/حفظ الولادة المستقلة/);
+  assert.match(html,/دون ربطها بالتزاوج/);
 });
 
-test('mating and birth share one combined breeding section in app navigation', () => {
-  assert.match(html, /data-tab="breeding"/);
-  assert.match(html, /id="breedingPanel"/);
-  assert.match(html, /مسار واحد: سجّل التزاوج والموعد المتوقع/);
-  assert.match(html, /id="matingForm"/);
-  assert.match(html, /id="birthForm"/);
+test('mating and independent birth remain separate sections within breeding navigation',()=>{
+  assert.match(html,/data-tab="breeding"/);
+  assert.match(html,/id="breedingPanel"/);
+  assert.match(html,/id="matingForm"/);
+  assert.match(html,/id="independentBirthForm"/);
+  assert.doesNotMatch(html,/id="birthForm"/);
   assert.ok(app.includes('function activateTab(name)'));
   assert.ok(app.includes("getElementById(String(name)+'Panel')"));
-});;
-
-test('mating and birth fields share one card and the mother is selected only once', () => {
-  const cardStart=html.indexOf('class="form-card breeding-combined-card"');
-  const cardEnd=html.indexOf('</div>\n      <div id="matingList"',cardStart);
-  assert.ok(cardStart>=0&&cardEnd>cardStart,'one combined breeding card exists');
-  const card=html.slice(cardStart,cardEnd);
-  assert.ok(card.includes('id="matingForm"')&&card.includes('id="birthForm"'));
-  assert.ok(card.includes('id="matingFemale"')&&card.includes('id="matingMale"'));
-  assert.ok(card.includes('id="matingDate"')&&card.includes('id="birthDate"')&&card.includes('id="birthCount"'));
-  assert.match(card,/id="birthMating"[^>]*hidden/);
-  assert.match(card,/label>تاريخ الولادة<input/);
-  assert.ok(card.indexOf('id="matingFemale"') < card.indexOf('id="matingMale"'));
-  assert.ok(card.indexOf('id="birthDate"') < card.indexOf('id="birthCount"'));
-  assert.doesNotMatch(card,/الولادة الفعلية|سجل التزاوج \/ الأم/);
-  assert.match(app,/activePendingMatings\(\)\.filter\(m=>m\.female===selectedFemale\)/);
 });
+
 test('latest serial display uses the highest number in the most recently used rabbit category', () => {
   const start=app.indexOf('const latestAssignedRabbitId=rabbits=>');
   const end=app.indexOf('\nfunction replaceRabbitId',start);
@@ -208,14 +174,14 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.match(app, /findPreviousRabbitIdForPrefix\(r,desiredPrefix\)/);
 });
 
-test('birth registration requires a valid active father and never creates an unlinked litter', () => {
-  assert.match(app, /if\(!mother\|\|mother\.archived\|\|mother\.sex!=='أنثى'\|\|!mating\.male\|\|!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
-  const start = app.indexOf('function handleVoiceBirthCommand(transcript)');
-  const end = app.indexOf('function parseVoiceFinanceCommand(transcript)', start);
-  const voiceHandler = app.slice(start, end);
-  assert.match(voiceHandler, /if\(!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+test('independent birth requires an active mother and permits an optional active father',()=>{
+  const start=app.indexOf("$('independentBirthForm').onsubmit=");
+  const end=app.indexOf("\nfunction parseFinanceRabbitIds",start);
+  const handler=app.slice(start,end);
+  assert.match(handler,/mother\.archived\|\|mother\.sex!=='أنثى'/);
+  assert.match(handler,/fatherId&&\(!father\|\|father\.archived\|\|father\.sex!=='ذكر'\)/);
+  assert.doesNotMatch(handler,/db\.matings|matingId|mating\.done|actualBirth/);
 });
-
 
 test('rabbit birth date accepts ISO and Arabic/localized calendar input on add and edit', () => {
   const helper = app.match(/^const normalizeDateInput=.*;$/m)?.[0];
@@ -247,13 +213,13 @@ test('weight history is independent from mating and birth while cage stays in th
   assert.match(kits, /rabbitWeightLabel\(r\)/);
   const matingSave = app.split('\n').find(line => line.includes("$('matingForm').onsubmit=")) || '';
   assert.doesNotMatch(matingSave, /weights\s*:/);
-  const birthSave = app.split('\n').find(line => line.includes("$('birthForm').onsubmit=")) || '';
+  const birthSave = app.split('\n').find(line => line.includes("$('independentBirthForm').onsubmit=")) || '';
   assert.match(birthSave, /cage:mother\.cage\|\|''/);
   assert.match(birthSave, /weights:\[\]/);
   assert.match(app, /r\.cageHistory\.push\(\{from:r\.cage\|\|'',to:next,date\}\)/);
   assert.match(app, /r\.cage=next/);
-  assert.ok(app.includes("const cageNumber=x.cage||'—'"));
-  assert.ok(app.includes('القفص ${esc(cageNumber)}'));
+  assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
+  assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
 
 
