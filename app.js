@@ -1183,7 +1183,7 @@ async function handleVoiceBirthCommand(transcript){
  const cage=parsed.cage||mother.cage||'';
  const question=`سأسجل ولادة مستقلة اليوم ${date}: الأم ${mother.id}، العدد ${parsed.count}، قفص الصغار ${cage||'غير محدد'}، دون ربطها بأي تزاوج. هل تؤكد الحفظ؟`;
  if(!confirmVoiceAction(transcript,question))return true;
- let kitIds;try{kitIds=await allocateRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true;}
+ let kitIds;try{kitIds=nextLocalRabbitIds('B',parsed.count)}catch(error){speakVoiceAnswer('تعذر حجز أرقام الصغار؛ لم أسجل الولادة. '+(error.message||''));return true;}
  if(kitIds.some(id=>idWasUsed(id))){speakVoiceAnswer('تعارض رقم محجوز مع السجل المحلي؛ لم أسجل الولادة.');return true;}
  const litterId=uid();db.litters.push({id:litterId,mother:mother.id,father:null,date,count:parsed.count});
  for(let i=0;i<kitIds.length;i++){const kitId=kitIds[i];db.rabbits.push({id:kitId,syncId:createSafeRabbitSyncId(),name:kitId,sex:'غير محدد',status:'سليم',breed:mother.breed||'',cage,birth:date,notes:'مولود جديد أُدخل بالصوت - ولادة مستقلة',weights:[],cageHistory:[],healthHistory:[],statusHistory:[],createdAt:new Date().toISOString(),litterId,parentIds:{mother:mother.id},weaningDate:null});}
