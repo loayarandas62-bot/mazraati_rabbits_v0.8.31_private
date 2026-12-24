@@ -152,11 +152,10 @@
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
         <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
-        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص<input id="farmWeightCage" type="text" inputmode="text" autocomplete="off" placeholder="الحالي أو الجديد" required></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
-        <small class="muted">اختر الأرنب؛ يظهر قفصه الحالي تلقائياً. إذا نقلته، أدخل رقم القفص الجديد واحفظ الوزن لتسجيل النقل أيضاً.</small>
-        <button class="primary" type="submit">حفظ الوزن والقفص</button>
+        <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص<input id="farmWeightCage" type="text" readonly aria-readonly="true"></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
+        <small class="muted">يظهر رقم القفص الحالي تلقائياً للتوثيق فقط. تعديل أو نقل القفص يتم من سجل الأرنب.</small>
+        <button class="primary" type="submit">حفظ الوزن</button>
       </form>
-      <div id="farmWeightTransferForm" class="form-card"><div class="two-cols weight-date-row"><label>تاريخ نقل القفص<input id="farmWeightTransferDate" type="date" lang="ar-EG" required></label><button id="farmWeightTransferBtn" class="secondary" type="button">حفظ نقل القفص فقط</button></div><small class="muted">حفظ النقل مستقل تماماً عن نموذج الوزن.</small></div>
       <h3>البحث في سجل الأوزان</h3><div class="form-card"><div class="two-cols"><label>ابحث برقم الأرنب<input id="farmWeightSearch" type="search" inputmode="text" placeholder="مثال F10 أو M6"></label><label>ابحث برقم القفص<input id="farmWeightCageSearch" type="search" inputmode="text" placeholder="مثال C5"></label></div><div id="farmWeightSearchResult"></div></div><h3>سجل القياسات</h3><div id="farmWeightList" class="rabbit-list"></div>
     </section>
 
