@@ -45,7 +45,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev160-independent-birth-cage`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v217-dev160-independent-birth-weaning-cage-fix`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -336,7 +336,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev160-independent-birth-cage`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v217-dev160-independent-birth-weaning-cage-fix`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
