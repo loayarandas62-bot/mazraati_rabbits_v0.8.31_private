@@ -6,6 +6,7 @@ on:
     branches:
       - build/dev160-mohammad-gemini
       - fix/dev160-cage-search-sex-mohammad
+      - repair/dev160-preserve-description-weaning-cage-mohammad-2026-12-25
 
 permissions:
   contents: read
