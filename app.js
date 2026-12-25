@@ -337,12 +337,16 @@ function getWeightCageAtDate(rabbit,weight){
 }
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
- return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
+ return !normalized||normalizeCageId(rabbit?.cage||'')===normalized;
+}
+function compareWeightRows(a,b){
+ const byRabbit=String(a.rabbit.id||'').localeCompare(String(b.rabbit.id||''),'en',{numeric:true,sensitivity:'base'});
+ return byRabbit||String(a.weight.date||'').localeCompare(String(b.weight.date||''))||a.weightIndex-b.weightIndex;
 }
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
-  $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
+  $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),'en',{numeric:true,sensitivity:'base'})).map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
   const query=normalizeRabbitLookup($('farmWeightSearch')?.value||'');
   const cageQuery=normalizeCageId($('farmWeightCageSearch')?.value||'');
@@ -361,7 +365,7 @@ function renderWeights(){
       rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
-  rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
+  rows.sort(compareWeightRows);
   $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
     const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('en-US')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';
     const cageNumber=x.cage||'—';
