@@ -88,12 +88,12 @@ jobs:
                   }
               }
           `;
-          gradle = gradle.replace('android {', 'android {\\n    ' + signing, 1);
+          gradle = gradle.replace('android {', 'android {\n    ' + signing, 1);
           if (!gradle.includes('signingConfigs')) throw new Error('Persistent signing config insertion failed');
-          gradle = gradle.replace(/buildTypes\\s*\\{/, match => match + '\\n        debug { signingConfig signingConfigs.debug }', 1);
-          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 160');
-          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
-          if (!/versionCode\\s+160/.test(gradle) || !gradle.includes('versionName "' + pkg.version + '"')) throw new Error('Version metadata update failed');
+          gradle = gradle.replace(/buildTypes\s*\{/, match => match + '\n        debug { signingConfig signingConfigs.debug }', 1);
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          if (!/versionCode\s+160/.test(gradle) || !gradle.includes('versionName "' + pkg.version + '"')) throw new Error('Version metadata update failed');
           fs.writeFileSync(file, gradle);
           NODE
 
