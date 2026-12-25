@@ -6,5 +6,5 @@ test('service worker cache is refreshed for the restored records UI',()=>{assert
 
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 test('weaning age is an editable one-time input and the entered value is saved',()=>{assert.match(app,/id="weanAge" type="number"[^>]*required/);assert.doesNotMatch(app,/id="weanAge"[^>]*readonly/);assert.match(app,/ageValue=ageInput\.value\.trim\(\)/);assert.match(app,/r\.weaningAge=Number\(ageValue\)/);});
-test('converted F/M rabbits leave the offspring list even when an old B alias or litter link remains',()=>{assert.ok(app.includes("r&&!/^[FM]\\d+$/i.test(String(r.id||'').trim())"));});
+test('converted F/M rabbits leave the active weaning list while offspring history remains available',()=>{assert.ok(app.includes("const isWeaningListRecord=r=>Boolean(isOffspringRecord(r)&&!/^[FM]"));assert.ok(app.includes("const young=db.rabbits.filter(r=>isWeaningListRecord(r)&&!r.archived)"));assert.ok(app.includes("const isOffspringRecord=r=>Boolean(r&&(r.litterId"));});
 test('rabbit description remains editable, saved, and visible in the rabbit record',()=>{assert.ok(html.includes('<label>وصف الأرنب<input id="rabbitDescription"'));assert.ok(app.includes("description:$('rabbitDescription').value.trim()"));assert.ok(app.includes("وصف الأرنب:</b>"));});
