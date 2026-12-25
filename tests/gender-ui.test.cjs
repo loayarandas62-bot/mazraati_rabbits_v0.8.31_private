@@ -17,7 +17,7 @@ test('gender summary and mating selectors remain visible and correctly filtered'
   assert.match(app, /\$\('femaleCount'\)\.textContent=active\.filter\(r=>r\.sex==='أنثى'\)\.length/);
   assert.match(app, /\$\('maleCount'\)\.textContent=active\.filter\(r=>r\.sex==='ذكر'\)\.length/);
   assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\)/);
-  assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\),males=active\.filter\(r=>r\.sex==='ذكر'\)/);
+  assert.match(app, /const females=active\.filter\(r=>r\.sex==='أنثى'\)\.slice\(\)\.sort\(compareRabbitOrder\),males=active\.filter\(r=>r\.sex==='ذكر'\)\.slice\(\)\.sort\(compareRabbitOrder\)/);
 });
 
 test('gender summary has distinct high-contrast styling and cache version is advanced', () => {
