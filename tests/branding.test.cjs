@@ -22,5 +22,5 @@ test('web and Android launcher artwork uses Mohammad rabbit identity',()=>{
  const native=fs.readFileSync('android-resources/drawable/mazraati_launcher_foreground.xml','utf8');
  assert.match(svg,/<svg[^>]*viewBox="0 0 512 512"/);
  assert.match(svg,/#061b32/i);assert.match(svg,/#07506a/i);assert.match(svg,/#e9a92f/i);assert.match(svg,/مزرعة محمد/);
- assert.match(native,/#241A46/);assert.match(native,/#16A6A1/);assert.match(native,/#F0B94B/);
+ assert.match(native,/#633C25/);assert.match(native,/#4D9B42/);assert.match(native,/#E9A92F/);
 });
