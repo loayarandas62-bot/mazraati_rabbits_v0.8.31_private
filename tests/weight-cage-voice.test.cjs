@@ -31,23 +31,21 @@ test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbe
   for(const [input,expected] of [['5','C5'],['C5','C5'],['c05','C5'],['C 7','C7'],['٩','C9'],['C٧','C7']])assert.equal(sandbox.normalizeCageId(input),expected);
 });
 
-test('weight cage search matches the cage recorded at each measurement date', () => {
+test('weight list displays current cage while historical measurements retain their recorded cage', () => {
   const vm=require('node:vm');
   const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\n',normStart);
-  const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function renderWeights(',helperStart);
+  const helperStart=app.indexOf('function getRabbitCurrentCage('),helperEnd=app.indexOf('function renderWeights(',helperStart);
   assert.ok(normStart>=0&&normEnd>normStart&&helperStart>normEnd&&helperEnd>helperStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
-  const rabbit={cage:'C9',cageHistory:[{from:'C5',to:'C7',date:'2026-12-10'},{from:'C7',to:'C9',date:'2026-12-15'}]};
+  vm.runInNewContext(app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd)+';this.getRabbitCurrentCage=getRabbitCurrentCage;this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
+  const rabbit={cage:'C6',cageHistory:[{from:'C5',to:'C6',date:'2026-12-10'}]};
+  assert.equal(sandbox.getRabbitCurrentCage(rabbit),'C6');
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-01'}),'C5');
-  assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-12'}),'C7');
-  assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-16'}),'C9');
-  assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-16',cage:'c05'}),'C5');
-  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C 7'),true);
-  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C9'),false);
-  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},''),true);
+  assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-12'}),'C6');
+  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-01'},'C6'),true);
+  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-01'},'C5'),false);
+  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-01'},''),true);
 });
-
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /id="farmWeightRabbit"/);
   assert.match(html, /class="weight-field-stack"[\s\S]*id="farmWeightValue"[\s\S]*id="farmWeightCage"/);
