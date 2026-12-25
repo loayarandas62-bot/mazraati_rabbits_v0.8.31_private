@@ -32,18 +32,20 @@ assert.match(src, /لا يوجد قياس سابق/);
 console.log('Weight history display and daily rate passed');
 
 
-// Weight history rows and cage search display the rabbit's current cage, not stale per-weight cage metadata.
+// Weight history rows display the current cage while growth comparisons retain historical cage grouping.
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
   const normalizer = source.match(/^function normalizeCageId\(value\)\{.*?^\}/ms)?.[0];
+  const currentCage = source.match(/^function getRabbitCurrentCage\(rabbit\)\{.*?^\}/ms)?.[0];
   const cageLookup = source.match(/^function getWeightCageAtDate\(rabbit,weight\)\{.*?^\}/ms)?.[0];
   const matcher = source.match(/^function matchesWeightCageSearch\(rabbit,weight,query\)\{.*?^\}/ms)?.[0];
-  assert(normalizer && cageLookup && matcher, label + ': cage search helpers exist');
-  const helpers = new Function(normalizer + '\n' + cageLookup + '\n' + matcher + '\nreturn {normalizeCageId,getWeightCageAtDate,matchesWeightCageSearch};')();
+  assert(normalizer && currentCage && cageLookup && matcher, label + ': cage search helpers exist');
+  const helpers = new Function(normalizer + '\n' + currentCage + '\n' + cageLookup + '\n' + matcher + '\nreturn {normalizeCageId,getRabbitCurrentCage,getWeightCageAtDate,matchesWeightCageSearch};')();
   const rabbit = {cage:'C9',cageHistory:[{from:'C5',to:'C7',date:'2026-12-01'},{from:'C7',to:'C9',date:'2026-12-10'}]};
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27',cage:'C5'}),'C9',label + ': current cage overrides stale weight cage');
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C9',label + ': current cage for all weight rows');
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-11'}),'C9',label + ': current cage');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C9'),true,label + ': current cage search');
+  assert.equal(helpers.getRabbitCurrentCage(rabbit),'C9',label + ': current cage');
+  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27',cage:'C5'}),'C5',label + ': historical recorded cage remains unchanged');
+  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C7',label + ': historical cage by measurement date');
+  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-11'}),'C9',label + ': historical current cage');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C9'),true,label + ': search uses current cage');
   assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C5'),false,label + ': excludes stale cage');
   assert.equal(helpers.normalizeCageId('٠٧'),'C7',label + ': Arabic digits');
 }
@@ -54,4 +56,4 @@ for (const file of ['index.html', 'www/index.html']) {
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
   assert.match(source, /\$\('farmWeightCageSearch'\)\.oninput=renderWeights/, label + ': cage input triggers refresh');
 }
-console.log('Current cage display and search passed in web and Android sources');
+console.log('Current cage display and historical weight grouping passed in web and Android sources');
