@@ -2,9 +2,21 @@ const fs=require('node:fs');const path=require('node:path');const test=require('
 test('offspring list exposes the saved weaning record form for B records and converted IDs',()=>{assert.match(app,/data-kit-detail/);assert.match(app,/weaningDate/);assert.match(app,/isOffspringRecord\(r\)/);});
 test('mating cards expose deletion and preserve an actual litter by detaching its mating link',()=>{assert.match(app,/data-delete-mating/);assert.match(app,/db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId/);assert.match(app,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);});
 test('mating delete action is available for active and failed attempts',()=>{const render=app.slice(app.indexOf('const activeHtml='),app.indexOf("$('matingList').innerHTML="));assert.match(render,/data-delete-mating/);assert.match(render,/failedHtml/);});
-test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v215-dev160-weaning-age-converted-kits/);});
+test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v216-dev160-weaning-access-fix/);});
 
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 test('weaning age is an editable one-time input and the entered value is saved',()=>{assert.match(app,/id="weanAge" type="number"[^>]*required/);assert.doesNotMatch(app,/id="weanAge"[^>]*readonly/);assert.match(app,/ageValue=ageInput\.value\.trim\(\)/);assert.match(app,/r\.weaningAge=Number\(ageValue\)/);});
 test('converted F/M rabbits keep offspring history but have no active weaning entry',()=>{assert.ok(app.includes("const isWeaningListRecord=r=>Boolean(isOffspringRecord(r)&&!/^[FM]"));assert.ok(app.includes("const young=db.rabbits.filter(r=>isOffspringRecord(r)&&!r.archived)"));assert.ok(app.includes(":isWeaningListRecord(r)?"));assert.ok(app.includes("${isWeaningListRecord(r)?"));});
 test('rabbit description remains editable, saved, and visible in the rabbit record',()=>{assert.ok(html.includes('<label>وصف الأرنب (يمكن تعديله في أي وقت)<textarea id="rabbitDescription"'));assert.ok(app.includes("description:$('rabbitDescription').value.trim()"));assert.ok(app.includes("وصف الأرنب:</b>"));});
+
+test('converted offspring retain a visible direct button to open the weaning record',()=>{
+ const list=app.slice(app.indexOf("const young=db.rabbits.filter"),app.indexOf("\n}",app.indexOf("const young=db.rabbits.filter")));
+ assert.match(list,/data-kit-detail=/);
+ assert.match(list,/بيانات الفطام/);
+ assert.match(list,/تسجيل الفطام/);
+ assert.doesNotMatch(list,/isWeaningListRecord\(r\)\?\x60<button[^\n]*data-kit-detail/);
+});
+test('weaning inputs remain available until date, weight, and age are all saved',()=>{
+ assert.match(app,/r\.weaningDate&&Number\(r\.weaningWeight\)>0&&Number\(r\.weaningAge\)>0/);
+ assert.match(app,/if\(r\.weaningDate&&Number\(r\.weaningWeight\)>0&&Number\(r\.weaningAge\)>0\)/);
+});
