@@ -394,12 +394,14 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderWeaning();renderStats();if($('backupList'))renderBackups();}
 
 function getWeightCageAtDate(rabbit,weight){
+ const current=String(rabbit?.archived?(rabbit.cageBeforeArchive||rabbit.cage||''):(rabbit?.cage||'')).trim();
+ if(current)return normalizeCageId(current);
  const recorded=String(weight?.cage||'').trim();
  if(recorded)return normalizeCageId(recorded);
- const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!history.length)return normalizeCageId(rabbit.cage||'');
+ const history=(rabbit?.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!history.length)return '';
  let cage=String(history[0].from||'').trim();
- for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
+ for(const move of history){if(String(move.date)>String(weight?.date||''))break;if(move.to)cage=String(move.to).trim();}
  return cage?normalizeCageId(cage):'';
 }
 function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
