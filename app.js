@@ -409,7 +409,6 @@ function renderWeights(){
     });
   });
   rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
-  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
   const weaningRows=active.filter(isWeaningListRecord).slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),'en',{numeric:true}));
   $('farmWeaningList').innerHTML=weaningRows.length?weaningRows.map(r=>{
     const dateDays=r.weaningDate&&validDate(r.weaningDate)&&validDate(r.birth)&&r.weaningDate>=r.birth?Math.round((Date.parse(r.weaningDate+'T00:00:00Z')-Date.parse(r.birth+'T00:00:00Z'))/86400000):0;
@@ -418,6 +417,7 @@ function renderWeights(){
     if(recorded)return '<article class="rabbit-card"><div><h3>سجل الفطام · '+esc(r.id)+'</h3><div class="weaning-summary-fields"><span>وزن الفطام: '+weight.toLocaleString('ar')+' غرام</span><span>عمر الفطام: '+days+' يوم</span></div><div class="muted">معدل النمو: '+(weight/days).toFixed(2)+' غرام/يوم</div></div></article>';
     return '<form class="form-card inline-weaning-form" data-weaning-id="'+esc(r.id)+'"><h3>سجل الفطام · '+esc(r.id)+'</h3><div class="two-cols"><label>وزن الفطام (غرام)<input type="number" data-weaning-weight min="1" step="1" value="'+(weight>0?esc(weight):'')+'" required></label><label>عمر الفطام (يوم)<input type="number" data-weaning-age min="1" step="1" value="'+(days>0?esc(days):'')+'" required></label></div><button class="primary" type="submit">حفظ بيانات الفطام</button></form>';
   }).join(''):'<div class="empty">لا توجد أرانب صغيرة B مسجلة للفطام.</div>';
+  $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
     const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('en-US')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';
     const cageNumber=x.cage||'—';
     return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · القفص ${esc(cageNumber)} · ${Number(x.weight.value).toLocaleString('en-US')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))}</div><div class="muted">${changeText}</div></div><div class="button-row"><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button><button class="small-btn" type="button" data-weight-edit="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">تعديل القياس</button><button class="small-btn danger-btn" type="button" data-weight-delete="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">حذف القياس</button></div></article>`;
