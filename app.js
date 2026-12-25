@@ -393,13 +393,15 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
   $('matingList').innerHTML=(activeHtml||'<div class="empty">لا توجد حالات تزاوج جارية حالياً.</div>')+failedHtml;
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderWeaning();renderStats();if($('backupList'))renderBackups();}
 
-function getWeightCageAtDate(rabbit,weight){
+function getRabbitCurrentCage(rabbit){
  const current=String(rabbit?.archived?(rabbit.cageBeforeArchive||rabbit.cage||''):(rabbit?.cage||'')).trim();
- if(current)return normalizeCageId(current);
+ return current?normalizeCageId(current):'';
+}
+function getWeightCageAtDate(rabbit,weight){
  const recorded=String(weight?.cage||'').trim();
  if(recorded)return normalizeCageId(recorded);
  const history=(rabbit?.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!history.length)return '';
+ if(!history.length)return normalizeCageId(rabbit?.archived?(rabbit.cageBeforeArchive||rabbit.cage||''):(rabbit?.cage||''));
  let cage=String(history[0].from||'').trim();
  for(const move of history){if(String(move.date)>String(weight?.date||''))break;if(move.to)cage=String(move.to).trim();}
  return cage?normalizeCageId(cage):'';
@@ -420,9 +422,10 @@ function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  return {ok:true,changed:true,from,cage,date};
 }
 function matchesWeightCageSearch(rabbit,weight,query){
- const normalized=normalizeCageId(query||'');
- return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
+ const normalized=normalizeCageId(query||''),current=getRabbitCurrentCage(rabbit);
+ return !normalized||(current?current===normalized:getWeightCageAtDate(rabbit,weight)===normalized);
 }
+
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
@@ -439,9 +442,9 @@ function renderWeights(){
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
     weights.forEach((entry,index)=>{
-      const w=entry.weight,cage=getWeightCageAtDate(r,w);
+      const w=entry.weight,historicalCage=getWeightCageAtDate(r,w),cage=getRabbitCurrentCage(r)||historicalCage;
       if(!matchesWeightCageSearch(r,w,cageQuery))return;
-      const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===cage);
+      const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===historicalCage);
       rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
