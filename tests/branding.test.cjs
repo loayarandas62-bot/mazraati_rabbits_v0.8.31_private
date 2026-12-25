@@ -14,7 +14,7 @@ test('Mohammad dev159 keeps its distinct app identity and independent Android pa
  assert.ok(html.includes('icons/mohammed-rabbit.svg'));
  assert.equal(manifest.name,'مزرعة محمد');
  assert.ok(manifest.icons.some(icon=>icon.src==='./icons/mohammed-rabbit.svg'));
- assert.match(sw,/v215-dev160-weaning-age-converted-kits/);
+ assert.match(sw,/v216-dev160-weaning-access-fix/);
  assert.ok(sw.includes('icons/mohammed-rabbit.svg'));
 });
 test('web and Android launcher artwork uses Mohammad rabbit identity',()=>{
