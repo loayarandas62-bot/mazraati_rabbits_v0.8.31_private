@@ -586,3 +586,19 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent .weaning-card input[type="number"]{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border:2px solid #503000!important;border-radius:8px!important;font-weight:800!important;opacity:1!important;color-scheme:light!important}
 #detailContent .weaning-card input::placeholder{color:#454545!important;-webkit-text-fill-color:#454545!important;opacity:1!important}
 #detailContent .weaning-card button{background:#503000!important;color:#fff!important;border:2px solid #291800!important;font-weight:900!important;opacity:1!important}
+
+/* Explicit, unmistakable contrast for weaning entry and saved details. */
+#detailContent form#weanForm.weaning-card{background:#102a43!important;color:#fff!important;border:4px solid #00d7ff!important;box-shadow:0 0 0 3px #102a43,0 5px 18px #0006!important}
+#detailContent form#weanForm.weaning-card h3,
+#detailContent form#weanForm.weaning-card label{color:#fff!important;font-size:15px!important;font-weight:900!important}
+#detailContent form#weanForm.weaning-card input,
+#detailContent form#weanForm.weaning-card input[type=date],
+#detailContent form#weanForm.weaning-card input[type=number]{display:block!important;min-height:52px!important;background:#fff!important;background-color:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border:3px solid #00a9d6!important;border-radius:10px!important;font-size:17px!important;font-weight:900!important;opacity:1!important;box-shadow:inset 0 0 0 1px #fff!important;color-scheme:light!important}
+#detailContent form#weanForm.weaning-card input::placeholder{color:#333!important;-webkit-text-fill-color:#333!important;opacity:1!important}
+#detailContent form#weanForm.weaning-card button{min-height:50px!important;background:#087b42!important;color:#fff!important;border:3px solid #00d7a0!important;font-size:16px!important;font-weight:900!important}
+#detailContent section.weaning-card{background:#102a43!important;color:#fff!important;border:4px solid #00d7ff!important}
+#detailContent section.weaning-card h3,
+#detailContent section.weaning-card .detail-row,
+#detailContent section.weaning-card .detail-row b{color:#fff!important;font-weight:900!important}
+.rabbit-description-preview{margin-top:8px;padding:8px 10px;border:1px solid #8aa9c4;border-radius:9px;background:#edf7ff;color:#17334d;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.rabbit-description-preview b{color:#123f70}
