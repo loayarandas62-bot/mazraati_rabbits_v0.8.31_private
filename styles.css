@@ -546,3 +546,13 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .assistant-transcript-entry+ .assistant-transcript-entry{margin-top:10px;padding-top:9px;border-top:1px solid var(--border,#ddd)}
 .assistant-transcript-entry strong{display:block;font-size:.82rem;color:var(--muted,#666);margin-bottom:4px}
 .assistant-transcript-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+
+
+/* Clear, high-contrast styling for weaning records and entry fields */
+.weaning-card{background:#e8f2ff;border:2px solid #245b91;color:#142b45;box-shadow:0 3px 12px #123c5520}
+.weaning-card h3{color:#123f70;font-weight:800}
+.weaning-card label{color:#183b60;font-weight:800}
+.weaning-card input,.weaning-card select,.weaning-card textarea{background:#fff;color:#142b45;border:2px solid #7898bb;font-weight:600}
+.weaning-card .detail-row{color:#142b45;border-bottom-color:#bfd1e4}
+.weaning-card .detail-row b{color:#123f70}
+.weaning-card button{background:#174f82;color:#fff;border:1px solid #123f70}
