@@ -571,3 +571,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent .weaning-card input,#detailContent .weaning-card select,#detailContent .weaning-card textarea{background:#fff!important;color:#111!important;border:2px solid #694000!important;font-weight:800!important;opacity:1!important}
 #detailContent .weaning-card input::placeholder{color:#555!important;opacity:1!important}
 #detailContent .weaning-card button{background:#694000!important;color:#fff!important;border:2px solid #3d2500!important;font-weight:900!important}
+
+
+/* Keep rabbit description textarea clearly visible and editable in detail view. */
+#detailContent .rabbit-description-card{background:#edf7ff!important;border:2px solid #245b91!important;color:#142b45!important}
+#detailContent .rabbit-description-card h3,#detailContent .rabbit-description-card label{color:#123f70!important;font-weight:800!important}
+#detailContent .rabbit-description-card textarea{min-height:96px!important;background:#fff!important;color:#142b45!important;border:2px solid #527ca8!important;font-weight:600!important;opacity:1!important;pointer-events:auto!important;user-select:text!important}
+#detailContent .rabbit-description-card button{background:#174f82!important;color:#fff!important;border:1px solid #123f70!important}
