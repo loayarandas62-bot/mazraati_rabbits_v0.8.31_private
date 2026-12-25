@@ -299,7 +299,7 @@ function renderWeights(){
       const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===cage);rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
-  rows.sort((a,b)=>String(b.weight.date||'').localeCompare(String(a.weight.date||''))||String(a.rabbit.id).localeCompare(String(b.rabbit.id)));
+  rows.sort((a,b)=>{const ai=String(a.rabbit.id||'').match(/^(\D+)(\d+)$/),bi=String(b.rabbit.id||'').match(/^(\D+)(\d+)$/);if(ai&&bi){const prefix=ai[1].localeCompare(bi[1]);if(prefix)return prefix;const number=Number(ai[2])-Number(bi[2]);if(number)return number;}else{const id=String(a.rabbit.id||'').localeCompare(String(b.rabbit.id||''));if(id)return id;}return String(b.weight.date||'').localeCompare(String(a.weight.date||''));});
   $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
     const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('en-US')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';
     const cageNumber=x.cage||'—';
