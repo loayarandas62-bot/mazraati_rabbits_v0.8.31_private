@@ -58,7 +58,7 @@ test('shared-sync client initializes before its controls bind and before the res
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes('v214-dev160-rabbit-description-weaning-metrics'));
+  assert.ok(sw.includes('v215-dev160-preserve-description-weaning-current-cage'));
 });
 
 test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
