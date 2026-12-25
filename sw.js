@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;
+const CACHE_NAME = `${CACHE_PREFIX}v216-dev160-visible-ui-fix`;
 // dev160 description and weaning recovery: reinstall changed app assets.
 const APP_SHELL = [
   './',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isAppCode = request.mode === 'navigate' || /\.(?:html|js)$/.test(url.pathname);
+  const isAppCode = request.mode === 'navigate' || /\.(?:html|js|css)$/.test(url.pathname);
   event.respondWith((async () => {
     if (!isAppCode) {
       const cached = await caches.match(request, { ignoreSearch: true });
