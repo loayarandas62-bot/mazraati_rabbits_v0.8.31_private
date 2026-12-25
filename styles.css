@@ -578,3 +578,15 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent .rabbit-description-card h3,#detailContent .rabbit-description-card label{color:#123f70!important;font-weight:800!important}
 #detailContent .rabbit-description-card textarea{min-height:96px!important;background:#fff!important;color:#142b45!important;border:2px solid #527ca8!important;font-weight:600!important;opacity:1!important;pointer-events:auto!important;user-select:text!important}
 #detailContent .rabbit-description-card button{background:#174f82!important;color:#fff!important;border:1px solid #123f70!important}
+
+/* Readable weaning fields on both light and dark device themes. */
+#detailContent .weaning-card{background:#fff7d6!important;color:#171000!important;border:3px solid #694000!important;opacity:1!important}
+#detailContent .weaning-card h3,
+#detailContent .weaning-card label,
+#detailContent .weaning-card .detail-row,
+#detailContent .weaning-card .detail-row b{color:#171000!important;font-weight:900!important;opacity:1!important}
+#detailContent .weaning-card input,
+#detailContent .weaning-card input[type="date"],
+#detailContent .weaning-card input[type="number"]{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border:2px solid #503000!important;border-radius:8px!important;font-weight:800!important;opacity:1!important;color-scheme:light!important}
+#detailContent .weaning-card input::placeholder{color:#454545!important;-webkit-text-fill-color:#454545!important;opacity:1!important}
+#detailContent .weaning-card button{background:#503000!important;color:#fff!important;border:2px solid #291800!important;font-weight:900!important;opacity:1!important}
