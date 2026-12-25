@@ -16,17 +16,19 @@ test('weights screen contains the inline B weaning register, not a separate tab'
   assert.ok(html.includes('id="cageHistoryList"'));
 });
 
-test('inline weaning register reads B records and saves date, weight, age, and cage once',()=>{
-  assert.ok(app.includes('active.filter(isWeaningListRecord)'));
-  assert.ok(app.includes('weaningDate'));
-  assert.ok(app.includes('weaningWeight'));
-  assert.ok(app.includes('weaningAge'));
-  assert.ok(app.includes('weaningCage'));
-  assert.ok(app.includes("$('farmWeaningList').addEventListener('submit'"));
-  assert.ok(app.includes('بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية'));
+test('weaning entry has exactly two inputs: weight and age',()=>{
+  const start=app.indexOf("const weaningRows=active.filter(isWeaningListRecord)");
+  const end=app.indexOf("const changeText=x.change?",start);
+  assert.ok(start>=0&&end>start);
+  const section=app.slice(start,end);
+  assert.match(section,/data-weaning-weight/);
+  assert.match(section,/data-weaning-age/);
+  assert.doesNotMatch(section,/data-weaning-date|data-weaning-cage/);
+  assert.match(app,/r\.weaningWeight=nextWeight;r\.weaningAge=nextAge/);
+  assert.match(app,/r\.weaningDate/); // Older saved dates remain intact and readable.
 });
 
-test('cage register shows historical movements without writing farm data',()=>{
+test('cage register still displays dated movements without adding a weights-screen transfer action',()=>{
   const start=app.indexOf('function renderCages(){');
   const end=app.indexOf('function renderStats(){',start);
   assert.ok(start>=0&&end>start);
@@ -34,6 +36,7 @@ test('cage register shows historical movements without writing farm data',()=>{
   assert.ok(section.includes('cageHistory'));
   assert.ok(section.includes('cageHistoryList'));
   assert.ok(!/\bsave\s*\(/.test(section));
+  assert.doesNotMatch(html,/farmWeightTransfer(Form|Btn|Date)/);
 });
 
 test('main render refreshes weights and cage registers',()=>{
