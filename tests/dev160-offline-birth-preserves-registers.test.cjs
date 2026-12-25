@@ -14,7 +14,8 @@ test('independent birth form remains separate from mating records',()=>{
 
 test('only independent birth uses local B allocation when sync is not available',()=>{
  assert.match(app,/async function allocateBirthKitIds\(count=1\)/);
- assert.match(app,/return nextLocalRabbitIds\('B',count\)/);
+ assert.match(app,/const localIds=nextLocalRabbitIds\('B',count\)/);
+ assert.match(app,/return localIds/);
  assert.match(app,/kitIds=await allocateBirthKitIds\(count\)/);
  assert.match(app,/id:kitId,syncId:createLocalRabbitSyncId\(\),name:kitId/);
  assert.match(app,/async function allocateRabbitIds\(prefix,count=1\)[\s\S]*?if\(!cfg\.url\|\|!cfg\.anonKey\|\|!cfg\.farmId\|\|!sharedSyncClient\.session\(\)\?\.access_token\)throw Error/);
