@@ -59,7 +59,7 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.ok(app.includes('function applyWeightCageChange(rabbit,cageValue,dateValue)'));
   assert.match(app, /const transfer=applyWeightCageChange\(r,cage,date\)/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage:transfer\.cage\}\)/);
-  assert.match(app, /normalizeCageId\(persisted\.cage\|\|''\)===transfer\.cage/);
+  assert.match(app, /normalizeCageId\(persisted\.cage\|\|''\)!==transfer\.cage/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
