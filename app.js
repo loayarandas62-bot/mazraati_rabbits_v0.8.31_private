@@ -250,20 +250,44 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
+ const localIds=nextLocalRabbitIds(prefix,count);
  const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
- if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
+ if(!hasAnySyncSetting)return localIds;
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
- return sharedSyncClient.allocateRabbitIds(prefix,count);
+ const sharedIds=await sharedSyncClient.allocateRabbitIds(prefix,count);
+ return sharedRabbitIdsAreFresh(prefix,sharedIds,count)?sharedIds.map(id=>prefix+Number(String(id).slice(1))):localIds;
+}
+function sharedRabbitIdsAreFresh(prefix,ids,count){
+ if(!['M','F','B'].includes(prefix)||!Array.isArray(ids)||ids.length!==count)return false;
+ const localMax=latestUsedSerial(prefix),seen=new Set();
+ return ids.every(value=>{
+  const text=String(value||'').trim().toUpperCase();
+  if(!text.startsWith(prefix))return false;
+  const digits=text.slice(prefix.length);
+  if(!digits||[...digits].some(ch=>ch<'0'||ch>'9'))return false;
+  const serial=Number(digits),id=prefix+serial;
+  if(!Number.isSafeInteger(serial)||serial<=localMax||idWasUsed(id)||seen.has(id))return false;
+  seen.add(id);return true;
+ });
+}
+async function allocateBirthKitIds(count=1){
+ const localIds=nextLocalRabbitIds('B',count);
+ const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
+ if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)return localIds;
+ try{
+  const sharedIds=await sharedSyncClient.allocateRabbitIds('B',count);
+  return sharedRabbitIdsAreFresh('B',sharedIds,count)?sharedIds.map(id=>'B'+Number(String(id).slice(1))):localIds;
+ }catch(error){return localIds;}
 }
 function findPreviousRabbitIdForPrefix(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
 async function allocateRabbitIdForSexConversion(prefix){
+ const localId=nextLocalRabbitIds(prefix,1)[0];
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
- if(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token){
+ if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)return localId;
+ try{
   const ids=await sharedSyncClient.allocateRabbitIds(prefix,1);
-  if(!Array.isArray(ids)||!ids[0])throw Error('تعذر حجز رقم التحويل المشترك');
-  return ids[0];
- }
- return nextLocalRabbitIds(prefix,1)[0];
+  return sharedRabbitIdsAreFresh(prefix,ids,1)?prefix+Number(String(ids[0]).slice(1)):localId;
+ }catch(error){return localId;}
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
  const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(Array.isArray(r.previousIds)&&r.previousIds.some(id=>/^B\d+$/i.test(String(id||'').trim())))));
@@ -313,18 +337,22 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
   $('matingList').innerHTML=(activeHtml||'<div class="empty">لا توجد حالات تزاوج جارية حالياً.</div>')+failedHtml;
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderStats();if($('backupList'))renderBackups();}
 
+function getRabbitCurrentCage(rabbit){
+ const current=String(rabbit?.archived?(rabbit.cageBeforeArchive||rabbit.cage||''):(rabbit?.cage||'')).trim();
+ return current?normalizeCageId(current):'';
+}
 function getWeightCageAtDate(rabbit,weight){
  const recorded=String(weight?.cage||'').trim();
  if(recorded)return normalizeCageId(recorded);
- const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!history.length)return normalizeCageId(rabbit.cage||'');
+ const history=(rabbit?.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!history.length)return normalizeCageId(rabbit?.archived?(rabbit.cageBeforeArchive||rabbit.cage||''):(rabbit?.cage||''));
  let cage=String(history[0].from||'').trim();
- for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
+ for(const move of history){if(String(move.date)>String(weight?.date||''))break;if(move.to)cage=String(move.to).trim();}
  return cage?normalizeCageId(cage):'';
 }
 function matchesWeightCageSearch(rabbit,weight,query){
- const normalized=normalizeCageId(query||'');
- return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
+ const normalized=normalizeCageId(query||''),current=getRabbitCurrentCage(rabbit);
+ return !normalized||(current?current===normalized:getWeightCageAtDate(rabbit,weight)===normalized);
 }
 function renderWeights(){
   const active=activeRabbits();
@@ -342,9 +370,9 @@ function renderWeights(){
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
     weights.forEach((entry,index)=>{
-      const w=entry.weight,cage=getWeightCageAtDate(r,w);
+      const w=entry.weight,historicalCage=getWeightCageAtDate(r,w),cage=getRabbitCurrentCage(r)||historicalCage;
       if(!matchesWeightCageSearch(r,w,cageQuery))return;
-      const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===cage);
+      const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===historicalCage);
       rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
     });
   });
