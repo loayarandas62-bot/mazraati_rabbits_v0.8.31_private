@@ -602,3 +602,6 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent section.weaning-card .detail-row b{color:#fff!important;font-weight:900!important}
 .rabbit-description-preview{margin-top:8px;padding:8px 10px;border:1px solid #8aa9c4;border-radius:9px;background:#edf7ff;color:#17334d;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .rabbit-description-preview b{color:#123f70}
+
+.rabbit-description-preview{margin-top:8px;padding:8px 10px;border:1px solid #8aa9c4;border-radius:9px;background:#edf7ff;color:#17334d;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.rabbit-description-preview b{color:#123f70}
