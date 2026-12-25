@@ -48,13 +48,15 @@ test('weight rows and cage search use the rabbit current cage instead of a stale
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
   assert.match(html, /id="farmWeightRabbit"/);
   assert.match(html, /class="weight-field-stack"[\s\S]*id="farmWeightValue"[\s\S]*id="farmWeightCage"/);
-  assert.match(html, /id="farmWeightCage"[^>]*required/);
+  assert.match(html, /id="farmWeightCage"[^>]*readonly/);
 });
 
-test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
-  assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
+test('selecting a rabbit loads its current cage and saving a weight does not move the rabbit', () => {
+  assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\$\('farmWeightDescription'\)\.value=r\?\.description\|\|'';\}/);
   assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
-  assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
+  const weightSubmit=app.match(/\$\('farmWeightForm'\)\.onsubmit=([^\n]+)/)?.[1]||'';
+  assert.doesNotMatch(weightSubmit,/applyRabbitCageTransfer/);
+  assert.match(weightSubmit, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
