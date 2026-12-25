@@ -37,7 +37,7 @@ test('weight rows and cage search use the rabbit current cage instead of a stale
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function applyRabbitCageTransfer(',helperStart);
   assert.ok(normStart>=0&&normEnd>normStart&&helperStart>normEnd&&helperEnd>helperStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
+  const source=app.slice(normStart,normEnd)+String.fromCharCode(10)+app.slice(helperStart,helperEnd);\n  vm.runInNewContext(source+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
   const rabbit={id:'F7',cage:'C6',weights:[{date:'2026-12-17',value:2530,cage:'C5'}],cageHistory:[{from:'C7',to:'C5',date:'2026-12-17'},{from:'C5',to:'C6',date:'2026-12-20'}]};
   assert.equal(sandbox.getWeightCageAtDate(rabbit,rabbit.weights[0]),'C6');
   assert.equal(sandbox.matchesWeightCageSearch(rabbit,rabbit.weights[0],'C6'),true);
