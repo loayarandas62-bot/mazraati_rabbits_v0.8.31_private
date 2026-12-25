@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
-test('dev138 searches weight records by the rabbit's current cage after transfers', () => {
+test("dev138 searches weight records by the rabbit current cage after transfers", () => {
   assert.ok(html.includes('id="farmWeightCageSearch"'));
   assert.ok(app.includes("normalizeCageId($('farmWeightCageSearch')?.value||'')"));
   assert.ok(app.includes('function getWeightCageAtDate(rabbit,weight)'));
