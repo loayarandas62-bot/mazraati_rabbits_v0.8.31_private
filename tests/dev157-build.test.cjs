@@ -40,7 +40,7 @@ test('dev160 weaning register is embedded below weights with exactly two manual 
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;"));
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v216-dev160-visible-ui-fix`;"));
 });
 
 test('dev160 restores safe automatic shared sync on app open and foreground', () => {
