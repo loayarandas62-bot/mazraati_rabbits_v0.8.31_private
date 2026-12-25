@@ -16,7 +16,14 @@ test('weaning section exposes a dedicated editable registration form',()=>{
   assert.match(app,/if\(save\(\)\)alert\('تم حفظ بيانات الفطام/);
 });
 
-test('weaning list includes offspring even when they have previous B identifiers',()=>{
-  assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
-  assert.match(app,/db\.rabbits\.filter\(isKitRecord\)/);
+test('converted sex records leave the active weaning register',()=>{
+  assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&r\.sex!=='ذكر'&&r\.sex!=='أنثى'&&\(/);
+  assert.match(app,/db\.rabbits\.filter\(isOffspringRecord\)/);
+});
+
+test('rabbit description is editable, saved, and shown in its record',()=>{
+  assert.match(html,/id="rabbitDescription"/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+  assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
 });
