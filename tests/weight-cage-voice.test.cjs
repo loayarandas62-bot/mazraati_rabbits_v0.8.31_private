@@ -109,10 +109,11 @@ test('dev84 advances the offline cache', () => {
 });
 
 
+
 test('female birth-history search date controls keep high-contrast text, surfaces and focus styling', () => {
-  assert.match(html, /class="form-card female-birth-search-card"[\\s\\S]*id="femaleBirthFrom"[\\s\\S]*id="femaleBirthTo"/);
-  assert.match(css, /\\.female-birth-search-card input\\{background:#fff!important;color:#171b35!important;border:2px solid #6879ad!important/);
-  assert.match(css, /\\.female-birth-search-card input::placeholder\\{color:#596487!important;opacity:1!important/);
-  assert.match(css, /\\.female-birth-search-card input:focus\\{outline:3px solid #315fc2!important/);
-  assert.match(css, /\\.female-birth-search-card #femaleBirthSearchBtn\\{background:#244da8!important;color:#fff!important/);
+  assert.match(html, /class="form-card female-birth-search-card"[\s\S]*id="femaleBirthFrom"[\s\S]*id="femaleBirthTo"/);
+  assert.match(css, /\.female-birth-search-card input\{background:#fff!important;color:#171b35!important;border:2px solid #6879ad!important/);
+  assert.match(css, /\.female-birth-search-card input::placeholder\{color:#596487!important;opacity:1!important/);
+  assert.match(css, /\.female-birth-search-card input:focus\{outline:3px solid #315fc2!important/);
+  assert.match(css, /\.female-birth-search-card #femaleBirthSearchBtn\{background:#244da8!important;color:#fff!important/);
 });
