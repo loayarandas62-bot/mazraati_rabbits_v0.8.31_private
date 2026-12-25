@@ -326,6 +326,19 @@ function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
  return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
 }
+function applyWeightCageChange(rabbit,cageValue,dateValue){
+ const cage=normalizeCageId(cageValue),date=normalizeDateInput(dateValue);
+ if(!rabbit||rabbit.archived||!cage||!validDate(date)||date>today())return {ok:false,changed:false,reason:'invalid'};
+ const from=normalizeCageId(rabbit.cage||''),changed=from!==cage;
+ rabbit.cageHistory=Array.isArray(rabbit.cageHistory)?rabbit.cageHistory:[];
+ if(changed){
+  const exists=rabbit.cageHistory.some(move=>move&&String(move.date)===date&&normalizeCageId(move.from||'')===from&&normalizeCageId(move.to||'')===cage);
+  if(!exists)rabbit.cageHistory.push({from,to:cage,date});
+  rabbit.cageHistory.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ }
+ rabbit.cage=cage;
+ return {ok:true,changed,from,cage,date};
+}
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
@@ -527,7 +540,7 @@ $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)re
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';};
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
-$('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}const oldCage=String(r.cage||'').trim();if(oldCage!==cage){r.cageHistory||=[];r.cageHistory.push({from:oldCage,to:cage,date});r.cage=cage;}r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=r.cage||cage;alert(oldCage!==cage?'تم حفظ الوزن وتحديث القفص مع تسجيل حركة النقل.':'تم حفظ قياس الوزن في سجل الأرنب.')}};
+$('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}const transfer=applyWeightCageChange(r,cage,date);if(!transfer.ok){alert('تعذر تحديث القفص؛ تحقق من رقم القفص والتاريخ.');return}r.weights||=[];r.weights.push({value,date,cage:transfer.cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(!save())return;let persisted=null;try{const snapshot=JSON.parse(localStorage.getItem(KEY)||'null');persisted=snapshot?.rabbits?.find(item=>(r.syncId&&item.syncId===r.syncId)||item.id===r.id)}catch(error){}const savedWeight=Array.isArray(persisted?.weights)&&persisted.weights.some(item=>Number(item.value)===value&&String(item.date)===date&&normalizeCageId(item.cage||'')===transfer.cage);const savedMove=!transfer.changed||(Array.isArray(persisted?.cageHistory)&&persisted.cageHistory.some(move=>String(move.date)===date&&normalizeCageId(move.from||'')===transfer.from&&normalizeCageId(move.to||'')===transfer.cage));if(!persisted||normalizeCageId(persisted.cage||'')!==transfer.cage||!savedWeight||!savedMove){alert('لم يثبت حفظ القفص الجديد في سجل الهاتف؛ لم نعتبر العملية ناجحة. صدّر نسخة احتياطية ثم أعد المحاولة.');return}$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=persisted.cage;alert(transfer.changed?'تم التحقق من نقل الأرنب من '+(transfer.from||'بدون قفص')+' إلى '+transfer.cage+' وحفظ الوزن.':'تم التحقق من حفظ قياس الوزن والقفص الحالي '+transfer.cage+'.')};
  $('farmWeightList').onclick=e=>{const edit=e.target.closest('[data-weight-edit]');if(edit){const r=db.rabbits.find(x=>x.id===edit.dataset.weightEdit),index=Number(edit.dataset.weightIndex),w=r?.weights?.[index];if(!r||!w||!Number.isInteger(index)||index<0)return;const valueText=prompt('الوزن الجديد بالغرام:',String(w.value));if(valueText===null)return;const value=Number(valueText);if(!Number.isFinite(value)||value<=0){alert('أدخل وزناً صحيحاً أكبر من صفر.');return}const dateText=prompt('تاريخ القياس بصيغة YYYY-MM-DD:',String(w.date||today()));if(dateText===null)return;const date=normalizeDateInput(dateText);if(!validDate(date)||date>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return}w.value=value;w.date=date;r.weights.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));save();return;}const del=e.target.closest('[data-weight-delete]');if(del){const r=db.rabbits.find(x=>x.id===del.dataset.weightDelete),index=Number(del.dataset.weightIndex),w=r?.weights?.[index];if(!r||!w||!Number.isInteger(index)||index<0)return;if(!confirm(`هل تريد حذف قياس ${Number(w.value).toLocaleString('ar')} غ بتاريخ ${formatDate(w.date)} من سجل الأرنب ${r.id}؟ لن يُحذف الأرنب أو بقية قياساته.`))return;r.weights.splice(index,1);save();return;}const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
 setDateFieldValue($('matingDate'),today());$('matingForm').onsubmit=e=>{
  e.preventDefault();
