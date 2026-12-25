@@ -563,3 +563,11 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent .weaning-card h3,#detailContent .weaning-card label,#detailContent .weaning-card .detail-row,#detailContent .weaning-card .detail-row b{color:#241800!important;font-weight:800}
 #detailContent .weaning-card input,#detailContent .weaning-card select,#detailContent .weaning-card textarea{background:#fff!important;color:#17120a!important;border:2px solid #805000!important;font-weight:700}
 #detailContent .weaning-card button{background:#704300!important;color:#fff!important;border:2px solid #4d2e00!important}
+
+
+/* Final high-contrast weaning card/input colors, scoped to rabbit details. */
+#detailContent .weaning-card{background:#fff0bf!important;border:3px solid #694000!important;color:#201500!important;box-shadow:0 3px 12px #0003!important}
+#detailContent .weaning-card h3,#detailContent .weaning-card label,#detailContent .weaning-card .detail-row,#detailContent .weaning-card .detail-row b{color:#201500!important;font-weight:900!important}
+#detailContent .weaning-card input,#detailContent .weaning-card select,#detailContent .weaning-card textarea{background:#fff!important;color:#111!important;border:2px solid #694000!important;font-weight:800!important;opacity:1!important}
+#detailContent .weaning-card input::placeholder{color:#555!important;opacity:1!important}
+#detailContent .weaning-card button{background:#694000!important;color:#fff!important;border:2px solid #3d2500!important;font-weight:900!important}
