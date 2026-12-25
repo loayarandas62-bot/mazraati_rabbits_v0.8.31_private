@@ -566,3 +566,11 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #detailContent .rabbit-description-card h3,#detailContent .rabbit-description-card label{color:#123f70;font-weight:800}
 #detailContent .rabbit-description-card textarea{min-height:96px;background:#fff;color:#142b45;border:2px solid #527ca8;font-weight:600}
 #detailContent .rabbit-description-card button{background:#174f82;color:#fff;border:1px solid #123f70}
+
+
+/* Final high-contrast weaning card/input colors, scoped to rabbit details. */
+#detailContent .weaning-card{background:#fff0bf!important;border:3px solid #694000!important;color:#201500!important;box-shadow:0 3px 12px #0003!important}
+#detailContent .weaning-card h3,#detailContent .weaning-card label,#detailContent .weaning-card .detail-row,#detailContent .weaning-card .detail-row b{color:#201500!important;font-weight:900!important}
+#detailContent .weaning-card input,#detailContent .weaning-card select,#detailContent .weaning-card textarea{background:#fff!important;color:#111!important;border:2px solid #694000!important;font-weight:800!important;opacity:1!important}
+#detailContent .weaning-card input::placeholder{color:#555!important;opacity:1!important}
+#detailContent .weaning-card button{background:#694000!important;color:#fff!important;border:2px solid #3d2500!important;font-weight:900!important}
