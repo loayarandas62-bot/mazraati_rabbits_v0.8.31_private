@@ -40,7 +40,11 @@ for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc
     assert(start >= 0 && end > start, label + ': ' + name + ' exists');
     return source.slice(start, end + 2);
   };
-  const helpers = new Function(extract('normalizeCageId') + '\n' + extract('getRabbitCurrentCage') + '\n' + extract('getWeightCageAtDate') + '\n' + extract('matchesWeightCageSearch') + '\nreturn {normalizeCageId,getRabbitCurrentCage,getWeightCageAtDate,matchesWeightCageSearch};')();
+  const normalizerStart = source.indexOf('function normalizeCageId(');
+  const normalizerEnd = source.indexOf('\n', normalizerStart);
+  assert(normalizerStart >= 0 && normalizerEnd > normalizerStart, label + ': normalizeCageId exists');
+  const normalizer = source.slice(normalizerStart, normalizerEnd);
+  const helpers = new Function(normalizer + '\n' + extract('getRabbitCurrentCage') + '\n' + extract('getWeightCageAtDate') + '\n' + extract('matchesWeightCageSearch') + '\nreturn {normalizeCageId,getRabbitCurrentCage,getWeightCageAtDate,matchesWeightCageSearch};')();
   const rabbit = {cage:'C6',cageHistory:[{from:'C5',to:'C6',date:'2026-12-10'}]};
   assert.equal(helpers.getRabbitCurrentCage(rabbit),'C6',label + ': current cage');
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-01'}),'C5',label + ': historical cage');
