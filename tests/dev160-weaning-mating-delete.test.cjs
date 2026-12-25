@@ -2,4 +2,9 @@ const fs=require('node:fs');const path=require('node:path');const test=require('
 test('offspring list exposes the saved weaning record form for B records and converted IDs',()=>{assert.match(app,/data-kit-detail/);assert.match(app,/weaningDate/);assert.match(app,/isOffspringRecord\(r\)/);});
 test('mating cards expose deletion and preserve an actual litter by detaching its mating link',()=>{assert.match(app,/data-delete-mating/);assert.match(app,/db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId/);assert.match(app,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);});
 test('mating delete action is available for active and failed attempts',()=>{const render=app.slice(app.indexOf('const activeHtml='),app.indexOf("$('matingList').innerHTML="));assert.match(render,/data-delete-mating/);assert.match(render,/failedHtml/);});
-test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v214-dev160-rabbit-description-weaning-metrics/);});
+test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v215-dev160-weaning-age-converted-kits/);});
+
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+test('weaning age is an editable one-time input and the entered value is saved',()=>{assert.match(app,/id="weanAge" type="number"[^>]*required/);assert.doesNotMatch(app,/id="weanAge"[^>]*readonly/);assert.match(app,/ageValue=ageInput\.value\.trim\(\)/);assert.match(app,/r\.weaningAge=Number\(ageValue\)/);});
+test('converted F/M rabbits leave the offspring list even when an old B alias or litter link remains',()=>{assert.ok(app.includes("r&&!/^[FM]\\d+$/i.test(String(r.id||'').trim())"));});
+test('rabbit description remains editable, saved, and visible in the rabbit record',()=>{assert.ok(html.includes('<label>وصف الأرنب<input id="rabbitDescription"'));assert.ok(app.includes("description:$('rabbitDescription').value.trim()"));assert.ok(app.includes("وصف الأرنب:</b>"));});
