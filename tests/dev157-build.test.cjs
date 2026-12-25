@@ -23,14 +23,16 @@ test('dev157 package metadata and twin identity are consistent', () => {
   assert.match(css, /\.build-version/);
 });
 
-test('dev160 weaning register includes weight, calculated age, and growth rate in the dedicated form', () => {
-  for (const field of ['weaningEntryDate', 'weaningEntryWeight', 'weaningEntryAge', 'weaningEntryGrowth']) assert.ok(html.includes(field), field);
-  assert.match(html, /id="weaningRecordForm"/);
-  assert.match(app, /function updateWeaningEntryMetrics\(\)/);
-  assert.match(app, /weaningDate/);
-  assert.match(app, /weaningWeight/);
-  assert.match(app, /toFixed\(2\)/);
+test('dev160 weaning register is embedded below weights with date, weight, calculated age and growth rate', () => {
+  assert.match(html, /id="farmWeightList"/);
+  assert.match(html, /id="farmWeaningList"/);
+  assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningRecordForm"/);
+  assert.match(app, /active\.filter\(isWeaningListRecord\)/);
+  assert.match(app, /data-weaning-date/);
+  assert.match(app, /data-weaning-weight/);
+  assert.match(app, /r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
   assert.match(app, /86400000/);
+  assert.match(app, /toFixed\(2\)/);
   assert.doesNotMatch(app, /id="weanForm"/);
 });
 
