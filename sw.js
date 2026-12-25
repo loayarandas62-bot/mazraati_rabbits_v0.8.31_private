@@ -2,7 +2,7 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v216-dev160-weights-b-sequence-current-cage`;
+const CACHE_NAME = `${CACHE_PREFIX}v217-dev160-female-birth-search-contrast`;
 // dev160 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
