@@ -13,6 +13,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tests/**'
+      - 'android-resources/**'
       - '.github/workflows/android-debug.yml'
   workflow_dispatch:
 
@@ -61,6 +62,18 @@ jobs:
 
       - name: Sync app assets and native plugins
         run: npm run android:sync
+
+      - name: Apply approved Loay Palestine launcher icon
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          test -s android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          grep -q '#D82935' android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          grep -q '#16834B' android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
 
       - name: Configure persistent signing and dev160 Android identity
         env:
