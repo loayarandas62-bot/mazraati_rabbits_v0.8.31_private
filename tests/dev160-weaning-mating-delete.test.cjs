@@ -7,7 +7,7 @@ test('service worker cache is refreshed for the restored records UI',()=>{assert
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 test('weaning age is an editable one-time input and the entered value is saved',()=>{assert.match(app,/id="weanAge" type="number"[^>]*required/);assert.doesNotMatch(app,/id="weanAge"[^>]*readonly/);assert.match(app,/ageValue=ageInput\.value\.trim\(\)/);assert.match(app,/r\.weaningAge=Number\(ageValue\)/);});
 test('converted F/M rabbits keep offspring history but have no active weaning entry',()=>{assert.ok(app.includes("const isWeaningListRecord=r=>Boolean(isOffspringRecord(r)&&!/^[FM]"));assert.ok(app.includes("const young=db.rabbits.filter(r=>isOffspringRecord(r)&&!r.archived)"));assert.ok(app.includes(":isWeaningListRecord(r)?"));assert.ok(app.includes('data-kit-detail="${esc(r.id)}"'));});
-test('rabbit description remains editable, saved, and visible in the rabbit record',()=>{assert.ok(html.includes('<label>وصف الأرنب (يمكن تعديله في أي وقت)<textarea id="rabbitDescription"'));assert.ok(app.includes("description:$('rabbitDescription').value.trim()"));assert.ok(app.includes("وصف الأرنب:</b>"));});
+test('rabbit description remains editable, saved, and visible in the rabbit record',()=>{assert.ok(html.includes('<label>وصف الأرنب (للأرانب الجديدة والحالية)<textarea id="rabbitDescription"'));assert.ok(app.includes("description:$('rabbitDescription').value.trim()"));assert.ok(app.includes("وصف الأرنب:</b>"));});
 
 test('converted offspring retain a visible direct button to open the weaning record',()=>{
  const list=app.slice(app.indexOf("const young=db.rabbits.filter"),app.indexOf("\n}",app.indexOf("const young=db.rabbits.filter")));
@@ -19,4 +19,18 @@ test('converted offspring retain a visible direct button to open the weaning rec
 test('weaning inputs remain available until date, weight, and age are all saved',()=>{
  assert.match(app,/r\.weaningDate&&Number\(r\.weaningWeight\)>0&&Number\(r\.weaningAge\)>0/);
  assert.match(app,/if\(r\.weaningDate&&Number\(r\.weaningWeight\)>0&&Number\(r\.weaningAge\)>0\)/);
+});
+
+test('existing rabbit descriptions are visible and editable from existing records',()=>{
+ assert.match(app,/rabbit-description-preview/);
+ assert.match(app,/r\.description\|\|'غير مضاف بعد — افتح تعديل لإضافته'/);
+ assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+ assert.match(app,/rabbitDescriptionForm/);
+ assert.match(app,/r\.description=\$\('rabbitDescriptionInput'\)\.value\.trim\(\)/);
+});
+test('weaning entry and saved cards use unmistakable high-contrast styles',()=>{
+ assert.match(css,/#detailContent form#weanForm\.weaning-card/);
+ assert.match(css,/#detailContent form#weanForm\.weaning-card input/);
+ assert.match(css,/#detailContent section\.weaning-card/);
+ assert.match(sw,/v217-dev160-description-contrast-fix/);
 });
