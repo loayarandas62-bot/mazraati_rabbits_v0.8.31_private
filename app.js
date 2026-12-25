@@ -273,7 +273,25 @@ function sharedRabbitIdsAreFresh(prefix,ids,count){
  if(!['M','F','B'].includes(prefix)||!Array.isArray(ids)||ids.length!==count)return false;
  const localMax=latestUsedSerial(prefix),seen=new Set();
  return ids.every(value=>{
-  const match=new RegExp('^'+prefix+'(\\d+)(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
+  const text=String(value||'').trim().toUpperCase();
+  if(!text.startsWith(prefix))return false;
+  const digits=text.slice(prefix.length);
+  if(!digits||[...digits].some(ch=>ch<'0'||ch>'9'))return false;
+  const serial=Number(digits),id=prefix+serial;
+  if(!Number.isSafeInteger(serial)||serial<=localMax||idWasUsed(id)||seen.has(id))return false;
+  seen.add(id);return true;
+ });
+}
+async function allocateBirthKitIds(count=1){
+ const localIds=nextLocalRabbitIds('B',count);
+ const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
+ if(!cfg.url||!cfg.anonKey||!cfg.farmId||!session?.access_token)return localIds;
+ try{
+  const sharedIds=await sharedSyncClient.allocateRabbitIds('B',count);
+  return sharedRabbitIdsAreFresh('B',sharedIds,count)?sharedIds.map(id=>'B'+Number(String(id).slice(1))):localIds;
+ }catch(error){return localIds;}
+}
+function findPreviousRabbitIdForPrefix(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
 async function allocateRabbitIdForSexConversion(prefix){
  const localId=nextLocalRabbitIds(prefix,1)[0];
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
