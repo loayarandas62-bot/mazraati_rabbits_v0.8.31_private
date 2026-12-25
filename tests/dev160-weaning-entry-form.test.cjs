@@ -14,6 +14,7 @@ test('weaning section exposes a dedicated editable registration form',()=>{
   assert.match(app,/function updateWeaningEntryMetrics\(\)/);
   assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
   assert.match(app,/if\(save\(\)\)alert\('تم حفظ بيانات الفطام/);
+  assert.doesNotMatch(app,/id="weanForm"/,'weaning is entered only through the dedicated form below');
 });
 
 test('offspring lineage remains broad while only unsexed kits appear in the active weaning register',()=>{
