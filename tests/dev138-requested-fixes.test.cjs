@@ -12,7 +12,7 @@ test("dev138 searches weight records by the rabbit current registered cage", () 
   assert.ok(app.includes('function matchesWeightCageSearch(rabbit,weight,query)'));
   assert.ok(app.includes('if(!matchesWeightCageSearch(r,w,cageQuery))return;'));
   assert.ok(app.includes('cage=getWeightCageAtDate(r,w)'));
-  assert.match(app,/return normalizeCageId\\(rabbit\\?\\.cage\\|\\|''\\)/);
+  assert.ok(app.includes("return normalizeCageId(rabbit?.cage||'')"));
   assert.ok(app.includes('getWeightCageAtDate(r,candidate.weight)'));
   assert.ok(app.includes("$('farmWeightCageSearch').oninput=renderWeights"));
 });
