@@ -153,6 +153,7 @@
       <div class="section-head"><div><h2>سجل الأوزان</h2><p>قياسات مستقلة مرتبطة بالأرنب وتاريخ القياس والقفص وقت الوزن</p></div></div>
       <form id="farmWeightForm" class="form-card">
         <label>رقم الأرنب<select id="farmWeightRabbit" required></select></label>
+        <label>وصف الأرنب<input id="farmWeightDescription" type="text" placeholder="أدخل وصف الأرنب واحفظه"></label>
         <div class="two-cols weight-date-row"><div class="weight-field-stack"><label class="weight-field-label">الوزن<input id="farmWeightValue" type="number" min="1" required></label><label class="weight-field-label">رقم القفص الحالي<input id="farmWeightCage" type="text" readonly></label></div><label>تاريخ الوزن<input id="farmWeightDate" type="date" lang="ar-EG" required></label></div>
         <small class="muted">يظهر القفص الحالي للأرنب تلقائياً. نقل القفص يتم من سجل الأرنب فقط.</small>
         <button class="primary" type="submit">حفظ الوزن والقفص</button>
