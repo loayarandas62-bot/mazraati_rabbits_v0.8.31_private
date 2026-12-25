@@ -199,7 +199,7 @@ test('local rabbit serial allocation remains independent across male female and 
 });
 
 test('kit identifiers continue from B30 in numeric order without restarting at B38',()=>{
- const start=app.indexOf('const idWasUsed='),end=app.indexOf('\\nfunction render()',start);
+ const start=app.indexOf('const idWasUsed='),end=app.indexOf('\nfunction render()',start);
  const context={db:{rabbits:[{id:'B30'},{id:'B29'},{id:'M90'},{id:'F44'}]}};
  require('node:vm').runInNewContext(app.slice(start,end)+';this.allocate=nextLocalRabbitIds;',context);
  assert.deepEqual(Array.from(context.allocate('B',3)),['B31','B32','B33']);
