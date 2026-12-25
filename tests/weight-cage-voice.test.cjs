@@ -33,7 +33,7 @@ test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbe
 
 test('weight cage search uses the rabbit current cage after transfers, not an old measurement cage', () => {
   const vm=require('node:vm');
-  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\n',normStart);
+  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('function normalizeRabbitCageFields(',normStart);
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function compareWeightRows(',helperStart);
   assert.ok(normStart>=0&&normEnd>normStart&&helperStart>normEnd&&helperEnd>helperStart);
   const sandbox={};
