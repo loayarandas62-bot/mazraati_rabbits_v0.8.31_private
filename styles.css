@@ -546,3 +546,14 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .assistant-transcript-entry+ .assistant-transcript-entry{margin-top:10px;padding-top:9px;border-top:1px solid var(--border,#ddd)}
 .assistant-transcript-entry strong{display:block;font-size:.82rem;color:var(--muted,#666);margin-bottom:4px}
 .assistant-transcript-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+
+
+/* dev160: high-contrast date-range controls for female birth-history search only. */
+.female-birth-search-card{background:#eaf1ff!important;border:2px solid #526aab!important;color:#20264d!important}
+.female-birth-search-card label{color:#20264d!important;font-weight:850!important}
+.female-birth-search-card input{background:#fff!important;color:#171b35!important;border:2px solid #6879ad!important;caret-color:#171b35!important;color-scheme:light}
+.female-birth-search-card input::placeholder{color:#596487!important;opacity:1!important}
+.female-birth-search-card input:focus{outline:3px solid #315fc2!important;outline-offset:2px!important;border-color:#244da8!important;box-shadow:0 0 0 3px #315fc233!important}
+.female-birth-search-card input::-webkit-calendar-picker-indicator{opacity:1;filter:none}
+.female-birth-search-card #femaleBirthSearchBtn{background:#244da8!important;color:#fff!important;border:2px solid #173a87!important}
+.female-birth-search-card #femaleBirthSearchResult{color:#20264d!important}
