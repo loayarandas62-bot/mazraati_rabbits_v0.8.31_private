@@ -49,8 +49,8 @@ for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27'}),'C5',label + ': first cage');
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C7',label + ': second cage');
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-11'}),'C9',label + ': current cage');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C 7'),true,label + ': spaced cage query');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C5'),false,label + ': excludes other cage');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C 7'),false,label + ': excludes previous cage after transfer');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C9'),true,label + ': matches current cage');
   assert.equal(helpers.normalizeCageId('٠٧'),'C7',label + ': Arabic digits');
 }
 for (const file of ['index.html', 'www/index.html']) {
