@@ -2,7 +2,7 @@ const fs=require('node:fs');const path=require('node:path');const test=require('
 test('offspring list exposes the saved weaning record form for B records and converted IDs',()=>{assert.match(app,/data-kit-detail/);assert.match(app,/weaningDate/);assert.match(app,/isOffspringRecord\(r\)/);});
 test('mating cards expose deletion and preserve an actual litter by detaching its mating link',()=>{assert.match(app,/data-delete-mating/);assert.match(app,/db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId/);assert.match(app,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);});
 test('mating delete action is available for active and failed attempts',()=>{const render=app.slice(app.indexOf('const activeHtml='),app.indexOf("$('matingList').innerHTML="));assert.match(render,/data-delete-mating/);assert.match(render,/failedHtml/);});
-test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v216-dev160-weights-b-sequence-current-cage/);});
+test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v217-dev160-female-birth-search-contrast/);});
 
 test('legacy B offspring and converted B aliases always render the complete weaning form',()=>{assert.match(app,/const isKitRecord=r=>Boolean\(r&&\/\^B\\d\+\$\//);assert.match(app,/isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)/);assert.match(app,/\$\{isOffspringRecord\(r\)\?`<form id="weanForm"/);assert.match(app,/weanWeight/);assert.match(app,/weanAge/);});
 test('packaged web app is synchronized from the protected source before release',()=>{assert.equal(fs.readFileSync(path.join(root,'www','app.js'),'utf8'),app);assert.equal(fs.readFileSync(path.join(root,'www','sw.js'),'utf8'),sw);});
