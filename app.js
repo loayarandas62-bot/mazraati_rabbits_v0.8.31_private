@@ -2095,13 +2095,6 @@ if(storageLoadError)alert('تحذير حماية البيانات: تعذرت ق
 // dev114 release rebuild: cache verification now matches the v171 service-worker namespace.
 
 // dev124 build trigger: regression assertions aligned with this release's asset cache identifiers.
-,'i').exec(String(value||'').trim());
-  if(!match)return false;
-  const serial=Number(match[1]),id=prefix+serial;
-  if(!Number.isSafeInteger(serial)||serial<=localMax||idWasUsed(id)||seen.has(id))return false;
-  seen.add(id);return true;
- });
-}
 async function allocateBirthKitIds(count=1){
  const localIds=nextLocalRabbitIds('B',count);
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
