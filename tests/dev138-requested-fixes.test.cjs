@@ -5,13 +5,13 @@ const fs = require('node:fs');
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
-test('dev138 searches weight records by current cage or cage recorded with a measurement', () => {
+test('dev138 searches weight records by the rabbit's current cage after transfers', () => {
   assert.ok(html.includes('id="farmWeightCageSearch"'));
   assert.ok(app.includes("normalizeCageId($('farmWeightCageSearch')?.value||'')"));
   assert.ok(app.includes('function getWeightCageAtDate(rabbit,weight)'));
   assert.ok(app.includes('function matchesWeightCageSearch(rabbit,weight,query)'));
   assert.ok(app.includes('if(!matchesWeightCageSearch(r,w,cageQuery))return;'));
-  assert.ok(app.includes('cage=getWeightCageAtDate(r,w)'));
+  assert.ok(app.includes("cage=normalizeCageId(r.cage||'')"));
   assert.ok(app.includes('getWeightCageAtDate(r,candidate.weight)'));
   assert.ok(app.includes("$('farmWeightCageSearch').oninput=renderWeights"));
 });
@@ -41,7 +41,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v215-dev160-weights-b-sequence-current-cage/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v216-dev160-weights-b-sequence-current-cage/);
 });
 
 test('dev158 keeps Loay on its independent Android package', () => {
