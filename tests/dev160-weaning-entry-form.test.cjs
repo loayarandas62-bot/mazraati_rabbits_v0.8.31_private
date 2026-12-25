@@ -5,30 +5,33 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weights screen exposes rabbit description and inline one-time weaning records',()=>{
+test('weights screen exposes description and the two-field inline one-time weaning register',()=>{
   assert.match(html,/id="farmWeightDescription"/);
   assert.match(html,/id="farmWeaningList"/);
   assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
+  assert.doesNotMatch(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(app,/rabbitDescription/);
   assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
   assert.match(app,/rabbit-id-description/);
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
-  assert.match(app,/class="form-card inline-weaning-form"/);
-  assert.match(app,/\$\('farmWeaningList'\)\.addEventListener\('submit'/);
-  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
-  assert.match(app,/r\.weaningCage=cage/);
+  assert.match(app,/data-weaning-weight/);
+  assert.match(app,/data-weaning-age/);
+  assert.doesNotMatch(app,/data-weaning-date|data-weaning-cage/);
+  assert.match(app,/r\.weaningWeight=nextWeight;r\.weaningAge=nextAge/);
   assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
 });
 
-test('only unsexed offspring remain in the active weaning register after sex conversion',()=>{
+test('only active unsexed offspring remain in the weaning register after sex conversion',()=>{
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
   assert.match(app,/const isWeaningListRecord=r=>Boolean\(isOffspringRecord\(r\)&&!\/\^\[FM\]\\d\+\$\/i\.test/);
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description remains editable in the rabbit record and in weights',()=>{
-  assert.match(html,/id="rabbitDescription"/);
-  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
-  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
-  assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
+test('rabbit description is edited in weights only, displayed by rabbit ID, and preserved by rabbit edits',()=>{
+  assert.doesNotMatch(html,/id="rabbitDescription"/);
+  assert.match(html,/id="farmWeightDescription"/);
   assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
+  assert.ok(app.includes("description:''"));
+  assert.ok(app.includes("data.description=r.description||''"));
+  assert.match(app,/rabbit-id-description/);
 });
