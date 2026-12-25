@@ -34,12 +34,13 @@ console.log('Weight history display and daily rate passed');
 
 // Current cage search and historical cage grouping remain independent in both bundles.
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
-  const normalizer = source.match(/^function normalizeCageId\\(value\\)\\{.*?^\\}/ms)?.[0];
-  const currentCage = source.match(/^function getRabbitCurrentCage\\(rabbit\\)\\{.*?^\\}/ms)?.[0];
-  const cageLookup = source.match(/^function getWeightCageAtDate\\(rabbit,weight\\)\\{.*?^\\}/ms)?.[0];
-  const matcher = source.match(/^function matchesWeightCageSearch\\(rabbit,weight,query\\)\\{.*?^\\}/ms)?.[0];
-  assert(normalizer && currentCage && cageLookup && matcher, label + ': cage helpers exist');
-  const helpers = new Function(normalizer + '\\n' + currentCage + '\\n' + cageLookup + '\\n' + matcher + '\\nreturn {normalizeCageId,getRabbitCurrentCage,getWeightCageAtDate,matchesWeightCageSearch};')();
+  const extract = (name) => {
+    const start = source.indexOf('function ' + name + '(');
+    const end = source.indexOf('\n}', start);
+    assert(start >= 0 && end > start, label + ': ' + name + ' exists');
+    return source.slice(start, end + 2);
+  };
+  const helpers = new Function(extract('normalizeCageId') + '\n' + extract('getRabbitCurrentCage') + '\n' + extract('getWeightCageAtDate') + '\n' + extract('matchesWeightCageSearch') + '\nreturn {normalizeCageId,getRabbitCurrentCage,getWeightCageAtDate,matchesWeightCageSearch};')();
   const rabbit = {cage:'C6',cageHistory:[{from:'C5',to:'C6',date:'2026-12-10'}]};
   assert.equal(helpers.getRabbitCurrentCage(rabbit),'C6',label + ': current cage');
   assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-01'}),'C5',label + ': historical cage');
@@ -52,6 +53,6 @@ for (const file of ['index.html', 'www/index.html']) {
   assert.match(html, /id="farmWeightCageSearch"/, file + ': cage search input');
 }
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
-  assert.match(source, /historicalCage=getWeightCageAtDate\\(r,w\\),cage=getRabbitCurrentCage\\(r\\)\\|\\|historicalCage/, label + ': rows display current cage');
+  assert.ok(source.includes('historicalCage=getWeightCageAtDate(r,w),cage=getRabbitCurrentCage(r)||historicalCage'), label + ': rows display current cage');
 }
 console.log('Current cage search and historical weight grouping passed in web and Android sources');
