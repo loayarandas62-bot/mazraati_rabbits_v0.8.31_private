@@ -94,6 +94,25 @@ test('voice replies follow the requested language while preserving grounded pare
   assert.match(worker, /لا تخترع أعداداً أو أرقام أرانب/);
 });
 
-test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v214-dev160-rabbit-description-weaning-metrics`/);
+test('weight cage transfer helper updates the current cage and preserves a single move', () => {
+  const vm=require('node:vm');
+  const start=app.indexOf('function applyWeightCageChange('),end=app.indexOf('\nfunction ',start+10);
+  assert.ok(start>=0&&end>start);
+  const normalize=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');const match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;};
+  const sandbox={normalizeCageId:normalize,normalizeDateInput:value=>String(value),validDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),today:()=> '2026-12-25'};
+  vm.runInNewContext(app.slice(start,end)+';this.applyWeightCageChange=applyWeightCageChange;',sandbox);
+  const rabbit={id:'F3',cage:'C6',cageHistory:[]};
+  const first=sandbox.applyWeightCageChange(rabbit,'c07','2026-12-25');
+  assert.equal(first.ok,true);assert.equal(first.changed,true);assert.equal(rabbit.cage,'C7');
+  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.cageHistory)),[{from:'C6',to:'C7',date:'2026-12-25'}]);
+  const repeated=sandbox.applyWeightCageChange(rabbit,'C7','2026-12-25');
+  assert.equal(repeated.ok,true);assert.equal(repeated.changed,false);assert.equal(rabbit.cageHistory.length,1);
+  const future=sandbox.applyWeightCageChange(rabbit,'C8','2026-12-26');
+  assert.equal(future.ok,false);assert.equal(rabbit.cage,'C7');assert.equal(rabbit.cageHistory.length,1);
+  const archived={id:'F4',cage:'C6',archived:true,cageHistory:[]};
+  assert.equal(sandbox.applyWeightCageChange(archived,'C7','2026-12-25').ok,false);
+});
+
+test('dev160 advances the offline cache for the verified cage persistence fix', () => {
+  assert.match(sw, /v215-dev160-cage-persistence-verified/);
 });
