@@ -5,27 +5,30 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weaning section exposes a dedicated editable registration form',()=>{
-  assert.match(html,/id="weaningRecordForm"/);
-  assert.match(html,/id="weaningRabbitSelect"/);
-  assert.match(html,/id="weaningEntryDate"/);
-  assert.match(html,/id="weaningEntryWeight"/);
-  assert.match(app,/function loadWeaningEntryFields\(\)/);
-  assert.match(app,/function updateWeaningEntryMetrics\(\)/);
+test('weights screen exposes rabbit description and inline one-time weaning records',()=>{
+  assert.match(html,/id="farmWeightDescription"/);
+  assert.match(html,/id="farmWeaningList"/);
+  assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
+  assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
+  assert.match(app,/rabbit-id-description/);
+  assert.match(app,/active\.filter\(isWeaningListRecord\)/);
+  assert.match(app,/class="form-card inline-weaning-form"/);
+  assert.match(app,/\$\('farmWeaningList'\)\.addEventListener\('submit'/);
   assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
-  assert.match(app,/if\(save\(\)\)alert\('تم حفظ بيانات الفطام/);
-  assert.doesNotMatch(app,/id="weanForm"/,'weaning is entered only through the dedicated form below');
+  assert.match(app,/r\.weaningCage=cage/);
+  assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
 });
 
-test('offspring lineage remains broad while only unsexed kits appear in the active weaning register',()=>{
+test('only unsexed offspring remain in the active weaning register after sex conversion',()=>{
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
   assert.match(app,/const isWeaningListRecord=r=>Boolean\(isOffspringRecord\(r\)&&!\/\^\[FM\]\\d\+\$\/i\.test/);
-  assert.match(app,/db\.rabbits\.filter\(isWeaningListRecord\)/);
+  assert.match(app,/active\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description is editable, saved, and shown in its record',()=>{
+test('rabbit description remains editable in the rabbit record and in weights',()=>{
   assert.match(html,/id="rabbitDescription"/);
   assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
+  assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
 });
