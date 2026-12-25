@@ -1,4 +1,5 @@
 name: Build and verify dev160-mohammad-gemini APK
+# Unified candidate regression pass
 
 on:
   workflow_dispatch:
