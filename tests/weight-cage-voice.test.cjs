@@ -33,11 +33,11 @@ test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbe
 
 test('weight cage search uses the rabbit current cage after transfers, not an old measurement cage', () => {
   const vm=require('node:vm');
-  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\\n',normStart);
+  const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\n',normStart);
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function compareWeightRows(',helperStart);
   assert.ok(normStart>=0&&normEnd>normStart&&helperStart>normEnd&&helperEnd>helperStart);
   const sandbox={};
-  vm.runInNewContext(app.slice(normStart,normEnd)+'\\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
+  vm.runInNewContext(app.slice(normStart,normEnd)+'\n'+app.slice(helperStart,helperEnd)+';this.getWeightCageAtDate=getWeightCageAtDate;this.matchesWeightCageSearch=matchesWeightCageSearch;',sandbox);
   const rabbit={cage:'C9',cageHistory:[{from:'C5',to:'C7',date:'2026-12-10'},{from:'C7',to:'C9',date:'2026-12-15'}]};
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-01'}),'C5');
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-12'}),'C7');
@@ -56,7 +56,7 @@ test('weight rows and rabbit selector follow numeric rabbit ID order from B30 on
   const rows=['B38','B32','B30','B31'].map((id,index)=>({rabbit:{id},weight:{date:'2026-12-0'+(4-index)},weightIndex:0}));
   rows.sort(sandbox.compareWeightRows);
   assert.deepEqual(rows.map(row=>row.rabbit.id),['B30','B31','B32','B38']);
-  assert.match(app,/rows\\.sort\\(compareWeightRows\\)/);
+  assert.ok(app.includes('rows.sort(compareWeightRows)'));
 });
 
 test('weighing form places cage number directly below weight and keeps rabbit selector separate', () => {
