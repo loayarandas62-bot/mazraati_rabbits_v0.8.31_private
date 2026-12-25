@@ -70,6 +70,7 @@ test('selecting a rabbit loads its current cage and saving a new cage records a 
   assert.match(app, /r\.cageHistory\.push\(\{from:oldCage,to:cage,date\}\);r\.cage=cage/);
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
+  assert.match(app, /const w=entry\.weight,cage=normalizeCageId\(r\.cage\|\|''\)/);
   assert.match(app, /· القفص \$\{esc\(cageNumber\)\}/);
 });
 
