@@ -11,7 +11,7 @@ test('dev138 searches weight records by current cage or cage recorded with a mea
   assert.ok(app.includes('function getWeightCageAtDate(rabbit,weight)'));
   assert.ok(app.includes('function matchesWeightCageSearch(rabbit,weight,query)'));
   assert.ok(app.includes('if(!matchesWeightCageSearch(r,w,cageQuery))return;'));
-  assert.ok(app.includes('cage=getWeightCageAtDate(r,w)'));
+  assert.ok(app.includes('historicalCage=getWeightCageAtDate(r,w),cage=getRabbitCurrentCage(r)||historicalCage'));
   assert.ok(app.includes('getWeightCageAtDate(r,candidate.weight)'));
   assert.ok(app.includes("$('farmWeightCageSearch').oninput=renderWeights"));
 });
@@ -41,7 +41,7 @@ test('dev139 shows linked purchase and sale amounts in rabbit details without ed
 });
 
 test('dev140 advances the offline cache namespace', () => {
-  assert.match(fs.readFileSync('sw.js', 'utf8'), /v214-dev160-rabbit-description-weaning-metrics/);
+  assert.match(fs.readFileSync('sw.js', 'utf8'), /v215-dev160-preserve-description-weaning-current-cage/);
 });
 
 test('dev158 keeps Mohammad on its independent Android package', () => {
