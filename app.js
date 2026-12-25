@@ -315,13 +315,9 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderStats();if($('backupList'))renderBackups();}
 
 function getWeightCageAtDate(rabbit,weight){
- const recorded=String(weight?.cage||'').trim();
- if(recorded)return normalizeCageId(recorded);
- const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!history.length)return normalizeCageId(rabbit.cage||'');
- let cage=String(history[0].from||'').trim();
- for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
- return cage?normalizeCageId(cage):'';
+ // The weights screen and cage search show the rabbit's current registered cage.
+ // Historical cage values remain preserved in weight records and cageHistory.
+ return normalizeCageId(rabbit?.cage||'');
 }
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
