@@ -2,7 +2,7 @@ const fs=require('node:fs');const path=require('node:path');const test=require('
 test('offspring list exposes the saved weaning record form for B records and converted IDs',()=>{assert.match(app,/data-kit-detail/);assert.match(app,/weaningDate/);assert.match(app,/isOffspringRecord\(r\)/);});
 test('mating cards expose deletion and preserve an actual litter by detaching its mating link',()=>{assert.match(app,/data-delete-mating/);assert.match(app,/db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId/);assert.match(app,/db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);});
 test('mating delete action is available for active and failed attempts',()=>{const render=app.slice(app.indexOf('const activeHtml='),app.indexOf("$('matingList').innerHTML="));assert.match(render,/data-delete-mating/);assert.match(render,/failedHtml/);});
-test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v217-dev160-description-contrast-fix/);});
+test('service worker cache is refreshed for the restored records UI',()=>{assert.match(sw,/v218-dev160-current-cage-weight-fix/);});
 
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 test('weaning age is an editable one-time input and the entered value is saved',()=>{assert.match(app,/id="weanAge" type="number"[^>]*required/);assert.doesNotMatch(app,/id="weanAge"[^>]*readonly/);assert.match(app,/ageValue=ageInput\.value\.trim\(\)/);assert.match(app,/r\.weaningAge=Number\(ageValue\)/);});
@@ -32,5 +32,5 @@ test('weaning entry and saved cards use unmistakable high-contrast styles',()=>{
  assert.match(css,/#detailContent form#weanForm\.weaning-card/);
  assert.match(css,/#detailContent form#weanForm\.weaning-card input/);
  assert.match(css,/#detailContent section\.weaning-card/);
- assert.match(sw,/v217-dev160-description-contrast-fix/);
+ assert.match(sw,/v218-dev160-current-cage-weight-fix/);
 });

@@ -32,7 +32,7 @@ assert.match(src, /لا يوجد قياس سابق/);
 console.log('Weight history display and daily rate passed');
 
 
-// Historical cage lookup must keep old weight rows attached to the cage occupied on that date.
+// Weight history always displays and filters by the rabbit's current registered cage.
 for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc]]) {
   const normalizer = source.match(/^function normalizeCageId\(value\)\{.*?^\}/ms)?.[0];
   const cageLookup = source.match(/^function getWeightCageAtDate\(rabbit,weight\)\{.*?^\}/ms)?.[0];
@@ -40,17 +40,16 @@ for (const [label, source] of [['main app', src], ['Android WebView', webviewSrc
   assert(normalizer && cageLookup && matcher, label + ': cage search helpers exist');
   const helpers = new Function(normalizer + '\n' + cageLookup + '\n' + matcher + '\nreturn {normalizeCageId,getWeightCageAtDate,matchesWeightCageSearch};')();
   const rabbit = {
-    cage: 'C9',
+    id:'F7', cage:'C6',
     cageHistory: [
-      {from:'C5',to:'C7',date:'2026-12-01'},
-      {from:'C7',to:'C9',date:'2026-12-10'}
+      {from:'C7',to:'C5',date:'2026-12-17'},
+      {from:'C5',to:'C6',date:'2026-12-20'}
     ]
   };
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-11-27'}),'C5',label + ': first cage');
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-05'}),'C7',label + ': second cage');
-  assert.equal(helpers.getWeightCageAtDate(rabbit,{date:'2026-12-11'}),'C9',label + ': current cage');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C 7'),true,label + ': spaced cage query');
-  assert.equal(helpers.matchesWeightCageSearch(rabbit,{date:'2026-12-05'},'C5'),false,label + ': excludes other cage');
+  const oldMeasurement={date:'2026-12-17',value:2530,cage:'C5'};
+  assert.equal(helpers.getWeightCageAtDate(rabbit,oldMeasurement),'C6',label + ': current cage overrides old measurement cage');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,oldMeasurement,'C5'),false,label + ': excludes old cage');
+  assert.equal(helpers.matchesWeightCageSearch(rabbit,oldMeasurement,'C6'),true,label + ': includes current cage');
   assert.equal(helpers.normalizeCageId('٠٧'),'C7',label + ': Arabic digits');
 }
 for (const file of ['index.html', 'www/index.html']) {
