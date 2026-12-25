@@ -12,6 +12,7 @@ on:
       - repair/dev160-birth-weaning-preserve-loay-2026-12-24
       - work/dev160-current-cage-and-numbering-loay-2026-12-25
       - integration/dev160-unified-loay-mohammad-2026-12-25
+      - repair/dev160-final-two-fields-loay-2026-12-25
 
 permissions:
   contents: read
