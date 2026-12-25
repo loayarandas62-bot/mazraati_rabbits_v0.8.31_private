@@ -9,6 +9,7 @@ on:
       - fix/dev160-cage-search-sex-loay
       - fix/dev160-weaning-cage-repair-loay
       - repair/dev160-birth-weaning-preserve-loay-2026-12-24
+      - work/dev160-current-cage-and-numbering-loay-2026-12-25
 
 permissions:
   contents: read
