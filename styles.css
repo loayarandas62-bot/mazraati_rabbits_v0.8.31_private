@@ -556,3 +556,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .weaning-card .detail-row{color:#142b45;border-bottom-color:#bfd1e4}
 .weaning-card .detail-row b{color:#123f70}
 .weaning-card button{background:#174f82;color:#fff;border:1px solid #123f70}
+
+
+/* Match Loay's high-contrast display for saved weaning details. */
+#detailContent .weaning-card{background:#fff4cf!important;border:2px solid #805000!important;color:#241800!important}
+#detailContent .weaning-card h3,#detailContent .weaning-card label,#detailContent .weaning-card .detail-row,#detailContent .weaning-card .detail-row b{color:#241800!important;font-weight:800}
+#detailContent .weaning-card input,#detailContent .weaning-card select,#detailContent .weaning-card textarea{background:#fff!important;color:#17120a!important;border:2px solid #805000!important;font-weight:700}
+#detailContent .weaning-card button{background:#704300!important;color:#fff!important;border:2px solid #4d2e00!important}
