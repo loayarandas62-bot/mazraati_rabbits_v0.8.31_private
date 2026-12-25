@@ -8,11 +8,11 @@ const path = require('node:path');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
 test('dev160 uses a fresh independent cache namespace', () => {
-  assert.ok(serviceWorker.includes('v215-dev160-weaning-cache-refresh'));
+  assert.ok(serviceWorker.includes('v216-dev160-visible-ui-fix'));
 });
 
-test('HTML and JavaScript refresh from network before offline cache fallback', () => {
-  assert.ok(serviceWorker.includes('const isAppCode = request.mode'));
+test('HTML, CSS, and JavaScript refresh from network before offline cache fallback', () => {
+  assert.match(serviceWorker, /const isAppCode = request\.mode[\s\S]*?html\|js\|css/);
   const networkFetch = serviceWorker.indexOf('const response = await fetch(request)');
   assert.notEqual(networkFetch, -1);
   const offlineFallback = serviceWorker.indexOf(
