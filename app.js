@@ -264,10 +264,12 @@ function nextLocalRabbitIds(prefix,count){
  return ids;
 }
 async function allocateRabbitIds(prefix,count=1){
+ const localIds=nextLocalRabbitIds(prefix,count);
  const cfg=sharedSyncClient.config(),hasAnySyncSetting=Boolean(cfg.url||cfg.anonKey||cfg.farmId);
- if(!hasAnySyncSetting)return nextLocalRabbitIds(prefix,count);
+ if(!hasAnySyncSetting)return localIds;
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
- return sharedSyncClient.allocateRabbitIds(prefix,count);
+ const sharedIds=await sharedSyncClient.allocateRabbitIds(prefix,count);
+ return sharedRabbitIdsAreFresh(prefix,sharedIds,count)?sharedIds.map(id=>prefix+Number(String(id).slice(1))):localIds;
 }
 function sharedRabbitIdsAreFresh(prefix,ids,count){
  if(!['M','F','B'].includes(prefix)||!Array.isArray(ids)||ids.length!==count)return false;
