@@ -9,7 +9,7 @@ test('rabbit description remains editable, saved, and visible in details',()=>{
  assert.match(html,/<label>وصف الأرنب<input id="rabbitDescription"/);
  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
- assert.match(app,/r\.description=data\.description/);
+ assert.match(app,/Object\.assign\(r,data\)/);
  assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
 });
 test('weaning form remains one-time entry from the lower form and saves weight, date, and age',()=>{
