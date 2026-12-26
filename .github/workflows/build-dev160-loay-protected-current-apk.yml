@@ -37,6 +37,16 @@ jobs:
           npm run sync:web
           node --check app.js
           node --check www/app.js
+      - name: Apply isolated dev162 package identity only to build workspace
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'capacitor.config.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (config.appId !== 'com.mazraati.rabbits.loay') throw new Error('Unexpected protected source app ID');
+          config.appId = 'com.mazraati.rabbits.loay.dev162';
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\\n');
+          NODE
       - name: Generate Android project and sync assets
         run: |
           set -euo pipefail
