@@ -44,7 +44,7 @@ jobs:
           const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
           config.appId = 'com.mazraati.rabbits.mohammad';
           config.appName = 'مزرعة محمد';
-          fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\\n');
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n');
           NODE
           npx cap add android
           npx cap sync android
@@ -61,11 +61,11 @@ jobs:
           manifest.name = 'مزرعة محمد';
           manifest.description = 'تطبيق مزرعتي للأرانب — مزرعة محمد';
           manifest.icons[0].src = './icons/mohammad-rabbit.svg';
-          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\\n');
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
           const swPath = 'www/sw.js';
           let sw = fs.readFileSync(swPath, 'utf8');
           if (!sw.includes('v216-dev160-visible-ui-fix')) throw new Error('Unexpected service-worker cache version');
-          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\\n  './icons/mohammad-rabbit.svg',");
+          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\n  './icons/mohammad-rabbit.svg',");
           sw = sw.replace('v216-dev160-visible-ui-fix', 'v217-dev160-description-update');
           fs.writeFileSync(swPath, sw);
           NODE
@@ -113,12 +113,12 @@ jobs:
           assert.strictEqual(pkg.version, '0.8.47-dev.160');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
-          assert.match(gradle, /applicationId\\s+["'][^"']+["']/);
-          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 160');
-          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/);
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\\s+160/);
+          assert.match(gradle, /versionCode\s+160/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
