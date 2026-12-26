@@ -49,6 +49,67 @@ jobs:
           fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\\n');
           NODE
           npx cap add android
+          python3 - <<'PY'
+          import base64, gzip, json
+          from pathlib import Path
+
+          packed = Path("mohammad-data/loay-real-herd-2026-12-25.json.gz.b64").read_text().strip()
+          data = json.loads(gzip.decompress(base64.b64decode(packed)))
+          rabbits = data["rabbits"]
+          active = [r for r in rabbits if not r.get("archived")]
+          archived = [r for r in rabbits if r.get("archived")]
+          assert len(rabbits) == 67 and len({r.get("id") for r in rabbits}) == 67
+          assert len(active) == 46 and len(archived) == 21
+          assert len(data["matings"]) == 8 and len(data["litters"]) == 8
+          assert len(data["expenses"]) == 23 and len(data["sales"]) == 8
+          assert sum(len(r.get("weights", [])) for r in rabbits) == 140
+          assert sum(bool(r.get("description")) for r in rabbits) == 15
+          assert sum(any(r.get(k) for k in ("weaningDate", "weaningAge", "weaningWeight")) for r in rabbits) == 8
+          payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+          script_template = r"""(function(){'use strict';
+          const data = __DATA__;
+          const dataKey = 'mazraati_rabbits_v1';
+          const markerKey = 'mazraati_mohammad_loay_seed_2026_12_25_v1';
+          const backupsKey = 'mazraati_rabbits_backups_v1';
+          const backupId = 'mohammad-before-loay-data-import-2026-12-25';
+          try {
+            if (localStorage.getItem(markerKey) !== 'complete') {
+              const old = localStorage.getItem(dataKey);
+              if (old !== null) {
+                const prior = JSON.parse(old);
+                if (!prior || !Array.isArray(prior.rabbits) || !Array.isArray(prior.matings) || !Array.isArray(prior.litters)) throw new Error('سجل محمد الحالي غير صالح؛ أُوقف الاستيراد لحمايته.');
+                let backups = JSON.parse(localStorage.getItem(backupsKey) || '[]');
+                if (!Array.isArray(backups)) throw new Error('قائمة النسخ الاحتياطية غير صالحة؛ أُوقف الاستيراد لحماية البيانات.');
+                if (!backups.some(item => item && item.id === backupId)) {
+                  backups.push({id:backupId,at:new Date().toISOString(),reason:'نسخة أمان قبل استيراد بيانات لؤي إلى نسخة محمد بناءً على طلب المستخدم',data:old});
+                  localStorage.setItem(backupsKey, JSON.stringify(backups.slice(-10)));
+                  const saved = JSON.parse(localStorage.getItem(backupsKey) || '[]');
+                  if (!saved.some(item => item && item.id === backupId && item.data === old)) throw new Error('تعذر حفظ نسخة الأمان.');
+                }
+              }
+              localStorage.setItem(markerKey, 'pending');
+              const serialized = JSON.stringify(data);
+              localStorage.setItem(dataKey, serialized);
+              if (localStorage.getItem(dataKey) !== serialized) throw new Error('تعذر التحقق من حفظ بيانات المزرعة المنقولة.');
+              localStorage.setItem(markerKey, 'complete');
+              if (localStorage.getItem(markerKey) !== 'complete') throw new Error('تعذر تثبيت علامة اكتمال نقل البيانات.');
+            }
+          } catch (error) {
+            window.MAZRAATI_MOHAMMAD_DATA_SEED_ERROR = String(error && error.message || error);
+            throw error;
+          }
+          })();"""
+          script = script_template.replace("__DATA__", payload)
+          html_path = Path("www/index.html")
+          html = html_path.read_text()
+          marker = '<script src="app.js?v=0.8.47-dev.160"></script>'
+          if marker not in html:
+              raise SystemExit("Cannot locate app.js script tag for Mohammad data seed")
+          html = html.replace(marker, '<script>' + script + '</script>' + chr(10) + '  ' + marker, 1)
+          html = html.replace('مزرعة لؤي', 'مزرعة محمد')
+          html_path.write_text(html)
+          print("Verified Mohammad seed: 67 rabbits (46 active, 21 archived), 8 matings, 8 litters, 140 weights, 15 descriptions, 8 weaning records.")
+          PY
           npx cap sync android
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
