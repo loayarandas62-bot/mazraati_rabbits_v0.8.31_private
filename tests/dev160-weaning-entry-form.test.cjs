@@ -43,3 +43,17 @@ test('weights screen has a separate cage-transfer control, independent from weig
   assert.match(app,/لم يثبت حفظ نقل القفص في سجل الهاتف/);
   assert.match(app,/تم التحقق من حفظ نقل الأرنب/);
 });
+
+
+test('rabbit description can be edited from a separate weights-screen card without adding a weight',()=>{
+ const formStart=html.indexOf('<form id="farmWeightForm"'),formEnd=html.indexOf('</form>',formStart);
+ const descriptionStart=html.indexOf('id="farmWeightDescriptionForm"');
+ assert.ok(formStart>=0&&formEnd>formStart&&descriptionStart>formEnd);
+ assert.match(html,/id="farmWeightDescription"/);
+ assert.match(html,/id="farmWeightDescriptionSaveBtn"/);
+ assert.doesNotMatch(html.slice(formStart,formEnd),/farmWeightDescription/);
+ assert.match(app,/\$\('farmWeightDescriptionSaveBtn'\)\.addEventListener\('click'/);
+ assert.match(app,/r\.description=\$\('farmWeightDescription'\)\.value\.trim\(\)/);
+ assert.match(app,/تم حفظ وصف الأرنب .* دون إضافة وزن جديد/);
+ assert.match(app,/\$\('farmWeightDescription'\)\.value=r\?\.description\|\|''/);
+});
