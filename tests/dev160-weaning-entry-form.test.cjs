@@ -26,8 +26,10 @@ test('rabbit description is entered and edited in the rabbit record and shown be
   assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/rabbit-id-description/);
-  assert.doesNotMatch(html,/id="farmWeightDescription"/);
-  assert.doesNotMatch(app,/farmWeightDescription/);
+  const weightStart=html.indexOf('<form id="farmWeightForm"'),weightEnd=html.indexOf('</form>',weightStart);
+  assert.ok(weightStart>=0&&weightEnd>weightStart);
+  assert.doesNotMatch(html.slice(weightStart,weightEnd),/farmWeightDescription/);
+  assert.match(html,/id="farmWeightDescriptionForm"/);
 });
 
 test('weights screen has a separate cage-transfer control, independent from weight entry',()=>{
