@@ -46,7 +46,7 @@ jobs:
           const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
           config.appId = 'com.mazraati.rabbits.mohammad';
           config.appName = 'مزرعة محمد';
-          fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\\n');
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n');
           NODE
           npx cap add android
           python3 - <<'PY'
