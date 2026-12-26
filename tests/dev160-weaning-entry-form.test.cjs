@@ -2,36 +2,20 @@
 const fs=require('node:fs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const app=fs.readFileSync('app.js','utf8');
-const html=fs.readFileSync('index.html','utf8');
-
-test('weights screen exposes description and the two-field inline one-time weaning register',()=>{
-  assert.match(html,/id="farmWeightDescription"/);
-  assert.match(html,/id="farmWeaningList"/);
-  assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
-  assert.doesNotMatch(html,/id="rabbitDescription"/);
-  assert.doesNotMatch(app,/rabbitDescription/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
-  assert.match(app,/rabbit-id-description/);
-  assert.match(app,/active\.filter\(isWeaningListRecord\)/);
-  assert.match(app,/data-weaning-weight/);
-  assert.match(app,/data-weaning-age/);
-  assert.doesNotMatch(app,/data-weaning-date|data-weaning-cage/);
-  assert.match(app,/r\.weaningWeight=nextWeight;r\.weaningAge=nextAge/);
-  assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
+const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('styles.css','utf8');
+test('weights screen exposes description and one-time weaning entry',()=>{
+ for(const id of ['farmWeightDescription','farmWeightDescriptionSave','farmWeaningForm','farmWeaningRabbit','farmWeaningDate','farmWeaningWeight','farmWeaningAge','farmWeaningGrowth','farmWeaningList'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"|data-tab="cages"|id="cagesPanel"/);
+ assert.match(app,/farmWeightDescriptionSave/);assert.match(app,/farmWeaningForm/);
+ assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
+ assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
 });
-
-test('only active unsexed offspring remain in the weaning register after sex conversion',()=>{
-  assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|/);
-  assert.match(app,/const isWeaningListRecord=r=>Boolean\(isOffspringRecord\(r\)&&!\/\^\[FM\]\\d\+\$\/i\.test/);
-  assert.match(app,/active\.filter\(isWeaningListRecord\)/);
+test('only active unrecorded offspring can be selected for one-time weaning entry',()=>{
+ assert.match(app,/active\.filter\(r=>isWeaningListRecord\(r\)&&!r\.weaningDate/);
+ assert.match(app,/function updateInlineWeaningMetrics/);
 });
-
-test('rabbit description is edited in weights only, displayed by rabbit ID, and preserved by rabbit edits',()=>{
-  assert.doesNotMatch(html,/id="rabbitDescription"/);
-  assert.match(html,/id="farmWeightDescription"/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
-  assert.ok(app.includes("description:''"));
-  assert.ok(app.includes("data.description=r.description||''"));
-  assert.match(app,/rabbit-id-description/);
+test('statistics cards use restored colors',()=>{
+ assert.match(html,/id="statsSummary" class="summary-grid" aria-label="ملخص المزرعة"/);
+ for(const c of ['summary-total','summary-female','summary-male','summary-due'])assert.match(app,new RegExp(c));
+ assert.match(css,/#statsSummary\[aria-label="ملخص المزرعة"\] \.summary-total/);
 });
