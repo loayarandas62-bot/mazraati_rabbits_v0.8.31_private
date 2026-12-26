@@ -33,7 +33,7 @@ test('rabbit description is entered and edited in the rabbit record and shown be
 test('weights screen has no duplicate cage-transfer form; transfer remains in the rabbit record',()=>{
   assert.doesNotMatch(html,/farmWeightTransferForm|farmWeightTransferDate|farmWeightTransferBtn/);
   assert.match(html,/id="farmWeightCage"/);
-  assert.match(app,/<h3>نقل القفص<\\/h3><form id="cageForm"/);
+  assert.ok(app.includes('<h3>نقل القفص</h3><form id="cageForm"'));
   assert.match(app,/\$\('cageForm'\)\.onsubmit/);
   assert.match(app,/function applyRabbitCageTransfer\(/);
   assert.doesNotMatch(app,/farmWeightTransferDate|farmWeightTransferBtn/);
