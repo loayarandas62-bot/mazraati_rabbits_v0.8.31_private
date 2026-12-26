@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - build/dev160-mohammad-match-loay-2026-12-26
+      - fix/dev160-mohammad-weaning-stats-ui-2026-12-26
 
 permissions:
   contents: read
