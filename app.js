@@ -456,7 +456,7 @@ function renderCages(){
  const html=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
  if($('cageSummary'))$('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  if($('cageStats'))$('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
- const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true})));
+ const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true}));
  const historyHtml=movements.map(({rabbit,move})=>'<article class="rabbit-card"><div><h3>'+esc(rabbit.id)+'</h3><div class="muted">'+(validDate(move.date)?formatDate(move.date):esc(move.date))+' · من القفص '+esc(move.from||'—')+' إلى '+esc(move.to||'—')+'</div></div><button class="small-btn" type="button" data-cage-detail="'+esc(rabbit.id)+'">عرض سجل الأرنب</button></article>').join('');
  if($('cageHistoryList'))$('cageHistoryList').innerHTML=historyHtml||'<div class="empty">لا توجد حركات نقل أقفاص مسجلة.</div>';
 }
