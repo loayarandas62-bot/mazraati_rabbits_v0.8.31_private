@@ -86,20 +86,20 @@ jobs:
           assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
-          assert.match(gradle, /applicationId\\s+["'][^"']+["']/, 'applicationId not found');
-          if (/versionCode\\s+\\d+/.test(gradle)) {
-            gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 160');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
+          if (/versionCode\s+\d+/.test(gradle)) {
+            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
           } else {
-            gradle = gradle.replace(/defaultConfig\\s*\\{/, match => match + '\\n        versionCode 160');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 160');
           }
-          if (/versionName\\s+["'][^"']+["']/.test(gradle)) {
-            gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
+          if (/versionName\s+["'][^"']+["']/.test(gradle)) {
+            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           } else {
-            gradle = gradle.replace(/defaultConfig\\s*\\{/, match => match + '\\n        versionName "' + pkg.version + '"');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "' + pkg.version + '"');
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\\s+160/);
+          assert.match(gradle, /versionCode\s+160/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
