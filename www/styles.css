@@ -526,3 +526,44 @@ main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border
 input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!important}
 
 #farmWeightForm .weight-field-label{color:#302052!important;font-weight:800}#farmWeightForm .weight-field-label input{color:#203047;background:#fff}
+
+.topbar-actions .data-mode-toggle{flex:1;max-width:150px;min-width:112px;min-height:44px;padding:8px 10px;border:1px solid #bde8ca;border-radius:13px;background:linear-gradient(135deg,#18794e,#27a36b);color:#fff;font:800 13px system-ui;white-space:nowrap;box-shadow:0 3px 10px #123c5520}.topbar-actions .data-mode-toggle:focus-visible{outline:3px solid #fff;outline-offset:2px}.topbar-actions .data-mode-toggle:active{transform:scale(.98)}@media(min-width:600px){.topbar-actions .data-mode-toggle{flex:initial}}
+
+
+/* dev110: prominent switch, derived directly from dev106 without replacing application logic */
+.data-mode-strip{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:720px;margin:12px auto 16px;padding:12px 14px;border:2px solid #18794e;border-radius:16px;background:#e8f5e9;box-shadow:0 4px 14px #1746a220;position:relative;z-index:5;visibility:visible;opacity:1}
+.data-mode-strip-label{font-weight:900;font-size:14px;color:#174b35;white-space:nowrap}
+.data-mode-strip .data-mode-toggle{display:block!important;flex:1 1 auto;min-width:0;min-height:48px;padding:11px 14px;border:2px solid #0f603b;border-radius:12px;background:#18794e;color:#fff;font:900 15px system-ui;white-space:normal;line-height:1.35;box-shadow:0 3px 9px #123c5530;visibility:visible;opacity:1}
+@media(max-width:360px){.data-mode-strip{width:calc(100% - 16px);padding:10px;gap:8px}.data-mode-strip-label{font-size:12px}.data-mode-strip .data-mode-toggle{font-size:13px;padding:10px 8px}}
+
+/* dev138: show each finance movement amount beside its title. */
+.finance-amount{display:inline-block;margin-inline-start:8px;padding:3px 9px;border-radius:9px;background:#e8f5e9;color:#174b35;font-weight:900;font-size:.95em;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+
+
+.build-version{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;line-height:1.4;opacity:.82;vertical-align:middle}
+
+.assistant-transcript{margin:10px 12px 16px;padding:12px 14px;border:1px solid var(--border,#ddd);border-radius:14px;background:var(--card,#fff);color:var(--text,#222)}
+.assistant-transcript-entry+ .assistant-transcript-entry{margin-top:10px;padding-top:9px;border-top:1px solid var(--border,#ddd)}
+.assistant-transcript-entry strong{display:block;font-size:.82rem;color:var(--muted,#666);margin-bottom:4px}
+.assistant-transcript-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+
+
+/* dev160: compact visual spacing for the independent birth form only. */
+#breedingPanel .form-card:has(#independentBirthForm){
+  gap:7px;
+  padding:13px;
+  border-right:4px solid #27afa1;
+  background:linear-gradient(145deg,#f4fbf8,#f8f9ff);
+}
+#breedingPanel .form-card:has(#independentBirthForm)>h3{
+  margin:0;
+  line-height:1.4;
+  color:#1746a2;
+}
+#breedingPanel .form-card:has(#independentBirthForm)>p{
+  margin:0;
+  line-height:1.55;
+}
+#breedingPanel #independentBirthForm{gap:9px}
+#breedingPanel #independentBirthForm .two-cols{gap:9px}
+#breedingPanel #independentBirthForm label{gap:5px}
