@@ -33,10 +33,10 @@ test('only unsexed offspring remain in the active weaning register after sex con
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description remains editable in the rabbit record and in weights',()=>{
-  assert.match(html,/id="rabbitDescription"/);
-  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
-  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+test('rabbit description is edited only from weights and remains visible in the rabbit record',()=>{
+  assert.doesNotMatch(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(app,/\$\('rabbitDescription'\)/);
+  assert.doesNotMatch(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
   assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
 });
