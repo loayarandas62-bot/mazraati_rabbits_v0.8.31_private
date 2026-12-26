@@ -577,3 +577,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #statsSummary .summary-litters{background:linear-gradient(135deg,#276749,#48a868)!important}
 #statsSummary .summary-archive{background:linear-gradient(135deg,#9f2537,#df5263)!important}
 #statsSummary .summary-card:after{background:#ffffff30!important}
+
+
+/* dev160: clear, colorful inline weaning entry and saved metrics */
+.inline-weaning-form{border:1px solid #b8d6ed!important;background:linear-gradient(135deg,#edf7ff,#fff8e8)!important}
+.inline-weaning-form h3{color:#254d82}
+.weaning-summary-fields{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.weaning-summary-fields span{display:inline-flex;align-items:center;padding:7px 10px;border-radius:10px;background:#e7f2ff;color:#174b78;font-weight:800}
