@@ -1,0 +1,1 @@
+Isolated dev160 Android validation branch. This note exists only to trigger the branch-scoped CI workflow; it does not alter application source or farm data.
