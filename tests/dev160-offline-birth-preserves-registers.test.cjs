@@ -34,11 +34,13 @@ test('mating delete action remains available',()=>{
  assert.match(app,/حذف سجل التزاوج/);
 });
 
-test('original weaning and cage panels are present and rendered',()=>{
- assert.ok(html.includes('data-tab="weaning"'));
- assert.ok(html.includes('id="weaningPanel"'));
- assert.ok(html.includes('id="weaningRecordForm"'));
+test('weaning register is restored inside weights and the cage panel remains intact',()=>{
+ assert.ok(html.includes('id="weightsPanel"'));
+ assert.ok(html.includes('id="farmWeightList"'));
+ assert.ok(html.includes('id="farmWeaningList"'));
+ assert.ok(!html.includes('data-tab="weaning"'));
+ assert.ok(!html.includes('id="weaningPanel"'));
  assert.ok(html.includes('data-tab="cages"'));
  assert.ok(html.includes('id="cagesPanel"'));
- assert.match(app,/renderCages\(\);renderWeaning\(\);renderStats\(\)/);
+ assert.match(app,/renderWeights\(\);renderCages\(\);renderStats\(\)/);
 });
