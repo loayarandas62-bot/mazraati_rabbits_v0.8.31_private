@@ -83,7 +83,7 @@ jobs:
           if (/real-herd-seed\.js/i.test(fs.readFileSync(htmlPath, 'utf8'))) throw new Error('Seed reference remains in HTML');
           console.log('Real farm seed excluded from the isolated test web bundle.');
           NODE
-          if grep -R -E 'بيانات سجل حقيقي أدخلها المستخدم|EXP001|SALE001|T001|B30' www --exclude='*.map'; then
+          if grep -R -E 'النسخة الحقيقية — مزرعة لؤي|الذكر الوحيد؛ الوزن المسجل 4100 غرام' www --exclude='*.map'; then
             echo 'Real farm record markers were found in the test web bundle.'
             exit 1
           fi
