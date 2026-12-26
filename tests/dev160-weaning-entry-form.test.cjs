@@ -22,8 +22,10 @@ test('offspring lineage remains broad while only unsexed kits appear in the acti
   assert.match(app,/db\.rabbits\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description is editable, saved, and shown in its record',()=>{
+test('rabbit description is editable and saved in its record, never in the weights form',()=>{
   assert.match(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
   assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
