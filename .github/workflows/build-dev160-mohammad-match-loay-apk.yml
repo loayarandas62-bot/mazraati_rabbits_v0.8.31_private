@@ -1,4 +1,5 @@
 name: Build and verify dev160-mohammad-match-loay APK
+# Keep shared source checks before applying Mohammad-only Android identity
 
 on:
   workflow_dispatch:
