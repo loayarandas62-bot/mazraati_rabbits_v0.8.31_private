@@ -52,7 +52,7 @@ jobs:
           import re
           p = Path("android/app/src/main/res/values/strings.xml")
           s = p.read_text()
-          s, count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\\1مزرعة لؤي - معاينة\\2', s, count=1)
+          s, count = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1مزرعة لؤي - معاينة\2', s, count=1)
           if count != 1:
               raise SystemExit("Could not label the preview app distinctly")
           p.write_text(s)
@@ -101,16 +101,16 @@ jobs:
           if (/versionCode\s+\d+/.test(gradle)) {
             gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 1');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 160');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 1');
           }
           if (/versionName\s+["'][^"']+["']/.test(gradle)) {
             gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.47-preview.1"');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "' + pkg.version + '"');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.47-preview.1"');
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+160/);
+          assert.match(gradle, /versionCode\s+1/);
           assert(gradle.includes('versionName "0.8.47-preview.1"'));
           NODE
       - name: Build APK
@@ -120,7 +120,7 @@ jobs:
           ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Verify APK package, version and signing certificate
         env:
-          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.preview
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
