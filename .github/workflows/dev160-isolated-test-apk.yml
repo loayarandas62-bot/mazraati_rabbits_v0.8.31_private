@@ -50,7 +50,7 @@ jobs:
           if (p.appId !== 'com.mazraati.rabbits.loay') throw new Error('Unexpected protected source application ID');
           p.appId = 'com.mazraati.rabbits.loay.test';
           p.appName = 'مزرعة لؤي اختبار';
-          fs.writeFileSync('capacitor.config.json', JSON.stringify(p, null, 2) + '\\n');
+          fs.writeFileSync('capacitor.config.json', JSON.stringify(p, null, 2) + '\n');
           NODE
           npx cap add android
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
@@ -68,19 +68,19 @@ jobs:
           const htmlPath = 'www/index.html';
           let html = fs.readFileSync(htmlPath, 'utf8');
           const before = html;
-          html = html.replace(/\\s*<script\\b[^>]*src=["'][^"']*real-herd-seed\\.js(?:\\?[^"']*)?["'][^>]*><\\/script>/gi, '');
-          if (html === before || /real-herd-seed\\.js/i.test(html)) throw new Error('Could not safely remove the real registry seed script reference');
+          html = html.replace(/\s*<script\b[^>]*src=["'][^"']*real-herd-seed\.js(?:\?[^"']*)?["'][^>]*><\/script>/gi, '');
+          if (html === before || /real-herd-seed\.js/i.test(html)) throw new Error('Could not safely remove the real registry seed script reference');
           fs.writeFileSync(htmlPath, html);
           const seed = path.join('www', 'real-herd-seed.js');
           if (!fs.existsSync(seed)) throw new Error('Expected generated seed asset is missing; refusing an unverified package');
           fs.unlinkSync(seed);
           const swPath = 'www/sw.js';
           let sw = fs.readFileSync(swPath, 'utf8');
-          sw = sw.replace(/^\\s*['"]\\.\\/real-herd-seed\\.js['"],?\\s*\\r?\\n/gm, '');
-          if (/real-herd-seed\\.js/i.test(sw)) throw new Error('Service worker still references the real herd seed');
+          sw = sw.replace(/^\s*['"]\.\/real-herd-seed\.js['"],?\s*\r?\n/gm, '');
+          if (/real-herd-seed\.js/i.test(sw)) throw new Error('Service worker still references the real herd seed');
           sw = sw.replace(/mazraati-rabbits-[^'"`]+/g, 'mazraati-rabbits-dev160-test-empty-registry');
           fs.writeFileSync(swPath, sw);
-          if (/real-herd-seed\\.js/i.test(fs.readFileSync(htmlPath, 'utf8'))) throw new Error('Seed reference remains in HTML');
+          if (/real-herd-seed\.js/i.test(fs.readFileSync(htmlPath, 'utf8'))) throw new Error('Seed reference remains in HTML');
           console.log('Real farm seed excluded from the isolated test web bundle.');
           NODE
           if grep -R -E 'بيانات سجل حقيقي أدخلها المستخدم|EXP001|SALE001|T001|B30' www --exclude='*.map'; then
@@ -98,9 +98,9 @@ jobs:
           import re
           p = Path('android/app/build.gradle')
           s = p.read_text()
-          s, a = re.subn(r'applicationId\\s+["'][^"']+["']', 'applicationId "com.mazraati.rabbits.loay.test"', s, count=1)
-          s, v = re.subn(r'versionCode\\s+\\d+', 'versionCode 160', s, count=1)
-          s, n = re.subn(r'versionName\\s+["'][^"']+["']', 'versionName "0.8.47-dev.160-test"', s, count=1)
+          s, a = re.subn(r'applicationId\s+"[^"]+"', 'applicationId "com.mazraati.rabbits.loay.test"', s, count=1)
+          s, v = re.subn(r'versionCode\s+\d+', 'versionCode 160', s, count=1)
+          s, n = re.subn(r'versionName\s+"[^"]+"', 'versionName "0.8.47-dev.160-test"', s, count=1)
           if (a, v, n) != (1, 1, 1):
               raise SystemExit(f'Could not set isolated Android identity/version: {(a, v, n)}')
           p.write_text(s)
@@ -128,7 +128,7 @@ jobs:
           test -s "$BASE/index.html"
           test ! -e "$BASE/real-herd-seed.js"
           ! grep -qi 'real-herd-seed.js' "$BASE/index.html"
-          ! grep -qi 'بيانات سجل حقيقي أدخلها المستخدم\\|EXP001\\|SALE001\\|T001\\|B30' "$BASE"/*
+          ! grep -qi 'بيانات سجل حقيقي أدخلها المستخدم\|EXP001\|SALE001\|T001\|B30' "$BASE"/*
           grep -q 'com.mazraati.rabbits.loay.test' android/app/build.gradle
           test -s "$APK"
 
