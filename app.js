@@ -604,21 +604,6 @@ document.querySelector('.summary-grid[aria-label="ملخص المزرعة"]').ad
 $('statsSummary').addEventListener('click',e=>{const card=e.target.closest('[data-summary="archived"]');if(card)activateSummary(card)});
 $('statsSummary').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary="archived"]')){e.preventDefault();activateSummary(e.target)}});
 $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.searchDetail);if(rabbit)detail(rabbit)}};
-$('farmWeaningList').addEventListener('submit',e=>{
- const form=e.target.closest('form[data-weaning-id]');if(!form)return;e.preventDefault();
- const r=db.rabbits.find(x=>x.id===form.dataset.weaningId),weight=Number(form.querySelector('[data-weaning-weight]').value),age=Number(form.querySelector('[data-weaning-age]').value);
- if(!r||!isWeaningListRecord(r)){alert('اختر أرنباً صغيراً B نشطاً؛ لم تُحفظ بيانات الفطام.');return}
- const savedWeight=Number(r.weaningWeight),dateDays=r.weaningDate&&validDate(r.weaningDate)&&validDate(r.birth)&&r.weaningDate>=r.birth?Math.round((Date.parse(r.weaningDate+'T00:00:00Z')-Date.parse(r.birth+'T00:00:00Z'))/86400000):0,savedAge=Number(r.weaningAge)>0?Number(r.weaningAge):dateDays;
- if(savedWeight>0&&savedAge>0){alert('بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية.');return}
- if(savedWeight>0&&weight!==savedWeight){alert('وزن الفطام مسجل سابقاً ولا يمكن تغييره.');return}
- if(savedAge>0&&age!==savedAge){alert('عمر الفطام مسجل سابقاً ولا يمكن تغييره.');return}
- const nextWeight=savedWeight>0?savedWeight:weight,nextAge=savedAge>0?savedAge:age;
- if(!Number.isFinite(nextWeight)||nextWeight<=0){alert('أدخل وزن فطام صحيحاً أكبر من صفر غرام.');return}
- if(!Number.isInteger(nextAge)||nextAge<=0){alert('أدخل عمر فطام صحيحاً بالأيام.');return}
- r.weaningWeight=nextWeight;r.weaningAge=nextAge;
- if(save())render();
-});
-$('cageHistoryList').addEventListener('click',e=>{const b=e.target.closest('[data-cage-detail]');if(!b)return;const rabbit=db.rabbits.find(r=>r.id===b.dataset.cageDetail);if(rabbit)detail(rabbit)});
 function updatePurchaseRabbitId(){$('purchaseRabbitIdPreview').value='سيُحجز الرقم الآمن عند تأكيد الشراء'} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase'){updatePurchaseRabbitId();updatePurchaseRabbitAge()}};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;
 function updatePurchaseRabbitAge(){const birth=normalizeDateInput($('purchaseRabbitBirth').value),purchase=normalizeDateInput($('financeDate').value);$('purchaseRabbitAge').value=birth&&purchase?ageAtDate(birth,purchase):''}
 $('purchaseRabbitBirth').onchange=updatePurchaseRabbitAge;$('financeDate').addEventListener('change',updatePurchaseRabbitAge);$('addRabbitBtn').onclick=()=>openRabbit();$('closeDialog').onclick=()=>closeAppDialog($('rabbitDialog'));$('closeDetail').onclick=()=>{closeAppDialog($('detailDialog'));activeDetailRabbitKey=null};$('searchInput').oninput=render;$('archiveSearch').oninput=renderArchive;
