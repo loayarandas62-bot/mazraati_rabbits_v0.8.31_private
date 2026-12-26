@@ -31,5 +31,5 @@ test('female production comparison uses the same deduplicated birth ledger and n
  assert.ok(stats,'statistics renderer exists');
  assert.match(stats,/femaleBirthHistory\(r,db\.litters\)/);
  assert.match(stats,/localeCompare\(String\(y\.rabbit\.id\),undefined,\{numeric:true\}\)/);
- assert.doesNotMatch(stats,/births:history\.length/);
+ assert.doesNotMatch(stats,/const history=Array\.isArray\(r\.birthHistory\)/);
 });
