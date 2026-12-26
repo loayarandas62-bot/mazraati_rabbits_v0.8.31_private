@@ -381,6 +381,18 @@ function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  if(latest?.to)rabbit.cage=normalizeCageId(latest.to);
  return {ok:true,changed:true,from,cage,date};
 }
+function renderInlineWeaningForm(active=activeRabbits()){
+ const select=$('farmWeaningRabbit');if(!select)return;const previous=select.value;
+ const eligible=active.filter(r=>isWeaningListRecord(r)&&!r.weaningDate&&!(Number(r.weaningWeight)>0)&&!(Number(r.weaningAge)>0)).slice().sort(compareRabbitOrder);
+ select.innerHTML='<option value="">اختر الصغير</option>'+eligible.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.id)+'</option>').join('');
+ if(eligible.some(r=>r.id===previous))select.value=previous;updateInlineWeaningMetrics();
+}
+function updateInlineWeaningMetrics(){
+ const rabbit=db.rabbits.find(r=>r.id===$('farmWeaningRabbit')?.value&&!r.archived),date=normalizeDateInput($('farmWeaningDate')?.value||''),weight=Number($('farmWeaningWeight')?.value);
+ const days=rabbit&&validDate(date)&&validDate(rabbit.birth)&&date>=rabbit.birth?Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(rabbit.birth+'T00:00:00Z'))/86400000):0;
+ if($('farmWeaningAge'))$('farmWeaningAge').value=days>0?String(days):'';
+ if($('farmWeaningGrowth'))$('farmWeaningGrowth').value=days>0&&Number.isFinite(weight)&&weight>0?(weight/days).toFixed(2):'';
+}
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||''),current=getRabbitCurrentCage(rabbit);
  return !normalized||(current?current===normalized:getWeightCageAtDate(rabbit,weight)===normalized);
@@ -442,7 +454,11 @@ function renderWeights(){
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
  const html=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
+ if($('cageSummary'))$('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  if($('cageStats'))$('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
+ const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true})));
+ const historyHtml=movements.map(({rabbit,move})=>'<article class="rabbit-card"><div><h3>'+esc(rabbit.id)+'</h3><div class="muted">'+(validDate(move.date)?formatDate(move.date):esc(move.date))+' · من القفص '+esc(move.from||'—')+' إلى '+esc(move.to||'—')+'</div></div><button class="small-btn" type="button" data-cage-detail="'+esc(rabbit.id)+'">عرض سجل الأرنب</button></article>').join('');
+ if($('cageHistoryList'))$('cageHistoryList').innerHTML=historyHtml||'<div class="empty">لا توجد حركات نقل أقفاص مسجلة.</div>';
 }
 function renderStats(){
  const a=activeRabbits(),pending=activePendingMatings(),pregnant=new Set(pending.map(m=>m.female)).size;
@@ -602,6 +618,7 @@ $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)re
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';$('farmWeightDescription').value=r?.description||'';};
 $('farmWeightDescription').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);if(!r)return;r.description=$('farmWeightDescription').value.trim();if(save())renderWeights();};
+$('cageHistoryList').addEventListener('click',e=>{const b=e.target.closest('[data-cage-detail]');if(!b)return;const rabbit=db.rabbits.find(r=>r.id===b.dataset.cageDetail);if(rabbit)detail(rabbit)});
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived),value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId(r?.cage||'');if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً له قفص مسجل، وأدخل وزناً وتاريخاً صحيحين ليسا في المستقبل.');return}r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));if(save()){$('farmWeightValue').value='';$('farmWeightDate').value=today();$('farmWeightCage').value=r.cage;alert('تم حفظ قياس الوزن في سجل الأرنب دون تغيير القفص.')}};
  $('farmWeightList').onclick=e=>{const edit=e.target.closest('[data-weight-edit]');if(edit){const r=db.rabbits.find(x=>x.id===edit.dataset.weightEdit),index=Number(edit.dataset.weightIndex),w=r?.weights?.[index];if(!r||!w||!Number.isInteger(index)||index<0)return;const valueText=prompt('الوزن الجديد بالغرام:',String(w.value));if(valueText===null)return;const value=Number(valueText);if(!Number.isFinite(value)||value<=0){alert('أدخل وزناً صحيحاً أكبر من صفر.');return}const dateText=prompt('تاريخ القياس بصيغة YYYY-MM-DD:',String(w.date||today()));if(dateText===null)return;const date=normalizeDateInput(dateText);if(!validDate(date)||date>today()){alert('أدخل تاريخاً صحيحاً ليس في المستقبل.');return}w.value=value;w.date=date;r.weights.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));save();return;}const del=e.target.closest('[data-weight-delete]');if(del){const r=db.rabbits.find(x=>x.id===del.dataset.weightDelete),index=Number(del.dataset.weightIndex),w=r?.weights?.[index];if(!r||!w||!Number.isInteger(index)||index<0)return;if(!confirm(`هل تريد حذف قياس ${Number(w.value).toLocaleString('ar')} غ بتاريخ ${formatDate(w.date)} من سجل الأرنب ${r.id}؟ لن يُحذف الأرنب أو بقية قياساته.`))return;r.weights.splice(index,1);save();return;}const b=e.target.closest('[data-weight-rabbit]');if(b){const r=db.rabbits.find(x=>x.id===b.dataset.weightRabbit);if(r)detail(r)}};
