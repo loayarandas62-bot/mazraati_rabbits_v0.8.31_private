@@ -30,11 +30,16 @@ test('rabbit description is entered and edited in the rabbit record and shown be
   assert.doesNotMatch(app,/farmWeightDescription/);
 });
 
-test('weights screen has no duplicate cage-transfer form; transfer remains in the rabbit record',()=>{
-  assert.doesNotMatch(html,/farmWeightTransferForm|farmWeightTransferDate|farmWeightTransferBtn/);
+test('weights screen has a separate cage-transfer control, independent from weight entry',()=>{
+  assert.match(html,/id="farmWeightTransferForm"/);
+  assert.match(html,/id="farmWeightTransferDate"/);
+  assert.match(html,/id="farmWeightTransferBtn"/);
   assert.match(html,/id="farmWeightCage"/);
   assert.ok(app.includes('<h3>نقل القفص</h3><form id="cageForm"'));
   assert.match(app,/\$\('cageForm'\)\.onsubmit/);
   assert.match(app,/function applyRabbitCageTransfer\(/);
-  assert.doesNotMatch(app,/farmWeightTransferDate|farmWeightTransferBtn/);
+  assert.match(app,/setDateFieldValue\(\$\('farmWeightTransferDate'\),today\(\)\)/);
+  assert.match(app,/\$\('farmWeightTransferBtn'\)\.addEventListener\('click'/);
+  assert.match(app,/لم يثبت حفظ نقل القفص في سجل الهاتف/);
+  assert.match(app,/تم التحقق من حفظ نقل الأرنب/);
 });
