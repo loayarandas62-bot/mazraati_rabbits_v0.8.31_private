@@ -114,7 +114,7 @@ assert.match(age(iso(oneYearAgo)), /1 سنة/);
 const twoMonthsAgo = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth()-2, todayDate.getUTCDate()));
 assert.match(age(iso(twoMonthsAgo)), /2 شهر/);
 assert.match(src.match(/^function renderAlerts\(\).*$/m)?.[0] || '', /activePendingMatings\(\)\.filter\(m=>!m\.seen\)/, 'birth alert stays visible until acknowledged');
-assert.match(src, /تاريخ الفطام يجب أن يكون صحيحاً بين تاريخ الميلاد واليوم/);
+assert.match(src, /أدخل تاريخ فطام صحيحاً بين تاريخ الميلاد واليوم/);
 assert.match(src, /تاريخ نقل صحيحاً ليس في المستقبل/);
 
 assert.match(src.match(/function renderAlerts\(\).*$/m)?.[0] || '', /reminders\.filter\(r=>!r\.seen\)/, 'acknowledged personal reminders are hidden');
@@ -126,7 +126,7 @@ assert.match(src, /now-lastAlarmAt>=60000/, 'unacknowledged due alerts repeat at
 assert.match(src, /أدخل عنواناً وموعداً صحيحاً للتذكير/);
 assert.match(src, /normalizeDateInput\(entered\)/, 'editing a mating date normalizes Arabic and Persian digits before validation');
 assert.match(src, /تاريخاً صحيحاً ليس في المستقبل/);
-assert.match(src, /اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل/);
+assert.match(src, /اختر أرنباً نشطاً له قفص مسجل، وأدخل وزناً وتاريخاً صحيحين ليسا في المستقبل/);
 assert.match(src, /await allocateRabbitIds\(prefix,1\)/, 'new rabbit records receive an automatically generated unique ID');
 assert.match(src, /تاريخ الميلاد يجب أن يكون صحيحاً وليس في المستقبل/);
 assert.match(src, /active.filter\(r=>r.sex==='أنثى'\)/);
