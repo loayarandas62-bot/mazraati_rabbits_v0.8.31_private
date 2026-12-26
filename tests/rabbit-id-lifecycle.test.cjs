@@ -256,3 +256,16 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  assert.equal(rabbit.weaningDate,undefined);assert.equal(rabbit.weaningWeight,undefined);
  assert.deepEqual(JSON.parse(JSON.stringify(rabbit.parentIds)),{mother:'F1',father:'M1'});
 });
+
+
+test('rabbit register and weight selector order male IDs, then female IDs, then offspring IDs numerically',()=>{
+ const start=app.indexOf('const rabbitPrefixOrder='),end=app.indexOf('const isKitRecord=',start);
+ assert.ok(start>=0&&end>start);
+ const context={};
+ require('node:vm').runInNewContext(app.slice(start,end)+';this.compare=compareRabbitDisplayOrder;',context);
+ const rabbits=[{id:'B10'},{id:'F10'},{id:'M2'},{id:'F2'},{id:'B2'},{id:'M10'}];
+ rabbits.sort(context.compare);
+ assert.deepEqual(rabbits.map(r=>r.id),['M2','M10','F2','F10','B2','B10']);
+ assert.match(app,/const list=active\.filter\([\s\S]*?\)\.sort\(compareRabbitDisplayOrder\)/);
+ assert.match(app,/active\.slice\(\)\.sort\(compareRabbitDisplayOrder\)\.map\(/);
+});
