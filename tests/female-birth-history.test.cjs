@@ -27,9 +27,9 @@ test('statistics has female-number search and optional date range',()=>{
 });
 
 test('female production comparison uses the same deduplicated birth ledger and numeric rabbit order',()=>{
- const stats=app.match(/^function renderStats\\(\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ const stats=app.match(/^function renderStats\(\)\{[\s\S]*?^\}/m)?.[0];
  assert.ok(stats,'statistics renderer exists');
- assert.match(stats,/femaleBirthHistory\\(r,db\\.litters\\)/);
- assert.match(stats,/localeCompare\\(String\\(y\\.rabbit\\.id\\),undefined,\\{numeric:true\\}\\)/);
- assert.doesNotMatch(stats,/births:history\\.length/);
+ assert.match(stats,/femaleBirthHistory\(r,db\.litters\)/);
+ assert.match(stats,/localeCompare\(String\(y\.rabbit\.id\),undefined,\{numeric:true\}\)/);
+ assert.doesNotMatch(stats,/births:history\.length/);
 });
