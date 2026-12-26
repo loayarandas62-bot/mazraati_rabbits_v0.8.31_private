@@ -20,3 +20,12 @@ test('converted F and M records stay excluded from the active weaning register',
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&r\.sex!=='ذكر'&&r\.sex!=='أنثى'&&\(/);
   assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight/);
 });
+
+test('rabbit description is entered and edited in the rabbit record and shown beside its number',()=>{
+  assert.match(html,/id="rabbitDescription"/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+  assert.match(app,/rabbit-id-description/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
+});
