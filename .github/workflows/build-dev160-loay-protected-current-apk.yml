@@ -72,7 +72,7 @@ jobs:
           s = s.replace(marker, config, 1)
           p.write_text(s)
           PY
-      - name: Set and verify Loay dev160 Android identity
+      - name: Set and verify Loay dev162 Android identity
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.loay
         run: |
@@ -99,7 +99,7 @@ jobs:
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+160/);
+          assert.match(gradle, /versionCode\s+162/);
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
