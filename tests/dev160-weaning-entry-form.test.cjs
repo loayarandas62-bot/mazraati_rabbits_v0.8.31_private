@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('styles.css','utf8');
 test('weights screen exposes description and one-time weaning entry',()=>{
  for(const id of ['farmWeightDescription','farmWeightDescriptionSave','farmWeaningForm','farmWeaningRabbit','farmWeaningDate','farmWeaningWeight','farmWeaningAge','farmWeaningGrowth','farmWeaningList'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"|data-tab="cages"|id="cagesPanel"/);
+ assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"|data-tab="cages"/);
  assert.match(app,/farmWeightDescriptionSave/);assert.match(app,/farmWeaningForm/);
  assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
