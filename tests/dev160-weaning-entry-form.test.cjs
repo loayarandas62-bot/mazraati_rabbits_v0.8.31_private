@@ -11,7 +11,8 @@ test('weights screen exposes rabbit description and inline one-time weaning reco
   const weightFormEnd=html.indexOf("</form>",weightFormStart);
   const descriptionField=html.indexOf('id="farmWeightDescription"');
   assert.ok(weightFormStart>=0&&weightFormEnd>weightFormStart&&descriptionField>weightFormEnd,"description must be outside the weight-entry form");
-  assert.match(html,/<div class="form-card rabbit-description-card">[\\s\\S]*id="farmWeightDescription"/);
+  const descriptionBlockStart=html.indexOf('<div class="form-card rabbit-description-card">');
+  assert.ok(descriptionBlockStart>=0&&html.indexOf('id="farmWeightDescription"',descriptionBlockStart)>descriptionBlockStart,"description has its own card outside the weight form");
   assert.match(html,/id="farmWeaningList"/);
   assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
   assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
