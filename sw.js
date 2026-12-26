@@ -2,8 +2,8 @@
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
 const CACHE_PREFIX = 'mazraati-rabbits-';
-const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;
-// dev160 Gemini assistant update: reinstall changed app assets.
+const CACHE_NAME = `${CACHE_PREFIX}v216-dev161-protected-comparison`;
+// dev161 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
   './',
   './index.html',
