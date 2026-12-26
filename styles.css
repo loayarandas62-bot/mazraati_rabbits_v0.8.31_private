@@ -14,6 +14,22 @@
 .summary-grid[aria-label="ملخص المزرعة"] .summary-card span,.summary-grid[aria-label="ملخص المزرعة"] .summary-card strong{color:#fff!important}
 #runtimeErrorNotice{font-family:system-ui,Tahoma,sans-serif}
 
+/* Restored bright weaning inputs and visible description save control. */
+.description-entry-field{display:grid;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#eef8ff,#f4efff);border:1px solid #c8d9f5}
+.description-entry-field label{font-weight:800;color:#244a75}
+.description-entry-field input{background:#fff;border:2px solid #9fc6ed}
+.weaning-entry-card{background:linear-gradient(135deg,#fff8df,#ffe9f2 52%,#e7f7ff);border:2px solid #f3c56a;box-shadow:0 8px 22px #d69b3b22}
+.weaning-entry-card h3{color:#9b4d13}.weaning-entry-card label{font-weight:800}
+.weaning-date-field input{border:2px solid #e6a34a;background:#fffdf6}
+.weaning-weight-field input{border:2px solid #e77ca8;background:#fff8fb}
+.weaning-metric-field input{border:2px solid #83b8df;background:#f1f9ff;color:#174d79;font-weight:800}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-card{color:#fff!important;border:0!important;min-height:104px;background-clip:padding-box!important}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-total{background:linear-gradient(135deg,#1769aa,#249bd0)!important}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-female{background:linear-gradient(135deg,#c12b75,#ed5792)!important}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-male{background:linear-gradient(135deg,#6741b8,#9270e7)!important}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-due{background:linear-gradient(135deg,#b86a12,#edaa35)!important}
+#statsSummary[aria-label="ملخص المزرعة"] .summary-card span,#statsSummary[aria-label="ملخص المزرعة"] .summary-card strong{color:#fff!important}
+
 /* Stable native Android pickers and larger touch targets. */
 select{appearance:auto;-webkit-appearance:menulist;min-height:46px;touch-action:manipulation}
 select:disabled{opacity:.72;background:#f1f5f9;color:#64748b}
