@@ -45,12 +45,11 @@ jobs:
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
           if (config.appId !== 'com.mazraati.rabbits.loay') throw new Error('Unexpected protected source app ID');
           config.appId = 'com.mazraati.rabbits.loay.dev162';
-          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\\n');
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + String.fromCharCode(10));
           NODE
       - name: Generate Android project and sync assets
         run: |
           set -euo pipefail
-          node -e "const fs=require('fs');const p='capacitor.config.json';const c=JSON.parse(fs.readFileSync(p,'utf8'));c.appId='com.mazraati.rabbits.loay.dev162';fs.writeFileSync(p,JSON.stringify(c,null,2)+'\\n')"
           npx cap add android
           npx cap sync android
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
