@@ -24,4 +24,15 @@ test('statistics has female-number search and optional date range',()=>{
  assert.match(app,/records\.length/);
  assert.match(app,/const kits=records\.reduce/);
  assert.ok(app.includes("$('femaleBirthSearchBtn').onclick=searchFemaleBirthHistory"));
+
+ const statsStart=app.indexOf('function renderStats(){');
+ const statsEnd=app.indexOf('\n}',statsStart);
+ const stats=app.slice(statsStart,statsEnd);
+ assert.match(stats,/femaleBirthHistory\(r,db\.litters\)/);
+ const f3={id:'F3',sex:'أنثى',birthHistory:[{date:'2026-09-04',count:7,litterId:'L004'},{date:'2026-12-25',count:9,litterId:'L008'}]};
+ const litters=[{id:'L004',mother:'F3',date:'2026-09-04',count:7},{id:'L005',mother:'F3',date:'2026-11-22',count:8},{id:'L008',mother:'F3',date:'2026-12-25',count:9}];
+ const rows=context.history(f3,litters);
+ assert.equal(rows.length,3);
+ assert.equal(rows.reduce((n,x)=>n+x.count,0),24);
 });
+
