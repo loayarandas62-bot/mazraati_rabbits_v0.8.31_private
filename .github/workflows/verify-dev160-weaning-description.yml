@@ -1,0 +1,30 @@
+name: Verify dev160 weaning and description repair
+
+on:
+  push:
+    branches:
+      - fix/dev160-weaning-description-loay
+      - fix/dev160-weaning-description-mohammad
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build voice bridge and run project checks
+        run: |
+          set -euo pipefail
+          npm run build:voice
+          npm run check
+          node --check app.js
+          node --check shared-sync.js
