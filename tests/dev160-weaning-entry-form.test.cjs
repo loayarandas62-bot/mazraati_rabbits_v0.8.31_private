@@ -7,6 +7,11 @@ const html=fs.readFileSync('index.html','utf8');
 
 test('weights screen exposes rabbit description and inline one-time weaning records',()=>{
   assert.match(html,/id="farmWeightDescription"/);
+  const weightFormStart=html.indexOf('<form id="farmWeightForm"');
+  const weightFormEnd=html.indexOf("</form>",weightFormStart);
+  const descriptionField=html.indexOf('id="farmWeightDescription"');
+  assert.ok(weightFormStart>=0&&weightFormEnd>weightFormStart&&descriptionField>weightFormEnd,"description must be outside the weight-entry form");
+  assert.match(html,/<div class="form-card rabbit-description-card">[\\s\\S]*id="farmWeightDescription"/);
   assert.match(html,/id="farmWeaningList"/);
   assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
   assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
