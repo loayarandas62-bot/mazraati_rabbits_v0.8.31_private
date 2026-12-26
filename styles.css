@@ -572,6 +572,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 /* dev160 Mohammad: restore the full-color farm statistics dashboard */
 #statsSummary .summary-card{min-height:94px;border:0!important;color:#fff!important}
 #statsSummary .summary-card span,#statsSummary .summary-card strong{color:#fff!important}
+#statsSummary .summary-total{background:linear-gradient(135deg,#3b2b83,#7562d8)!important}
+#statsSummary .summary-female{background:linear-gradient(135deg,#a72e69,#ed6fa8)!important}
+#statsSummary .summary-male{background:linear-gradient(135deg,#145da0,#42a5f5)!important}
+#statsSummary .summary-due{background:linear-gradient(135deg,#a84b12,#f29b38)!important}
 #statsSummary .summary-gold{background:linear-gradient(135deg,#a85b12,#e8a52e)!important}
 #statsSummary .summary-kits{background:linear-gradient(135deg,#087f78,#25b5a3)!important}
 #statsSummary .summary-litters{background:linear-gradient(135deg,#276749,#48a868)!important}
