@@ -567,3 +567,13 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #breedingPanel #independentBirthForm{gap:9px}
 #breedingPanel #independentBirthForm .two-cols{gap:9px}
 #breedingPanel #independentBirthForm label{gap:5px}
+
+
+/* dev160 Mohammad: restore bright, high-contrast statistics tiles */
+#statsSummary .summary-card{min-height:94px;border:0!important;color:#fff!important}
+#statsSummary .summary-card span,#statsSummary .summary-card strong{color:#fff!important}
+#statsSummary .summary-gold{background:linear-gradient(135deg,#a85b12,#e8a52e)!important}
+#statsSummary .summary-kits{background:linear-gradient(135deg,#087f78,#25b5a3)!important}
+#statsSummary .summary-litters{background:linear-gradient(135deg,#276749,#48a868)!important}
+#statsSummary .summary-archive{background:linear-gradient(135deg,#9f2537,#df5263)!important}
+#statsSummary .summary-card:after{background:#ffffff30!important}
