@@ -25,7 +25,7 @@ test('dev160 package metadata and twin identity are consistent', () => {
   assert.match(css, /\.build-version/);
 });
 
-test('dev160 weaning register is embedded below weights with exactly two manual fields and calculated growth rate', () => {
+test('dev160 weaning register is embedded below weights with two manual fields and calculated growth rate', () => {
   assert.match(html, /id="farmWeightList"/);
   assert.match(html, /id="farmWeaningList"/);
   assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningRecordForm"/);
