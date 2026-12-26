@@ -1,10 +1,10 @@
-name: Build protected current Loay dev160 APK
+name: Build comparison Loay dev162 APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev160-loay-protected-current-2026-12-26
+      - build/dev162-loay-apk-compare
 
 permissions:
   contents: read
@@ -83,14 +83,14 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.47-dev.162', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
           if (/versionCode\s+\d+/.test(gradle)) {
-            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
+            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 162');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 160');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 162');
           }
           if (/versionName\s+["'][^"']+["']/.test(gradle)) {
             gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
@@ -120,7 +120,7 @@ jobs:
           test -n "$APKSIGNER"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='160'" apk-metadata.txt
+          grep -F "versionCode='162'" apk-metadata.txt
           grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
           "$APKSIGNER" verify --print-certs "$APK" | tee apk-signature.txt
           EXPECTED_CERT="$(keytool -exportcert -alias androiddebugkey -keystore signing/mazraati-debug.keystore -storepass android | sha256sum | awk '{print $1}')"
@@ -131,7 +131,7 @@ jobs:
           test "$EXPECTED_CERT" = "$ACTUAL_CERT"
       - uses: actions/upload-artifact@v4
         with:
-          name: dev160-loay-protected-current-apk
+          name: dev162-loay-apk-compare
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
