@@ -15,7 +15,7 @@ test('cage transfer can be saved independently from the weights screen without r
   assert.match(app,/\$\('cageForm'\)\.onsubmit/);
   assert.match(app,/\$\('farmWeightTransferBtn'\)\.addEventListener\('click'/);
   assert.match(app,/const snapshot=JSON\.parse\(localStorage\.getItem\(KEY\)\|\|'null'\)/);
-  assert.match(app,/if\(!persisted\|\|normalizeCageId\(persisted\.cage\|\|'\)\)!==transfer\.cage\|\|!savedMove\)/);
+    assert.match(app,/if\(!persisted\|\|normalizeCageId\(persisted\.cage\|\|''\)!==transfer\.cage\|\|!savedMove\)/);
   assert.match(app,/function applyRabbitCageTransfer\(/);
 });
 
