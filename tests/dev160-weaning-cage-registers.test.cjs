@@ -27,6 +27,12 @@ test('statistics use high-contrast colored cards for every summary value',()=>{
   for(const color of ['summary-gold','summary-kits','summary-litters','summary-archive'])assert.ok(css.includes('#statsSummary .'+color));
 });
 
+test('removed legacy inline weaning and cage screens leave no startup event handlers',()=>{
+  assert.doesNotMatch(app,/farmWeaningList/);
+  assert.doesNotMatch(app,/cageHistoryList/);
+  assert.doesNotMatch(app,/renderCages\(\);/);
+});
+
 test('the main render cycle refreshes the weaning form and its register',()=>{
   assert.match(app,/renderWeights\(\);renderWeaning\(\);renderStats\(\)/);
   assert.match(app,/\$\('weaningList'\)\.addEventListener\('click'/);
