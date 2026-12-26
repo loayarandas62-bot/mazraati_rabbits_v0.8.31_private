@@ -1,5 +1,4 @@
-name: Build and verify dev160-mohammad-match-loay APK
-# Keep shared source checks before applying Mohammad-only Android identity
+name: Build dev160 Mohammad update APK (preserve installed data)
 
 on:
   workflow_dispatch:
@@ -38,7 +37,7 @@ jobs:
           node --check cloudflare-worker.mjs
           node --check app.js
           node --check shared-sync.js
-      - name: Generate Android project and sync assets
+      - name: Generate Mohammad Android project without touching farm data
         run: |
           set -euo pipefail
           node - <<'NODE'
@@ -49,89 +48,30 @@ jobs:
           fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n');
           NODE
           npx cap add android
-          python3 - <<'PY'
-          import base64, gzip, json
-          from pathlib import Path
-
-          packed = Path("mohammad-data/loay-real-herd-2026-12-25.json.gz.b64").read_text().strip()
-          data = json.loads(gzip.decompress(base64.b64decode(packed)))
-          rabbits = data["rabbits"]
-          active = [r for r in rabbits if not r.get("archived")]
-          archived = [r for r in rabbits if r.get("archived")]
-          assert len(rabbits) == 67 and len({r.get("id") for r in rabbits}) == 67
-          assert len(active) == 46 and len(archived) == 21
-          assert len(data["matings"]) == 8 and len(data["litters"]) == 8
-          assert len(data["expenses"]) == 23 and len(data["sales"]) == 8
-          assert sum(len(r.get("weights", [])) for r in rabbits) == 140
-          assert sum(bool(r.get("description")) for r in rabbits) == 15
-          assert sum(any(r.get(k) for k in ("weaningDate", "weaningAge", "weaningWeight")) for r in rabbits) == 8
-          payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-          script_template = r"""(function(){'use strict';
-          const data = __DATA__;
-          const dataKey = 'mazraati_rabbits_v1';
-          const markerKey = 'mazraati_mohammad_loay_seed_2026_12_25_v1';
-          const backupsKey = 'mazraati_rabbits_backups_v1';
-          const backupId = 'mohammad-before-loay-data-import-2026-12-25';
-          try {
-            if (localStorage.getItem(markerKey) !== 'complete') {
-              const old = localStorage.getItem(dataKey);
-              if (old !== null) {
-                const prior = JSON.parse(old);
-                if (!prior || !Array.isArray(prior.rabbits) || !Array.isArray(prior.matings) || !Array.isArray(prior.litters)) throw new Error('سجل محمد الحالي غير صالح؛ أُوقف الاستيراد لحمايته.');
-                let backups = JSON.parse(localStorage.getItem(backupsKey) || '[]');
-                if (!Array.isArray(backups)) throw new Error('قائمة النسخ الاحتياطية غير صالحة؛ أُوقف الاستيراد لحماية البيانات.');
-                if (!backups.some(item => item && item.id === backupId)) {
-                  backups.push({id:backupId,at:new Date().toISOString(),reason:'نسخة أمان قبل استيراد بيانات لؤي إلى نسخة محمد بناءً على طلب المستخدم',data:old});
-                  localStorage.setItem(backupsKey, JSON.stringify(backups.slice(-10)));
-                  const saved = JSON.parse(localStorage.getItem(backupsKey) || '[]');
-                  if (!saved.some(item => item && item.id === backupId && item.data === old)) throw new Error('تعذر حفظ نسخة الأمان.');
-                }
-              }
-              localStorage.setItem(markerKey, 'pending');
-              const serialized = JSON.stringify(data);
-              localStorage.setItem(dataKey, serialized);
-              if (localStorage.getItem(dataKey) !== serialized) throw new Error('تعذر التحقق من حفظ بيانات المزرعة المنقولة.');
-              localStorage.setItem(markerKey, 'complete');
-              if (localStorage.getItem(markerKey) !== 'complete') throw new Error('تعذر تثبيت علامة اكتمال نقل البيانات.');
-            }
-          } catch (error) {
-            window.MAZRAATI_MOHAMMAD_DATA_SEED_ERROR = String(error && error.message || error);
-            throw error;
-          }
-          })();"""
-          script = script_template.replace("__DATA__", payload)
-          html_path = Path("www/index.html")
-          html = html_path.read_text()
-          marker = '<script src="app.js?v=0.8.47-dev.160"></script>'
-          if marker not in html:
-              raise SystemExit("Cannot locate app.js script tag for Mohammad data seed")
-          html = html.replace(marker, '<script>' + script + '</script>' + chr(10) + '  ' + marker, 1)
-          html = html.replace('مزرعة لؤي', 'مزرعة محمد')
-          html = html.replace('icons/loay-palestine-rabbit.svg', 'icons/mohammad-rabbit.svg')
-          html = html.replace('أيقونة مزرعة لؤي', 'أيقونة مزرعة محمد')
-          html_path.write_text(html)
-          icon_path = Path("icons/mohammad-rabbit.svg")
-          if not icon_path.is_file():
-              raise SystemExit("Mohammad plain icon source is missing")
-          web_icons = Path("www/icons")
-          web_icons.mkdir(parents=True, exist_ok=True)
-          (web_icons / "mohammad-rabbit.svg").write_text(icon_path.read_text())
-          manifest_path = Path("www/manifest.webmanifest")
-          manifest = json.loads(manifest_path.read_text())
-          manifest["name"] = "مزرعة محمد"
-          manifest["description"] = "تطبيق مزرعتي للأرانب — مزرعة محمد"
-          manifest["icons"][0]["src"] = "./icons/mohammad-rabbit.svg"
-          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10))
-          sw_path = Path("www/sw.js")
-          sw = sw_path.read_text()
-          if "v216-dev160-visible-ui-fix" not in sw:
-              raise SystemExit("Unexpected service-worker cache version; refusing to build stale offline assets")
-          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\n  './icons/mohammad-rabbit.svg',", 1)
-          sw_path.write_text(sw.replace("v216-dev160-visible-ui-fix", "v217-dev160-mohammad-data-2026-12-25", 1))
-          print("Verified Mohammad seed: 67 rabbits (46 active, 21 archived), 8 matings, 8 litters, 140 weights, 15 descriptions, 8 weaning records.")
-          PY
           npx cap sync android
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = 'www/index.html';
+          let html = fs.readFileSync(path, 'utf8');
+          html = html.replaceAll('مزرعة لؤي', 'مزرعة محمد');
+          html = html.replaceAll('icons/loay-palestine-rabbit.svg', 'icons/mohammad-rabbit.svg');
+          html = html.replaceAll('أيقونة مزرعة لؤي', 'أيقونة مزرعة محمد');
+          fs.writeFileSync(path, html);
+          const manifestPath = 'www/manifest.webmanifest';
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          manifest.name = 'مزرعة محمد';
+          manifest.description = 'تطبيق مزرعتي للأرانب — مزرعة محمد';
+          manifest.icons[0].src = './icons/mohammad-rabbit.svg';
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+          const swPath = 'www/sw.js';
+          let sw = fs.readFileSync(swPath, 'utf8');
+          if (!sw.includes('v216-dev160-visible-ui-fix')) throw new Error('Unexpected service-worker cache version');
+          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\n  './icons/mohammad-rabbit.svg',");
+          sw = sw.replace('v216-dev160-visible-ui-fix', 'v217-dev160-description-update');
+          fs.writeFileSync(swPath, sw);
+          NODE
+          mkdir -p www/icons android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp icons/mohammad-rabbit.svg www/icons/mohammad-rabbit.svg
           cp android-resources/drawable/mohammad_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
@@ -158,10 +98,9 @@ jobs:
           """
           if marker not in s:
               raise SystemExit("Android Gradle android block not found")
-          s = s.replace(marker, config, 1)
-          p.write_text(s)
+          p.write_text(s.replace(marker, config, 1))
           PY
-      - name: Set and verify Mohammad dev160 Android identity
+      - name: Verify Mohammad dev160 Android identity
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.mohammad
         run: |
@@ -170,12 +109,12 @@ jobs:
           const assert = require('assert');
           const config = require('./capacitor.config.json');
           const pkg = require('./package.json');
-          assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
-          assert.strictEqual(config.appName, 'مزرعة محمد', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
+          assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID);
+          assert.strictEqual(config.appName, 'مزرعة محمد');
+          assert.strictEqual(pkg.version, '0.8.47-dev.160');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
-          assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/);
           gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 160');
           gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + pkg.version + '"');
           fs.writeFileSync(path, gradle);
@@ -184,7 +123,6 @@ jobs:
           assert(gradle.includes('versionName "' + pkg.version + '"'));
           NODE
       - name: Build APK
-        timeout-minutes: 10
         run: |
           cd android
           ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
@@ -203,7 +141,7 @@ jobs:
           grep -F "versionName='$(node -p "require('./package.json').version")'" apk-metadata.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: dev160-mohammad-match-loay-debug-apk
+          name: dev160-mohammad-description-update-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

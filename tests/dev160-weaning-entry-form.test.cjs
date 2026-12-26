@@ -6,12 +6,13 @@ const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
 test('weights screen exposes description and the two-field inline one-time weaning register',()=>{
-  assert.match(html,/id="farmWeightDescription"/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.match(html,/id="rabbitDescription"/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(html,/id="farmWeaningList"/);
   assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
-  assert.doesNotMatch(html,/id="rabbitDescription"/);
-  assert.doesNotMatch(app,/rabbitDescription/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
   assert.match(app,/rabbit-id-description/);
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
   assert.match(app,/data-weaning-weight/);
@@ -27,11 +28,11 @@ test('only active unsexed offspring remain in the weaning register after sex con
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description is edited in weights only, displayed by rabbit ID, and preserved by rabbit edits',()=>{
-  assert.doesNotMatch(html,/id="rabbitDescription"/);
-  assert.match(html,/id="farmWeightDescription"/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
-  assert.ok(app.includes("description:''"));
-  assert.ok(app.includes("data.description=r.description||''"));
+test('rabbit description is added, edited and saved in the rabbit record, not in weights',()=>{
+  assert.match(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
   assert.match(app,/rabbit-id-description/);
 });
