@@ -21,5 +21,5 @@ test('description remains editable and saved from weights',()=>{
 test('statistics cards have readable restored colors',()=>{
   assert.match(app,/const statCardClasses=\['summary-total','summary-female','summary-male','summary-due','summary-gold','summary-kits','summary-litters','summary-archive'\]/);
   assert.match(css,/#statsSummary \.summary-card span,#statsSummary \.summary-card strong\{color:#fff!important\}/);
-  for(const c of ['summary-gold','summary-kits','summary-litters','summary-archive'])assert.ok(css.includes('#statsSummary .'+c));
+  for(const c of ['summary-total','summary-female','summary-male','summary-due','summary-gold','summary-kits','summary-litters','summary-archive'])assert.ok(css.includes('#statsSummary .'+c));
 });
