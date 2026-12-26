@@ -33,14 +33,12 @@ test('weight tracking has its own navigation panel and stores measurements on th
   assert.match(app, /function renderWeights\(\)/);
 });
 
-test('cage records and movement history remain available after the weights navigation change', () => {
-  assert.match(html, /id="rabbitCage"/);
-  assert.match(html, /id="cagesPanel"/);
-  assert.match(html, /id="cageSummary"/);
-  assert.match(html, /id="cageStats"/);
-  assert.match(app, /function renderCages\(\)/);
-  assert.match(app, /r\.cageHistory/);
-  assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
+test('cage entry and movement remain within the weights and rabbit records without a separate cage panel', () => {
+  assert.match(html, /id="farmWeightCage"/);
+  assert.match(html, /id="farmWeightCageSearch"/);
+  assert.doesNotMatch(html, /id="cagesPanel"|id="cageSummary"|id="cageStats"|data-tab="cages"/);
+  assert.match(app, /function applyRabbitCageTransfer\(rabbit,cageValue,dateValue\)/);
+  assert.match(app, /getRabbitCurrentCage/);
 });
 
 test('main screen background is deliberately non-white', () => {
