@@ -5,18 +5,14 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weights screen exposes rabbit description and editable inline weaning records',()=>{
-  assert.match(html,/id="farmWeightDescription"/);
-  const weightFormStart=html.indexOf('<form id="farmWeightForm"');
-  const weightFormEnd=html.indexOf("</form>",weightFormStart);
-  const descriptionField=html.indexOf('id="farmWeightDescription"');
-  assert.ok(weightFormStart>=0&&weightFormEnd>weightFormStart&&descriptionField>weightFormEnd,"description must be outside the weight-entry form");
-  const descriptionBlockStart=html.indexOf('<div class="form-card rabbit-description-card">');
-  assert.ok(descriptionBlockStart>=0&&html.indexOf('id="farmWeightDescription"',descriptionBlockStart)>descriptionBlockStart,"description has its own card outside the weight form");
-  assert.match(html,/id="farmWeaningList"/);
-  assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.onchange/);
+test('description is edited in the rabbit record, shown beside its number, and kept out of weights',()=>{
+  assert.match(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
   assert.match(app,/rabbit-id-description/);
+  assert.match(html,/id="farmWeaningList"/);
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
   assert.match(app,/class="form-card inline-weaning-form"/);
   assert.match(app,/\$\('farmWeaningList'\)\.addEventListener\('submit'/);
@@ -33,10 +29,11 @@ test('only unsexed offspring remain in the active weaning register after sex con
   assert.match(app,/active\.filter\(isWeaningListRecord\)/);
 });
 
-test('rabbit description is edited only from weights and remains visible in the rabbit record',()=>{
-  assert.doesNotMatch(html,/id="rabbitDescription"/);
-  assert.doesNotMatch(app,/\$\('rabbitDescription'\)/);
-  assert.doesNotMatch(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
-  assert.match(app,/وصف الأرنب:<\/b> \$\{esc\(r\.description\|\|'—'\)\}/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.value=selectedRecord\?\.description\|\|''/);
+test('description can be edited independently of weight entry and appears beside rabbit number',()=>{
+  assert.match(html,/id="rabbitDescription"/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.match(app,/rabbit-id-description/);
+  assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
+  assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
 });
