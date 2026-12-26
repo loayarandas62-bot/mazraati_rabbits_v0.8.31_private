@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weights screen exposes rabbit description and inline one-time weaning records',()=>{
+test('weights screen exposes rabbit description and editable inline weaning records',()=>{
   assert.match(html,/id="farmWeightDescription"/);
   const weightFormStart=html.indexOf('<form id="farmWeightForm"');
   const weightFormEnd=html.indexOf("</form>",weightFormStart);
@@ -22,7 +22,9 @@ test('weights screen exposes rabbit description and inline one-time weaning reco
   assert.match(app,/\$\('farmWeaningList'\)\.addEventListener\('submit'/);
   assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
   assert.match(app,/r\.weaningCage=cage/);
-  assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
+  assert.match(app,/value="\$\{esc\(r\.weaningDate\|\|''\)\}"/);
+  assert.match(app,/يمكن تعديل بيانات الفطام المسجلة/);
+  assert.doesNotMatch(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
 });
 
 test('only unsexed offspring remain in the active weaning register after sex conversion',()=>{
