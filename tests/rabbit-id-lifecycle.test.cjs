@@ -217,7 +217,7 @@ test('B to M and back to B restores the original rabbit identifier and kit class
  const previousEnd=app.indexOf('\n',previousStart);
  assert.ok(previousStart>=0&&previousEnd>previousStart);
  const elements={
-  rabbitForm:{},rabbitId:{value:'B1'},rabbitDisplayId:{value:'B1'},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
+  rabbitForm:{},rabbitId:{value:'B1'},rabbitDisplayId:{value:'B1'},rabbitDescription:{value:''},rabbitSex:{value:'ذكر'},rabbitBreed:{value:'سلاله'},rabbitCage:{value:'C1'},
   rabbitBirth:{value:''},rabbitNotes:{value:''},rabbitDialog:{}
  };
  const context={
