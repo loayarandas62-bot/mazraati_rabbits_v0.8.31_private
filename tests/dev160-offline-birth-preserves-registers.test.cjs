@@ -41,7 +41,7 @@ test('weaning register is restored inside weights and the cage panel remains int
  assert.ok(html.includes('id="farmWeaningList"'));
  assert.ok(!html.includes('data-tab="weaning"'));
  assert.ok(!html.includes('id="weaningPanel"'));
- assert.ok(html.includes('data-tab="cages"'));
+ assert.ok(!html.includes('data-tab="cages"'));
  assert.ok(html.includes('id="cagesPanel"'));
  assert.match(app,/renderWeights\(\);renderCages\(\);renderStats\(\)/);
 });
