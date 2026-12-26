@@ -115,9 +115,8 @@ function convertFlootBackup(payload) {
     if (b.outcome && outcome !== b.outcome) warnings.push(`التزاوج ${b.id}: الحالة غير معروفة؛ عُيّنت «بانتظار الفحص».`);
     const id = asId(b.id); seenMatingIds.add(id);
     const done = Boolean(b.done);
-    const actualBirth = migrationValidDate(b.actualBirth) && b.actualBirth >= b.date && done ? b.actualBirth : undefined;
-    if (b.actualBirth && !actualBirth) warnings.push(`التزاوج ${b.id}: تاريخ الولادة الفعلية غير متوافق؛ لم يُنقل هذا الحقل.`);
-    mappedMatings.push({ id, female, ...(male && rabbitIds.has(male) && mappedRabbits.find(r => r.id === male)?.sex === 'ذكر' ? { male } : {}), date: b.date, due: datePlus30(b.date), done, outcome, history: Array.isArray(b.history) ? b.history : [], ...(actualBirth ? { actualBirth } : {}), seen: acknowledged.includes(`due-${b.id}`) });
+    // Births are independent records; keep legacy actualBirth only in migration.sourceBackup.
+    mappedMatings.push({ id, female, ...(male && rabbitIds.has(male) && mappedRabbits.find(r => r.id === male)?.sex === 'ذكر' ? { male } : {}), date: b.date, due: datePlus30(b.date), done, outcome, history: Array.isArray(b.history) ? b.history : [], seen: acknowledged.includes(`due-${b.id}`) });
   }
 
 
@@ -130,11 +129,9 @@ function convertFlootBackup(payload) {
     }
     const father = mappedRabbits.find(r => r.id === asId(b.maleId));
     if (b.maleId !== undefined && b.maleId !== null && String(b.maleId) !== '' && (!father || father.sex !== 'ذكر')) warnings.push(`الولادة ${b.id}: الأب غير موجود أو جنسه غير صحيح؛ نُقلت الولادة دون ربط أب.`);
-    const relatedCandidates = mappedMatings.filter(m => m.female === asId(b.femaleId) && m.male === asId(b.maleId) && m.date <= b.date);
-    const related = relatedCandidates.length === 1 ? relatedCandidates[0] : null;
-    if (relatedCandidates.length > 1) warnings.push(`الولادة ${asId(b.id)}: توجد عدة سجلات تزاوج محتملة للأم والأب قبل تاريخ الولادة؛ تُرك الربط دون تخمين.`);
     if (mappedLitters.some(x => x.id === asId(b.id))) { warnings.push(`معرّف الولادة ${asId(b.id)} مكرر؛ لم يُكرر السجل.`); continue; }
-    mappedLitters.push({ id: asId(b.id), mother: asId(b.femaleId), ...(father?.sex === 'ذكر' ? { father: father.id } : {}), date: b.date, count: Number(b.count), ...(related ? { matingId: related.id } : {}), notes: b.notes || '' });
+    // Do not infer or create a mating link from matching parents and dates.
+    mappedLitters.push({ id: asId(b.id), mother: asId(b.femaleId), ...(father?.sex === 'ذكر' ? { father: father.id } : {}), date: b.date, count: Number(b.count), notes: b.notes || '' });
   }
   const littersByBirth = new Map();
   for (const litter of mappedLitters) {
