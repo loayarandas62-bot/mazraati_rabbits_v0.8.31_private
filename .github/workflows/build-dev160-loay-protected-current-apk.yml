@@ -40,6 +40,7 @@ jobs:
       - name: Generate Android project and sync assets
         run: |
           set -euo pipefail
+          node -e "const fs=require('fs');const p='capacitor.config.json';const c=JSON.parse(fs.readFileSync(p,'utf8'));c.appId='com.mazraati.rabbits.loay.dev162';fs.writeFileSync(p,JSON.stringify(c,null,2)+'\\n')"
           npx cap add android
           npx cap sync android
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
