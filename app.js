@@ -413,8 +413,7 @@ function renderWeights(){
   $('farmWeaningList').innerHTML=weaningRows.length?weaningRows.map(r=>{
     const days=r.weaningDate&&validDate(r.weaningDate)&&validDate(r.birth)&&r.weaningDate>=r.birth?Math.round((Date.parse(r.weaningDate+'T00:00:00Z')-Date.parse(r.birth+'T00:00:00Z'))/86400000):Number(r.weaningAge)||0;
     const weight=Number(r.weaningWeight),recorded=Boolean(r.weaningDate||weight>0);
-    if(recorded)return `<article class="rabbit-card"><div><h3>سجل الفطام · ${esc(r.id)}</h3><div class="muted">التاريخ: ${esc(formatDate(r.weaningDate))} · الوزن: ${weight.toLocaleString('ar')} غ · العمر: ${days} يوم · القفص: ${esc(r.weaningCage||r.cage||'—')} · معدل النمو: ${days>0?(weight/days).toFixed(2)+' غ/يوم':'—'}</div></div></article>`;
-    return `<form class="form-card inline-weaning-form" data-weaning-id="${esc(r.id)}"><h3>سجل الفطام · ${esc(r.id)}</h3><div class="two-cols"><label>تاريخ الفطام<input type="date" data-weaning-date lang="ar-EG" required></label><label>وزن الفطام (غرام)<input type="number" data-weaning-weight min="1" step="1" required></label></div><label>رقم القفص<input type="text" data-weaning-cage value="${esc(r.cage||'')}" required></label><button class="primary" type="submit">حفظ بيانات الفطام</button></form>`;
+    return `<form class="form-card inline-weaning-form" data-weaning-id="${esc(r.id)}"><h3>سجل الفطام · ${esc(r.id)}</h3><div class="two-cols"><label>تاريخ الفطام<input type="date" data-weaning-date lang="ar-EG" value="${esc(r.weaningDate||'')}" required></label><label>وزن الفطام (غرام)<input type="number" data-weaning-weight min="1" step="1" value="${weight>0?esc(weight):''}" required></label></div><label>رقم القفص<input type="text" data-weaning-cage value="${esc(r.weaningCage||r.cage||'')}" required></label><small class="muted">${recorded?'يمكن تعديل بيانات الفطام المسجلة.': 'أدخل بيانات الفطام ثم احفظها.'} · العمر: ${days||'—'} يوم · معدل النمو: ${days>0&&weight>0?(weight/days).toFixed(2)+' غ/يوم':'—'}</small><button class="primary" type="submit">حفظ بيانات الفطام</button></form>`;
   }).join(''):'<div class="empty">لا توجد أرانب صغيرة B مسجلة للفطام.</div>';
 
   $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
@@ -584,7 +583,6 @@ $('farmWeaningList').addEventListener('submit',e=>{
  const form=e.target.closest('form[data-weaning-id]');if(!form)return;e.preventDefault();
  const r=db.rabbits.find(x=>x.id===form.dataset.weaningId),date=normalizeDateInput(form.querySelector('[data-weaning-date]').value),weight=Number(form.querySelector('[data-weaning-weight]').value),cage=normalizeCageId(form.querySelector('[data-weaning-cage]').value);
  if(!r||!isWeaningListRecord(r)){alert('اختر أرنباً صغيراً B نشطاً؛ لم تُحفظ بيانات الفطام.');return}
- if(r.weaningDate||Number(r.weaningWeight)>0){alert('بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية.');return}
  if(!validDate(date)||date>today()||!validDate(r.birth)||date<r.birth){alert('أدخل تاريخ فطام صحيحاً بين تاريخ الميلاد واليوم.');return}
  if(!Number.isFinite(weight)||weight<=0){alert('أدخل وزن فطام صحيحاً أكبر من صفر غرام.');return}
  if(!cage){alert('أدخل رقم القفص.');return}
