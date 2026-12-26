@@ -6,12 +6,16 @@ const vm=require('node:vm');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('cage transfer is saved from the rabbit record, not duplicated in the weights screen',()=>{
-  assert.doesNotMatch(html,/farmWeightTransferForm|farmWeightTransferDate|farmWeightTransferBtn/);
+test('cage transfer can be saved independently from the weights screen without recording a weight',()=>{
+  assert.match(html,/id="farmWeightTransferForm"/);
+  assert.match(html,/id="farmWeightTransferDate"/);
+  assert.match(html,/id="farmWeightTransferBtn"/);
   assert.match(html,/id="farmWeightCage"/);
   assert.ok(app.includes('<h3>نقل القفص</h3><form id="cageForm"'),'cage transfer form remains in rabbit details');
   assert.match(app,/\$\('cageForm'\)\.onsubmit/);
-  assert.match(app,/if\(save\(\)\)detail\(r\)/);
+  assert.match(app,/\$\('farmWeightTransferBtn'\)\.addEventListener\('click'/);
+  assert.match(app,/const snapshot=JSON\.parse\(localStorage\.getItem\(KEY\)\|\|'null'\)/);
+  assert.match(app,/if\(!persisted\|\|normalizeCageId\(persisted\.cage\|\|'\)\)!==transfer\.cage\|\|!savedMove\)/);
   assert.match(app,/function applyRabbitCageTransfer\(/);
 });
 
