@@ -45,7 +45,19 @@
    storage.setItem(SESSION_KEY,JSON.stringify({...body,expires_at:Math.floor(Date.now()/1000)+(body.expires_in||3600)}));
    return {userId:body.user.id,email:body.user.email||''};
   }
-  function secureUuid(){if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');return root.crypto.randomUUID()}
+  function secureUuid(){
+   const cryptoApi=root.crypto;
+   if(!cryptoApi)throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');
+   if(typeof cryptoApi.randomUUID==='function')return cryptoApi.randomUUID();
+   // Android WebView may expose getRandomValues without randomUUID.
+   if(typeof cryptoApi.getRandomValues!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنفذ حجز الأرقام');
+   const bytes=new Uint8Array(16);
+   cryptoApi.getRandomValues(bytes);
+   bytes[6]=(bytes[6]&0x0f)|0x40;
+   bytes[8]=(bytes[8]&0x3f)|0x80;
+   const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  }
   function deviceId(){let id=String(storage.getItem(DEVICE_KEY)||'');if(!UUID.test(id)){id=secureUuid();storage.setItem(DEVICE_KEY,id)}return id}
   async function reserveRabbitIds(prefix,count=50){
    if(!['M','F','B'].includes(prefix))throw Error('نوع ترقيم الأرانب غير صالح');
@@ -104,10 +116,7 @@
    const farmBlocks=read(ID_BLOCKS_KEY,{})[config().farmId]||{};
    return Object.fromEntries(['M','F','B'].map(prefix=>{const b=farmBlocks[prefix];return [prefix,b&&Number.isSafeInteger(b.next)&&Number.isSafeInteger(b.last)&&b.next<=b.last?b.last-b.next+1:0]}));
   }
-  function createRabbitSyncId(){
-   if(!root.crypto||typeof root.crypto.randomUUID!=='function')throw Error('هذا الجهاز لا يوفر مولّد UUID آمناً؛ لم يُنشأ سجل الأرنب');
-   return root.crypto.randomUUID();
-  }
+  function createRabbitSyncId(){return secureUuid()}
   async function ensureLegacyRabbitIdentities(state){
    validateState(state);
    const farmId=config().farmId;if(!UUID.test(farmId||''))throw Error('أكمل إعداد المزرعة المشتركة قبل توحيد هويات السجلات القديمة');
@@ -218,7 +227,26 @@
    }
    return conflicts.length?{ok:false,reason:'conflict',conflicts}:{ok:true,state:merged,conflicts:[]};
   }
-  async function synchronize(localState,operationId){
+  function mergeInitialSnapshots(local,remote){
+   validateState(local);validateState(remote);
+   const collections=['rabbits','matings','litters','reminders','alerts','expenses','sales'],merged={...local},conflicts=[];
+   for(const key of Object.keys({...local,...remote})){
+    if(collections.includes(key))continue;
+    if(Object.prototype.hasOwnProperty.call(local,key)&&Object.prototype.hasOwnProperty.call(remote,key)&&!sameValue(local[key],remote[key]))conflicts.push({collection:'metadata',key});
+    else if(!Object.prototype.hasOwnProperty.call(local,key))merged[key]=remote[key];
+   }
+   for(const collection of collections){
+    const keyOf=item=>collection==='rabbits'?String(item?.syncId||''):String(item?.id||'');
+    const mapOf=items=>{const map=new Map();for(const item of items){const key=keyOf(item);if(!key||!item||typeof item!=='object'||Array.isArray(item)||map.has(key))throw Error('معرّف مفقود أو مكرر في '+collection+'؛ أوقفنا الدمج دون كتابة');map.set(key,item)}return map};
+    const localMap=mapOf(local[collection]),remoteMap=mapOf(remote[collection]),out=new Map(localMap);
+    for(const [key,item] of remoteMap){if(out.has(key)&&!sameValue(out.get(key),item)){conflicts.push({collection,key});continue}out.set(key,item)}
+    merged[collection]=[...out.values()].sort((a,b)=>keyOf(a).localeCompare(keyOf(b)));
+   }
+   if(conflicts.length)return {ok:false,reason:'initial-conflict',conflicts};
+   validateState(merged);
+   return {ok:true,state:merged,conflicts:[]};
+  }
+  async function synchronize(localState,operationId,allowFirstTransfer=false){
    validateState(localState);
    const localIdentity=auditRabbitIdentity(localState);
    if(!localIdentity.ready)return {status:'identity-required',localIdentity};
@@ -229,14 +257,25 @@
    if(!baseRecord){
     const localEmpty=empty(localState),remoteEmpty=empty(remoteState);
     if(canonicalState(localState)===canonicalState(remoteState)){writeBase(remoteState,remote.revision);return {status:'equal',state:remoteState,revision:remote.revision}}
+    if(localEmpty&&!remoteEmpty&&!allowFirstTransfer)return {status:'first-transfer-confirmation-required',direction:'download',revision:remote.revision};
+    if(remoteEmpty&&!localEmpty&&!allowFirstTransfer)return {status:'first-transfer-confirmation-required',direction:'upload',revision:remote.revision};
     if(localEmpty&&!remoteEmpty){writeBase(remoteState,remote.revision);return {status:'download',state:remoteState,revision:remote.revision}}
     if(remoteEmpty&&!localEmpty){
      const result=await putState(localState,remote.revision,operationId||secureUuid());
      if(result?.ok){writeBase(localState,Number(result.revision));return {status:'uploaded',state:localState,revision:Number(result.revision)}}
      return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
     }
-    const counts=state=>Object.fromEntries(['rabbits','matings','litters','reminders','alerts','expenses','sales'].map(key=>[key,state[key].length]));
-    return {status:'needs-reconciliation',revision:remote.revision,localCounts:counts(localState),cloudCounts:counts(remoteState)};
+    const initial=mergeInitialSnapshots(localState,remoteState);
+    if(!initial.ok)return {status:initial.reason,conflicts:initial.conflicts,revision:remote.revision};
+    if(!allowFirstTransfer)return {status:'first-reconciliation-confirmation-required',state:initial.state,revision:remote.revision};
+    if(canonicalState(initial.state)===canonicalState(remoteState)){
+     writeBase(remoteState,remote.revision);
+     return {status:canonicalState(initial.state)===canonicalState(localState)?'equal':'download',state:remoteState,revision:remote.revision};
+    }
+    const result=await putState(initial.state,remote.revision,operationId||secureUuid());
+    if(!result?.ok)return {status:'revision-conflict',current:result?.current||null,revision:remote.revision};
+    writeBase(initial.state,Number(result.revision));
+    return {status:'reconciled',state:initial.state,revision:Number(result.revision)};
    }
    const merged=mergeSnapshots(baseRecord.state,localState,remoteState);
    if(!merged.ok)return {status:merged.reason,conflicts:merged.conflicts||[],localIdentity:merged.localIdentity,cloudIdentity:merged.cloudIdentity,revision:remote.revision};
@@ -249,7 +288,7 @@
    writeBase(merged.state,Number(result.revision));
    return {status:'synced',state:merged.state,revision:Number(result.revision)};
   }
-  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
+  return Object.freeze({saveConfig,signIn,getState,inspectSync,putState,synchronize,mergeSnapshots,mergeInitialSnapshots,readBase,ensureLegacyRabbitIdentities,clearSession,config,session,createRabbitSyncId,auditRabbitIdentity,reserveRabbitIds,takeReservedRabbitId,takeReservedRabbitIds,allocateRabbitIds,reservedRabbitIdCounts,deviceId,revision:()=>Number(storage.getItem(REVISION_KEY)||0)});
  }
  root.MazraatiSharedSync=Object.freeze({create,CONFIG_KEY,SESSION_KEY,REVISION_KEY});
 })(globalThis);
