@@ -16,14 +16,15 @@ test('weights screen contains the inline B weaning register, not a separate tab'
   assert.ok(html.includes('id="cageHistoryList"'));
 });
 
-test('inline weaning register reads B records and saves date, weight, age, and cage once',()=>{
+test('inline weaning register reads B records and supports editing saved date, weight, age, and cage',()=>{
   assert.ok(app.includes('active.filter(isWeaningListRecord)'));
   assert.ok(app.includes('weaningDate'));
   assert.ok(app.includes('weaningWeight'));
   assert.ok(app.includes('weaningAge'));
   assert.ok(app.includes('weaningCage'));
   assert.ok(app.includes("$('farmWeaningList').addEventListener('submit'"));
-  assert.ok(app.includes('بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية'));
+  assert.ok(app.includes('يمكن تعديل بيانات الفطام المسجلة'));
+  assert.ok(app.includes('value="${esc(r.weaningDate||\'\')}"'));
 });
 
 test('cage register shows historical movements without writing farm data',()=>{
