@@ -31,6 +31,7 @@ test('weaning entry has exactly two manual fields and keeps existing one-time sa
   const section=app.slice(start,end);
   assert.match(section,/data-weaning-weight/);
   assert.match(section,/data-weaning-age/);
+  assert.match(section,/formatDate\(r\.weaningDate\)/);
   assert.doesNotMatch(section,/data-weaning-date|data-weaning-cage/);
   assert.match(app,/r\.weaningWeight=nextWeight;r\.weaningAge=nextAge/);
   assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
