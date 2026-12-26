@@ -27,10 +27,10 @@ test('gender summary has distinct high-contrast styling and cache version is adv
   assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v215-dev160-weaning-cache-refresh`/);
 });
 
-test('female production comparison is displayed and sorted by births then kits', () => {
+test('female production comparison is displayed and sorted by rabbit number', () => {
   assert.match(html, /id="femaleProduction"/);
-  assert.match(app, /births:history\.length,kits:history\.reduce/);
-  assert.match(app, /y\.births-x\.births\|\|y\.kits-x\.kits/);
+  assert.match(app, /femaleBirthHistory\(r,db\.litters\)/);
+  assert.match(app, /localeCompare\(String\(y\.rabbit\.id\),undefined,\{numeric:true\}\)/);
   assert.match(app, /data-female-detail/);
   assert.match(app, /femaleProduction'\)\.onclick/);
   assert.match(app, /detail\(mother\)/);
