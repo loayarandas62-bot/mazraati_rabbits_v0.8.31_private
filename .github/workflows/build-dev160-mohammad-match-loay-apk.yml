@@ -126,7 +126,7 @@ jobs:
           sw = sw_path.read_text()
           if "v216-dev160-visible-ui-fix" not in sw:
               raise SystemExit("Unexpected service-worker cache version; refusing to build stale offline assets")
-          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\\n  './icons/mohammad-rabbit.svg',", 1)
+          sw = sw.replace("'./icons/loay-palestine-rabbit.svg',", "'./icons/loay-palestine-rabbit.svg',\n  './icons/mohammad-rabbit.svg',", 1)
           sw_path.write_text(sw.replace("v216-dev160-visible-ui-fix", "v217-dev160-mohammad-data-2026-12-25", 1))
           print("Verified Mohammad seed: 67 rabbits (46 active, 21 archived), 8 matings, 8 litters, 140 weights, 15 descriptions, 8 weaning records.")
           PY
