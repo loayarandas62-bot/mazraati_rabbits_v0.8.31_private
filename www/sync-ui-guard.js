@@ -67,7 +67,25 @@
       root.localStorage.setItem(dataKey,identified);
       if(root.localStorage.getItem(dataKey)!==identified)throw Error('فشل حفظ الهويات؛ لم تبدأ المزامنة.');
      }
-     const sourceRaw=root.localStorage.getItem(dataKey),result=await sync.synchronize(current.state);
+     let allowFirstTransfer=false;
+     if(!sync.readBase()){
+      const preview=await sync.inspectSync(current.state),collections=keys;
+      const localEmpty=collections.every(key=>preview.localCounts[key]===0);
+      const remoteEmpty=collections.every(key=>preview.cloudCounts[key]===0);
+      if(!preview.localIdentity?.ready||(preview.cloudIdentity?.duplicates?.length||0)>0)throw Error('توجد هويات أرانب ناقصة محلياً أو مكررة سحابياً؛ أوقفنا النقل حتى إصلاح الهوية.');
+      if(!localEmpty&&!remoteEmpty&&preview.status==='different')throw Error('السجلان يحتويان بيانات مختلفة ولا توجد نقطة أساس مشتركة؛ أوقفنا النقل لحماية السجلات.');
+      if(!localEmpty&&remoteEmpty){
+       const summary='تأكيد الرفع الأول: '+collections.map(key=>key+' '+preview.localCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات الهاتف.';
+       if(!root.confirm(summary))throw Error('أُلغيت عملية الرفع الأول؛ لم تتغير بيانات الهاتف أو السحابة.');
+       allowFirstTransfer=true;
+      }
+      if(localEmpty&&!remoteEmpty){
+       const summary='تأكيد استعادة السجل المشترك: '+collections.map(key=>key+' '+preview.cloudCounts[key]).join('، ')+'. هل تؤكد؟ لن تُحذف بيانات السحابة.';
+       if(!root.confirm(summary))throw Error('أُلغيت الاستعادة؛ لم تتغير بيانات الهاتف أو السحابة.');
+       allowFirstTransfer=true;
+      }
+     }
+     const sourceRaw=root.localStorage.getItem(dataKey),result=await sync.synchronize(current.state,undefined,allowFirstTransfer);
      if(result.status==='download'||result.status==='synced'){
       const next=JSON.stringify(result.state);backup(sourceRaw,'قبل تطبيق السجل المشترك');
       root.localStorage.setItem(dataKey,next);
@@ -82,8 +100,8 @@
      else say('حالة المزامنة: '+result.status);
     })
    };
-   // Bind the four sync controls here explicitly; replace any earlier onclick assignment so every button has one verified handler.
-   IDS.forEach(id=>{const button=required(id);button.onclick=handlers[id];});
+   // Bind the four sync controls here explicitly; preserve the app's existing verified handler; attach a fallback only if none exists.
+   IDS.forEach(id=>{const button=required(id);if(!button.dataset.syncHandlerBound&&typeof button.onclick!=='function')button.onclick=handlers[id];});
    bound=true;
    say('تم ربط أزرار المزامنة الأربعة بمعالجاتها. لم يتم الاتصال أو نقل البيانات بعد.');
   }catch(error){say('خطأ في تهيئة واجهة المزامنة: '+(error&&error.message?error.message:String(error)))}
