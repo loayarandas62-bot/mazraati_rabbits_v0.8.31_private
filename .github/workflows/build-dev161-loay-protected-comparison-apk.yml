@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - build/dev161-loay-protected-current-2026-12-26
+      - build/dev161-loay-from-protected-2026-12-26
 
 permissions:
   contents: read
@@ -131,7 +131,7 @@ jobs:
           test "$EXPECTED_CERT" = "$ACTUAL_CERT"
       - uses: actions/upload-artifact@v4
         with:
-          name: dev161-loay-protected-current-apk
+          name: dev161-loay-protected-comparison-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
