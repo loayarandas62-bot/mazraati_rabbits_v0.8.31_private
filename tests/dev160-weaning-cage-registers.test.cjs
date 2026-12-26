@@ -5,18 +5,26 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weights screen contains the inline B weaning register, not a separate tab',()=>{
+test('weights screen contains the inline B weaning register, not a separate weaning tab',()=>{
   assert.ok(html.includes('id="farmWeaningList"'));
   assert.ok(!html.includes('data-tab="weaning"'));
   assert.ok(!html.includes('id="weaningPanel"'));
   assert.ok(html.includes('id="weightsPanel"'));
   assert.ok(html.includes('id="farmWeightList"'));
-  assert.ok(html.includes('data-tab="cages"'));
-  assert.ok(html.includes('id="cagesPanel"'));
-  assert.ok(html.includes('id="cageHistoryList"'));
+  assert.ok(app.includes('active.filter(isWeaningListRecord)'));
+  assert.ok(app.includes("$('farmWeaningList').addEventListener('submit'"));
 });
 
-test('weaning entry has exactly two inputs: weight and age',()=>{
+test('cage lookup remains in weights; the additional standalone cages screen is absent',()=>{
+  const weights=html.slice(html.indexOf('id="weightsPanel"'),html.indexOf('id="statsPanel"'));
+  assert.match(weights,/id="farmWeightCage"/);
+  assert.match(weights,/id="farmWeightCageSearch"/);
+  assert.doesNotMatch(html,/data-tab="cages"|id="cagesPanel"|id="cageSummary"|id="cageStats"/);
+  assert.match(app,/function applyRabbitCageTransfer\(rabbit,cageValue,dateValue\)/);
+  assert.match(app,/\$\('farmWeightCageSearch'\)\.oninput=renderWeights/);
+});
+
+test('weaning entry has exactly two manual fields and keeps existing one-time saved values',()=>{
   const start=app.indexOf("const weaningRows=active.filter(isWeaningListRecord)");
   const end=app.indexOf("const changeText=x.change?",start);
   assert.ok(start>=0&&end>start);
@@ -25,22 +33,11 @@ test('weaning entry has exactly two inputs: weight and age',()=>{
   assert.match(section,/data-weaning-age/);
   assert.doesNotMatch(section,/data-weaning-date|data-weaning-cage/);
   assert.match(app,/r\.weaningWeight=nextWeight;r\.weaningAge=nextAge/);
-  assert.match(app,/r\.weaningDate/); // Older saved dates remain intact and readable.
+  assert.match(app,/بيانات الفطام مسجلة مسبقاً ولا يمكن إدخالها مرة ثانية/);
 });
 
-test('cage register still displays dated movements without adding a weights-screen transfer action',()=>{
-  const start=app.indexOf('function renderCages(){');
-  const end=app.indexOf('function renderStats(){',start);
-  assert.ok(start>=0&&end>start);
-  const section=app.slice(start,end);
-  assert.ok(section.includes('cageHistory'));
-  assert.ok(section.includes('cageHistoryList'));
-  assert.ok(!/\bsave\s*\(/.test(section));
-  assert.doesNotMatch(html,/farmWeightTransfer(Form|Btn|Date)/);
-});
-
-test('main render refreshes weights and cage registers',()=>{
-  assert.ok(app.includes('renderWeights();renderCages();renderStats();'));
-  assert.ok(app.includes("$('cageHistoryList').addEventListener"));
+test('main render refreshes weights and the inline weaning register without a cage tab renderer',()=>{
+  assert.ok(app.includes('renderWeights();renderStats();'));
+  assert.ok(!app.includes('renderCages'));
   assert.ok(app.includes("$('farmWeightSearch').oninput=renderWeights"));
 });
