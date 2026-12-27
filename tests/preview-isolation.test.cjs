@@ -25,6 +25,9 @@ test('preview UI and runtime contain no cloud sync controls or client',()=>{
  assert.doesNotMatch(app,/MazraatiSharedSync|fetch\(['"]https:\/\//);
  assert.match(app,/Preview build is local-only/);
  assert.doesNotMatch(sw,/shared-sync\.js|sync-ui-guard\.js/);
+ assert.equal(fs.existsSync('www/shared-sync.js'),false);
+ assert.equal(fs.existsSync('www/sync-ui-guard.js'),false);
+ assert.match(syncScript,/fs\.rmSync\(path\.join\(target, retired\), \{ force: true \}\)/);
 });
 test('50-rabbit demo fixture is absent from source packaging and offline cache',()=>{
  assert.equal(fs.existsSync('test-data/herd-50-demo.json'),false);
