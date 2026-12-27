@@ -33,7 +33,7 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
 
 test('dev160 disables cloud sync and removes shared controls', () => {
   assert.match(app, /const SYNC_DISABLED=true/);
-  assert.match(app, /if\\(SYNC_DISABLED\\)/);
+  assert.ok(app.includes('if(SYNC_DISABLED)'));
   assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn|sharedSupabaseUrl/);
   assert.match(html, /المزامنة السحابية متوقفة نهائياً/);
 });
@@ -42,56 +42,8 @@ test('dev157 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes('v215-dev160-weaning-cache-refresh'));
 });
 
-test('dev157 shared-sync buttons execute their real click handlers in a DOM harness', async () => {
-  const vm = require('node:vm');
-  const source = fs.readFileSync('app.js', 'utf8');
-  const start = source.indexOf('// Bind shared-sync controls immediately, before the rest of app startup.');
-  const end = source.indexOf('// Android WebView compatibility:', start);
-  assert.ok(start >= 0 && end > start, 'sync handler block is present');
-  const ids = [
-    'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn',
-    'sharedSyncConnectBtn', 'sharedSyncStatus', 'sharedSupabaseUrl',
-    'sharedSupabaseAnonKey', 'sharedFarmId', 'sharedSyncEmail',
-    'sharedSyncPassword'
-  ];
-  const elements = Object.fromEntries(ids.map(id => [id, {
-    id, value: id === 'sharedSupabaseUrl' ? 'https://farm.supabase.co'
-      : id === 'sharedSupabaseAnonKey' ? 'public-anon-key-123456789012345'
-      : id === 'sharedFarmId' ? '123e4567-e89b-42d3-a456-426614174000'
-      : id === 'sharedSyncEmail' ? 'loay@example.com'
-      : id === 'sharedSyncPassword' ? 'test-password' : '',
-    disabled: false, textContent: '', listeners: {},
-    addEventListener(type, fn) { this.listeners[type] = fn; }
-  }]));
-  const calls = [];
-  const client = {
-    saveConfig(value) { calls.push(['saveConfig', value]); },
-    async signIn(email, password) { calls.push(['signIn', email, password]); },
-    async getState() { calls.push(['getState']); return {state:{rabbits:[{}],matings:[],litters:[]},revision:7}; },
-    async inspectSync(state) { calls.push(['inspectSync', state]); return {status:'equal',revision:7,localCounts:{rabbits:1},cloudCounts:{rabbits:1},localIdentity:{missing:0},cloudIdentity:{missing:0}}; },
-    async ensureLegacyRabbitIdentities(state) { calls.push(['ensureLegacyRabbitIdentities', state]); return {assigned:0,identity:{ready:true}}; }
-  };
-  let queued = 0;
-  const context = {
-    document: { getElementById: id => elements[id] || null },
-    $: id => elements[id] || null,
-    sharedSyncClient: client, db: {rabbits:[{}]},
-    queueSharedSync(manual) { assert.equal(manual, true); queued++; },
-    Promise, Error, Array, String
-  };
-  vm.runInNewContext(source.slice(start, end), context);
-  for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn']) {
-    assert.equal(typeof elements[id].listeners.click, 'function', id + ' click listener');
-  }
-  await elements.sharedSyncConnectBtn.listeners.click();
-  assert.equal(calls.some(call => call[0] === 'saveConfig'), true);
-  assert.equal(calls.some(call => call[0] === 'signIn'), true);
-  assert.equal(elements.sharedSyncPassword.value, '');
-  await elements.sharedSyncTestBtn.listeners.click();
-  assert.match(elements.sharedSyncStatus.textContent, /نجح الاتصال/);
-  await elements.sharedSyncPreviewBtn.listeners.click();
-  assert.match(elements.sharedSyncStatus.textContent, /مطابق/);
-  elements.sharedSyncNowBtn.listeners.click();
-  assert.equal(queued, 1);
-  for (const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn']) assert.equal(elements[id].disabled, false);
+test('dev160 shared-sync buttons are absent because cloud sync is disabled', () => {
+  assert.match(app, /const SYNC_DISABLED=true/);
+  assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn/);
 });
+
