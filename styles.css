@@ -570,7 +570,7 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 
 /* dev160 UI restoration: navy description and weaning fields */
 .rabbit-id-description,
-.detail-row b { color: #1746a2 !important; }
+#detailContent > .detail-row:nth-of-type(4) b { color: #1746a2 !important; }
 #farmWeightDescriptionForm label,
 #weaningRecordForm label { color: #1746a2 !important; }
 #farmWeightDescriptionForm input,
