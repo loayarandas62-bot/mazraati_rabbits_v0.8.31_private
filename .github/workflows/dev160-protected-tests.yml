@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 22
       - name: Run repository tests
-        run: node --test tests/*.test.cjs
+        run: npm run check
