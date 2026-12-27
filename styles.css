@@ -567,3 +567,15 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #breedingPanel #independentBirthForm{gap:9px}
 #breedingPanel #independentBirthForm .two-cols{gap:9px}
 #breedingPanel #independentBirthForm label{gap:5px}
+
+
+/* Restore the distinct navy treatment for the weaning register only. */
+#weaningPanel .section-head h2{color:#1746a2!important}
+#weaningPanel .form-card{background:linear-gradient(145deg,#e7eafb,#d9e1f7)!important;border:1px solid #9aaada!important}
+#weaningPanel .form-card label{color:#243b78!important}
+#weaningPanel .form-card input,#weaningPanel .form-card select{background:#fff!important;color:#202d55!important;border-color:#aab8df!important}
+#weaningPanel #weaningList .rabbit-card{background:linear-gradient(135deg,#1746a2,#29265f)!important;border:1px solid #667bc0!important;color:#fff!important}
+#weaningPanel #weaningList .rabbit-card h3{color:#fff!important}
+#weaningPanel #weaningList .rabbit-card .muted{color:#e0e7ff!important}
+#weaningPanel #weaningList .small-btn{background:#fff!important;color:#243b78!important;border-color:#c5d0f0!important}
+#weaningPanel #weaningList .empty{background:#e7eafb!important;color:#243b78!important;border-color:#9aaada!important}
