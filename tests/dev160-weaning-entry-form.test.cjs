@@ -5,15 +5,17 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('weaning section exposes an editable registration form and calculated metrics',()=>{
-  assert.match(html,/id="weaningRecordForm"/);
-  assert.match(html,/id="weaningRabbitSelect"/);
-  assert.match(html,/id="weaningEntryDate"/);
-  assert.match(html,/id="weaningEntryWeight"/);
-  assert.match(app,/function loadWeaningEntryFields\(\)/);
-  assert.match(app,/function updateWeaningEntryMetrics\(\)/);
-  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
-  assert.match(app,/if\(save\(\)\)alert\('تم حفظ بيانات الفطام/);
+test('classic weaning register is restored and standalone replacement form is absent',()=>{
+  assert.match(html,/id="weaningPanel"/);
+  assert.match(html,/id="weaningList"/);
+  assert.doesNotMatch(html,/id="weaningRecordForm"/);
+  assert.doesNotMatch(html,/id="weaningRabbitSelect"/);
+  assert.match(app,/function renderWeaning\(\)/);
+  assert.match(app,/data-weaning-detail=/);
+  assert.match(app,/id="weanForm"/);
+  for(const id of ['weanDate','weanWeight','weanAge','weanGrowthRate'])assert.ok(app.includes('id="'+id+'"'),id);
+  assert.match(app,/r\.weaningDate=date\|\|null/);
+  assert.match(app,/r\.weaningWeight=Number\(weight\)/);
 });
 
 test('converted F and M records stay excluded from the active weaning register',()=>{
@@ -21,13 +23,14 @@ test('converted F and M records stay excluded from the active weaning register',
   assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight/);
 });
 
-test('rabbit description is entered and edited in the rabbit record and shown beside its number',()=>{
+test('rabbit description is entered and edited in rabbit and weight records with navy label',()=>{
   assert.match(html,/id="rabbitDescription"/);
   assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/rabbit-id-description/);
-  assert.doesNotMatch(html,/id="farmWeightDescription"/);
-  assert.doesNotMatch(app,/farmWeightDescription/);
+  assert.match(html,/id="farmWeightDescription"/);
+  assert.match(app,/\$\('farmWeightDescription'\)\.value=r\?String\(r\.description\|\|''\):''/);
+  assert.match(app,/r\.description=description/);
 });
 
 test('weights screen has no duplicate cage-transfer form; transfer remains in the rabbit record',()=>{
