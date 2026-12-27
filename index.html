@@ -7,7 +7,7 @@
   <meta name="description" content="مزرعتي للأرانب — مزرعة لؤي">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/loay-palestine-rabbit.svg">
-  <link rel="stylesheet" href="styles.css?v=0.8.47-dev.160">
+  <link rel="stylesheet" href="styles.css?v=0.8.47-dev.163">
   <title>مزرعتي للأرانب</title>
   <!-- dev88: one-turn mic and explicit Syrian/Egyptian voice selection voice recognition and safer cage identifiers. -->
 </head>
@@ -169,12 +169,7 @@
 
     <section id="weaningPanel" class="panel hidden">
       <div class="section-head"><div><h2>سجل الفطام</h2><p>تسجيل تاريخ ووزن الفطام ومراجعة العمر ومعدل النمو لكل صغير</p></div></div>
-      <form id="weaningRecordForm" class="form-card">
-        <label>الصغير<select id="weaningRabbitSelect" required></select></label>
-        <div class="two-cols"><label>تاريخ الفطام<input id="weaningEntryDate" type="date" lang="ar-EG" required></label><label>وزن الفطام (غرام)<input id="weaningEntryWeight" type="number" min="1" step="1" inputmode="numeric" required></label></div>
-        <div class="two-cols"><label>العمر عند الفطام (يوم)<input id="weaningEntryAge" type="number" readonly></label><label>معدل النمو (غرام/يوم)<input id="weaningEntryGrowth" type="number" readonly></label></div>
-        <button class="primary" type="submit">حفظ بيانات الفطام</button>
-      </form>
+      <p class="weaning-panel-note">تظهر بيانات الفطام هنا، ويمكن إدخالها أو تعديلها من سجل الأرنب بالطريقة القديمة.</p>
       <div id="weaningList" class="rabbit-list"></div>
     </section>
 
@@ -280,7 +275,7 @@
   <script src="data-mode.js?v=0.8.41-dev.134"></script>
   <script src="real-herd-seed.js?v=0.8.41-dev.134-reconciled"></script>
   <script src="shared-sync.js?v=0.8.32-dev.106-rabbit-identity"></script>
-  <script src="app.js?v=0.8.47-dev.160"></script>
-  <script src="sync-ui-guard.js?v=0.8.47-dev.160"></script>
+  <script src="app.js?v=0.8.47-dev.163"></script>
+  <script src="sync-ui-guard.js?v=0.8.47-dev.163"></script>
 </body>
 </html>
