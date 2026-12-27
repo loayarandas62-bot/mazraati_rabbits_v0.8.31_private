@@ -579,3 +579,9 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #weaningPanel #weaningList .rabbit-card .muted{color:#e0e7ff!important}
 #weaningPanel #weaningList .small-btn{background:#fff!important;color:#243b78!important;border-color:#c5d0f0!important}
 #weaningPanel #weaningList .empty{background:#e7eafb!important;color:#243b78!important;border-color:#9aaada!important}
+
+/* Restore the rabbit description field in the same navy treatment as the weaning section. */
+#rabbitDialog label:has(#rabbitDescription){color:#243b78!important}
+#rabbitDialog #rabbitDescription{background:#e7eafb!important;color:#202d55!important;border:1px solid #9aaada!important}
+#rabbitDialog #rabbitDescription::placeholder{color:#6878a8!important}
+#rabbitDialog #rabbitDescription:focus{border-color:#1746a2!important;box-shadow:0 0 0 3px #1746a222!important}
