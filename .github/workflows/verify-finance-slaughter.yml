@@ -1,0 +1,27 @@
+name: Verify Loay finance and slaughter register changes
+
+on:
+  push:
+    branches:
+      - fix/finance-save-slaughter-register-2026-12-27
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and run all checks
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run check
+          node --check app.js
+          node --check shared-sync.js
