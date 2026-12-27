@@ -37,21 +37,16 @@ test('dev160 refreshes the independent offline cache namespace', () => {
   assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;"));
 });
 
-test('dev160 restores safe automatic shared sync on app open and foreground', () => {
-  assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
-  assert.match(app, /addEventListener\('visibilitychange',[\s\S]*?queueSharedSync\(false\)/);
-  assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden&&!IS_DEMO_MODE&&sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)\},30000\)/);
-  assert.match(app, /نجح تسجيل الدخول. افحص توافق السجلين أولاً؛ لم تبدأ أي مزامنة/);
-  assert.match(app, /else if\(sharedSyncClient\.session\(\)\?\.access_token\)queueSharedSync\(false\)/);
+test('dev160 disables all cloud synchronization and keeps each farm local', () => {
+  assert.match(app, /const SYNC_DISABLED=true/);
+  assert.match(app, /if\\(SYNC_DISABLED\\)/);
+  assert.doesNotMatch(html, /sharedSupabaseUrl|sharedSyncNowBtn/);
+  assert.match(html, /المزامنة السحابية متوقفة نهائياً/);
 });
 
 
-test('dev160 Android package loads and caches the real sync button handlers', () => {
-  assert.match(html, /app\.js\?v=0\.8\.47-dev\.160/);
-  assert.ok(sw.includes("'./sync-ui-guard.js'"));
-  assert.ok(syncBuild.includes("'sync-ui-guard.js'"));
-  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
-    assert.ok(guard.includes(id), id);
-  }
-  assert.match(app, /button\.dataset\.syncHandlerBound='true';button\.addEventListener\('click'/);
+test('dev160 Android package presents local-only farm settings', () => {
+  assert.match(html, /app\\.js\\?v=0\\.8\\.47-dev\\.160/);
+  assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn/);
+  assert.match(html, /بيانات هذه النسخة محلية/);
 });
