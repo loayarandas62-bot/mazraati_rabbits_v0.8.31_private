@@ -96,7 +96,7 @@ test('Mohammad dev160 keeps farm records local and removes cloud controls', () =
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(app, /const SYNC_DISABLED=true/);
   assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn/);
-  assert.match(html, /بيانات هذه النسخة محلية/);
+  assert.ok(html.includes('تُحفظ بيانات هذه النسخة'));
 });
 
 test('Mohammad dev160 package presents local-only settings without Supabase UI', () => {
