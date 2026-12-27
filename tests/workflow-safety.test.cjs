@@ -130,7 +130,9 @@ test('dev152 real registry is pinned and never imports or switches to demo data'
   assert.equal(app.includes('switchFarmDataMode'), false);
   assert.equal(app.includes('localStorage.setItem(DEMO_DATA_KEY'), false);
   assert.doesNotMatch(html, /dataModeToggleTop|dataModeStatus|demoHerdBtn|seedDemoBtn/);
-  assert.match(app, /quarantineDemoContaminationOnly/);
+  assert.match(app, /quarantineMarkedTestContaminationOnly/);
+  assert.match(app, /DATA_MODE\.hasDemoMarkers\(current\)/);
+  assert.doesNotMatch(app, /herd-50-demo\.json/);
   assert.match(app, /saveRealQuarantineSnapshot/);
   assert.equal(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes("'data/loay-real-herd-2026.json'"), false);
   assert.doesNotMatch(sw, /loay-real-herd-2026/);
@@ -141,7 +143,8 @@ test('dev152 keeps demo data non-selectable and protects real backups', () => {
   assert.ok(app.includes("const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'"));
   assert.ok(app.includes('const IS_DEMO_MODE=false'));
   assert.equal(app.includes('switchFarmDataMode'), false);
-  assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('test-data/herd-50-demo.json'));
+  assert.doesNotMatch(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /herd-50-demo\.json/);
+  assert.doesNotMatch(sw, /herd-50-demo\.json/);
 });
 
 
