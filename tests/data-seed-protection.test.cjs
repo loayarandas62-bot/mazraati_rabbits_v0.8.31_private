@@ -3,8 +3,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const KEY='mazraati_rabbits_v1';
-const BACKUPS='mazraati_rabbits_backups_v1';
+const KEY='mazraati_loay_preview_registry_v1';
+const BACKUPS='mazraati_loay_preview_backups_v1';
 function run(initial={}){
  const values=new Map(Object.entries(initial));
  const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
