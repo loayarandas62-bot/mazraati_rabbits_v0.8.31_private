@@ -91,7 +91,7 @@ jobs:
           const assert = require('assert');
           const config = require('./capacitor.config.json');
           const pkg = require('./package.json');
-          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay', 'Wrong source Android application ID');
+          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay.preview', 'Wrong isolated preview Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
           assert.strictEqual(pkg.version, '0.8.47-dev.160', 'Wrong package version');
           const path = 'android/app/build.gradle';
