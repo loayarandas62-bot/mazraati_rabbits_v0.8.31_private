@@ -567,3 +567,10 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #breedingPanel #independentBirthForm{gap:9px}
 #breedingPanel #independentBirthForm .two-cols{gap:9px}
 #breedingPanel #independentBirthForm label{gap:5px}
+
+
+/* سجل الذبح: هوية كحلية هادئة مع خلفية بيج واضحة. */
+#slaughterPanel .slaughter-summary{margin:12px 0;padding:13px 15px;border:1px solid #d8cbb4;border-right:5px solid #17324b;border-radius:14px;background:linear-gradient(135deg,#f5f0e6,#fffaf1);color:#17324b;font-weight:800}
+#slaughterPanel .slaughter-card{border-color:#d9d1c3;background:#fffdf8}
+#slaughterPanel .slaughter-card h3{color:#17324b}
+#slaughterPanel .slaughter-card .small-btn{border-color:#17324b;color:#17324b}
