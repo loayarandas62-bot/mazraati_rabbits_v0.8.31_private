@@ -569,29 +569,8 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #breedingPanel #independentBirthForm label{gap:5px}
 
 
-/* dev163: restore the established navy/teal palette and the classic weaning-card presentation. */
-:root{--navy:#1746a2;--teal:#27afa1;--green:#27afa1;--purple:#1746a2;--line:#e3eaf2;--muted:#68788b;--shadow:0 8px 24px #18324b12}
-html{background:#e9e9fb!important}
-body{background:linear-gradient(180deg,#e8f4ed 0,#d9eee2 240px,#e8f4ed 100%)!important;color:#29265f}
-.topbar{background:linear-gradient(120deg,#1746a2 0%,#27afa1 58%,#f04452 100%)!important}
-.tabs .tab{background:linear-gradient(145deg,#fff,#f0f5fb)!important;color:#1746a2!important;border-color:#d5e0ed!important}
-.tabs .tab.active{background:linear-gradient(120deg,#1746a2,#27afa1)!important;color:#fff!important}
-.panel{background:linear-gradient(145deg,#fff,#f5f8fc)!important;border-color:#d7e1ec!important;color:#29265f}
-.section-head h2,.panel h3,.dialog-head h2{color:#1746a2!important}
-.form-card{background:linear-gradient(145deg,#f5fbfb,#f8f8ff)!important;border-color:#dfecef!important}
-label{color:#1746a2}
-input,select,textarea{border-color:#c9d8e8!important;color:#203047!important}
-input:focus,select:focus,textarea:focus{outline:2px solid #27afa1!important;border-color:#087f8c!important;box-shadow:0 0 0 3px #087f8c20!important}
-.search{background:#f0f5fb!important;border-color:#cdd9e8!important}
-.search span{color:#087f8c!important}
-.rabbit-card{background:linear-gradient(115deg,#fff,#f0f7ff)!important;border-color:#d5dcef!important}
-.rabbit-card h3{color:#1746a2!important}
-.secondary,.small-btn{background:#e5f5f3!important;color:#086c72!important;border-color:#b7dfdc!important}
-.primary{background:linear-gradient(120deg,#1746a2,#27afa1)!important;color:#fff!important}
-.empty{background:#f1f5fb!important;color:#68788b!important;border-color:#c8d6e6!important}
+
+/* dev163: restore navy styling for rabbit descriptions without recoloring unrelated screens. */
 .rabbit-id-description{display:inline-block;color:#1746a2!important;background:#e6eefb;border:1px solid #c5d7f0;border-radius:8px;padding:2px 7px;font-weight:800}
 #farmWeightDescription{border-color:#1746a2!important}
-#weaningPanel .section-head h2,#weaningPanel .rabbit-card h3{color:#1746a2!important}
-#weaningPanel .weaning-panel-note{margin:4px 0 12px;padding:10px 12px;border-right:4px solid #1746a2;background:#edf3fc;color:#1746a2;border-radius:10px;font-weight:700}
-#weaningPanel .weaning-record-card{border-right:5px solid #1746a2;background:linear-gradient(110deg,#fff,#eef4fc)!important}
-#weaningPanel .weaning-record-card .small-btn{background:#1746a2!important;color:#fff!important;border-color:#1746a2!important}
+#weaningPanel .weaning-record-card{border-right:4px solid #1746a2}
