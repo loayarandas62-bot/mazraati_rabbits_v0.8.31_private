@@ -91,30 +91,16 @@ test('Mohammad dev157 keeps records from all seven farm collections in a three-w
   for(const key of Object.keys(base)) assert.equal(merged.state[key][0].id,local[key][0].id,key);
 });
 
-test('Mohammad dev157 saves locally before queueing shared sync and binds all four sync controls', () => {
+test('Mohammad dev160 keeps farm records local and removes cloud controls', () => {
   const app = fs.readFileSync('app.js', 'utf8');
-  const saveStart = app.indexOf('function save(){');
-  const saveEnd = app.indexOf('\n}', saveStart);
-  const saveBody = app.slice(saveStart, saveEnd);
-  assert.ok(saveBody.indexOf('localStorage.setItem(KEY,raw)') < saveBody.indexOf('queueSharedSync(false)'));
-  assert.match(app, /\['sharedSyncTestBtn',handleSharedSyncTestEarly\]/);
-  assert.match(app, /\['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly\]/);
-  assert.match(app, /\['sharedSyncNowBtn',\(\)=>queueSharedSync\(true\)\]/);
-  assert.match(app, /\['sharedSyncConnectBtn',handleSharedSyncConnectEarly\]/);
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(app, /const SYNC_DISABLED=true/);
+  assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn/);
+  assert.match(html, /بيانات هذه النسخة محلية/);
 });
 
-test('Mohammad dev160 packages and loads the sync UI guard without overriding app click handlers', () => {
+test('Mohammad dev160 package presents local-only settings without Supabase UI', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  const sw = fs.readFileSync('sw.js', 'utf8');
-  const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
-  const app = fs.readFileSync('app.js', 'utf8');
-  const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
-  assert.ok(html.indexOf('app.js?v=0.8.48-dev.160') < html.indexOf('sync-ui-guard.js'), 'guard loads after the app has bound its click handlers');
-  assert.match(sw, /\.\/sync-ui-guard\.js/);
-  assert.match(syncBuild, /'sync-ui-guard\.js'/);
-  assert.match(syncBuild, /html\.includes\('sync-ui-guard\.js'\)/);
-  assert.match(guard, /!button\.dataset\.syncHandlerBound/);
-  assert.match(app, /button\.addEventListener\('click'[\s\S]*?button&&button\.dataset\)button\.dataset\.syncHandlerBound='true'/);
-  assert.match(guard, /root\.MazraatiSharedSync/);
-  assert.match(guard, /root\.MazraatiDataMode/);
+  assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn|sharedSupabaseUrl/);
+  assert.match(html, /استقلال بيانات المزرعة/);
 });
