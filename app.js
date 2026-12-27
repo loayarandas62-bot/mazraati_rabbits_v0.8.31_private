@@ -2042,16 +2042,14 @@ async function saveRealQuarantineSnapshot(raw){
   return verified;
  }finally{database.close()}
 }
-(async function quarantineDemoContaminationOnly(){
+(async function quarantineMarkedTestContaminationOnly(){
  if(IS_DEMO_MODE||storageLoadError)return;
  const originalRaw=localStorage.getItem(REAL_DATA_KEY);
  if(!originalRaw)return;
  try{
   const current=JSON.parse(originalRaw);
-  const demoResponse=await fetch('./test-data/herd-50-demo.json',{cache:'no-store'});
-  if(!demoResponse.ok)throw Error('تعذر تحميل ملف المقارنة التجريبي');
-  const demo=normalizeImported(await demoResponse.json());
-  if(!DATA_MODE.looksLikeDemoDataset(current,demo))return;
+  // Detect explicit test markers only; never load or compare a bundled sample herd.
+  if(!DATA_MODE.hasDemoMarkers(current))return;
   const key='mazraati_rabbits_real_quarantine_v1';
   const existing=await (async()=>{
    if(!('indexedDB' in window))throw Error('مساحة النسخ الآمنة غير متاحة على هذا الجهاز');
