@@ -26,6 +26,12 @@ let sharedSyncClient=Object.freeze({
  createRabbitSyncId:()=>globalThis.crypto?.randomUUID?.()||null,
  allocateRabbitIds:async()=>{throw Error('استخدم الترقيم المحلي؛ المزامنة متوقفة.')}
 });
+// Remove obsolete cloud-sync credentials and metadata only; never touch farm records.
+if(SYNC_DISABLED&&typeof localStorage!=='undefined'){
+ for(const key of ['mazraati_shared_sync_config_v1','mazraati_shared_sync_session_v1','mazraati_shared_sync_revision_v1','mazraati_shared_sync_device_v1','mazraati_shared_sync_id_blocks_v1','mazraati_shared_sync_base_v1']){
+  try{localStorage.removeItem(key)}catch(error){console.warn('تعذر تنظيف إعداد مزامنة قديم:',key,error)}
+ }
+}
 async function handleSharedSyncTestEarly(){
  const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';
