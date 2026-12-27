@@ -16,11 +16,8 @@ function syncFile(relativePath) {
 }
 for (const file of files) syncFile(file);
 
-// Keep the reviewed Loay icon and the read-only demo comparison fixture used only by contamination protection.
-for (const file of [
-  'icons/loay-palestine-rabbit.svg',
-  'test-data/herd-50-demo.json',
-]) syncFile(file);
+// Keep only the reviewed Loay icon; no sample herd is packaged in the app.
+syncFile('icons/loay-palestine-rabbit.svg');
 
 const staleRealData = path.join(target, 'data', 'loay-real-herd-2026.json');
 if (fs.existsSync(staleRealData)) {
@@ -36,11 +33,7 @@ if (!html.includes('sync-ui-guard.js') || !html.includes('data-mode.js') || html
 if (!app.includes('const KEY=REAL_DATA_KEY;') || !app.includes('const IS_DEMO_MODE=false;') || app.includes('switchFarmDataMode') || app.includes('switchFarmDataMode') || app.includes('dataModeToggleTop')) {
   throw new Error('Android app must be pinned to the real registry with no demo switching code.');
 }
-if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {
-  throw new Error('Offline Android cache must contain the empty real registry initializer and isolated demo data.');
+if (!sw.includes('real-herd-seed.js')) {
+  throw new Error('Offline Android cache must contain the real registry initializer.');
 }
-const demo = JSON.parse(fs.readFileSync(path.join(target, 'test-data/herd-50-demo.json'), 'utf8'));
-if (demo.rabbits?.length !== 50 || demo.matings?.length !== 11 || demo.litters?.length !== 6) {
-  throw new Error('The demo fixture does not match the approved 50-rabbit test dataset.');
-}
-console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, read-only comparison fixture, and guarded real-herd seed.`);
+console.log(`Verified and synchronized ${files.length} web assets, the Loay icon, and guarded real-herd seed.`);
