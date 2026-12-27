@@ -23,7 +23,7 @@ test('preview uses a unique local registry and seed namespace',()=>{
 test('preview UI and runtime contain no cloud sync controls or client',()=>{
  assert.doesNotMatch(html,/sharedSync|shared-sync|sync-ui-guard|Supabase/);
  assert.doesNotMatch(app,/MazraatiSharedSync|fetch\(['"]https:\/\//);
- assert.match(app,/المزامنة معطّلة تماماً في نسخة المعاينة المستقلة/);
+ assert.match(app,/Preview build is local-only/);
  assert.doesNotMatch(sw,/shared-sync\.js|sync-ui-guard\.js/);
 });
 test('50-rabbit demo fixture is absent from source packaging and offline cache',()=>{
