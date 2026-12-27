@@ -15,7 +15,8 @@
     "build:floot-browser": "node scripts/build-floot-browser.cjs",
     "build:voice": "esbuild voice-bridge.mjs --bundle --format=iife --platform=browser --target=es2020 --outfile=voice-bridge.js && esbuild voice-bridge.mjs --bundle --format=iife --platform=browser --target=es2020 --outfile=www/voice-bridge.js",
     "build": "npm run build:voice",
-    "postinstall": "node scripts/patch-speech-recognition.cjs"
+    "postinstall": "node scripts/patch-speech-recognition.cjs",
+    "check:preview": "node --check real-herd-seed.js && node --check data-mode.js && node --check app.js && node --check api/voice.js && node --test tests/preview-isolation.test.cjs && npm run sync:web"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
