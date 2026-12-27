@@ -65,11 +65,11 @@ test('cage transfers update the dated cage history used by weight records', () =
   assert.ok(start >= 0 && end > start, 'cage helpers exist');
   const context = {
     normalizeCageId(value) {
-      const match = /^C?0*(\\d+)$/.exec(String(value || '').trim().toUpperCase());
+      const match = /^C?0*(\d+)$/.exec(String(value || '').trim().toUpperCase());
       return match ? 'C' + Number(match[1]) : String(value || '').trim().toUpperCase();
     },
     normalizeDateInput(value) { return String(value); },
-    validDate(value) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(value); },
+    validDate(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value); },
     today() { return '2026-12-27'; }
   };
   vm.createContext(context);
