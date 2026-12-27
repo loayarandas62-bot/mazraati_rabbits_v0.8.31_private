@@ -31,30 +31,11 @@ test('dev157 weaning details include weight, calculated age, and growth rate', (
   assert.match(app, /86400000/);
 });
 
-test('sync initialization failures do not prevent settings buttons from binding', () => {
-  assert.match(app, /let sharedSyncInitError=null/);
-  assert.match(app, /typeof createSyncClient!=='function'/);
-  assert.match(app, /const safeFetch=/);
-  assert.match(app, /if\(sharedSyncInitError\)throw Error/);
-  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
-    assert.ok(html.includes('id="' + id + '"'), id + ' exists in settings UI');
-    assert.ok(app.includes("['" + id + "',"), id + ' has an early click handler');
-  }
-});
-
-test('shared-sync client initializes before its controls bind and before the rest of app startup', () => {
-  const bindAt = app.indexOf("const $=id=>document.getElementById(id);");
-  const syncClientInit = app.indexOf('let sharedSyncClient;');
-  const firstEarlyListener = app.indexOf("button.addEventListener('click'");
-  const lastUiInit = app.indexOf('installPanelCloseButtons();');
-  assert.ok(bindAt >= 0 && syncClientInit > bindAt);
-  assert.ok(syncClientInit < firstEarlyListener);
-  assert.ok(firstEarlyListener < lastUiInit);
-  for (const id of ['sharedSyncConnectBtn', 'sharedSyncTestBtn', 'sharedSyncPreviewBtn', 'sharedSyncNowBtn']) {
-    assert.ok(app.includes("['" + id + "',"), id + ' early binding');
-    assert.ok(!app.includes("$('" + id + "').onclick="), id + ' has no late-only binding');
-  }
-  assert.match(app, /لم تكتمل تهيئة التطبيق/);
+test('dev160 disables cloud sync and removes shared controls', () => {
+  assert.match(app, /const SYNC_DISABLED=true/);
+  assert.match(app, /if\\(SYNC_DISABLED\\)/);
+  assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn|sharedSupabaseUrl/);
+  assert.match(html, /المزامنة السحابية متوقفة نهائياً/);
 });
 
 test('dev157 refreshes the independent offline cache namespace', () => {
