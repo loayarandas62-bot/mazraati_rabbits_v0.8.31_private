@@ -1,0 +1,147 @@
+name: Build Loay dev163 focused fixes APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/dev163-focused-fixes
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Run complete checks and synchronize web assets
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run check
+          npm run build:voice
+          npm run sync:web
+          node --check app.js
+          node --check www/app.js
+      - name: Apply isolated dev163 package identity only to build workspace
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'capacitor.config.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (config.appId !== 'com.mazraati.rabbits.loay') throw new Error('Unexpected protected source app ID');
+          config.appId = 'com.mazraati.rabbits.loay.dev163';
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + String.fromCharCode(10));
+          NODE
+      - name: Generate Android project and sync assets
+        run: |
+          set -euo pipefail
+          npx cap add android
+          npx cap sync android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+      - name: Configure persistent Loay signing key
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          config = """android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          """
+          if marker not in s:
+              raise SystemExit("Android Gradle android block not found")
+          s = s.replace(marker, config, 1)
+          p.write_text(s)
+          PY
+      - name: Set and verify Loay dev163 Android identity
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.dev163
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const assert = require('assert');
+          const config = require('./capacitor.config.json');
+          const pkg = require('./package.json');
+          assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
+          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
+          assert.strictEqual(pkg.version, '0.8.47-dev.163', 'Wrong package version');
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
+          if (/versionCode\s+\d+/.test(gradle)) {
+            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 163');
+          } else {
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 163');
+          }
+          if (/versionName\s+["'][^"']+["']/.test(gradle)) {
+            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.47-dev.163"');
+          } else {
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.47-dev.163"');
+          }
+          fs.writeFileSync(path, gradle);
+          assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
+          assert.match(gradle, /versionCode\s+162/);
+          assert(gradle.includes('versionName "0.8.47-dev.163"'));
+          NODE
+      - name: Build APK
+        timeout-minutes: 10
+        run: |
+          cd android
+          ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
+      - name: Verify APK package, version and signing certificate
+        env:
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.dev163
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          test -n "$APKSIGNER"
+          "$AAPT" dump badging "$APK" | tee apk-metadata.txt
+          grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
+          grep -F "versionCode='163'" apk-metadata.txt
+          grep -F "versionName='0.8.47-dev.163'" apk-metadata.txt
+          "$APKSIGNER" verify --print-certs "$APK" | tee apk-signature.txt
+          EXPECTED_CERT="$(keytool -exportcert -alias androiddebugkey -keystore signing/mazraati-debug.keystore -storepass android | sha256sum | awk '{print $1}')"
+          ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}' apk-signature.txt)"
+          echo "Expected certificate SHA-256: $EXPECTED_CERT"
+          echo "APK certificate SHA-256: $ACTUAL_CERT"
+          test -n "$ACTUAL_CERT"
+          test "$EXPECTED_CERT" = "$ACTUAL_CERT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev163-loay-apk-compare
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
