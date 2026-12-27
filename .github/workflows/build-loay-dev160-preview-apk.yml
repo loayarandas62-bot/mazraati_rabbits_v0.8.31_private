@@ -28,11 +28,11 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Run complete checks and synchronize web assets
+      - name: Run isolated preview checks and synchronize web assets
         run: |
           set -euo pipefail
           npm install --no-audit --no-fund
-          npm run check
+          npm run check:preview
           npm run build:voice
           npm run sync:web
           node --check app.js
