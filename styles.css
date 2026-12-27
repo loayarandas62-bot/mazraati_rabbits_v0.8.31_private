@@ -567,3 +567,16 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #breedingPanel #independentBirthForm{gap:9px}
 #breedingPanel #independentBirthForm .two-cols{gap:9px}
 #breedingPanel #independentBirthForm label{gap:5px}
+
+/* dev160 UI restoration: navy description and weaning fields */
+.rabbit-id-description,
+.detail-row b { color: #1746a2 !important; }
+#farmWeightDescriptionForm label,
+#weaningRecordForm label { color: #1746a2 !important; }
+#farmWeightDescriptionForm input,
+#weaningRecordForm input,
+#weaningRecordForm select,
+#weaningRecordForm textarea {
+  border-color: #1746a2 !important;
+  outline-color: #1746a2 !important;
+}
