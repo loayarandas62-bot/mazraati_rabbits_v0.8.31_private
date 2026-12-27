@@ -13,19 +13,19 @@ const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazr
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Bind sync controls before application startup so unrelated startup errors cannot leave them inert.
-let sharedSyncClient;
-let sharedSyncInitError=null;
-try{
- const createSyncClient=globalThis.MazraatiSharedSync?.create;
- if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
- const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
- sharedSyncClient=createSyncClient(localStorage,safeFetch);
-}catch(error){
- sharedSyncInitError=error;
- showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
- const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
- sharedSyncClient={config:()=>({}),session:()=>null,saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),synchronize:async()=>unavailable(),createRabbitSyncId:unavailable,allocateRabbitIds:async()=>unavailable()};
-}
+// Cloud synchronization is permanently disabled: each installation owns its local farm data.
+const SYNC_DISABLED=true;
+let sharedSyncClient=Object.freeze({
+ config:()=>({}),session:()=>null,readBase:()=>null,
+ saveConfig:()=>{throw Error('المزامنة متوقفة نهائياً؛ بيانات هذه المزرعة محلية ومستقلة.')},
+ signIn:async()=>{throw Error('المزامنة متوقفة نهائياً.')},
+ getState:async()=>{throw Error('المزامنة متوقفة نهائياً.')},
+ inspectSync:async()=>{throw Error('المزامنة متوقفة نهائياً.')},
+ ensureLegacyRabbitIdentities:async()=>({assigned:0,identity:{ready:true,missing:0,duplicates:[]}}),
+ synchronize:async()=>{throw Error('المزامنة متوقفة نهائياً.')},
+ createRabbitSyncId:()=>globalThis.crypto?.randomUUID?.()||null,
+ allocateRabbitIds:async()=>{throw Error('استخدم الترقيم المحلي؛ المزامنة متوقفة.')}
+});
 async function handleSharedSyncTestEarly(){
  const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';
@@ -47,9 +47,8 @@ async function handleSharedSyncConnectEarly(){
  catch(error){status.textContent='تعذر الاتصال: '+(error.message||'خطأ غير معروف');}
  finally{button.disabled=false;}
 }
-for(const [id,handler] of [['sharedSyncTestBtn',handleSharedSyncTestEarly],['sharedSyncPreviewBtn',handleSharedSyncPreviewEarly],['sharedSyncConnectBtn',handleSharedSyncConnectEarly],['sharedSyncNowBtn',()=>queueSharedSync(true)]]){
- const button=$(id);if(button){button.dataset.syncHandlerBound='true';button.addEventListener('click',()=>{try{const result=handler();if(result&&typeof result.catch==='function')result.catch(error=>{const status=$('sharedSyncStatus');if(status)status.textContent='تعذر تنفيذ الأمر: '+(error.message||'خطأ غير معروف')})}catch(error){const status=$('sharedSyncStatus');if(status)status.textContent='لم تكتمل تهيئة المزامنة: '+(error.message||'خطأ غير معروف')}})}
-}
+for(const id of ['sharedSyncConnectBtn','sharedSyncTestBtn','sharedSyncPreviewBtn','sharedSyncNowBtn']){const button=$(id);if(button){button.disabled=true;button.title='المزامنة متوقفة نهائياً؛ لكل نسخة مزرعتها المستقلة.'}}
+
 
 // Android WebView compatibility: use the native dialog API when available,
 // and a safe non-modal fallback rather than aborting the whole interaction.
@@ -925,19 +924,14 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   else status.textContent='حالة المزامنة: '+result.status;
  }
  function queueSharedSync(manual=false){
+  if(SYNC_DISABLED){const status=$('sharedSyncStatus');if(status)status.textContent='المزامنة متوقفة نهائياً؛ بيانات هذه المزرعة محفوظة محلياً ومستقلة.';return Promise.resolve()}
   if(IS_DEMO_MODE){if(manual)$('sharedSyncStatus').textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return Promise.resolve()}
   sharedSyncQueue=sharedSyncQueue.catch(()=>{}).then(()=>runSharedSync(manual)).catch(error=>{$('sharedSyncStatus').textContent='تعذرت المزامنة الآمنة: '+(error.message||'خطأ غير معروف')+'؛ بقيت البيانات المحلية محفوظة.'});
   return sharedSyncQueue;
  }
  try{const cfg=sharedSyncClient.config();$('sharedSupabaseUrl').value=cfg.url||'';$('sharedSupabaseAnonKey').value=cfg.anonKey||'';$('sharedFarmId').value=cfg.farmId||'';const activeSession=sharedSyncClient.session();if(activeSession?.user?.email)$('sharedSyncEmail').value=activeSession.user.email;if(activeSession?.access_token)$('sharedSyncStatus').textContent='تم تسجيل الدخول؛ جارٍ فحص المزامنة الآمنة.';}catch(error){console.error('shared-sync-config-read',error)}
- // Sync controls are bound at startup above; do not overwrite or duplicate their handlers.
- if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-if(IS_DEMO_MODE)$('sharedSyncStatus').textContent='السجل التجريبي مستقل؛ المزامنة مع السجل الحقيقي متوقفة.';
-else if(sharedSyncClient.session()?.access_token)queueSharedSync(false);
-if(typeof document!=='undefined'){
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)});
- if(typeof setInterval==='function')setInterval(()=>{if(!document.hidden&&!IS_DEMO_MODE&&sharedSyncClient.session()?.access_token)queueSharedSync(false)},30000);
-}
+ // Cloud sync startup, visibility listeners, and polling are intentionally removed.
+ const syncStatus=$('sharedSyncStatus');if(syncStatus)syncStatus.textContent='المزامنة متوقفة نهائياً؛ لكل نسخة مزرعتها المحلية المستقلة.';
 const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
