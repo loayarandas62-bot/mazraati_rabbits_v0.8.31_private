@@ -48,5 +48,5 @@ test('dev160 disables all cloud synchronization and keeps each farm local', () =
 test('dev160 Android package presents local-only farm settings', () => {
   assert.ok(html.includes('app.js'));
   assert.doesNotMatch(html, /sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn/);
-  assert.match(html, /بيانات هذه النسخة محلية/);
+  assert.ok(html.includes('تُحفظ بيانات هذه النسخة'));
 });
