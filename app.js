@@ -341,12 +341,12 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
  renderAlerts();renderArchive();renderBirths();renderFinance();renderWeights();renderCages();renderWeaning();renderStats();if($('backupList'))renderBackups();}
 
 function getWeightCageAtDate(rabbit,weight){
+ const recorded=String(weight?.cage||'').trim();
+ if(recorded)return normalizeCageId(recorded);
  const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date&&move.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const date=String(weight?.date||'');
  const applicable=history.filter(move=>String(move.date)<=date);
  if(applicable.length)return normalizeCageId(applicable[applicable.length-1].to);
- const recorded=String(weight?.cage||'').trim();
- if(recorded)return normalizeCageId(recorded);
  return normalizeCageId(history[0]?.from||rabbit.cage||'');
 }
 function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
