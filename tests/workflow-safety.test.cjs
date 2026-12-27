@@ -141,7 +141,9 @@ test('dev152 keeps demo data non-selectable and protects real backups', () => {
   assert.ok(app.includes("const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1'"));
   assert.ok(app.includes('const IS_DEMO_MODE=false'));
   assert.equal(app.includes('switchFarmDataMode'), false);
-  assert.ok(fs.readFileSync('scripts/sync-www.cjs', 'utf8').includes('test-data/herd-50-demo.json'));
+  assert.equal(fs.existsSync('test-data/herd-50-demo.json'), false);
+  assert.equal(fs.existsSync('test-data/herd-100-demo.json'), false);
+  assert.doesNotMatch(fs.readFileSync('scripts/sync-www.cjs', 'utf8'), /herd-50-demo|herd-100-demo/);
 });
 
 
