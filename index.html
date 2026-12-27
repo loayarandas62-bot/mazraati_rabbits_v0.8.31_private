@@ -209,7 +209,7 @@
 
 
     <section id="settingsPanel" class="panel hidden">
-      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد المساعد الذكي والمزامنة المشتركة</p></div></div>
+      <div class="section-head"><div><h2>إعدادات التطبيق</h2><p>إعداد المساعد الذكي والبيانات المحلية</p></div></div>
       <div class="form-card">
         <p class="muted">أدخل هنا رابط خدمة المساعد بعد نشرها فقط. لا تضع مفتاح Gemini السري في التطبيق؛ يُضاف المفتاح باسم GEMINI_API_KEY ضمن أسرار GitHub Actions للمستودع، ثم تنقله مهمة النشر إلى Cloudflare Worker.</p>
         <label>رابط خدمة المساعد الذكي<input id="aiEndpointInput" type="url" inputmode="url" dir="ltr" placeholder="https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice" autocomplete="url" readonly></label>
@@ -217,18 +217,9 @@
         <p id="aiEndpointStatus" class="muted" role="status" aria-live="polite">لم يُحفظ رابط بعد.</p>
       </div>
       <div class="form-card">
-        <h3>ربط مزرعة محمد ومحمد</h3>
-        <p class="muted">هذه إعدادات الاتصال الآمن. استخدم رابط مشروع Supabase والمفتاح العام فقط، وليس مفتاح service_role. يلزم تجهيز حساب لكل مستخدم وعضويتهما في معرّف المزرعة نفسه قبل تفعيل تبادل البيانات.</p>
-        <label>رابط مشروع Supabase<input id="sharedSupabaseUrl" type="url" dir="ltr" placeholder="https://project-id.supabase.co" autocomplete="url"></label>
-        <label>مفتاح Supabase العام (anon/publishable)<input id="sharedSupabaseAnonKey" type="password" dir="ltr" autocomplete="off"></label>
-        <label>معرّف المزرعة المشتركة<input id="sharedFarmId" type="text" dir="ltr" autocomplete="off" placeholder="UUID"></label>
-        <label>البريد الإلكتروني لحساب هذا الجهاز<input id="sharedSyncEmail" type="email" dir="ltr" autocomplete="username"></label>
-        <label>كلمة مرور الحساب<input id="sharedSyncPassword" type="password" dir="ltr" autocomplete="current-password"></label>
-        <button id="sharedSyncConnectBtn" class="primary" type="button">حفظ الإعدادات وتسجيل الدخول</button>
-        <button id="sharedSyncTestBtn" class="small-btn" type="button">اختبار الاتصال وقراءة السجل المشترك</button>
-        <button id="sharedSyncPreviewBtn" class="small-btn" type="button">معاينة توافق السجلين دون نقل البيانات</button>
-        <button id="sharedSyncNowBtn" class="primary" type="button">مزامنة السجل الآن</button>
-        <p id="sharedSyncStatus" class="muted" role="status" aria-live="polite">المزامنة المشتركة غير مفعّلة بعد.</p>
+        <h3>استقلال بيانات المزرعة</h3>
+        <p class="muted">المزامنة السحابية متوقفة نهائياً. تُحفظ بيانات هذه النسخة محلياً على جهازها، ولا تُرسل أو تُستقبل من النسخة الأخرى أو من Supabase. استخدم النسخ الاحتياطي JSON لنقل البيانات يدوياً عند الحاجة.</p>
+      </div>
       </div>
     </section>
 
