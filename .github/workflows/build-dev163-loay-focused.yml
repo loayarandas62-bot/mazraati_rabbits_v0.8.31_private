@@ -109,7 +109,7 @@ jobs:
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+162/);
+          assert.match(gradle, /versionCode\s+163/);
           assert(gradle.includes('versionName "0.8.47-dev.163"'));
           NODE
       - name: Build APK
