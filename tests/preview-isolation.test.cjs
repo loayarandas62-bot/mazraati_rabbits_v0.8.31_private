@@ -30,6 +30,7 @@ test('50-rabbit demo fixture is absent from source packaging and offline cache',
  assert.equal(fs.existsSync('test-data/herd-50-demo.json'),false);
  assert.equal(fs.existsSync('test-data/herd-100-demo.json'),false);
  assert.equal(fs.existsSync('www/test-data/herd-50-demo.json'),false);
+ assert.equal(fs.existsSync('mazraati-rabbits-0.8.32-dev.7-demo-50-rabbits.zip'),false);
  assert.doesNotMatch(sw,/herd-50-demo/);
  assert.doesNotMatch(syncScript,/herd-50-demo\.json/);
 });
