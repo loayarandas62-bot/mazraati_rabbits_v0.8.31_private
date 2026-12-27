@@ -43,6 +43,7 @@
       <button class="tab" data-tab="breeding">التزاوج والولادات</button>
       <button class="tab" data-tab="alerts">التنبيهات</button>
       <button class="tab" data-tab="archive">الأرشيف</button>
+      <button class="tab" data-tab="slaughter">سجل الذبح</button>
       <button class="tab" data-tab="finance">المال والإنتاج</button>
       <button class="tab" data-tab="weights">الأوزان</button>
       <button class="tab" data-tab="cages">الأقفاص</button>
@@ -102,6 +103,13 @@
       <div class="section-head"><div><h2>أرشيف الأرانب</h2><p>سجلات محفوظة ويمكن استعادتها</p></div></div>
       <label class="search"><span>⌕</span><input id="archiveSearch" placeholder="ابحث في الأرشيف"></label>
       <div id="archiveList" class="rabbit-list"></div>
+    </section>
+
+    <section id="slaughterPanel" class="panel hidden">
+      <div class="section-head"><div><h2>سجل الذبح</h2><p>سجل مستقل للأرانب التي أُرشفت بسبب الذبح، دون خلطها بالمبيعات أو النفوق</p></div></div>
+      <div id="slaughterSummary" class="slaughter-summary" aria-live="polite"></div>
+      <label class="search"><span>⌕</span><input id="slaughterSearch" placeholder="ابحث برقم الأرنب أو تاريخ الذبح"></label>
+      <div id="slaughterList" class="rabbit-list"></div>
     </section>
 
     <section id="financePanel" class="panel hidden">
