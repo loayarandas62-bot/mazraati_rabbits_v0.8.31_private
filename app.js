@@ -809,12 +809,12 @@ $('homeQuickBtn')?.addEventListener('click',()=>activateTab('home'));
 const MAZRAATI_APPROVED_AI_ENDPOINT='https://mazraati-gemini-ai.loayarandas62.workers.dev/api/voice';
 const aiEndpointInput=$('aiEndpointInput');
 aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;
-try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
+try{localStorage.setItem('mazraati_loay_preview_ai_endpoint_v1',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}
 $('aiEndpointStatus').textContent='رابط المساعد المعتمد مثبت تلقائياً.';
-$('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
+$('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraati_loay_preview_ai_endpoint_v1',MAZRAATI_APPROVED_AI_ENDPOINT)}catch{}aiEndpointInput.value=MAZRAATI_APPROVED_AI_ENDPOINT;$('aiEndpointStatus').textContent='تم تثبيت رابط المساعد المعتمد.'};
  // Cloud synchronization is intentionally absent from the isolated preview.
  function queueSharedSync(){return Promise.resolve()}
-const LAST_VOICE_ANSWER_STORAGE_KEY='mazraatiLastVoiceAnswer';
+const LAST_VOICE_ANSWER_STORAGE_KEY='mazraati_loay_preview_last_voice_answer_v1';
 function readLastVoiceAnswer(){try{return String(localStorage.getItem(LAST_VOICE_ANSWER_STORAGE_KEY)||'')}catch{return ''}}
 let lastVoiceAnswer=readLastVoiceAnswer();
 let voiceOutputActive=false;
@@ -895,8 +895,8 @@ function requestedVoiceLocale(){
  const normalizeLocale=tag=>String(tag||'').split('-').map((part,index)=>index===0?part.toLowerCase():part.length===2?part.toUpperCase():part.length===4?part[0].toUpperCase()+part.slice(1).toLowerCase():part.toLowerCase()).join('-');
  const selectedRaw=explicitTag||rules.find(([pattern])=>pattern.test(userText))?.[1];
  const selected=selectedRaw?normalizeLocale(selectedRaw):null;
- if(selected){try{localStorage.setItem('mazraatiVoiceLocale',selected)}catch(error){}return selected;}
- try{const saved=localStorage.getItem('mazraatiVoiceLocale');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4}){0,2}$/i.test(saved))return normalizeLocale(saved);}catch(error){}
+ if(selected){try{localStorage.setItem('mazraati_loay_preview_voice_locale_v1',selected)}catch(error){}return selected;}
+ try{const saved=localStorage.getItem('mazraati_loay_preview_voice_locale_v1');if(saved&&/^[a-z]{2,3}(?:-[a-z]{2,4}){0,2}$/i.test(saved))return normalizeLocale(saved);}catch(error){}
  const answer=typeof lastVoiceAnswer!=='undefined'?String(lastVoiceAnswer||''):'';
  if(/[\u0600-\u06FF]/.test(answer))return 'ar';
  if(/[\u3040-\u30ff]/.test(answer))return 'ja-JP';
