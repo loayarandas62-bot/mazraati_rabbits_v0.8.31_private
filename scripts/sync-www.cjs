@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'www');
+// Remove any stale demo fixtures left by older builds from the packaged web directory.
+fs.rmSync(path.join(target, 'test-data'), { recursive: true, force: true });
 const files = ['index.html', 'styles.css', 'app.js', 'data-mode.js', 'real-herd-seed.js', 'floot-migration.js', 'voice-bridge.js', 'sw.js', 'manifest.webmanifest'];
 fs.mkdirSync(target, { recursive: true });
 function syncFile(relativePath) {
