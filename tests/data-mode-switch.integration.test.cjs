@@ -10,12 +10,14 @@ test('Mohammad app is permanently pinned to the real registry and never switches
  assert.match(html,/مزرعة محمد/);assert.match(html,/المساعد الذكي/);
  assert.match(html,/data-mode\.js/);assert.match(sw,/v215-dev160-weaning-cache-refresh/);
 });
-test('real data, quarantine protection, and sync remain enabled without demo selection',()=>{
- const app=fs.readFileSync('app.js','utf8'),sync=fs.readFileSync('shared-sync.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
+test('real data and quarantine protection remain enabled while cloud sync is disabled',()=>{
+ const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  assert.match(app,/quarantineDemoContaminationOnly/);assert.match(app,/saveRealQuarantineSnapshot/);
  assert.match(app,/mazraati_rabbits_real_quarantine_v1/);
- assert.match(sync,/async function synchronize/);assert.match(app,/MazraatiSharedSync/);
- assert.doesNotMatch(sw,/loay-real-herd-2026\.json/);
+ assert.match(app,/const SYNC_DISABLED=true/);
+ assert.doesNotMatch(html,/sharedSyncConnectBtn|sharedSyncTestBtn|sharedSyncPreviewBtn|sharedSyncNowBtn|sharedSupabaseUrl/);
+ assert.match(html,/المزامنة السحابية متوقفة نهائياً/);
+ assert.doesNotMatch(sw,/loay-real-herd-2026\\.json/);
 });
 test('web app never imports the demo fixture into the real registry',()=>{
  const app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8'),sync=fs.readFileSync('scripts/sync-www.cjs','utf8');
