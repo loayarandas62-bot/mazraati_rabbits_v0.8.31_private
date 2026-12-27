@@ -585,3 +585,16 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 #rabbitDialog #rabbitDescription{background:#e7eafb!important;color:#202d55!important;border:1px solid #9aaada!important}
 #rabbitDialog #rabbitDescription::placeholder{color:#6878a8!important}
 #rabbitDialog #rabbitDescription:focus{border-color:#1746a2!important;box-shadow:0 0 0 3px #1746a222!important}
+
+/* Female production comparison and its search results: strong contrast, no white-on-white text. */
+#statsPanel #femaleProduction .female-production-card{background:linear-gradient(135deg,#e8eafb,#d9e1f7)!important;border:1px solid #9aaada!important;color:#202d55!important}
+#statsPanel #femaleProduction .female-production-card h3{color:#1746a2!important}
+#statsPanel #femaleProduction .female-production-card .muted{color:#354775!important;font-weight:700}
+#statsPanel #femaleProduction .female-production-card .small-btn{background:#1746a2!important;color:#fff!important;border-color:#1746a2!important}
+#statsPanel #femaleProduction .empty{background:#e8eafb!important;color:#243b78!important;border-color:#9aaada!important}
+#statsPanel #femaleBirthSearchResult .search-result-summary{background:linear-gradient(145deg,#e8eafb,#d9e1f7)!important;border:1px solid #9aaada!important;border-radius:15px;padding:14px;color:#202d55!important}
+#statsPanel #femaleBirthSearchResult .search-result-summary h3,
+#statsPanel #femaleBirthSearchResult .search-result-summary p,
+#statsPanel #femaleBirthSearchResult .search-result-summary b,
+#statsPanel #femaleBirthSearchResult .search-result-summary .detail-row{color:#243b78!important}
+#statsPanel #femaleBirthSearchResult .search-result-summary .small-btn{background:#1746a2!important;color:#fff!important;border-color:#1746a2!important}
