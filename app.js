@@ -8,8 +8,8 @@ const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
 const IS_DEMO_MODE=false;
 const KEY=REAL_DATA_KEY;
 // Preserve the established real-registry backup and recovery namespaces.
-const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
-const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
+const BACKUP_KEY=IS_DEMO_MODE?'mazraati_loay_preview_rabbits_demo_backups_v1':'mazraati_loay_preview_rabbits_backups_v1';
+const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_loay_preview_rabbits_demo_corrupt_recovery_v1':'mazraati_loay_preview_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Preview build is strictly offline: no Supabase client, credentials, or remote calls.
@@ -847,7 +847,7 @@ $('saveAiEndpointBtn').onclick=()=>{try{localStorage.setItem('mazraatiAiEndpoint
   const status=$('sharedSyncStatus');
   if(IS_DEMO_MODE){if(manual)status.textContent='المزامنة متوقفة داخل السجل التجريبي؛ بيانات التجربة منفصلة تماماً.';return}
   if(DATA_MODE.hasDemoMarkers(db)){status.textContent='أُوقفت المزامنة للحماية: اكتُشفت علامات بيانات تجريبية داخل السجل الحقيقي. لا توجد كتابة سحابية حتى مراجعة السجل.';return}
-  const quarantinedReal=localStorage.getItem('mazraati_rabbits_real_quarantine_v1');
+  const quarantinedReal=localStorage.getItem('mazraati_loay_preview_rabbits_real_quarantine_v1');
   if(quarantinedReal&&!manual){status.textContent='المزامنة التلقائية متوقفة: توجد نسخة حقيقية معزولة للمراجعة. استخدم المزامنة اليدوية فقط بعد مراجعة السجلين.';return}
   if(quarantinedReal&&manual&&!confirm('توجد نسخة سابقة معزولة من السجل الحقيقي. هل راجعت السجلين وتريد السماح بالمزامنة السحابية الآن؟'))return;
   // Never let first-run cloud sync populate an empty real registry with a remote/demo snapshot.
@@ -1975,7 +1975,7 @@ render();
 // The real registry starts empty on a fresh install. Never restore bundled farm records.
 // dev122 regression guard: no bundled real-herd fixture or first-launch import.
 async function saveRealQuarantineSnapshot(raw){
- const key='mazraati_rabbits_real_quarantine_v1';
+ const key='mazraati_loay_preview_rabbits_real_quarantine_v1';
  const dbName='mazraati-rabbits-protected-backups-v1';
  const open=indexedDB.open(dbName,1);
  const database=await new Promise((resolve,reject)=>{
@@ -2023,7 +2023,7 @@ async function saveRealQuarantineSnapshot(raw){
   if(!demoResponse.ok)throw Error('تعذر تحميل ملف المقارنة التجريبي');
   const demo=normalizeImported(await demoResponse.json());
   if(!DATA_MODE.looksLikeDemoDataset(current,demo))return;
-  const key='mazraati_rabbits_real_quarantine_v1';
+  const key='mazraati_loay_preview_rabbits_real_quarantine_v1';
   const existing=await (async()=>{
    if(!('indexedDB' in window))throw Error('مساحة النسخ الآمنة غير متاحة على هذا الجهاز');
    const request=indexedDB.open('mazraati-rabbits-protected-backups-v1',1);
