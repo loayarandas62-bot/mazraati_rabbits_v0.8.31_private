@@ -15,7 +15,6 @@ const APP_SHELL = [
   './floot-migration.js',
   './manifest.webmanifest',
   './icons/loay-palestine-rabbit.svg',
-  './test-data/herd-50-demo.json',
 ];
 
 self.addEventListener('install', event => {
