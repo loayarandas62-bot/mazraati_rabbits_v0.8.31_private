@@ -1,7 +1,7 @@
 'use strict';
 
 // Keep this cache namespace specific to Mazraati; never delete another app's caches.
-const CACHE_PREFIX = 'mazraati-rabbits-';
+const CACHE_PREFIX = 'mazraati-loay-preview-isolated-';
 const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;
 // dev160 Gemini assistant update: reinstall changed app assets.
 const APP_SHELL = [
@@ -15,7 +15,6 @@ const APP_SHELL = [
   './floot-migration.js',
   './manifest.webmanifest',
   './icons/loay-palestine-rabbit.svg',
-  './test-data/herd-50-demo.json',
 ];
 
 self.addEventListener('install', event => {
