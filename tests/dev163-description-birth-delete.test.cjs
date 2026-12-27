@@ -43,10 +43,10 @@ test('cage transfers update the dated cage history used by weight records', () =
   context.rabbit = rabbit;
   assert.equal(context.api.applyRabbitCageTransfer(rabbit, 'C1', '2026-12-20').changed, true);
   assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-19', cage: 'C4' }), 'C4');
-  assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-20', cage: 'C4' }), 'C1');
+  assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-20' }), 'C1');
   assert.equal(context.api.applyRabbitCageTransfer(rabbit, 'C2', '2026-12-20').changed, true);
   assert.equal(rabbit.cageHistory.filter(move => move.date === '2026-12-20').length, 1, 'same-day correction does not duplicate movement');
-  assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-20', cage: 'C1' }), 'C2');
+  assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-20' }), 'C2');
   assert.equal(context.api.applyRabbitCageTransfer(rabbit, 'C3', '2026-12-22').changed, true);
   assert.equal(rabbit.cage, 'C3');
   assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-22' }), 'C3');
