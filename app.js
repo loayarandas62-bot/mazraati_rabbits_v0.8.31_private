@@ -250,8 +250,8 @@ function normalizeImported(d){
 function ageAtDate(b,reference){if(!b||!validDate(b)||!reference||!validDate(reference)||b>reference)return '';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=reference.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;days+=new Date(Date.UTC(ny,nm-1,0)).getUTCDate()}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
 function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاريخ غير صالح';const current=today();if(b>current)return 'لم يولد بعد';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=current.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(ny,nm-1,0)).getUTCDate();days+=daysInPreviousMonth}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
 function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
-function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activeFemales=new Set(rabbits.filter(r=>!r.archived&&r.sex==='أنثى').map(r=>r.id));return matings.filter(m=>!m.done&&!m.cancelledAt&&activeFemales.has(m.female)&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||''))}
-function countUpcomingBirths(matings){return matings.filter(m=>m.outcome!=='لم يحدث حمل'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')).length}
+function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activeFemales=new Set(rabbits.filter(r=>!r.archived&&r.sex==='أنثى').map(r=>r.id));return matings.filter(m=>!m.done&&!m.cancelledAt&&m.outcome!=='لم يحدث حمل'&&m.outcome!=='تمت الولادة'&&activeFemales.has(m.female)&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||''))}
+function countUpcomingBirths(matings){return matings.filter(m=>!m.done&&!m.cancelledAt&&m.outcome!=='لم يحدث حمل'&&m.outcome!=='تمت الولادة'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')).length}
 function completeExpectedBirthForMother(motherId,birthDate,matings=db.matings){
  const candidates=matings.filter(m=>m.female===motherId&&!m.done&&!m.cancelledAt&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||'')&&m.date<=birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||''));
  if(!candidates.length)return null;
@@ -1573,7 +1573,7 @@ function answerVoiceQuestion(transcript){
   speakVoiceAnswer('جاوبني بنعم للتنفيذ أو لا للإلغاء.');return;
  }
 
- const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=db.matings.filter(m=>!m.done&&active.some(r=>r.id===m.female&&r.sex==='أنثى'));
+ const raw=String(transcript||'').trim(),t=normalizeVoiceText(raw),active=activeRabbits(),pending=activePendingMatings();
  // Both assistant entry points now use the same complete farm context below.
  // Veterinary mode changes guidance only; it must never remove finance, weights, or herd records.
 
