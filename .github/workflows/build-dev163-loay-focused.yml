@@ -42,15 +42,13 @@ jobs:
           node --check www/app.js
           node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
           echo "Focused dev163 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
-      - name: Apply isolated dev163 package identity only to build workspace
+      - name: Preserve the protected dev160 application identity
         run: |
           node <<'NODE'
-          const fs = require('fs');
-          const path = 'capacitor.config.json';
-          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
-          if (config.appId !== 'com.mazraati.rabbits.loay') throw new Error('Unexpected protected source app ID');
-          config.appId = 'com.mazraati.rabbits.loay.dev163';
-          fs.writeFileSync(path, JSON.stringify(config, null, 2) + String.fromCharCode(10));
+          const assert = require('assert');
+          const config = require('./capacitor.config.json');
+          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay', 'Application ID must remain identical to protected dev160');
+          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
           NODE
       - name: Generate Android project and sync assets
         run: |
@@ -89,7 +87,7 @@ jobs:
           PY
       - name: Set and verify Loay dev163 Android identity
         env:
-          EXPECTED_APP_ID: com.mazraati.rabbits.loay.dev163
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -138,12 +136,12 @@ jobs:
           grep -F "versionCode='163'" apk-metadata.txt
           grep -F "versionName='0.8.47-dev.163'" apk-metadata.txt
           "$APKSIGNER" verify --print-certs "$APK" | tee apk-signature.txt
-          EXPECTED_CERT="$(keytool -exportcert -alias androiddebugkey -keystore signing/mazraati-debug.keystore -storepass android | sha256sum | awk '{print $1}')"
+          EXPECTED_CERT="c398f913c1924b219256571d46d859af33f5e5048db0ca6240986b1e02029c86"
           ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}' apk-signature.txt)"
-          echo "Expected certificate SHA-256: $EXPECTED_CERT"
-          echo "APK certificate SHA-256: $ACTUAL_CERT"
+          echo "Protected dev160 certificate SHA-256: $EXPECTED_CERT"
+          echo "Built APK certificate SHA-256: $ACTUAL_CERT"
           test -n "$ACTUAL_CERT"
-          test "$EXPECTED_CERT" = "$ACTUAL_CERT"
+          test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "Signing certificate differs from protected dev160 APK"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: dev163-loay-apk-compare
