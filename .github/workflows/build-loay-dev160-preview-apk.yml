@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - work/loay-dev160-next-2026-12-27
+      - work/preview-data-recovery-fix-2026-12-27
 
 permissions:
   contents: read
@@ -33,6 +34,7 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
           npm run check:preview
+          node --test tests/preview-backup-recovery.test.cjs
           npm run build:voice
           npm run sync:web
           node --check app.js
