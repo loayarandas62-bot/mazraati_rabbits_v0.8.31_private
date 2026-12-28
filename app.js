@@ -8,8 +8,8 @@ const DEMO_DATA_KEY=DATA_MODE.DEMO_DATA_KEY;
 const IS_DEMO_MODE=false;
 const KEY=REAL_DATA_KEY;
 // Preserve the established real-registry backup and recovery namespaces.
-const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbits_backups_v1';
-const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
+const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_loay_independent_demo_backups_v1':'mazraati_rabbits_loay_independent_backups_v1';
+const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_loay_independent_demo_corrupt_recovery_v1':'mazraati_rabbits_loay_independent_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
 // Independent build: cloud sync is intentionally disabled. All records remain local.
