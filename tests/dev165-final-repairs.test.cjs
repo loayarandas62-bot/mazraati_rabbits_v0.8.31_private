@@ -98,7 +98,6 @@ test('rabbit list is ordered M then F then B with natural numeric IDs, while wei
 });
 
 test('weaning remains available for offspring records after male/female sex conversion',()=>{
- assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|\(Array\.isArray\(r\.previousIds\)&&r\.previousIds\.some\(id=>\/\^B\\d\+\$\/i\.test\(String\(id\|\|' '\)\.trim\(\)\)\)\)\)\)/);
  const source=app.match(/const isOffspringRecord=r=>[^;]+;/)?.[0];
  assert.ok(source);
  const context={};vm.createContext(context);
