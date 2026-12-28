@@ -13,16 +13,16 @@ function runSeed(initial=null){
  return {result:context.globalThis.MazraatiRealSeedResult,error:context.globalThis.MazraatiRealSeedError,values};
 }
 function assertReviewedRealData(state){
- assert.equal(state.rabbits.length,41);
+ assert.equal(state.rabbits.length,67);
  const maleIds=state.rabbits.filter(r=>r.sex==='ذكر').map(r=>r.id).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
- assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6']);
- assert.equal(state.rabbits.filter(r=>!r.archived).length,28);
- assert.equal(state.rabbits.filter(r=>r.archived).length,13);
- assert.equal(state.matings.length,7);
- assert.equal(state.litters.length,5);
+ assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6','M7','M8']);
+ assert.equal(state.rabbits.filter(r=>!r.archived).length,46);
+ assert.equal(state.rabbits.filter(r=>r.archived).length,21);
+ assert.equal(state.matings.length,8);
+ assert.equal(state.litters.length,8);
  assert.equal(state.expenses.length,23);
  assert.equal(state.sales.length,8);
- assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
+ assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),140);
  assert.equal(state.expenses.reduce((n,x)=>n+Number(x.amount),0),4374);
  assert.equal(state.sales.reduce((n,x)=>n+Number(x.amount),0),400);
 }
