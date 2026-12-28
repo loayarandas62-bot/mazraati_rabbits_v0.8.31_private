@@ -15,6 +15,10 @@ test('independent Loay build has a distinct Android application identity', () =>
   assert.equal(config.appName, 'مزرعة لؤي المستقلة');
   assert.equal(pkg.version, '0.8.49-independent.1');
   assert.equal(manifest.name, 'مزرعة لؤي المستقلة');
+  assert.match(read('data-mode.js'), /mazraati_rabbits_loay_independent_v1/);
+  assert.match(read('real-herd-seed.js'), /mazraati_rabbits_loay_independent_v1/);
+  assert.match(read('app.js'), /mazraati_rabbits_loay_independent_backups_v1/);
+  assert.match(read('sw.js'), /v219-independent-loay/);
 });
 
 test('independent build has no cloud sync module or sync controls', () => {
