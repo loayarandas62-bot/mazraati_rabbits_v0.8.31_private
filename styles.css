@@ -570,7 +570,7 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 
 
 
-/* dev163: restore navy styling for rabbit descriptions without recoloring unrelated screens. */
+/* dev162: restore navy styling for rabbit descriptions without recoloring unrelated screens. */
 .rabbit-id-description{display:inline-block;color:#1746a2!important;background:#e6eefb;border:1px solid #c5d7f0;border-radius:8px;padding:2px 7px;font-weight:800}
 #farmWeightDescription{border-color:#1746a2!important}
 #weaningPanel .weaning-record-card{border-right:4px solid #1746a2}
