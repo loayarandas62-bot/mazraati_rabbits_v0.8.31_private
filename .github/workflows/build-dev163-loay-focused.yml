@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - build/dev163-focused-fixes
+      - fix/dev165-audit-numbering-production
       - release/loay-final-candidate
       - release/loay-dev163-final
 
