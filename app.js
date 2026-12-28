@@ -720,6 +720,14 @@ function editFinanceRecord(item,kind){
   $('financeEditRabbitIds').value=ids.join('، ');
   $('financeEditRabbitIdsWrap').classList.toggle('hidden',!linked);
   $('financeEditRabbitIdsLabel').textContent=isSale?'أرقام الأرانب المباعة':'أرقام الأرانب المشتراة';
+  $('financeEditSaleFields').classList.toggle('hidden',!isSale);
+  $('financeEditBuyerName').value=item.buyerName||'';
+  $('financeEditBuyerPhone').value=item.buyerPhone||'';
+  $('financeEditPaymentType').value=item.paymentType||'cash';
+  $('financeEditPaidAmount').value=String(item.paidAmount??item.amount??0);
+  $('financeEditRemainingAmount').value=Math.max(0,Number(item.remainingAmount??(Number(item.amount||0)-Number(item.paidAmount??item.amount||0)))).toFixed(2);
+  const refreshEditSettlement=()=>{const amount=Number($('financeEditAmount').value)||0,type=$('financeEditPaymentType').value;let paid=Number($('financeEditPaidAmount').value)||0;if(type==='cash')paid=amount;else if(type==='debt')paid=0;$('financeEditPaidAmount').value=String(paid);$('financeEditPaidAmount').disabled=type!=='partial';$('financeEditRemainingAmount').value=Math.max(0,amount-paid).toFixed(2)};
+  $('financeEditPaymentType').onchange=refreshEditSettlement;$('financeEditPaidAmount').oninput=refreshEditSettlement;$('financeEditAmount').oninput=refreshEditSettlement;refreshEditSettlement();
   showAppDialog($('financeEditDialog'));
  }
  $('financeEditForm').onsubmit=e=>{
@@ -729,6 +737,8 @@ function editFinanceRecord(item,kind){
   const isSale=kind==='sale'||isLegacySale,isPurchase=!isSale&&item.kind==='purchase',linked=(isSale&&!isLegacySale)||isPurchase;
   const n=Number($('financeEditAmount').value),d=normalizeDateInput($('financeEditDate').value),notes=$('financeEditNotes').value.trim();
   if(!Number.isFinite(n)||n<=0||!validFinanceDate(d)){alert('تحقق من المبلغ والتاريخ؛ لم يتم التعديل.');return}
+  let saleSettlement=null;
+  if(isSale){const buyerName=$('financeEditBuyerName').value.trim(),paymentType=$('financeEditPaymentType').value,paid=paymentType==='cash'?n:paymentType==='debt'?0:Number($('financeEditPaidAmount').value);if(!buyerName){alert('أدخل اسم المشتري؛ لم يتم التعديل.');return}if(!['cash','debt','partial'].includes(paymentType)||!Number.isFinite(paid)||paid<0||paid>n){alert('تحقق من المبلغ المدفوع؛ يجب أن يكون بين صفر وسعر البيع.');return}saleSettlement={buyerName,buyerPhone:$('financeEditBuyerPhone').value.trim(),paymentType,paidAmount:paid,remainingAmount:Math.round((n-paid+Number.EPSILON)*100)/100}}
   const oldIds=linked?(Array.isArray(item.rabbitIds)?item.rabbitIds:(item.rabbitId?[item.rabbitId]:[])):[];
   let nextIds=oldIds.slice();
   if(linked){
@@ -757,7 +767,8 @@ function editFinanceRecord(item,kind){
    item.rabbitIds=nextIds;item.rabbitId=nextIds[0];item.item='شراء أرانب: '+nextIds.join('، ');
   }else if(isLegacySale)item.item=item.item||'مبيعات قديمة';
   else item.item='مصروف';
-  Object.assign(item,{amount:n,date:d,notes});
+  Object.assign(item,{amount:n,date:d,notes,...(saleSettlement||{})});
+  if(isSale)item.item='بيع أرانب: '+nextIds.join('، ')+' · '+saleSettlement.buyerName;
   if(save())closeAppDialog($('financeEditDialog'));
  };
 
