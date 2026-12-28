@@ -1837,7 +1837,7 @@ render();
 // dev122 regression guard: no bundled real-herd fixture or first-launch import.
 async function saveRealQuarantineSnapshot(raw){
  const key='mazraati_dev164_rabbits_real_quarantine_v1';
- const dbName='mazraati-rabbits-protected-backups-v1';
+ const dbName='mazraati-rabbits-dev164-protected-backups-v1';
  const open=indexedDB.open(dbName,1);
  const database=await new Promise((resolve,reject)=>{
   open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('snapshots'))open.result.createObjectStore('snapshots')};
@@ -1887,7 +1887,7 @@ async function saveRealQuarantineSnapshot(raw){
   const key='mazraati_dev164_rabbits_real_quarantine_v1';
   const existing=await (async()=>{
    if(!('indexedDB' in window))throw Error('مساحة النسخ الآمنة غير متاحة على هذا الجهاز');
-   const request=indexedDB.open('mazraati-rabbits-protected-backups-v1',1);
+   const request=indexedDB.open('mazraati-rabbits-dev164-protected-backups-v1',1);
    const database=await new Promise((resolve,reject)=>{
     request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('snapshots'))request.result.createObjectStore('snapshots')};
     request.onsuccess=()=>resolve(request.result);
