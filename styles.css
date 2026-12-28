@@ -574,3 +574,6 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .rabbit-id-description{display:inline-block;color:#1746a2!important;background:#e6eefb;border:1px solid #c5d7f0;border-radius:8px;padding:2px 7px;font-weight:800}
 #farmWeightDescription{border-color:#1746a2!important}
 #weaningPanel .weaning-record-card{border-right:4px solid #1746a2}
+
+/* dev162 requested home shortcut and colored female-production comparison */
+.home-cage-shortcut{background:linear-gradient(135deg,#176b63,#279b87)!important;color:#fff!important;border:0!important;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;text-align:center}.home-cage-shortcut span,.home-cage-shortcut strong{color:#fff!important}.home-cage-shortcut .home-shortcut-icon{font-size:25px;line-height:1.1}.home-cage-shortcut:focus-visible{outline:3px solid #1746a2;outline-offset:3px}.female-production-card{border-right:5px solid #c12b75;background:linear-gradient(115deg,#fff0f6,#f5eaff);box-shadow:0 3px 10px #7c32631a}.female-production-card:nth-child(3n+2){border-right-color:#168a82;background:linear-gradient(115deg,#e9faf6,#edf4ff)}.female-production-card:nth-child(3n){border-right-color:#c18a16;background:linear-gradient(115deg,#fff7df,#fff0e7)}.female-production-card h3{color:#39246f}
