@@ -1,0 +1,23 @@
+name: Dev164 sex renumber regression tests
+
+on:
+  push:
+    branches:
+      - work/dev164-sex-renumber-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check application syntax
+        run: node --check app.js
+      - name: Run focused regression tests
+        run: node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
