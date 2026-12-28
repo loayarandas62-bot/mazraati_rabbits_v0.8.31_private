@@ -34,7 +34,7 @@ test('sex-converted offspring leave the weaning register but keep lineage', () =
   assert.deepEqual(converted.parentIds,{mother:'F001',father:'M001'});
   assert.equal(converted.litterId,'L1');
   assert.ok(app.includes("if(wasOffspring&&['ذكر','أنثى'].includes(data.sex)){delete r.weaningDate;delete r.weaningWeight}"));
-  assert.ok(!app.includes('id="weanForm"'));
+  assert.ok(app.includes('const weaningCard=isOffspringRecord(r)?'));
   assert.ok(app.includes('farmWeightWeaningWeight'));
   assert.ok(app.includes('farmWeightWeaningAge'));
   assert.equal(isOffspringRecord({id:'F014',sex:'أنثى',parentIds:{mother:'F001',father:'M001'}}), false);
