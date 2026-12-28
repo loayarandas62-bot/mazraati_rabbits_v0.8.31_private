@@ -22,7 +22,7 @@ test('independent Loay build has a distinct Android application identity', () =>
 });
 
 test('independent build has no cloud sync module or sync controls', () => {
-  assert.doesNotMatch(html, /shared-sync\\.js/);
+  assert.doesNotMatch(html, /shared-sync\\.js|sync-ui-guard\\.js/);
   assert.doesNotMatch(html, /id="sharedSync(?:Connect|Test|Preview|Now)Btn"/);
   assert.match(app, /Independent build: cloud sync is intentionally disabled/);
   assert.match(app, /config:\(\)=>\(\{\}\),session:\(\)=>null/);
