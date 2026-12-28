@@ -574,3 +574,25 @@ input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!importan
 .rabbit-id-description{display:inline-block;color:#1746a2!important;background:#e6eefb;border:1px solid #c5d7f0;border-radius:8px;padding:2px 7px;font-weight:800}
 #farmWeightDescription{border-color:#1746a2!important}
 #weaningPanel .weaning-record-card{border-right:4px solid #1746a2}
+
+
+/* dev165: improve contrast and color separation in statistics and female production. */
+#statsPanel{color:#30244f!important}
+#statsPanel h2,#statsPanel h3,#statsPanel .section-head h2{color:#35245f!important}
+#statsPanel p,#statsPanel small,#statsPanel label,#statsPanel .muted,
+#statsPanel .detail-row,#statsPanel .search-result-summary,
+#statsPanel .search-result-summary p{color:#493b67!important}
+#statsPanel .form-card{background:linear-gradient(145deg,#e8e0f6,#dceaf3)!important;border-color:#bdb0d8!important}
+#statsPanel .rabbit-card,#statsPanel .search-result-summary{
+ background:linear-gradient(120deg,#e5ddf2,#dceaf2)!important;
+ border:1px solid #bdb3d8!important;color:#30244f!important
+}
+#statsPanel .rabbit-card h3,#statsPanel .search-result-summary h3{color:#35245f!important}
+#statsPanel .empty{background:#e2e8f1!important;color:#4b4561!important;border-color:#b9bfd0!important}
+#statsPanel input,#statsPanel select{background:#fff!important;color:#30244f!important;border-color:#bdb3d8!important}
+#statsPanel .female-production-card{
+ background:linear-gradient(115deg,#f7e3ed,#e8e2f5)!important;
+ border:1px solid #d8b6cc!important
+}
+#statsPanel .female-production-card .muted{color:#56334f!important;font-weight:700}
+#statsPanel .female-production-card .small-btn{background:#fff!important;color:#71365f!important;border-color:#d8b6cc!important}
