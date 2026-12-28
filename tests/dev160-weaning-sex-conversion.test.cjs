@@ -24,8 +24,10 @@ test('converted F and M rabbits are no longer counted or shown as weaning offspr
   assert.equal(context.classify({id:'M7',sex:'ذكر',litterId:'L1',previousIds:['B22']}),false);
 });
 
-test('weaning form remains available for unconverted B offspring',()=>{
-  assert.ok(app.includes('id="weanForm"'));
-  assert.ok(app.includes('r.weaningDate=date||null'));
-  assert.ok(app.includes('r.weaningWeight=Number(weight)'));
+test('unconverted B offspring can keep weaning data through the weight entry form',()=>{
+  assert.doesNotMatch(app,/weanForm|weaningRecordForm/);
+  assert.ok(app.includes('farmWeightWeaningWeight'));
+  assert.ok(app.includes('farmWeightWeaningAge'));
+  assert.ok(app.includes('r.weaningWeight=weaningWeight'));
+  assert.ok(app.includes('r.weaningAge=weaningAge'));
 });
