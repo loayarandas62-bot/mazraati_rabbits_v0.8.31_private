@@ -115,3 +115,24 @@ test('weaning record is shown only while the rabbit remains a kit, not after con
  assert.equal(context.isOffspringRecord({id:'F8',sex:'أنثى',litterId:'L1'}),false);
  assert.equal(context.isOffspringRecord({id:'M7',sex:'ذكر'}),false);
 });
+
+test('female production history preserves three distinct births and merges linked litter records only once',()=>{
+ const helper=app.match(/^function femaleBirthHistory\\(female,litters=\\[\\]\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ assert.ok(helper);
+ const context={validDate:value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||''))};vm.createContext(context);
+ vm.runInContext(helper+';this.history=femaleBirthHistory;',context);
+ const female={id:'F13',birthHistory:[
+  {date:'2026-01-10',count:4,litterId:'L1'},
+  {date:'2026-03-12',count:5,litterId:'L2'},
+  {date:'2026-05-14',count:3,litterId:'L3'}
+ ]};
+ const litters=[
+  {id:'L1',mother:'F13',date:'2026-01-10',count:4},
+  {id:'L2',mother:'F13',date:'2026-03-12',count:5},
+  {id:'L3',mother:'F13',date:'2026-05-14',count:3}
+ ];
+ const result=context.history(female,litters);
+ assert.equal(result.length,3);
+ assert.equal(result.reduce((sum,item)=>sum+item.count,0),12);
+ assert.equal(context.history(female,litters.filter(x=>x.id!=='L3')).length,3);
+});
