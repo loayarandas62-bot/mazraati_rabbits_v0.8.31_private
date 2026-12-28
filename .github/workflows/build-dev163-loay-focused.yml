@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - build/dev163-focused-fixes
+      - release/loay-final-candidate
 
 permissions:
   contents: read
@@ -36,12 +37,9 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
           npm run build:voice
-          npm run sync:web
-          node --check app.js
-          node --check api/voice.js
+          npm run check
           node --check www/app.js
-          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
-          echo "Focused dev163 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
+          echo "Full project check and complete test suite passed."
       - name: Preserve the protected dev160 application identity
         run: |
           node <<'NODE'
