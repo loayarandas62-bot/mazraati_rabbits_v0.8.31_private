@@ -292,7 +292,7 @@ async function allocateRabbitIdForSexConversion(prefix){
  return nextLocalRabbitIds(prefix,1)[0];
 }
 const isKitRecord=r=>Boolean(r&&/^B\d+$/.test(String(r.id||'')));
- const isOffspringRecord=r=>Boolean(r&&r.sex!=='ذكر'&&r.sex!=='أنثى'&&(r.litterId||isKitRecord(r)||(Array.isArray(r.previousIds)&&r.previousIds.some(id=>/^B\d+$/i.test(String(id||'').trim())))));
+ const isOffspringRecord=r=>Boolean(r&&(r.litterId||isKitRecord(r)||(Array.isArray(r.previousIds)&&r.previousIds.some(id=>/^B\d+$/i.test(String(id||'').trim())))));
 const latestAssignedRabbitId=rabbits=>{
  if(!Array.isArray(rabbits)||!rabbits.length)return '—';
  const hasAssignmentDates=rabbits.some(r=>r.idAssignedAt||r.createdAt);
