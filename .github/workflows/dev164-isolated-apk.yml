@@ -80,11 +80,12 @@ jobs:
           assert.ok(!app.includes('sharedSyncClient'));
           assert.ok(!app.includes('queueSharedSync'));
           assert.ok(!html.includes('shared-sync.js'));
-          assert.ok(!html.includes('sync-ui-guard.js'));
+          assert.ok(html.includes('sync-ui-guard.js'));
+          assert.ok(fs.readFileSync('www/sync-ui-guard.js','utf8').includes('MazraatiSyncGuardDisabled=true'));
           assert.ok(!html.includes('sharedSupabaseUrl'));
           assert.ok(sw.includes('mazraati-rabbits-dev164-'));
           assert.ok(!sw.includes("'./shared-sync.js'"));
-          assert.ok(!sw.includes("'./sync-ui-guard.js'"));
+          assert.ok(sw.includes("'./sync-ui-guard.js'"));
           console.log('Verified dev164 package identity, isolated storage, cache namespace, and no shared sync.');
           NODE
 
@@ -154,6 +155,7 @@ jobs:
           grep -q 'mazraati_dev164_rabbits_v1' "$BASE/data-mode.js"
           grep -q 'mazraati-rabbits-dev164-' "$BASE/sw.js"
           ! grep -q 'shared-sync.js' "$BASE/index.html"
+          grep -q 'MazraatiSyncGuardDisabled=true' "$BASE/sync-ui-guard.js"
           ! grep -q 'sharedSupabaseUrl' "$BASE/index.html"
           "$APKSIGNER" verify --verbose "$APK"
           keytool -printcert -jarfile "$APK" > /tmp/dev164-cert.txt
