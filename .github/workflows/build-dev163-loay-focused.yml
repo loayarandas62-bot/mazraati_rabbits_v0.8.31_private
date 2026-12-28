@@ -148,3 +148,5 @@ jobs:
           retention-days: 90
 
 # Re-run complete validation after refreshing dev163 regression expectations.
+
+# Recheck full suite after correcting final stale asset assertion.
