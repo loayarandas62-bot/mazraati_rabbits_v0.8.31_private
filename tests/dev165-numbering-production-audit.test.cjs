@@ -40,3 +40,20 @@ test('sex conversion always reserves the next fresh ID in the target sex group',
   assert.ok(app.includes('if(currentPrefix!==desiredPrefix){let nextId;try{nextId=await allocateRabbitIdForSexConversion(desiredPrefix)}'));
   assert.ok(!app.includes('nextId=previousMatchingId||'));
 });
+
+test('female production history does not double-count legacy entries mirrored by litter records',()=>{
+  const start=app.indexOf('function femaleBirthHistory(');
+  const end=app.indexOf('function searchFemaleBirthHistory',start);
+  assert.ok(start>=0&&end>start);
+  const helper=new Function('validDate',app.slice(start,end)+';return femaleBirthHistory;')(value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value));
+  const female={id:'F1',birthHistory:[{date:'2026-12-01',count:6},{date:'2026-10-01',count:3}]};
+  const history=helper(female,[
+    {id:'L1',mother:'F1',date:'2026-12-01',count:6},
+    {id:'L2',mother:'F1',date:'2026-11-01',count:4}
+  ]);
+  assert.deepEqual(history,[
+    {date:'2026-11-01',count:4,litterId:'L2'},
+    {date:'2026-12-01',count:6,litterId:'L1'},
+    {date:'2026-10-01',count:3,litterId:''}
+  ]);
+});
