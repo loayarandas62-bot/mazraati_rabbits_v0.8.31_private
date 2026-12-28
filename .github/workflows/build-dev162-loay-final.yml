@@ -31,7 +31,7 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Run complete checks and synchronize web assets
+      - name: Run focused regression checks and synchronize web assets
         run: |
           set -euo pipefail
           npm install --no-audit --no-fund
@@ -40,7 +40,7 @@ jobs:
           node --check app.js
           node --check api/voice.js
           node --check www/app.js
-          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
+          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs tests/branding.test.cjs tests/dev157-build.test.cjs
           echo "Focused dev162 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
       - name: Preserve the protected dev160 application identity
         run: |
