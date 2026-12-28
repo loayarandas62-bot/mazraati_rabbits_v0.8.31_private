@@ -32,7 +32,8 @@ test('dev164 does not load or expose shared cloud synchronization', () => {
   const html = read('index.html');
   const app = read('../app.js');
   assert.ok(!html.includes('shared-sync.js'));
-  assert.ok(!html.includes('sync-ui-guard.js'));
+  assert.ok(html.includes('sync-ui-guard.js'));
+  assert.ok(read('sync-ui-guard.js').includes('MazraatiSyncGuardDisabled=true'));
   assert.ok(!html.includes('sharedSupabaseUrl'));
   assert.ok(!/supabase\.co/i.test(html));
   assert.ok(!app.includes('sharedSyncClient'));
@@ -45,7 +46,7 @@ test('dev164 service worker has its own cache and does not precache sync modules
   assert.ok(sw.includes("const CACHE_PREFIX = 'mazraati-rabbits-dev164-'"));
   assert.ok(sw.includes('v216-dev164-isolated'));
   assert.ok(!sw.includes("'./shared-sync.js'"));
-  assert.ok(!sw.includes("'./sync-ui-guard.js'"));
+  assert.ok(sw.includes("'./sync-ui-guard.js'"));
 });
 
 test('visible build label identifies dev164', () => {
