@@ -13,18 +13,24 @@ function runSeed(initial=null){
  return {result:context.globalThis.MazraatiRealSeedResult,error:context.globalThis.MazraatiRealSeedError,values};
 }
 function assertReviewedRealData(state){
- assert.equal(state.rabbits.length,41);
+ assert.equal(state.rabbits.length,67);
  const maleIds=state.rabbits.filter(r=>r.sex==='ذكر').map(r=>r.id).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
- assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6']);
- assert.equal(state.rabbits.filter(r=>!r.archived).length,28);
- assert.equal(state.rabbits.filter(r=>r.archived).length,13);
- assert.equal(state.matings.length,7);
- assert.equal(state.litters.length,5);
+ assert.deepEqual(maleIds,['M1','M2','M3','M4','M5','M6','M7','M8']);
+ assert.equal(state.rabbits.filter(r=>!r.archived).length,42);
+ assert.equal(state.rabbits.filter(r=>r.archived).length,25);
+ assert.equal(state.matings.length,9);
+ assert.equal(state.litters.length,8);
  assert.equal(state.expenses.length,23);
- assert.equal(state.sales.length,8);
- assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),73);
+ assert.equal(state.sales.length,10);
+ assert.equal(state.rabbits.reduce((n,r)=>n+(r.weights?.length||0),0),140);
  assert.equal(state.expenses.reduce((n,x)=>n+Number(x.amount),0),4374);
- assert.equal(state.sales.reduce((n,x)=>n+Number(x.amount),0),400);
+ assert.equal(state.sales.reduce((n,x)=>n+Number(x.amount),0),600);
+ const sold=state.rabbits.filter(r=>['B30','B31','B32','B33'].includes(r.id));
+ assert.equal(sold.length,4);
+ assert.ok(sold.every(r=>r.archived===true&&r.status==='تم بيعه'&&r.archiveDate==='2026-12-27'));
+ const newSales=state.sales.filter(x=>x.date==='2026-12-27'&&x.rabbitIds?.some(id=>['B30','B31','B32','B33'].includes(id)));
+ assert.equal(newSales.length,2);
+ assert.equal(newSales.reduce((n,x)=>n+Number(x.amount),0),200);
 }
 test('fresh real registry receives the complete reviewed dev133 real-farm records',()=>{
  const {result,values,error}=runSeed();
