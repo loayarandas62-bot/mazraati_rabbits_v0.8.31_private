@@ -18,9 +18,9 @@ test('cages sort numerically as C1, C2, C3 ... C10 and normalize Arabic digits',
 });
 
 test('weight cage search finds a rabbit in its current cage even when its old weight row records the previous cage',()=>{
- const rabbitMatcher=app.match(/^function rabbitMatchesCageSearch\\(rabbit,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ const rabbitMatcher=app.match(/^function rabbitMatchesCageSearch\(rabbit,query\)\{[\s\S]*?^\}/m)?.[0];
  assert.ok(rabbitMatcher);
- const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\\s+/g,'');const match=/^C?0*(\\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
+ const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\s+/g,'');const match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
  const matchesWeightCageSearch=(rabbit,weight,query)=>{const normalized=normalizeCageId(query);return normalizeCageId(rabbit?.cage||'')===normalized||normalizeCageId(weight?.cage||'')===normalized};
  const context={normalizeCageId,matchesWeightCageSearch};vm.createContext(context);
  vm.runInContext(rabbitMatcher+';this.rabbitMatches=rabbitMatchesCageSearch;',context);
@@ -28,7 +28,7 @@ test('weight cage search finds a rabbit in its current cage even when its old we
  assert.equal(context.rabbitMatches(rabbit,'C11'),true);
  assert.equal(context.rabbitMatches(rabbit,'C4'),true);
  assert.equal(context.rabbitMatches(rabbit,'C7'),false);
- assert.match(app,/return currentCage===normalized\\|\\|measuredCage===normalized/);
+ assert.match(app,/return currentCage===normalized\|\|measuredCage===normalized/);
 });
 
 test('weight form records the current cage but cannot create a cage transfer',()=>{
