@@ -5,20 +5,19 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('classic weaning register is restored and standalone replacement form is absent',()=>{
-  assert.match(html,/id="weaningPanel"/);
-  assert.match(html,/id="weaningList"/);
+test('original weaning editor remains in rabbit details without a standalone screen',()=>{
+  assert.doesNotMatch(html,/id="weaningPanel"/);
+  assert.doesNotMatch(html,/id="weaningList"/);
+  assert.doesNotMatch(html,/data-tab="weaning"/);
   assert.doesNotMatch(html,/id="weaningRecordForm"/);
   assert.doesNotMatch(html,/id="weaningRabbitSelect"/);
-  assert.match(app,/function renderWeaning\(\)/);
-  assert.match(app,/data-weaning-detail=/);
   assert.match(app,/id="weanForm"/);
   for(const id of ['weanDate','weanWeight','weanAge','weanGrowthRate'])assert.ok(app.includes('id="'+id+'"'),id);
   assert.match(app,/r\.weaningDate=date\|\|null/);
   assert.match(app,/r\.weaningWeight=Number\(weight\)/);
 });
 
-test('converted F and M records stay excluded from the active weaning register',()=>{
+test('converted F and M records stay excluded from offspring weaning classification',()=>{
   assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&r\.sex!=='ذكر'&&r\.sex!=='أنثى'&&\(/);
   assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight/);
 });
