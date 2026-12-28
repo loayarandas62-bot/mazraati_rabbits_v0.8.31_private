@@ -526,3 +526,6 @@ main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border
 input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!important}
 
 #farmWeightForm .weight-field-label{color:#302052!important;font-weight:800}#farmWeightForm .weight-field-label input{color:#203047;background:#fff}
+
+/* Keep rabbit descriptions visibly navy in the list and detail record. */
+.rabbit-id-description,.detail-description-row,.detail-description-row b{color:#1746a2!important;font-weight:850}
