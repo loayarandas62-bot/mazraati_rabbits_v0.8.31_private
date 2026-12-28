@@ -25,7 +25,8 @@ test('converted F and M rabbits are no longer counted or shown as weaning offspr
 });
 
 test('unconverted B offspring can keep weaning data through the weight entry form',()=>{
-  assert.doesNotMatch(app,/weaningRecordForm/);\n  assert.match(app,/const weaningCard=isOffspringRecord\(r\)\?/);
+  assert.doesNotMatch(app,/weaningRecordForm/);
+  assert.match(app,/const weaningCard=isOffspringRecord\(r\)\?/);
   assert.ok(app.includes('farmWeightWeaningWeight'));
   assert.ok(app.includes('farmWeightWeaningAge'));
   assert.ok(app.includes('r.weaningWeight=weaningWeight'));
