@@ -422,3 +422,15 @@ test('finance audit detail is kept out of the finance screen while calculations 
  assert.match(h.values.financeList.innerHTML,/مبيعات أكتوبر/);
  assert.match(h.values.financeList.innerHTML,/علف/);
 });
+
+test('customer sales ledger groups sales and shows each transaction, paid amount and balance',()=>{
+ const h=financeHarness();
+ h.db.sales.push({id:'sale-customer-1',item:'بيع أرانب: F1 · أحمد',buyerName:'أحمد',buyerPhone:'0590000000',rabbitIds:['F1'],amount:100,date:'2026-10-15',paidAmount:40,remainingAmount:60,paymentType:'partial'});
+ h.sandbox.renderFinance();
+ assert.match(h.values.customerSalesList.innerHTML,/أحمد/);
+ assert.match(h.values.customerSalesList.innerHTML,/0590000000/);
+ assert.match(h.values.customerSalesList.innerHTML,/إجمالي البيع: 100\.00/);
+ assert.match(h.values.customerSalesList.innerHTML,/المدفوع: 40\.00/);
+ assert.match(h.values.customerSalesList.innerHTML,/المتبقي: 60\.00/);
+ assert.match(h.values.customerSalesList.innerHTML,/F1/);
+});
