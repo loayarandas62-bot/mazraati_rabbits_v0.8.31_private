@@ -19,7 +19,7 @@ test('female production comparison merges litter records and birth history',()=>
   assert.match(app,/const history=femaleBirthHistory\(r,db\.litters\)/);
   assert.match(app,/births:history\.length,kits:history\.reduce/);
   assert.match(app,/data-female-edit=/);
-  assert.match(app,/$('femaleProduction')\.onclick=e=>\{const edit=e\.target\.closest\('\[data-female-edit\]'\)/);
+  assert.match(app,/$('femaleProduction')\.onclick=async e=>\{const edit=e\.target\.closest\('\[data-female-edit\]'\)/);
   assert.match(app,/litter\.date=date;litter\.count=count/);
   assert.match(app,/history\.date=date;history\.count=count/);
 });
