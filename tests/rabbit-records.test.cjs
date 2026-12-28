@@ -40,7 +40,9 @@ test('rabbit details include parents, offspring, mating history and birth histor
 });
 
 test('weight entry and rabbit-ID lookup are centralized in the dedicated weight section', () => {
-  const farmWeight = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  const weightStart = app.indexOf("$('farmWeightForm').onsubmit=");
+  const weightEnd = app.indexOf("$('farmWeightList').onclick", weightStart);
+  const farmWeight = app.slice(weightStart, weightEnd);
   const detailStart = app.indexOf('function detail(r){');
   const detailEnd = app.indexOf('function activateTab(', detailStart);
   const detail = app.slice(detailStart, detailEnd);
