@@ -174,7 +174,7 @@ test('latest serial display uses the highest number in the most recently used ra
   assert.equal(context.latest(rabbits), 'F4');
   assert.match(app, /r\.id=nextId;r\.idAssignedAt=new Date\(\)\.toISOString\(\)/);
   assert.match(app, /currentPrefix!==desiredPrefix/);
-  assert.match(app, /findPreviousRabbitIdForPrefix\(r,desiredPrefix\)/);
+  assert.match(app, /allocateRabbitIdForSexConversion\(desiredPrefix\)/);
 });
 
 test('independent birth requires an active mother and permits an optional active father',()=>{
