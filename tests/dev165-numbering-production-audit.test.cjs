@@ -8,7 +8,7 @@ test('rabbit list and weight register use B then F then M and numeric IDs',()=>{
   assert.match(app,/\.sort\(\(a,b\)=>compareRabbitIds\(a\.id,b\.id\)\)/);
   assert.match(app,/rows\.sort\(\(a,b\)=>compareRabbitIds\(a\.rabbit\.id,b\.rabbit\.id\)/);
   const start=app.indexOf('const rabbitIdGroupRank=');
-  const end=app.indexOf('const isKitRecord',start);
+  const end=app.indexOf('function render()',start);
   assert.ok(start>=0&&end>start);
   const helpers=new Function('normalizeCageId',app.slice(start,end)+';return {compareRabbitIds,compareCageIds};')(value=>String(value||'').toUpperCase());
   assert.deepEqual(['M8','F2','B10','F1','M3','B2'].sort(helpers.compareRabbitIds),['B2','B10','F1','F2','M3','M8']);
@@ -19,16 +19,16 @@ test('female production comparison merges litter records and birth history',()=>
   assert.match(app,/const history=femaleBirthHistory\(r,db\.litters\)/);
   assert.match(app,/births:history\.length,kits:history\.reduce/);
   assert.match(app,/data-female-edit=/);
-  assert.match(app,/$('femaleProduction')\.onclick=async e=>\{const edit=e\.target\.closest\('\[data-female-edit\]'\)/);
+  assert.ok(app.includes("$('femaleProduction').onclick=async e=>{const edit=e.target.closest('[data-female-edit]')"));
   assert.match(app,/litter\.date=date;litter\.count=count/);
   assert.match(app,/history\.date=date;history\.count=count/);
 });
 
 test('female production edits preserve litter and individual kit consistency',()=>{
-  assert.match(app,/if\\(litter&&count<kits\\.length\\)/);
-  assert.match(app,/await allocateRabbitIds\\('B',count-kits\\.length\\)/);
-  assert.match(app,/applyLitterBirthDate\\(litter,date\\)/);
-  assert.match(app,/db\\.rabbits\\.push\\(\\.\\.\\.additions\\)/);
+  assert.ok(app.includes('if(litter&&count<kits.length)'));
+  assert.ok(app.includes("await allocateRabbitIds('B',count-kits.length)"));
+  assert.ok(app.includes('applyLitterBirthDate(litter,date)'));
+  assert.ok(app.includes('db.rabbits.push(...additions)'));
 });
 
 test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
@@ -36,6 +36,6 @@ test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
 });
 
 test('sex conversion always reserves the next fresh ID in the target sex group',()=>{
-  assert.match(app,/if\\(currentPrefix!==desiredPrefix\\)\\{let nextId;try\\{nextId=await allocateRabbitIdForSexConversion\\(desiredPrefix\\)\\}/);
-  assert.doesNotMatch(app,/nextId=previousMatchingId\\|\\|/);
+  assert.ok(app.includes('if(currentPrefix!==desiredPrefix){let nextId;try{nextId=await allocateRabbitIdForSexConversion(desiredPrefix)}'));
+  assert.ok(!app.includes('nextId=previousMatchingId||'));
 });
