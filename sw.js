@@ -9,6 +9,7 @@ const APP_SHELL = [
   './index.html',
   './styles.css',
   './app.js',
+  './sync-ui-guard.js',
   './data-mode.js',
   './real-herd-seed.js',
   './voice-bridge.js',
