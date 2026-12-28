@@ -21,7 +21,7 @@ test('dev160 package metadata and twin identity are consistent', () => {
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev160/);
+  assert.match(html, /dev162/);
   assert.match(css, /\.build-version/);
 });
 
@@ -34,7 +34,7 @@ test('dev160 weaning details include weight, calculated age, and growth rate', (
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v215-dev160-weaning-cache-refresh`;"));
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v216-dev162-focused-fixes`;"));
 });
 
 test('dev160 restores safe automatic shared sync on app open and foreground', () => {
