@@ -447,16 +447,24 @@ function renderStats(){
 }
 function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${formatDate(from)} إلى ${formatDate(to)}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
 function femaleBirthHistory(female,litters=[]){
- const records=new Map();
- for(const h of Array.isArray(female?.birthHistory)?female.birthHistory:[]){
-  if(!h||!validDate(h.date))continue;
-  const key=h.litterId?'litter:'+h.litterId:'legacy:'+h.date+':'+Number(h.count||0);
-  records.set(key,{date:h.date,count:Number(h.count||0),litterId:h.litterId||''});
- }
+ const records=new Map(),litterDates=new Set();
  for(const l of (Array.isArray(litters)?litters:[]).filter(x=>x?.mother===female?.id)){
   if(!validDate(l.date))continue;
   const key=l.id?'litter:'+l.id:'legacy:'+l.date+':'+Number(l.count||0);
-  if(!records.has(key))records.set(key,{date:l.date,count:Number(l.count||0),litterId:l.id||''});
+  records.set(key,{date:l.date,count:Number(l.count||0),litterId:l.id||''});
+  litterDates.add(l.date);
+ }
+ for(const h of Array.isArray(female?.birthHistory)?female.birthHistory:[]){
+  if(!h||!validDate(h.date))continue;
+  if(h.litterId){
+   const key='litter:'+h.litterId;
+   if(!records.has(key))records.set(key,{date:h.date,count:Number(h.count||0),litterId:h.litterId});
+   continue;
+  }
+  // Legacy history without a litter ID may mirror a litter record; avoid counting it twice.
+  if(litterDates.has(h.date))continue;
+  const key='legacy:'+h.date+':'+Number(h.count||0);
+  if(!records.has(key))records.set(key,{date:h.date,count:Number(h.count||0),litterId:''});
  }
  return [...records.values()].sort((a,b)=>a.date.localeCompare(b.date));
 }
