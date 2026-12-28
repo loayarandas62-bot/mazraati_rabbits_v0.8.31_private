@@ -546,7 +546,7 @@ function calculateWeightChange(previous,current){if(!previous||!current)return n
 function detail(r){activeDetailRabbitKey=r.syncId||r.id;$('detailTitle').textContent=`سجل ${r.id}`;
  const linkedPurchase=r.purchaseFinanceId?db.expenses.find(x=>x.id===r.purchaseFinanceId&&x.kind==='purchase'):null;
  const linkedSale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;
- const financeDetails=[linkedPurchase?`<div class="detail-row"><b>مبلغ الشراء:</b> ${Number(linkedPurchase.amount||0).toFixed(2)} · ${esc(formatDate(linkedPurchase.date))}</div>`:'',linkedSale?`<div class="detail-row"><b>مبلغ البيع:</b> ${Number(linkedSale.amount||0).toFixed(2)} · ${esc(formatDate(linkedSale.date))}</div>`:''].filter(Boolean).join('');
+ const financeDetails=[linkedPurchase?`<div class="detail-row"><b>مبلغ الشراء:</b> ${Number(linkedPurchase.amount||0).toFixed(2)} · ${esc(formatDate(linkedPurchase.date))}</div>`:'',linkedSale?`<div class="detail-row"><b>مبلغ البيع:</b> ${Number(linkedSale.amount||0).toFixed(2)} · ${esc(formatDate(linkedSale.date))}</div><div class="detail-row"><b>المشتري:</b> ${esc(linkedSale.buyerName||'غير مسجل')} · <b>الهاتف:</b> ${esc(linkedSale.buyerPhone||'—')}</div><div class="detail-row"><b>المدفوع:</b> ${Number(linkedSale.paidAmount??linkedSale.amount??0).toFixed(2)} · <b>المتبقي:</b> ${Number(linkedSale.remainingAmount??0).toFixed(2)}</div>`:''].filter(Boolean).join('');
  const cages=(r.cageHistory||[]).slice().reverse().map(x=>`<div class="detail-row">${esc(formatDate(x.date))}: من القفص ${esc(x.from||'—')} إلى ${esc(x.to||'—')}</div>`).join('')||'<p class="muted">لا توجد انتقالات أقفاص.</p>';
 
  const mother=db.rabbits.find(x=>x.id===r.parentIds?.mother),father=db.rabbits.find(x=>x.id===r.parentIds?.father);
