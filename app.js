@@ -380,8 +380,7 @@ function matchesWeightCageSearch(rabbit,weight,query){
  if(!normalized)return true;
  const currentCage=normalizeCageId(rabbit?.cage||'');
  const measuredCage=getWeightCageAtDate(rabbit,weight);
- const historyMatches=(rabbit?.cageHistory||[]).some(move=>normalizeCageId(move?.from||'')===normalized||normalizeCageId(move?.to||'')===normalized);
- return currentCage===normalized||measuredCage===normalized||historyMatches;
+ return currentCage===normalized||measuredCage===normalized;
 }
 function renderWeights(){
   const active=activeRabbits();
