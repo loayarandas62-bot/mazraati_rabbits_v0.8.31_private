@@ -1,15 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-<rect width="108" height="108" fill="#111111"/>
-<path fill="#ffffff" d="M0 36H108V72H0Z"/>
-<path fill="#16834b" d="M0 72H108V108H0Z"/>
-<path fill="#d82935" d="M0 0L45 54L0 108Z"/>
-<g transform="translate(24 24) scale(.56)">
-<path fill="#fff" stroke="#111" stroke-width="3.2" stroke-linejoin="round" d="M38 47C29 23 34 6 44 8C55 10 56 35 57 48Z"/>
-<path fill="#fff" stroke="#111" stroke-width="3.2" stroke-linejoin="round" d="M59 49C60 24 71 7 80 13C90 19 77 42 67 55Z"/>
-<path fill="#e6a2c1" d="M37 30Q45 43 46 53L42 54Q40 42 37 30ZM70 31Q66 43 64 54L60 53Q63 41 70 31Z"/>
-<path fill="#fff" stroke="#111" stroke-width="3.2" d="M26 65C26 46 38 37 54 37C70 37 82 47 82 66C82 83 70 94 54 94C38 94 26 82 26 65Z"/>
-<path fill="#30264c" d="M42 61C42 57 44 55 47 55C50 55 51 58 51 61C51 64 49 66 47 66C44 66 42 64 42 61ZM57 61C57 57 59 55 62 55C65 55 66 58 66 61C66 64 64 66 62 66C59 66 57 64 57 61Z"/>
-<path fill="#d982a0" d="M51 69Q54 64 57 69Q54 76 51 69Z"/>
-<path fill="none" stroke="#806a8c" stroke-width="1.8" stroke-linecap="round" d="M54 75Q49 81 44 78M54 75Q59 81 64 78"/>
-<path fill="#16834b" d="M35 87H73L68 96H40Z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14543c"/><stop offset=".58" stop-color="#169b78"/><stop offset="1" stop-color="#f2b632"/></linearGradient><linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e8eee2"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><circle cx="256" cy="230" r="196" fill="#fff8e8"/>
+<path d="M58 274H454V438H58Z" fill="#fff" stroke="#263d30" stroke-width="4"/><path d="M58 274H454V328H58Z" fill="#111" stroke="#263d30" stroke-width="4"/><path d="M58 383H454V438H58Z" fill="#16834b" stroke="#263d30" stroke-width="4"/><path d="M58 274L172 356L58 438Z" fill="#d82935"/>
+<g transform="translate(256 184) scale(.61) translate(-256 -235)" stroke="#263d30" stroke-width="13" stroke-linejoin="round"><path d="M183 221C140 113 158 48 200 55c44 8 55 105 55 176Z" fill="url(#fur)"/><path d="M275 229C275 119 319 53 358 78c40 26-8 120-48 169Z" fill="url(#fur)"/><path d="M192 153c15 31 24 64 29 99m107-93c-14 30-24 61-31 94" fill="none" stroke="#e6a2a0" stroke-width="15" stroke-linecap="round"/><ellipse cx="256" cy="285" rx="142" ry="132" fill="url(#fur)"/></g></svg>
