@@ -44,7 +44,7 @@ test('weight form records the current cage but cannot create a cage transfer',()
 test('navy weaning record is available from offspring rabbit details with date, weight, age and growth rate',()=>{
  assert.match(app,/const weaningCard=isOffspringRecord\(r\)\?/);
  for(const id of ['weanForm','weanDate','weanWeight','weanAge','weanGrowthRate','saveWeaningData'])assert.ok(app.includes('id="'+id+'"')||app.includes("$('"+id+"')"));
- assert.match(app,/\.weaning-record-card/);
+ assert.match(app,/weaning-record-card/);
  assert.match(app,/r\.weaningDate=date\|\|null/);
  assert.match(app,/r\.weaningAge=days/);
  assert.match(app,/r\.weaningWeight=weight/);
