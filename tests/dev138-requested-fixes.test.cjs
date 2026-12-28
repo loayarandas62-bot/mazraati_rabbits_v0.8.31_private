@@ -48,7 +48,7 @@ test('dev158 keeps Loay on its independent Android package', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
   assert.equal(pkg.version, '0.8.48-dev.164');
-  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay');
-  assert.equal(cfg.appName, 'مزرعة لؤي');
+  assert.equal(cfg.appId, 'com.mazraati.rabbits.loay.standalone');
+  assert.equal(cfg.appName, 'مزرعة لؤي المستقلة');
   assert.notEqual(cfg.appId, 'com.mazraati.rabbits.mohammad');
 });
