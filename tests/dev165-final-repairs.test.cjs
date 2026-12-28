@@ -20,14 +20,18 @@ test('cages sort numerically as C1, C2, C3 ... C10 and normalize Arabic digits',
 test('weight cage search finds a rabbit in its current cage even when its old weight row records the previous cage',()=>{
  const normalize=app.match(/^function normalizeCageId\(value\).*$/m)?.[0];
  const atDate=app.match(/^function getWeightCageAtDate\(rabbit,weight\)\{[\s\S]*?^\}/m)?.[0];
- const matches=app.match(/^function matchesWeightCageSearch\(rabbit,weight,query\)\{[\s\S]*?^\}/m)?.[0];
- assert.ok(normalize&&atDate&&matches);
+ const matches=app.match(/^function matchesWeightCageSearch\\(rabbit,weight,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ const rabbitMatcher=app.match(/^function rabbitMatchesCageSearch\\(rabbit,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ assert.ok(normalize&&atDate&&matches&&rabbitMatcher);
  const context={};vm.createContext(context);
- vm.runInContext(normalize+'\n'+atDate+'\n'+matches+';this.matches=matchesWeightCageSearch;',context);
- const rabbit={cage:'C11',cageHistory:[{from:'C4',to:'C11',date:'2026-12-20'}]};
- assert.equal(context.matches(rabbit,{date:'2026-12-10',cage:'C4'},'C11'),true);
- assert.equal(context.matches(rabbit,{date:'2026-12-10',cage:'C4'},'C4'),true);
- assert.equal(context.matches(rabbit,{date:'2026-12-10',cage:'C4'},'C7'),false);
+ vm.runInContext(normalize+'\\n'+atDate+'\\n'+matches+'\\n'+rabbitMatcher+';this.matches=matchesWeightCageSearch;this.rabbitMatches=rabbitMatchesCageSearch;',context);
+ const rabbit={cage:'C11',weights:[{date:'2026-12-10',cage:'C4'}],cageHistory:[{from:'C4',to:'C11',date:'2026-12-20'}]};
+ assert.equal(context.matches(rabbit,rabbit.weights[0],'C11'),true);
+ assert.equal(context.matches(rabbit,rabbit.weights[0],'C4'),true);
+ assert.equal(context.matches(rabbit,rabbit.weights[0],'C7'),false);
+ assert.equal(context.rabbitMatches(rabbit,'C11'),true);
+ assert.equal(context.rabbitMatches(rabbit,'C4'),true);
+ assert.equal(context.rabbitMatches(rabbit,'C7'),false);
 });
 
 test('weight form records the current cage but cannot create a cage transfer',()=>{
