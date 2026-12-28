@@ -52,8 +52,8 @@ test('female production history does not double-count legacy entries mirrored by
     {id:'L2',mother:'F1',date:'2026-11-01',count:4}
   ]);
   assert.deepEqual(history,[
+    {date:'2026-10-01',count:3,litterId:''},
     {date:'2026-11-01',count:4,litterId:'L2'},
-    {date:'2026-12-01',count:6,litterId:'L1'},
-    {date:'2026-10-01',count:3,litterId:''}
+    {date:'2026-12-01',count:6,litterId:'L1'}
   ]);
 });
