@@ -36,3 +36,9 @@ test('mating and actual birth forms remain separate',()=>{
   assert.match(html,/id="independentBirthForm"/);
   assert.match(app,/independentBirthForm/);
 });
+
+test('original weaning and description fields keep the navy accent',()=>{
+  assert.match(css,/#weanForm/);
+  assert.match(css,/#rabbitDescription/);
+  assert.match(css,/#farmWeightDescription/);
+});
