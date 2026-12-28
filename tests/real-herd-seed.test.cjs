@@ -51,6 +51,14 @@ test('most recent valid user backup is restored over an empty placeholder',()=>{
  assert.equal(result.status,'restored-recent-user-backup');
  assert.equal(values.get(KEY),saved);
 });
+test('a valid recent user backup is restored when the primary key is absent',()=>{
+ const saved=JSON.stringify({rabbits:[{id:'M8'}],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]});
+ const backups=[{id:'backup-2',at:'2026-12-21T12:00:00Z',data:saved}];
+ const {result,values,error}=runSeed(null,backups);
+ assert.equal(error,undefined);
+ assert.equal(result.status,'restored-recent-user-backup');
+ assert.equal(values.get(KEY),saved);
+});
 test('unreadable existing registry is never overwritten',()=>{
  const original='{not-json';
  const {values,error}=runSeed(original);
