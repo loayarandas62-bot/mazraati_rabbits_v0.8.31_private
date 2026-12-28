@@ -7,7 +7,7 @@ on:
       - build/dev162-loay-apk-compare
   push:
     branches:
-      - build/dev164-focused-fixes
+      - work/dev164-sex-renumber-fix
 
 permissions:
   contents: read
@@ -112,7 +112,7 @@ jobs:
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
-          assert.match(gradle, /versionCode\s+163/);
+          assert.match(gradle, /versionCode\s+164/);
           assert(gradle.includes('versionName "0.8.48-dev.164"'));
           NODE
       - name: Build APK
