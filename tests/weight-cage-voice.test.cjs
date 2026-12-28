@@ -31,7 +31,7 @@ test('cage search normalizes bare, padded, lowercase and Arabic-digit cage numbe
   for(const [input,expected] of [['5','C5'],['C5','C5'],['c05','C5'],['C 7','C7'],['٩','C9'],['C٧','C7']])assert.equal(sandbox.normalizeCageId(input),expected);
 });
 
-test('weight cage search matches the cage recorded at each measurement date', () => {
+test('weight cage search matches both the recorded cage and current rabbit cage', () => {
   const vm=require('node:vm');
   const normStart=app.indexOf('function normalizeCageId('),normEnd=app.indexOf('\n',normStart);
   const helperStart=app.indexOf('function getWeightCageAtDate('),helperEnd=app.indexOf('function renderWeights(',helperStart);
@@ -44,7 +44,8 @@ test('weight cage search matches the cage recorded at each measurement date', ()
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-16'}),'C9');
   assert.equal(sandbox.getWeightCageAtDate(rabbit,{date:'2026-12-16',cage:'c05'}),'C5');
   assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C 7'),true);
-  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C9'),false);
+  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C9'),true);
+  assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},'C4'),false);
   assert.equal(sandbox.matchesWeightCageSearch(rabbit,{date:'2026-12-12'},''),true);
 });
 
@@ -93,5 +94,5 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev163-focused-fixes`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v217-dev163-focused-fixes`/);
 });
