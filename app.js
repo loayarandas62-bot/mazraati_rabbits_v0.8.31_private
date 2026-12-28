@@ -343,26 +343,36 @@ function render(){const active=activeRabbits(),pending=activePendingMatings();$(
 function getWeightCageAtDate(rabbit,weight){
  const recorded=String(weight?.cage||'').trim();
  if(recorded)return normalizeCageId(recorded);
- const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- if(!history.length)return normalizeCageId(rabbit.cage||'');
- let cage=String(history[0].from||'').trim();
- for(const move of history){if(String(move.date)>String(weight.date||''))break;if(move.to)cage=String(move.to).trim();}
- return cage?normalizeCageId(cage):'';
+ const history=(rabbit.cageHistory||[]).filter(move=>move&&move.date&&move.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const date=String(weight?.date||'');
+ const applicable=history.filter(move=>String(move.date)<=date);
+ if(applicable.length)return normalizeCageId(applicable[applicable.length-1].to);
+ return normalizeCageId(history[0]?.from||rabbit.cage||'');
 }
 function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
  const cage=normalizeCageId(cageValue),date=normalizeDateInput(dateValue);
  if(!rabbit||rabbit.archived||!cage||!validDate(date)||date>today())return {ok:false,changed:false,reason:'invalid'};
  const history=Array.isArray(rabbit.cageHistory)?rabbit.cageHistory:[];
- const ordered=history.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- let from=normalizeCageId(ordered[0]?.from||rabbit.cage||'');
- for(const move of ordered){if(String(move.date)>=date)break;if(move.to)from=normalizeCageId(move.to);}
- if(from===cage)return {ok:true,changed:false,from,cage,date};
+ const ordered=history.filter(move=>move&&move.date&&move.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const prior=ordered.filter(move=>String(move.date)<date);
+ const from=normalizeCageId(prior.length?prior[prior.length-1].to:(ordered[0]?.from||rabbit.cage||''));
+ const sameDay=history.filter(move=>move&&String(move.date)===date);
+ let changed=false;
+ if(sameDay.length){
+  const first=sameDay[0];
+  if(from===cage){history.splice(0,history.length,...history.filter(move=>!sameDay.includes(move)));changed=true;}
+  else if(normalizeCageId(first.from||from)!==from||normalizeCageId(first.to||'')!==cage||sameDay.length>1){
+   first.from=from;first.to=cage;
+   history.splice(0,history.length,...history.filter(move=>!sameDay.slice(1).includes(move)));
+   changed=true;
+  }
+ }else if(from!==cage){history.push({from,to:cage,date});changed=true;}
  rabbit.cageHistory=history;
- rabbit.cageHistory.push({from,to:cage,date});
  rabbit.cageHistory.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
- const latest=rabbit.cageHistory.filter(move=>move&&move.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).at(-1);
- if(latest?.to)rabbit.cage=normalizeCageId(latest.to);
- return {ok:true,changed:true,from,cage,date};
+ const latest=rabbit.cageHistory.filter(move=>move&&move.date&&move.to).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).at(-1);
+ const latestCage=normalizeCageId(latest?.to||cage);
+ if(normalizeCageId(rabbit.cage||'')!==latestCage){rabbit.cage=latestCage;changed=true;}
+ return {ok:true,changed,from,cage,date};
 }
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
@@ -414,8 +424,6 @@ function renderWeights(){
 }
 function renderWeaning(){
  const rows=db.rabbits.filter(isOffspringRecord).slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),'en',{numeric:true}));
- const select=$('weaningRabbitSelect'),selected=select?.value||'';
- if(select){select.innerHTML='<option value="">اختر الصغير</option>'+rows.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.id)+(r.archived?' · مؤرشف':'')+'</option>').join('');select.value=rows.some(r=>r.id===selected)?selected:'';loadWeaningEntryFields();}
  const html=rows.map(r=>{
   const birth=validDate(r.birth)?formatDate(r.birth):'غير مسجل';
   const weaningDate=validDate(r.weaningDate)?formatDate(r.weaningDate):'غير مسجل';
@@ -425,22 +433,9 @@ function renderWeaning(){
   const weightText=Number.isFinite(weight)&&weight>0?String(weight)+' غرام':'غير مسجل';
   const ageText=days>0?String(days)+' يوم':'غير مسجل';
   const growthText=days>0&&Number.isFinite(weight)&&weight>0?(weight/days).toFixed(2)+' غرام/يوم':'غير متاح';
-  return '<article class="rabbit-card"><div><h3>'+esc(r.id)+'</h3><div class="muted">الميلاد: '+birth+' · الفطام: '+weaningDate+'</div><div class="muted">الوزن: '+weightText+' · العمر: '+ageText+' · معدل النمو: '+growthText+'</div></div><button class="small-btn" type="button" data-weaning-detail="'+esc(r.id)+'">عرض سجل الأرنب</button></article>';
+  return '<article class="rabbit-card weaning-record-card"><div><h3>'+esc(r.id)+'</h3><div class="muted">الميلاد: '+birth+' · الفطام: '+weaningDate+'</div><div class="muted">وزن الفطام: '+weightText+' · العمر عند الفطام: '+ageText+' · معدل النمو: '+growthText+'</div></div><button class="small-btn" type="button" data-weaning-detail="'+esc(r.id)+'">فتح سجل الأرنب وتعديل الفطام</button></article>';
  }).join('');
  $('weaningList').innerHTML=html||'<div class="empty">لا توجد سجلات صغار لعرضها.</div>';
-}
-function loadWeaningEntryFields(){
- const r=db.rabbits.find(x=>x.id===$('weaningRabbitSelect')?.value);
- $('weaningEntryDate').value=r?.weaningDate||'';
- $('weaningEntryWeight').value=r?.weaningWeight??'';
- updateWeaningEntryMetrics();
-}
-function updateWeaningEntryMetrics(){
- const r=db.rabbits.find(x=>x.id===$('weaningRabbitSelect')?.value),date=$('weaningEntryDate').value;
- const days=r&&date&&validDate(date)&&validDate(r.birth)&&date>=r.birth?Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(r.birth+'T00:00:00Z'))/86400000):0;
- const weight=Number($('weaningEntryWeight').value);
- $('weaningEntryAge').value=days>0?String(days):'';
- $('weaningEntryGrowth').value=days>0&&Number.isFinite(weight)&&weight>0?(weight/days).toFixed(2):'';
 }
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
@@ -586,10 +581,6 @@ $('statsSummary').addEventListener('click',e=>{const card=e.target.closest('[dat
 $('statsSummary').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-summary="archived"]')){e.preventDefault();activateSummary(e.target)}});
 $('searchSummary').onclick=e=>{const b=e.target.closest('[data-search-detail]');if(b){const rabbit=db.rabbits.find(r=>r.id===b.dataset.searchDetail);if(rabbit)detail(rabbit)}};
 $('weaningList').addEventListener('click',e=>{const b=e.target.closest('[data-weaning-detail]');if(!b)return;const rabbit=db.rabbits.find(r=>r.id===b.dataset.weaningDetail);if(rabbit)detail(rabbit)});
-$('weaningRabbitSelect').onchange=loadWeaningEntryFields;
-$('weaningEntryDate').onchange=updateWeaningEntryMetrics;
-$('weaningEntryWeight').oninput=updateWeaningEntryMetrics;
-$('weaningRecordForm').onsubmit=e=>{e.preventDefault();const r=db.rabbits.find(x=>x.id===$('weaningRabbitSelect').value),date=normalizeDateInput($('weaningEntryDate').value),weight=Number($('weaningEntryWeight').value);if(!r||!isOffspringRecord(r)){alert('اختر صغيراً مسجلاً أولاً.');return}if(!validDate(date)||date>today()||!validDate(r.birth)||date<r.birth){alert('أدخل تاريخ فطام صحيحاً بين تاريخ الميلاد واليوم.');return}if(!Number.isFinite(weight)||weight<=0){alert('أدخل وزن فطام صحيحاً أكبر من صفر غرام.');return}r.weaningDate=date;r.weaningWeight=weight;r.weaningAge=Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(r.birth+'T00:00:00Z'))/86400000);if(save())alert('تم حفظ بيانات الفطام للأرنب '+r.id+'.')};
 $('cageHistoryList').addEventListener('click',e=>{const b=e.target.closest('[data-cage-detail]');if(!b)return;const rabbit=db.rabbits.find(r=>r.id===b.dataset.cageDetail);if(rabbit)detail(rabbit)});
 function updatePurchaseRabbitId(){$('purchaseRabbitIdPreview').value='سيُحجز الرقم الآمن عند تأكيد الشراء'} $('financeType').onchange=()=>{const type=$('financeType').value;$('purchaseFields').classList.toggle('hidden',type!=='purchase');$('saleFields').classList.toggle('hidden',type!=='sale');$('saleRabbitIds').required=type==='sale';if(type==='purchase'){updatePurchaseRabbitId();updatePurchaseRabbitAge()}};$('purchaseRabbitSex').onchange=updatePurchaseRabbitId;
 function updatePurchaseRabbitAge(){const birth=normalizeDateInput($('purchaseRabbitBirth').value),purchase=normalizeDateInput($('financeDate').value);$('purchaseRabbitAge').value=birth&&purchase?ageAtDate(birth,purchase):''}
