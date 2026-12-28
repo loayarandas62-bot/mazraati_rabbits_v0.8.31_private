@@ -589,6 +589,7 @@ $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)re
 // Dataset selection is intentionally removed; this build always opens the real registry.
 setDateFieldValue($('farmWeightDate'),today());
 $('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';$('farmWeightDescription').value=r?.description||'';$('farmWeightWeaningWeight').value=r?.weaningWeight??'';$('farmWeightWeaningAge').value=r?.weaningAge??'';};
+$('farmWeightDescriptionSave').onclick=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);if(!r){alert('اختر أرنباً نشطاً أولاً.');return}r.description=$('farmWeightDescription').value.trim();if(save()){render();alert('تم حفظ وصف الأرنب بنجاح.')}};
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{
  e.preventDefault();
