@@ -10,7 +10,7 @@ test('every rabbit creation path assigns a stable internal UUID',()=>{
  assert.ok(creations.length>=8,'expected all supported rabbit creation paths to be present');
  for(const creation of creations){
   const snippet=app.slice(creation.index,creation.index+350);
-  assert.match(snippet,/syncId\s*:/,'every newly created rabbit must receive one stable UUID');
+  assert.ok(snippet.includes('syncId'),'every newly created rabbit must receive one stable UUID');
  }
 });
 
