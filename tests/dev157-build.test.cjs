@@ -25,12 +25,11 @@ test('dev160 package metadata and twin identity are consistent', () => {
   assert.match(css, /\.build-version/);
 });
 
-test('dev160 weaning details include weight, calculated age, and growth rate', () => {
-  for (const field of ['weanWeight', 'weanAge', 'weanGrowthRate']) assert.ok(app.includes(field), field);
-  assert.match(app, /weaningDate/);
-  assert.match(app, /weaningWeight/);
-  assert.match(app, /toFixed\(2\)/);
-  assert.match(app, /86400000/);
+test('weaning weight and age are available in the dedicated weight entry form', () => {
+  assert.match(html, /id="farmWeightWeaningWeight"/);
+  assert.match(html, /id="farmWeightWeaningAge"/);
+  assert.match(app, /r\.weaningWeight=weaningWeight/);
+  assert.match(app, /r\.weaningAge=weaningAge/);
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
