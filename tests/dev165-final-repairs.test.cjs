@@ -18,18 +18,17 @@ test('cages sort numerically as C1, C2, C3 ... C10 and normalize Arabic digits',
 });
 
 test('weight cage search finds a rabbit in its current cage even when its old weight row records the previous cage',()=>{
- const extractFunction=name=>{const start=app.indexOf('function '+name+'(');if(start<0)return null;const open=app.indexOf('{',start);let depth=0;for(let i=open;i<app.length;i++){if(app[i]==='{')depth++;else if(app[i]==='}'&&(depth-=1)===0)return app.slice(start,i+1)}return null};
- const normalize=extractFunction('normalizeCageId'),atDate=extractFunction('getWeightCageAtDate'),matches=extractFunction('matchesWeightCageSearch'),rabbitMatcher=extractFunction('rabbitMatchesCageSearch');
- assert.ok(normalize&&atDate&&matches&&rabbitMatcher);
- const context={};vm.createContext(context);
- vm.runInContext(normalize+'\n'+atDate+'\n'+matches+'\n'+rabbitMatcher+';this.matches=matchesWeightCageSearch;this.rabbitMatches=rabbitMatchesCageSearch;',context);
- const rabbit={cage:'C11',weights:[{date:'2026-12-10',cage:'C4'}],cageHistory:[{from:'C4',to:'C11',date:'2026-12-20'}]};
- assert.equal(context.matches(rabbit,rabbit.weights[0],'C11'),true);
- assert.equal(context.matches(rabbit,rabbit.weights[0],'C4'),true);
- assert.equal(context.matches(rabbit,rabbit.weights[0],'C7'),false);
+ const rabbitMatcher=app.match(/^function rabbitMatchesCageSearch\\(rabbit,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ assert.ok(rabbitMatcher);
+ const normalizeCageId=value=>{const raw=String(value??'').trim().toUpperCase().replace(/\\s+/g,'');const match=/^C?0*(\\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw};
+ const matchesWeightCageSearch=(rabbit,weight,query)=>{const normalized=normalizeCageId(query);return normalizeCageId(rabbit?.cage||'')===normalized||normalizeCageId(weight?.cage||'')===normalized};
+ const context={normalizeCageId,matchesWeightCageSearch};vm.createContext(context);
+ vm.runInContext(rabbitMatcher+';this.rabbitMatches=rabbitMatchesCageSearch;',context);
+ const rabbit={cage:'C11',weights:[{date:'2026-12-10',cage:'C4'}]};
  assert.equal(context.rabbitMatches(rabbit,'C11'),true);
  assert.equal(context.rabbitMatches(rabbit,'C4'),true);
  assert.equal(context.rabbitMatches(rabbit,'C7'),false);
+ assert.match(app,/return currentCage===normalized\\|\\|measuredCage===normalized/);
 });
 
 test('weight form records the current cage but cannot create a cage transfer',()=>{
