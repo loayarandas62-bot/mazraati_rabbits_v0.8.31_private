@@ -85,6 +85,13 @@ test('sale edit preserves buyer and settlement fields and validates paid amount 
  assert.match(app,/Object\.assign\(item,\{amount:n,date:d,notes,\.\.\.\(saleSettlement\|\|\{\}\)\}\)/);
 });
 
+test('sale editing tolerates older payment labels and refreshes the visible buyer label for legacy sales',()=>{
+ assert.match(app,/const storedPaymentType=String\(item\.paymentType\|\|''\)\.trim\(\)\.toLowerCase\(\)/);
+ assert.match(app,/\['cash','debt','partial'\]\.includes\(storedPaymentType\)\?storedPaymentType:inferredPaymentType/);
+ assert.match(app,/const inferredPaymentType=Number\(item\.remainingAmount\?\?\(Number\(item\.amount\|\|0\)-Number\(item\.paidAmount\?\?item\.amount\?\?0\)\)\)<=0\?'cash':Number\(item\.paidAmount\?\?item\.amount\?\?0\)<=0\?'debt':'partial'/);
+ assert.match(app,/if\(isSale\)item\.item=\(isLegacySale\?'مبيعات قديمة':'بيع أرانب: '\+nextIds\.join\('، '\)\)\+' · '\+saleSettlement\.buyerName/);
+});
+
 test('rabbit list is ordered M then F then B with natural numeric IDs, while weights are B then F then M',()=>{
  const helper=app.match(/^function compareRabbitIdsByCategory\(a,b,order=\['M','F','B'\]\)\{[\s\S]*?^\}/m)?.[0];
  assert.ok(helper);
