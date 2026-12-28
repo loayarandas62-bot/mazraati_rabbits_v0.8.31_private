@@ -731,7 +731,9 @@ function editFinanceRecord(item,kind){
   $('financeEditSaleFields').classList.toggle('hidden',!isSale);
   $('financeEditBuyerName').value=item.buyerName||'';
   $('financeEditBuyerPhone').value=item.buyerPhone||'';
-  $('financeEditPaymentType').value=item.paymentType||'cash';
+  const storedPaymentType=String(item.paymentType||'').trim().toLowerCase();
+  const inferredPaymentType=Number(item.remainingAmount??(Number(item.amount||0)-Number(item.paidAmount??item.amount??0)))<=0?'cash':Number(item.paidAmount??item.amount??0)<=0?'debt':'partial';
+  $('financeEditPaymentType').value=['cash','debt','partial'].includes(storedPaymentType)?storedPaymentType:inferredPaymentType;
   $('financeEditPaidAmount').value=String(item.paidAmount??item.amount??0);
   $('financeEditRemainingAmount').value=Math.max(0,Number(item.remainingAmount??(Number(item.amount||0)-Number(item.paidAmount??item.amount??0)))).toFixed(2);
   const refreshEditSettlement=()=>{const amount=Number($('financeEditAmount').value)||0,type=$('financeEditPaymentType').value;let paid=Number($('financeEditPaidAmount').value)||0;if(type==='cash')paid=amount;else if(type==='debt')paid=0;$('financeEditPaidAmount').value=String(paid);$('financeEditPaidAmount').disabled=type!=='partial';$('financeEditRemainingAmount').value=Math.max(0,amount-paid).toFixed(2)};
@@ -776,7 +778,7 @@ function editFinanceRecord(item,kind){
   }else if(isLegacySale)item.item=item.item||'مبيعات قديمة';
   else item.item='مصروف';
   Object.assign(item,{amount:n,date:d,notes,...(saleSettlement||{})});
-  if(isSale&&!isLegacySale)item.item='بيع أرانب: '+nextIds.join('، ')+' · '+saleSettlement.buyerName;
+  if(isSale)item.item=(isLegacySale?'مبيعات قديمة':'بيع أرانب: '+nextIds.join('، '))+' · '+saleSettlement.buyerName;
   if(save())closeAppDialog($('financeEditDialog'));
  };
 
