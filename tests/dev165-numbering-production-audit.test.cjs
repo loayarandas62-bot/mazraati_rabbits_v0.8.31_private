@@ -65,5 +65,7 @@ test('weights screen can edit and save the rabbit description without changing w
   assert.ok(app.includes("$('farmWeightDescription').value=r?.description||''"));
   assert.ok(app.includes("const description=$('farmWeightDescription').value.trim()"));
   assert.ok(app.includes('r.description=description'));
+  assert.ok(html.includes('farmWeightDescriptionSave'));
+  assert.ok(app.includes("$('farmWeightDescriptionSave').onclick=()=>"));
   assert.ok(app.includes('x.rabbit.description?'));
 });
