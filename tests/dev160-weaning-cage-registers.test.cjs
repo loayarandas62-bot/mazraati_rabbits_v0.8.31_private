@@ -15,7 +15,7 @@ test('dev160 exposes reachable weaning and cage-history registers', () => {
 
 test('weaning register reads offspring records and never writes farm data while rendering', () => {
   const start = app.indexOf('function renderWeaning(){');
-  const end = app.indexOf('function loadWeaningEntryFields(){', start);
+  const end = app.indexOf('function renderStats(){', start);
   assert.ok(start >= 0 && end > start);
   const section = app.slice(start, end);
   assert.ok(section.includes('db.rabbits.filter(isOffspringRecord)'));
