@@ -10,7 +10,8 @@ test('standalone weaning tab and entry forms are removed; the two fields live in
   for(const id of ['weaningRabbitSelect','weaningEntryDate','weaningEntryWeight','weaningEntryAge','weaningEntryGrowth'])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
   assert.match(html,/id="farmWeightWeaningWeight"/);
   assert.match(html,/id="farmWeightWeaningAge"/);
-  assert.doesNotMatch(app,/function renderWeaning\(\)|function loadWeaningEntryFields\(\)|weaningRecordForm/);\n  assert.match(app,/const weaningCard=isOffspringRecord\(r\)\?/);
+  assert.doesNotMatch(app,/function renderWeaning\(\)|function loadWeaningEntryFields\(\)|weaningRecordForm/);
+  assert.match(app,/const weaningCard=isOffspringRecord\(r\)\?/);
   assert.match(app,/farmWeightWeaningWeight/);
   assert.match(app,/farmWeightWeaningAge/);
   assert.match(app,/r\.weaningWeight=weaningWeight/);
