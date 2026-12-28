@@ -5,11 +5,19 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('classic weaning register is restored and standalone replacement form is absent',()=>{
+test('classic weaning register and top-level saved entry form are both available',()=>{
   assert.match(html,/id="weaningPanel"/);
   assert.match(html,/id="weaningList"/);
-  assert.doesNotMatch(html,/id="weaningRecordForm"/);
-  assert.doesNotMatch(html,/id="weaningRabbitSelect"/);
+  assert.match(html,/id="weaningRecordForm"/);
+  assert.match(html,/id="weaningRabbitSelect"/);
+  assert.match(html,/id="weaningEntryDate"/);
+  assert.match(html,/id="weaningEntryWeight"/);
+  assert.match(html,/id="weaningEntryAge"/);
+  assert.match(html,/id="weaningEntryGrowth"/);
+  assert.match(app,/function loadWeaningEntryFields\(\)/);
+  assert.match(app,/function updateWeaningEntryMetrics\(\)/);
+  assert.match(app,/\$\('weaningRecordForm'\)\.onsubmit/);
+  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
   assert.match(app,/function renderWeaning\(\)/);
   assert.match(app,/data-weaning-detail=/);
   assert.match(app,/id="weanForm"/);
