@@ -7,7 +7,7 @@ const app = fs.readFileSync('app.js', 'utf8');
 function financeHarness() {
   const values = {
     financeFrom:{value:'2026-10-01'}, financeTo:{value:'2026-10-31'},
-    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, financeAudit:{textContent:'',hidden:true},
+    allNetTotal:{textContent:''}, allSalesTotal:{textContent:''}, allExpensesTotal:{textContent:''}, incomeTotal:{textContent:''}, expenseTotal:{textContent:''}, netTotal:{textContent:''}, financeList:{innerHTML:''}, customerSalesList:{innerHTML:''}, financeAudit:{textContent:'',hidden:true},
     financeAmount:{value:'100'}, financeDate:{value:'2026-10-15'}, financeNotes:{value:'اختبار'}, financeType:{value:'expense'}
   };
   const db = {sales:[], expenses:[]}; let saves=0, alerts=[];
