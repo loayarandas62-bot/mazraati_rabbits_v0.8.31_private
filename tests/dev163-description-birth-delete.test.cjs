@@ -52,7 +52,7 @@ test('cage transfers update the dated cage history used by weight records', () =
   assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-22' }), 'C3');
 });
 
-test('classic weaning editor remains in rabbit detail; replacement standalone form is removed', () => {
+test('classic weaning editor and top-level weaning entry form are both preserved', () => {
   assert.doesNotMatch(html, /id="weaningRecordForm"/);
   assert.doesNotMatch(html, /id="weaningRabbitSelect"/);
   assert.match(html, /id="weaningList"/);
