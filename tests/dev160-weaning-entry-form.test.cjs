@@ -31,14 +31,16 @@ test('converted F and M records stay excluded from the active weaning register',
   assert.match(app,/delete r\.weaningDate;delete r\.weaningWeight/);
 });
 
-test('rabbit description is entered and edited in rabbit and weight records with navy label',()=>{
+test('rabbit description is entered and edited independently from weight records',()=>{
   assert.match(html,/id="rabbitDescription"/);
   assert.match(app,/\$\('rabbitDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/rabbit-id-description/);
-  assert.match(html,/id="farmWeightDescription"/);
-  assert.match(app,/\$\('farmWeightDescription'\)\.value=r\?String\(r\.description\|\|''\):''/);
-  assert.match(app,/r\.description=description/);
+  assert.doesNotMatch(html,/id="farmWeightDescription"/);
+  assert.doesNotMatch(app,/farmWeightDescription/);
+  assert.match(app,/id="editRabbitDescription"/);
+  assert.match(app,/\$\('editRabbitDescription'\)\.onclick/);
+  assert.match(app,/r\.description=next\.trim\(\)/);
 });
 
 test('weights screen has no duplicate cage-transfer form; transfer remains in the rabbit record',()=>{
