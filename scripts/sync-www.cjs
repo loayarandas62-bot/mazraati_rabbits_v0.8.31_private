@@ -1,3 +1,4 @@
+// dev164 packaging: local-only sync guard is inert; shared sync module is intentionally excluded.
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
