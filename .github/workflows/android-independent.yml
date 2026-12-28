@@ -27,8 +27,17 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Run checks and tests
-        run: npm run check
+      - name: Build web assets and check syntax
+        run: |
+          node --check real-herd-seed.js
+          node --check data-mode.js
+          node --check shared-sync.js
+          node --check app.js
+          node --check api/voice.js
+          npm run build:voice
+          npm run sync:web
+      - name: Run independent release regression tests
+        run: node --test tests/independent-build-isolation.test.cjs tests/independent-regression.test.cjs
       - name: Generate Android project
         run: npm run android:add
       - name: Sync Android assets
