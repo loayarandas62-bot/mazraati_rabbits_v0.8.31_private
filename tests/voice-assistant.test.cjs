@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const birthCompletionHelper = app.slice(app.indexOf('function completeExpectedBirthForMother('), app.indexOf('function cancelPendingMatingsForRabbit('));
 const worker = fs.readFileSync(path.join(root, 'cloudflare-worker.mjs'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'api', 'voice.js'), 'utf8');
 const voiceTestHelpers = `let pendingVoiceConfirmation=null;let approvedVoiceConfirmation=null;function requestedVoiceLocale(){return 'ar'}async function preferredArabicSpeechLanguage(){return 'ar'}function confirmVoiceAction(transcript,question){return confirm(question)}function cancelPendingMatingsForRabbit(){return 0}function createSafeRabbitSyncId(){return MazraatiSharedSync.createRabbitSyncId()}function updateAssistantTranscript(){}`;
@@ -43,7 +44,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v215-dev160-weaning-cache-refresh`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev163-focused-fixes`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -275,7 +276,7 @@ test('spoken birth saves only after explicit confirmation and creates an indepen
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
-  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+birthCompletionHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   assert.equal(await context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
@@ -295,7 +296,7 @@ test('spoken birth is recorded independently even when mating history is ambiguo
   const mother={id:'r1',name:'M015',sex:'أنثى',cage:'C1',birthHistory:[]};
   const matings=[{id:'m1',female:'r1',date:'2026-10-01',done:false},{id:'m2',female:'r1',date:'2026-10-10',done:false}];
   const context={db:{rabbits:[mother],matings,litters:[]},today:()=> '2026-11-29',validDate:x=>/^2026-\\d{2}-\\d{2}$/.test(x),hasBirthInMonth:()=>false,prompt:()=> 'M015',confirm:()=>true,uid:()=> 'new-id',allocateRabbitIds:async(prefix,count)=>Array.from({length:count},(_,i)=>prefix+String(i+1)),idWasUsed:()=>false,MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`},save:()=>{saved++;return true},speakVoiceAnswer:x=>spoken.push(x)};
-  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.createContext(context);vm.runInContext(voiceTestHelpers+';'+birthCompletionHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   await context.handle('اليوم ولدت أرنبة جابت خمسة');
   assert.equal(context.db.litters.length,1);assert.equal(context.db.rabbits.length,6);assert.equal(saved,1);
   assert.equal(context.db.litters[0].matingId,undefined);
@@ -334,7 +335,7 @@ test('voice input gives microphone status and handles unavailable or failed reco
 });
 
 test('voice update advances offline cache version', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v215-dev160-weaning-cache-refresh`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev163-focused-fixes`/);
 });
 
 test('cancelling native speech clears pending veterinary mode', () => {
@@ -566,7 +567,7 @@ test('spoken birth saves only after explicit confirmation and creates an indepen
     save:()=>true, MazraatiSharedSync:{createRabbitSyncId:()=>`sync-${++id}`}, speakVoiceAnswer:x=>spoken.push(x),
   };
   vm.createContext(context);
-  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
+  vm.runInContext(voiceTestHelpers+';'+archiveTestHelper+';'+birthCompletionHelper+';'+app.slice(start,end)+';this.handle=handleVoiceBirthCommand',context);
   assert.equal(await context.handle('اليوم ولدت أرنبة جابت خمسة في القفص رقم 3'),true);
   assert.equal(context.db.litters.length,1);
   assert.equal(context.db.rabbits.length,7);
