@@ -37,7 +37,7 @@ jobs:
           npm run build:voice
           npm run sync:web
       - name: Run independent release regression tests
-        run: node --test tests/independent-build-isolation.test.cjs tests/independent-regression.test.cjs
+        run: node --test tests/independent-build-isolation.test.cjs tests/independent-regression.test.cjs tests/real-herd-seed.test.cjs
       - name: Generate Android project
         run: npm run android:add
       - name: Apply Loay Palestinian launcher icon
