@@ -42,6 +42,8 @@ function initialize(storage){
   else if(prior!==existing)throw new Error('different empty registry safety backup exists; no data was replaced');
   return {status:'preserved-empty-placeholder',rabbits:0};
  }
+ const recoveredBeforeSeed=restoreRecentBackup(storage);
+ if(recoveredBeforeSeed)return {status:'restored-recent-user-backup',rabbits:recoveredBeforeSeed.rabbits.length,matings:recoveredBeforeSeed.matings.length,litters:recoveredBeforeSeed.litters.length};
  const seeded=JSON.parse(JSON.stringify(SEED));
  const rabbitIds=seeded.rabbits.map(r=>String(r?.id||''));
  if(rabbitIds.length!==67||new Set(rabbitIds).size!==67||rabbitIds.some(id=>!id))throw new Error('seed rabbit identity validation failed');
