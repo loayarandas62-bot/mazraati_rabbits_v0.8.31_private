@@ -28,6 +28,8 @@ test('rabbit description is editable from rabbit and weights screens',()=>{
   assert.match(app,/description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
   assert.match(app,/rabbit-id-description/);
   assert.match(html,/id="farmWeightDescription"/);
+  assert.match(html,/id="farmWeightDescriptionSave"/);
+  assert.ok(app.includes("$('farmWeightDescriptionSave').onclick=()=>"));
   assert.match(app,/\$\('farmWeightDescription'\)\.value=r\?\.description\|\|''/);
   assert.match(app,/const description=\$\('farmWeightDescription'\)\.value\.trim\(\)/);
   assert.match(app,/r\.description=description/);
