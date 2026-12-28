@@ -62,6 +62,10 @@ test('standalone weaning screens are removed and the two fields live in weight e
   assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningRecordForm"|id="weaningList"/);
   assert.match(html, /id="farmWeightWeaningWeight"/);
   assert.match(html, /id="farmWeightWeaningAge"/);
+  assert.match(html, /id="farmWeightWeaningDate"/);
+  assert.match(app, /r\.weaningDate=weaningDate/);
+  assert.match(app, /finalWeaningAge/);
+  assert.match(app, /معدل النمو/);
   assert.doesNotMatch(app, /weaningRecordForm|weanForm|function renderWeaning\(\)/);
   assert.match(app, /r\.weaningWeight=weaningWeight/);
   assert.match(app, /r\.weaningAge=weaningAge/);
