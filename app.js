@@ -725,7 +725,7 @@ function editFinanceRecord(item,kind){
   $('financeEditBuyerPhone').value=item.buyerPhone||'';
   $('financeEditPaymentType').value=item.paymentType||'cash';
   $('financeEditPaidAmount').value=String(item.paidAmount??item.amount??0);
-  $('financeEditRemainingAmount').value=Math.max(0,Number(item.remainingAmount??(Number(item.amount||0)-Number(item.paidAmount??item.amount||0)))).toFixed(2);
+  $('financeEditRemainingAmount').value=Math.max(0,Number(item.remainingAmount??(Number(item.amount||0)-Number(item.paidAmount??item.amount??0)))).toFixed(2);
   const refreshEditSettlement=()=>{const amount=Number($('financeEditAmount').value)||0,type=$('financeEditPaymentType').value;let paid=Number($('financeEditPaidAmount').value)||0;if(type==='cash')paid=amount;else if(type==='debt')paid=0;$('financeEditPaidAmount').value=String(paid);$('financeEditPaidAmount').disabled=type!=='partial';$('financeEditRemainingAmount').value=Math.max(0,amount-paid).toFixed(2)};
   $('financeEditPaymentType').onchange=refreshEditSettlement;$('financeEditPaidAmount').oninput=refreshEditSettlement;$('financeEditAmount').oninput=refreshEditSettlement;refreshEditSettlement();
   showAppDialog($('financeEditDialog'));
@@ -768,7 +768,7 @@ function editFinanceRecord(item,kind){
   }else if(isLegacySale)item.item=item.item||'مبيعات قديمة';
   else item.item='مصروف';
   Object.assign(item,{amount:n,date:d,notes,...(saleSettlement||{})});
-  if(isSale)item.item='بيع أرانب: '+nextIds.join('، ')+' · '+saleSettlement.buyerName;
+  if(isSale&&!isLegacySale)item.item='بيع أرانب: '+nextIds.join('، ')+' · '+saleSettlement.buyerName;
   if(save())closeAppDialog($('financeEditDialog'));
  };
 
