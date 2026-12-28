@@ -72,3 +72,19 @@ test('statistics text contrast and female production card colors are present', (
   assert.match(css, /\.female-production-card/);
   assert.match(html, /id="statsPanel"/);
 });
+
+test('weaning data remains visible after a B rabbit changes sex and identifier', () => {
+  assert.match(app, /Preserve weaning date, weight and age when a B record becomes M\/F/);
+  assert.match(app, /const weaningCard=\(isOffspringRecord\(r\)\|\|r\.weaningDate\|\|r\.weaningWeight!=null\|\|r\.weaningAge!=null\)/);
+  assert.doesNotMatch(app, /delete r\.weaningDate/);
+  assert.match(app, /r\.weaningWeight=weight/);
+  assert.match(app, /r\.weaningAge=days/);
+});
+
+test('personal reminder calendar uses Arabic date input and separate time field', () => {
+  assert.match(html, /id="reminderDate" type="date" lang="ar-EG"/);
+  assert.match(html, /id="reminderTime" type="time" lang="ar-EG"/);
+  assert.doesNotMatch(html, /id="reminderAt" type="datetime-local"/);
+  assert.match(app, /date=normalizeDateInput\(\$\('reminderDate'\)\.value\),time=\$\('reminderTime'\)\.value/);
+  assert.match(app, /date\+'T'\+time/);
+});
