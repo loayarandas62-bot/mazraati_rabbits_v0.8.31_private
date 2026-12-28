@@ -54,20 +54,13 @@ test('cage transfers update the dated cage history used by weight records', () =
   assert.equal(context.api.getWeightCageAtDate(rabbit, { date: '2026-12-22' }), 'C3');
 });
 
-test('classic weaning editor and top-level weaning entry form are both preserved', () => {
-  assert.match(html, /id="weaningRecordForm"/);
-  assert.match(html, /id="weaningRabbitSelect"/);
-  assert.match(html, /id="weaningList"/);
-  assert.match(html, /id="weaningEntryDate"/);
-  assert.match(html, /id="weaningEntryWeight"/);
-  assert.match(app, /function loadWeaningEntryFields\(\)/);
-  assert.match(app, /function updateWeaningEntryMetrics\(\)/);
-  assert.match(app, /weaningRecordForm/);
-  assert.match(app, /id="weanForm"/);
-  assert.match(app, /id="weanWeight"/);
-  assert.match(app, /id="weanAge"/);
-  assert.match(app, /id="weanGrowthRate"/);
-  assert.match(app, /function renderWeaning\(\)/);
+test('standalone weaning screens are removed and the two fields live in weight entry', () => {
+  assert.doesNotMatch(html, /data-tab="weaning"|id="weaningPanel"|id="weaningRecordForm"|id="weaningList"/);
+  assert.match(html, /id="farmWeightWeaningWeight"/);
+  assert.match(html, /id="farmWeightWeaningAge"/);
+  assert.doesNotMatch(app, /weaningRecordForm|weanForm|function renderWeaning\(\)/);
+  assert.match(app, /r\.weaningWeight=weaningWeight/);
+  assert.match(app, /r\.weaningAge=weaningAge/);
 });
 
 test('dev163 restores navy description and weaning styles', () => {
