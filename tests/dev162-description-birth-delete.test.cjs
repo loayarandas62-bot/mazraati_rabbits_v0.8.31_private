@@ -65,9 +65,9 @@ test('dated cage transfer and same-day correction keep the correct cage for each
   const end=app.indexOf('function matchesWeightCageSearch(',start);
   assert.ok(start>=0&&end>start);
   const context={
-    normalizeCageId(value){const m=/^C?0*(\\d+)$/.exec(String(value||'').trim().toUpperCase());return m?'C'+Number(m[1]):String(value||'').trim().toUpperCase();},
+    normalizeCageId(value){const m=/^C?0*(\d+)$/.exec(String(value||'').trim().toUpperCase());return m?'C'+Number(m[1]):String(value||'').trim().toUpperCase();},
     normalizeDateInput(value){return String(value);},
-    validDate(value){return /^\\d{4}-\\d{2}-\\d{2}$/.test(value);},
+    validDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value);},
     today(){return '2026-12-27';}
   };
   vm.createContext(context);
