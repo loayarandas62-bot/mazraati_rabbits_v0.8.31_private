@@ -122,11 +122,11 @@ jobs:
           '''
           if marker not in s: raise SystemExit('Android Gradle android block not found')
           s=s.replace(marker,config,1)
-          s,n=re.subn(r'versionCode\\s+\\d+','versionCode 164',s,count=1)
+          s,n=re.subn(r'versionCode\s+\d+','versionCode 164',s,count=1)
           if n!=1: raise SystemExit('Could not set versionCode 164')
-          s,n=re.subn(r'versionName\\s+"[^"]+"','versionName "0.8.47-dev.164"',s,count=1)
+          s,n=re.subn(r'versionName\s+"[^"]+"','versionName "0.8.47-dev.164"',s,count=1)
           if n!=1: raise SystemExit('Could not set versionName dev164')
-          s,n=re.subn(r'applicationId\\s+"[^"]+"','applicationId "com.mazraati.rabbits.dev164"',s,count=1)
+          s,n=re.subn(r'applicationId\s+"[^"]+"','applicationId "com.mazraati.rabbits.dev164"',s,count=1)
           if n!=1: raise SystemExit('Could not set isolated applicationId')
           p.write_text(s)
           PY
@@ -158,10 +158,10 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           keytool -printcert -jarfile "$APK" > /tmp/dev164-cert.txt
           EXPECTED_CERT="$(keytool -exportcert -alias androiddebugkey -keystore signing/mazraati-debug.keystore -storepass android | sha256sum | awk '{print $1}')"
-          ACTUAL_CERT="$(awk '/SHA256:/{print toupper($0)}' /tmp/dev164-cert.txt | head -n 1)"
+          ACTUAL_CERT="$(awk -F': ' '/SHA256:/{gsub(\":\",\"\",$2); print toupper($2); exit}' /tmp/dev164-cert.txt)"
           echo "Expected signing cert digest: $EXPECTED_CERT"
-          cat /tmp/dev164-cert.txt
           test -s /tmp/dev164-cert.txt
+          test "$EXPECTED_CERT" = "$ACTUAL_CERT"
 
       - name: Upload isolated dev164 APK
         uses: actions/upload-artifact@v4
