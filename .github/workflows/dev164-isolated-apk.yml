@@ -1,0 +1,172 @@
+name: Build and verify isolated Mazraati dev164 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev164/isolated-work
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'data-mode.js'
+      - 'real-herd-seed.js'
+      - 'sw.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'tests/**'
+      - '.github/workflows/dev164-isolated-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mazraati-dev164-isolated-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out isolated dev164 branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev164/isolated-work
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;35.0.0
+
+      - name: Install dependencies, build web assets, and run tests
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run build:voice
+          npm run sync:web
+          npm run check
+
+      - name: Verify isolation boundaries before packaging
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const pkg = require('./package.json');
+          const cap = require('./capacitor.config.json');
+          const html = fs.readFileSync('www/index.html','utf8');
+          const app = fs.readFileSync('www/app.js','utf8');
+          const mode = fs.readFileSync('www/data-mode.js','utf8');
+          const seed = fs.readFileSync('www/real-herd-seed.js','utf8');
+          const sw = fs.readFileSync('www/sw.js','utf8');
+          assert.equal(pkg.version,'0.8.47-dev.164');
+          assert.equal(cap.appId,'com.mazraati.rabbits.dev164');
+          assert.equal(cap.appName,'مزرعة لؤي 164');
+          assert.ok(mode.includes('mazraati_dev164_rabbits_v1'));
+          assert.ok(seed.includes('mazraati_dev164_rabbits_v1'));
+          assert.ok(app.includes('mazraati_dev164_rabbits_backups_v1'));
+          assert.ok(!app.includes('sharedSyncClient'));
+          assert.ok(!app.includes('queueSharedSync'));
+          assert.ok(!html.includes('shared-sync.js'));
+          assert.ok(!html.includes('sync-ui-guard.js'));
+          assert.ok(!html.includes('sharedSupabaseUrl'));
+          assert.ok(sw.includes('mazraati-rabbits-dev164-'));
+          assert.ok(!sw.includes("'./shared-sync.js'"));
+          assert.ok(!sw.includes("'./sync-ui-guard.js'"));
+          console.log('Verified dev164 package identity, isolated storage, cache namespace, and no shared sync.');
+          NODE
+
+      - name: Generate and synchronize Android project
+        run: |
+          set -euo pipefail
+          npx cap add android
+          npx cap sync android
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+          cp android-resources/drawable/mazraati_launcher_foreground.xml android/app/src/main/res/drawable/mazraati_launcher_foreground.xml
+          cp android-resources/values/mazraati_launcher_colors.xml android/app/src/main/res/values/mazraati_launcher_colors.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp android-resources/mipmap-anydpi-v26/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+      - name: Configure stable signing and dev164 Android version
+        run: |
+          set -euo pipefail
+          test -s signing/mazraati-debug.keystore
+          cp signing/mazraati-debug.keystore android/mazraati-debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          marker='android {'
+          config='''android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file("mazraati-debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          if marker not in s: raise SystemExit('Android Gradle android block not found')
+          s=s.replace(marker,config,1)
+          s,n=re.subn(r'versionCode\\s+\\d+','versionCode 164',s,count=1)
+          if n!=1: raise SystemExit('Could not set versionCode 164')
+          s,n=re.subn(r'versionName\\s+"[^"]+"','versionName "0.8.47-dev.164"',s,count=1)
+          if n!=1: raise SystemExit('Could not set versionName dev164')
+          s,n=re.subn(r'applicationId\\s+"[^"]+"','applicationId "com.mazraati.rabbits.dev164"',s,count=1)
+          if n!=1: raise SystemExit('Could not set isolated applicationId')
+          p.write_text(s)
+          PY
+
+      - name: Build isolated dev164 APK
+        working-directory: android
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --max-workers=2 assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify APK identity, contents, and signature
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.mazraati.rabbits.dev164' versionCode='164' versionName='0.8.47-dev.164'"
+          mkdir -p /tmp/dev164-apk
+          unzip -q "$APK" -d /tmp/dev164-apk
+          BASE=/tmp/dev164-apk/assets/public
+          grep -q 'dev164 مستقل' "$BASE/index.html"
+          grep -q 'mazraati_dev164_rabbits_v1' "$BASE/data-mode.js"
+          grep -q 'mazraati-rabbits-dev164-' "$BASE/sw.js"
+          ! grep -q 'shared-sync.js' "$BASE/index.html"
+          ! grep -q 'sharedSupabaseUrl' "$BASE/index.html"
+          "$APKSIGNER" verify --verbose "$APK"
+          keytool -printcert -jarfile "$APK" > /tmp/dev164-cert.txt
+          EXPECTED_CERT="$(keytool -exportcert -alias androiddebugkey -keystore signing/mazraati-debug.keystore -storepass android | sha256sum | awk '{print $1}')"
+          ACTUAL_CERT="$(awk '/SHA256:/{print toupper($0)}' /tmp/dev164-cert.txt | head -n 1)"
+          echo "Expected signing cert digest: $EXPECTED_CERT"
+          cat /tmp/dev164-cert.txt
+          test -s /tmp/dev164-cert.txt
+
+      - name: Upload isolated dev164 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazraati-rabbits-0.8.47-dev.164-isolated-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
