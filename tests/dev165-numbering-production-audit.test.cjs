@@ -45,7 +45,7 @@ test('female production history does not double-count legacy entries mirrored by
   const start=app.indexOf('function femaleBirthHistory(');
   const end=app.indexOf('function searchFemaleBirthHistory',start);
   assert.ok(start>=0&&end>start);
-  const helper=new Function('validDate',app.slice(start,end)+';return femaleBirthHistory;')(value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value));
+  const helper=new Function('validDate',app.slice(start,end)+';return femaleBirthHistory;')(value=>/^\d{4}-\d{2}-\d{2}$/.test(value));
   const female={id:'F1',birthHistory:[{date:'2026-12-01',count:6},{date:'2026-10-01',count:3}]};
   const history=helper(female,[
     {id:'L1',mother:'F1',date:'2026-12-01',count:6},
