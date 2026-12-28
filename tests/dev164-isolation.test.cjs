@@ -24,6 +24,8 @@ test('dev164 uses a separate local data and recovery namespace', () => {
   assert.ok(seed.includes('mazraati_dev164_rabbits_backups_v1'));
   assert.ok(app.includes('mazraati_dev164_rabbits_backups_v1'));
   assert.ok(app.includes('mazraati_dev164_rabbits_corrupt_recovery_v1'));
+  assert.ok(app.includes('mazraati-rabbits-dev164-protected-backups-v1'));
+  assert.ok(!app.includes('mazraati-rabbits-protected-backups-v1'));
   assert.ok(!app.includes('mazraati_rabbits_v1'));
   assert.ok(!app.includes('mazraati_shared_sync_'));
 });
