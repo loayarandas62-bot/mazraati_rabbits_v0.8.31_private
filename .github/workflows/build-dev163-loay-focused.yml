@@ -10,7 +10,6 @@ on:
       - build/dev163-focused-fixes
       - release/loay-final-candidate
       - release/loay-dev163-final
-      - release/loay-dev165-repairs
 
 permissions:
   contents: read
