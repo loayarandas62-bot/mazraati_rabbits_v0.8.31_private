@@ -96,3 +96,14 @@ test('rabbit list is ordered M then F then B with natural numeric IDs, while wei
  assert.match(app,/list\.sort\(\(a,b\)=>compareRabbitIdsByCategory\(a\.id,b\.id\)\)/);
  assert.match(app,/rows\.sort\(\(a,b\)=>compareRabbitIdsByCategory\(a\.rabbit\.id,b\.rabbit\.id,\['B','F','M'\]\)/);
 });
+
+test('weaning remains available for offspring records after male/female sex conversion',()=>{
+ assert.match(app,/const isOffspringRecord=r=>Boolean\(r&&\(r\.litterId\|\|isKitRecord\(r\)\|\|\(Array\.isArray\(r\.previousIds\)&&r\.previousIds\.some\(id=>\/\^B\\d\+\$\/i\.test\(String\(id\|\|' '\)\.trim\(\)\)\)\)\)\)/);
+ const source=app.match(/const isOffspringRecord=r=>[^;]+;/)?.[0];
+ assert.ok(source);
+ const context={};vm.createContext(context);
+ vm.runInContext(source+';this.isOffspringRecord=isOffspringRecord;',context);
+ assert.equal(context.isOffspringRecord({id:'M7',sex:'ذكر',previousIds:['B4']}),true);
+ assert.equal(context.isOffspringRecord({id:'F8',sex:'أنثى',litterId:'L1'}),true);
+ assert.equal(context.isOffspringRecord({id:'M7',sex:'ذكر'}),false);
+});
