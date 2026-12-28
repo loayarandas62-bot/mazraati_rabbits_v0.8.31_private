@@ -30,7 +30,7 @@ test('dev164 uses a separate local data and recovery namespace', () => {
 
 test('dev164 does not load or expose shared cloud synchronization', () => {
   const html = read('index.html');
-  const app = read('../app.js');
+  const app = read('app.js');
   assert.ok(!html.includes('shared-sync.js'));
   assert.ok(html.includes('sync-ui-guard.js'));
   assert.ok(read('sync-ui-guard.js').includes('MazraatiSyncGuardDisabled=true'));
@@ -50,7 +50,7 @@ test('dev164 service worker has its own cache and does not precache sync modules
 });
 
 test('visible build label identifies dev164', () => {
-  const html = read('../index.html');
+  const html = read('index.html');
   assert.ok(html.includes('dev164 مستقل'));
   assert.ok(html.includes('0.8.47-dev.164'));
 });
