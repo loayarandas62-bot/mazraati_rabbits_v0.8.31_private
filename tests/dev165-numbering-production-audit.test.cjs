@@ -34,3 +34,8 @@ test('female production edits preserve litter and individual kit consistency',()
 test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
   assert.match(app,/\.sort\(\(a,b\)=>compareCageIds\(a\[0\],b\[0\]\)\)/);
 });
+
+test('sex conversion always reserves the next fresh ID in the target sex group',()=>{
+  assert.match(app,/if\\(currentPrefix!==desiredPrefix\\)\\{let nextId;try\\{nextId=await allocateRabbitIdForSexConversion\\(desiredPrefix\\)\\}/);
+  assert.doesNotMatch(app,/nextId=previousMatchingId\\|\\|/);
+});
