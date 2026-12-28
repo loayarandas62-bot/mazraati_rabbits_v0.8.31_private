@@ -72,7 +72,7 @@ test('sale entry captures buyer, phone, sale price, date, paid and remaining bal
  assert.match(app,/item\.buyerName=buyerName;item\.buyerPhone=buyerPhone;item\.paymentType=paymentType;item\.paidAmount=paid;item\.remainingAmount=/);
  assert.match(app,/paymentType==='cash'\?item\.amount:paymentType==='debt'\?0:Number\(\$\('salePaidAmount'\)\.value\)/);
  assert.match(app,/paid>item\.amount/);
- assert.match(app,/سجل المبيعات حسب الزبون/);
+ assert.match(html,/سجل المبيعات حسب الزبون/);
  assert.match(app,/إجمالي البيع:/);
  assert.match(app,/المدفوع:/);
  assert.match(app,/المتبقي:/);
