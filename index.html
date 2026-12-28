@@ -91,7 +91,7 @@
         <h3>إضافة تذكير شخصي</h3>
         <form id="reminderForm">
           <label>عنوان التذكير<input id="reminderTitle" required placeholder="مثلاً: متابعة الأرنب رقم 12"></label>
-          <label>التاريخ والوقت<input id="reminderAt" type="datetime-local" lang="ar-EG" required></label>
+          <div class="two-cols"><label>تاريخ التذكير<input id="reminderDate" type="date" lang="ar-EG" required></label><label>وقت التذكير<input id="reminderTime" type="time" lang="ar-EG" required></label></div>
           <button class="primary" type="submit">إضافة التذكير</button>
         </form>
       </div>
