@@ -34,7 +34,7 @@ const sw = fs.readFileSync(path.join(target, 'sw.js'), 'utf8');
 if (!html.includes('data-mode.js') || !html.includes('sync-ui-guard.js') || html.includes('shared-sync.js') || html.includes('sharedSupabaseUrl') || html.includes('dataModeToggleTop') || html.includes('demoHerdBtn') || html.includes('seedDemoBtn')) {
   throw new Error('Android HTML must use the isolated local data helper and must not expose shared sync or demo controls.');
 }
-if (!app.includes('const KEY=REAL_DATA_KEY;') || !app.includes('const IS_DEMO_MODE=false;') || app.includes('switchFarmDataMode') || app.includes('switchFarmDataMode') || app.includes('dataModeToggleTop')) {
+if (!app.includes('const KEY=REAL_DATA_KEY;') || !app.includes('const IS_DEMO_MODE=false;') || app.includes('switchFarmDataMode') || app.includes('dataModeToggleTop')) {
   throw new Error('Android app must be pinned to the real registry with no demo switching code.');
 }
 if (!sw.includes('test-data/herd-50-demo.json') || !sw.includes('real-herd-seed.js')) {
