@@ -1,0 +1,29 @@
+'use strict';
+const fs=require('node:fs');
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const app=fs.readFileSync('app.js','utf8');
+
+test('rabbit list and weight register use B then F then M and numeric IDs',()=>{
+  assert.match(app,/\.sort\(\(a,b\)=>compareRabbitIds\(a\.id,b\.id\)\)/);
+  assert.match(app,/rows\.sort\(\(a,b\)=>compareRabbitIds\(a\.rabbit\.id,b\.rabbit\.id\)/);
+  const start=app.indexOf('const rabbitIdGroupRank=');
+  const end=app.indexOf('const isKitRecord',start);
+  assert.ok(start>=0&&end>start);
+  const helpers=new Function('normalizeCageId',app.slice(start,end)+';return {compareRabbitIds,compareCageIds};')(value=>String(value||'').toUpperCase());
+  assert.deepEqual(['M8','F2','B10','F1','M3','B2'].sort(helpers.compareRabbitIds),['B2','B10','F1','F2','M3','M8']);
+  assert.deepEqual(['C10','C2','C1','C11','C3'].sort(helpers.compareCageIds),['C1','C2','C3','C10','C11']);
+});
+
+test('female production comparison merges litter records and birth history',()=>{
+  assert.match(app,/const history=femaleBirthHistory\(r,db\.litters\)/);
+  assert.match(app,/births:history\.length,kits:history\.reduce/);
+  assert.match(app,/data-female-edit=/);
+  assert.match(app,/$('femaleProduction')\.onclick=e=>\{const edit=e\.target\.closest\('\[data-female-edit\]'\)/);
+  assert.match(app,/litter\.date=date;litter\.count=count/);
+  assert.match(app,/history\.date=date;history\.count=count/);
+});
+
+test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
+  assert.match(app,/\.sort\(\(a,b\)=>compareCageIds\(a\[0\],b\[0\]\)\)/);
+});
