@@ -58,3 +58,26 @@ test('upcoming birth count excludes completed and cancelled matings', () => {
   ];
   assert.equal(countUpcomingBirths(matings), 1);
 });
+
+test('dated cage transfer and same-day correction keep the correct cage for each weight', () => {
+  const start=app.indexOf('function getWeightCageAtDate(');
+  const end=app.indexOf('function matchesWeightCageSearch(',start);
+  assert.ok(start>=0&&end>start);
+  const context={
+    normalizeCageId(value){const m=/^C?0*(\\d+)$/.exec(String(value||'').trim().toUpperCase());return m?'C'+Number(m[1]):String(value||'').trim().toUpperCase();},
+    normalizeDateInput(value){return String(value);},
+    validDate(value){return /^\\d{4}-\\d{2}-\\d{2}$/.test(value);},
+    today(){return '2026-12-27';}
+  };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start,end)+';this.api={getWeightCageAtDate,applyRabbitCageTransfer};',context);
+  const rabbit={id:'F15',cage:'C4',cageHistory:[],weights:[{date:'2026-12-19',cage:'C4',value:4000}]};
+  assert.equal(context.api.applyRabbitCageTransfer(rabbit,'C1','2026-12-20').changed,true);
+  assert.equal(context.api.getWeightCageAtDate(rabbit,{date:'2026-12-19',cage:'C4'}),'C4');
+  assert.equal(context.api.getWeightCageAtDate(rabbit,{date:'2026-12-20'}),'C1');
+  assert.equal(context.api.applyRabbitCageTransfer(rabbit,'C2','2026-12-20').changed,true);
+  assert.equal(rabbit.cageHistory.filter(move=>move.date==='2026-12-20').length,1);
+  assert.equal(context.api.getWeightCageAtDate(rabbit,{date:'2026-12-20'}),'C2');
+  assert.equal(context.api.applyRabbitCageTransfer(rabbit,'C3','2026-12-22').changed,true);
+  assert.equal(rabbit.cage,'C3');
+});
