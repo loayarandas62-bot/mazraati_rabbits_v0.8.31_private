@@ -17,9 +17,9 @@ test('dev160 package metadata and twin identity are consistent', () => {
   assert.equal(pkg.version, '0.8.48-dev.164');
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
-  const expected = cfg.appName === 'مزرعة لؤي'
-    ? 'com.mazraati.rabbits.loay'
-    : 'com.mazraati.rabbits.mohammad';
+  const expected = cfg.appName === 'مزرعة لؤي المستقلة'
+    ? 'com.mazraati.rabbits.loay.standalone'
+    : cfg.appName === 'مزرعة لؤي' ? 'com.mazraati.rabbits.loay' : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
   assert.match(html, /dev164/);
   assert.match(css, /\.build-version/);
