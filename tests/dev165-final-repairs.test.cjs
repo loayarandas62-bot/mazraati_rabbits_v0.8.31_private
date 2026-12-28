@@ -18,10 +18,8 @@ test('cages sort numerically as C1, C2, C3 ... C10 and normalize Arabic digits',
 });
 
 test('weight cage search finds a rabbit in its current cage even when its old weight row records the previous cage',()=>{
- const normalize=app.match(/^function normalizeCageId\(value\).*$/m)?.[0];
- const atDate=app.match(/^function getWeightCageAtDate\(rabbit,weight\)\{[\s\S]*?^\}/m)?.[0];
- const matches=app.match(/^function matchesWeightCageSearch\\(rabbit,weight,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
- const rabbitMatcher=app.match(/^function rabbitMatchesCageSearch\\(rabbit,query\\)\\{[\\s\\S]*?^\\}/m)?.[0];
+ const extractFunction=name=>{const start=app.indexOf('function '+name+'(');if(start<0)return null;const open=app.indexOf('{',start);let depth=0;for(let i=open;i<app.length;i++){if(app[i]==='{')depth++;else if(app[i]==='}'&&(depth-=1)===0)return app.slice(start,i+1)}return null};
+ const normalize=extractFunction('normalizeCageId'),atDate=extractFunction('getWeightCageAtDate'),matches=extractFunction('matchesWeightCageSearch'),rabbitMatcher=extractFunction('rabbitMatchesCageSearch');
  assert.ok(normalize&&atDate&&matches&&rabbitMatcher);
  const context={};vm.createContext(context);
  vm.runInContext(normalize+'\\n'+atDate+'\\n'+matches+'\\n'+rabbitMatcher+';this.matches=matchesWeightCageSearch;this.rabbitMatches=rabbitMatchesCageSearch;',context);
