@@ -7,7 +7,7 @@ const app=fs.readFileSync('app.js','utf8');
 test('converting an offspring to F or M detaches weaning data but preserves birth and parent lineage',()=>{
   const marker="const wasOffspring=isOffspringRecord(r);";
   assert.ok(app.includes(marker));
-  assert.ok(app.includes("if(wasOffspring&&['ذكر','أنثى'].includes(data.sex)){delete r.weaningDate;delete r.weaningWeight}"));
+  assert.ok(app.includes("if(wasOffspring&&['ذكر','أنثى'].includes(data.sex)){delete r.weaningDate;delete r.weaningWeight;delete r.weaningAge}"));
   const conversion=app.slice(app.indexOf(marker),app.indexOf("}else{const prefix=data.sex",app.indexOf(marker)));
   assert.match(conversion,/delete r\.weaningDate/);
   assert.match(conversion,/delete r\.weaningWeight/);
