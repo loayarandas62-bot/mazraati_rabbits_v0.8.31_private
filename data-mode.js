@@ -1,8 +1,8 @@
 (function(root){
  'use strict';
- const REAL_DATA_KEY='mazraati_rabbits_v1';
- const DEMO_DATA_KEY='mazraati_rabbits_demo_v1';
- const DATA_MODE_KEY='mazraati_rabbits_data_mode_v1';
+ const REAL_DATA_KEY='mazraati_rabbits_loay_independent_v1';
+ const DEMO_DATA_KEY='mazraati_rabbits_loay_independent_demo_v1';
+ const DATA_MODE_KEY='mazraati_rabbits_loay_independent_data_mode_v1';
  function readMode(storage){
   try{return storage.getItem(DATA_MODE_KEY)==='demo'?'demo':'real'}
   catch(error){return 'real'}
