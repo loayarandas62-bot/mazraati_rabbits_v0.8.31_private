@@ -2,7 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const read = path => fs.readFileSync(path, 'utf8');
+const path = require('node:path');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const pkg = require('../package.json');
 const cap = require('../capacitor.config.json');
 
@@ -13,9 +14,9 @@ test('dev164 has a distinct Android identity and release version', () => {
 });
 
 test('dev164 uses a separate local data and recovery namespace', () => {
-  const mode = read('../data-mode.js');
-  const app = read('../app.js');
-  const seed = read('../real-herd-seed.js');
+  const mode = read('data-mode.js');
+  const app = read('app.js');
+  const seed = read('real-herd-seed.js');
   for (const key of ['mazraati_dev164_rabbits_v1','mazraati_dev164_rabbits_demo_v1','mazraati_dev164_rabbits_data_mode_v1']) {
     assert.ok(mode.includes(key), 'missing isolated data key: ' + key);
   }
@@ -28,7 +29,7 @@ test('dev164 uses a separate local data and recovery namespace', () => {
 });
 
 test('dev164 does not load or expose shared cloud synchronization', () => {
-  const html = read('../index.html');
+  const html = read('index.html');
   const app = read('../app.js');
   assert.ok(!html.includes('shared-sync.js'));
   assert.ok(!html.includes('sync-ui-guard.js'));
@@ -40,7 +41,7 @@ test('dev164 does not load or expose shared cloud synchronization', () => {
 });
 
 test('dev164 service worker has its own cache and does not precache sync modules', () => {
-  const sw = read('../sw.js');
+  const sw = read('sw.js');
   assert.ok(sw.includes("const CACHE_PREFIX = 'mazraati-rabbits-dev164-'"));
   assert.ok(sw.includes('v216-dev164-isolated'));
   assert.ok(!sw.includes("'./shared-sync.js'"));
