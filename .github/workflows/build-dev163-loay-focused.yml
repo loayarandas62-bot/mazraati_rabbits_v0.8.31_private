@@ -47,7 +47,7 @@ jobs:
           const assert = require('assert');
           const config = require('./capacitor.config.json');
           assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay.standalone', 'Application ID must remain identical to protected dev160');
-          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
+          assert.strictEqual(config.appName, 'مزرعة لؤي المستقلة', 'Wrong Android app name');
           NODE
       - name: Generate Android project and sync assets
         run: |
@@ -94,7 +94,7 @@ jobs:
           const config = require('./capacitor.config.json');
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
-          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
+          assert.strictEqual(config.appName, 'مزرعة لؤي المستقلة', 'Wrong Android app name');
           assert.strictEqual(pkg.version, '0.8.48-dev.164', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
