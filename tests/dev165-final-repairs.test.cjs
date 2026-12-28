@@ -84,3 +84,15 @@ test('sale edit preserves buyer and settlement fields and validates paid amount 
  assert.match(app,/saleSettlement=\{buyerName,buyerPhone:\$\('financeEditBuyerPhone'\)\.value\.trim\(\),paymentType,paidAmount:paid,remainingAmount:/);
  assert.match(app,/Object\.assign\(item,\{amount:n,date:d,notes,\.\.\.\(saleSettlement\|\|\{\}\)\}\)/);
 });
+
+test('rabbit list is ordered M then F then B with natural numeric IDs, while weights are B then F then M',()=>{
+ const helper=app.match(/^function compareRabbitIdsByCategory\(a,b,order=\['M','F','B'\]\)\{[\s\S]*?^\}/m)?.[0];
+ assert.ok(helper);
+ const context={};vm.createContext(context);
+ vm.runInContext(helper+';this.compare=compareRabbitIdsByCategory;',context);
+ const ids=['B10','F11','M8','F2','M3','B2','M1','F1','B1'];
+ assert.deepEqual(Array.from(ids.slice().sort((a,b)=>context.compare(a,b))),['M1','M3','M8','F1','F2','F11','B1','B2','B10']);
+ assert.deepEqual(Array.from(ids.slice().sort((a,b)=>context.compare(a,b,['B','F','M']))),['B1','B2','B10','F1','F2','F11','M1','M3','M8']);
+ assert.match(app,/list\.sort\(\(a,b\)=>compareRabbitIdsByCategory\(a\.id,b\.id\)\)/);
+ assert.match(app,/rows\.sort\(\(a,b\)=>compareRabbitIdsByCategory\(a\.rabbit\.id,b\.rabbit\.id,\['B','F','M'\]\)/);
+});
