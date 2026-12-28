@@ -409,7 +409,7 @@ function renderWeights(){
   $('farmWeightList').innerHTML=rows.length?rows.map(x=>{
     const changeText=x.change?`فرق الوزن: ${x.change.diff>0?'+':''}${x.change.diff.toLocaleString('en-US')} غ · المعدل: ${x.change.gramsPerDay===null?'غير متاح لعدم وجود أيام بين القياسين':`${x.change.gramsPerDay>0?'+':''}${x.change.gramsPerDay.toFixed(1)} غ/اليوم`}`:'لا يوجد قياس سابق';
     const cageNumber=x.cage||'—';
-    return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} · القفص ${esc(cageNumber)} · ${Number(x.weight.value).toLocaleString('en-US')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))}</div><div class="muted">${changeText}</div></div><div class="button-row"><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button><button class="small-btn" type="button" data-weight-edit="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">تعديل القياس</button><button class="small-btn danger-btn" type="button" data-weight-delete="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">حذف القياس</button></div></article>`;
+    return `<article class="rabbit-card"><div><h3>${esc(x.rabbit.id)} ${x.rabbit.description?`· ${esc(x.rabbit.description)} `:""}· القفص ${esc(cageNumber)} · ${Number(x.weight.value).toLocaleString('en-US')} غ</h3><div class="muted">${esc(formatDate(x.weight.date))}</div><div class="muted">${changeText}</div></div><div class="button-row"><button class="small-btn" type="button" data-weight-rabbit="${esc(x.rabbit.id)}">فتح سجل الأرنب</button><button class="small-btn" type="button" data-weight-edit="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">تعديل القياس</button><button class="small-btn danger-btn" type="button" data-weight-delete="${esc(x.rabbit.id)}" data-weight-index="${x.weightIndex}">حذف القياس</button></div></article>`;
   }).join(''):'<div class="empty">'+(query&&searched&&!cageQuery?'لا توجد قياسات أوزان مسجلة لهذا الأرنب بعد.':cageQuery?'لا توجد قياسات أوزان مسجلة لهذا القفص.':'لا توجد قياسات أوزان مسجلة.')+'</div>';
   const result=$('farmWeightSearchResult');
   if(result){
@@ -588,17 +588,18 @@ $('femaleProduction').onclick=async e=>{const edit=e.target.closest('[data-femal
 $('archiveList').onclick=e=>{const b=e.target.closest('[data-restore]');if(!b)return;const r=db.rabbits.find(x=>x.id===b.dataset.restore);if(!r||!r.archived)return;const sale=r.archiveSaleId?db.sales.find(x=>x.id===r.archiveSaleId):null;const ids=sale&&Array.isArray(sale.rabbitIds)&&sale.rabbitIds.length?sale.rabbitIds:[r.id];const targets=ids.map(id=>db.rabbits.find(x=>x.id===id&&x.archived)).filter(Boolean);const message=sale?`هذا الأرنب جزء من عملية بيع جماعية. استعادة ${targets.length} أرنباً وإلغاء حركة البيع بقيمة ${sale.amount}؟`:'استعادة السجل المؤرشف إلى الأرانب النشطة؟';if(!confirm(message))return;if(sale)db.sales=db.sales.filter(x=>x.id!==sale.id);targets.forEach(item=>{item.archived=false;item.archivedAt=null;item.archiveReason='';item.status=item.statusBeforeArchive||'سليم';delete item.statusBeforeArchive;if(!item.cage)item.cage=item.cageBeforeArchive||'';delete item.cageBeforeArchive;delete item.archiveSaleId;delete item.archiveDate});save()};
 // Dataset selection is intentionally removed; this build always opens the real registry.
 setDateFieldValue($('farmWeightDate'),today());
-$('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';$('farmWeightWeaningWeight').value=r?.weaningWeight??'';$('farmWeightWeaningAge').value=r?.weaningAge??'';};
+$('farmWeightRabbit').onchange=()=>{const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);$('farmWeightCage').value=r?String(r.cage||''):'';$('farmWeightDescription').value=r?.description||'';$('farmWeightWeaningWeight').value=r?.weaningWeight??'';$('farmWeightWeaningAge').value=r?.weaningAge??'';};
 $('farmWeightSearch').oninput=renderWeights;$('farmWeightCageSearch').oninput=renderWeights;
 $('farmWeightForm').onsubmit=e=>{
  e.preventDefault();
  const r=db.rabbits.find(x=>x.id===$('farmWeightRabbit').value&&!x.archived);
  const value=Number($('farmWeightValue').value),date=normalizeDateInput($('farmWeightDate').value),cage=normalizeCageId($('farmWeightCage').value);
- const weaningWeightText=$('farmWeightWeaningWeight').value.trim(),weaningAgeText=$('farmWeightWeaningAge').value.trim();
+ const description=$('farmWeightDescription').value.trim(),weaningWeightText=$('farmWeightWeaningWeight').value.trim(),weaningAgeText=$('farmWeightWeaningAge').value.trim();
  const weaningWeight=weaningWeightText===''?null:Number(weaningWeightText),weaningAge=weaningAgeText===''?null:Number(weaningAgeText);
  if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}
  if(weaningWeightText!==''&&(!Number.isFinite(weaningWeight)||weaningWeight<=0)){alert('أدخل وزن فطام صحيحاً أكبر من صفر غرام.');return}
  if(weaningAgeText!==''&&(!Number.isFinite(weaningAge)||weaningAge<=0||!Number.isInteger(weaningAge))){alert('أدخل عمر فطام صحيحاً بالأيام أكبر من صفر.');return}
+ r.description=description;
  const transfer=applyRabbitCageTransfer(r,cage,date);
  if(!transfer.ok){alert('تعذر تسجيل نقل القفص؛ تحقق من رقم القفص والتاريخ.');return}
  r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));
