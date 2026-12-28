@@ -69,3 +69,23 @@ test('dev163 restores navy description and weaning styles', () => {
   assert.match(styles, /rabbit-id-description/);
   assert.match(styles, /#weaningPanel \.weaning-record-card/);
 });
+
+test('sex conversion always allocates the next sequential ID, not a historical ID', () => {
+  assert.doesNotMatch(app, /findPreviousRabbitIdForPrefix/);
+  assert.match(app, /nextId=await allocateRabbitIdForSexConversion\(desiredPrefix\)/);
+  const start = app.indexOf('const idWasUsed=');
+  const end = app.indexOf('async function allocateRabbitIds', start);
+  assert.ok(start >= 0 && end > start, 'local ID allocator exists');
+  const context = { db: { rabbits: [
+    ...Array.from({ length: 6 }, (_, i) => ({ id: 'M' + (i + 1), previousIds: [] })),
+    { id: 'F10', previousIds: ['M2'] },
+    { id: 'F11', previousIds: ['M3'] }
+  ] } };
+  vm.createContext(context);
+  vm.runInContext(app.slice(start, end) + ';this.allocate=nextLocalRabbitIds;', context);
+  const first = context.allocate('M', 1)[0];
+  context.db.rabbits.push({ id: first, previousIds: ['F10'] });
+  const second = context.allocate('M', 1)[0];
+  assert.equal(first, 'M7');
+  assert.equal(second, 'M8');
+});
