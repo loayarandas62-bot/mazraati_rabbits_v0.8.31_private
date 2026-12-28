@@ -66,3 +66,20 @@ test('finance movement form keeps sale, purchase and expense as distinct movemen
  assert.match(app,/item\.rabbitIds=canonicalIds;db\.sales\.push\(item\)/);
  assert.match(app,/selected\.forEach\(r=>\{r\.archived=true/);
 });
+
+test('sale entry captures buyer, phone, sale price, date, paid and remaining balance',()=>{
+ for(const id of ['saleBuyerName','saleBuyerPhone','saleRabbitIds','salePaymentType','salePaidAmount','saleRemainingAmount','customerSalesList'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/item\.buyerName=buyerName;item\.buyerPhone=buyerPhone;item\.paymentType=paymentType;item\.paidAmount=paid;item\.remainingAmount=/);
+ assert.match(app,/paymentType==='cash'\?item\.amount:paymentType==='debt'\?0:Number\(\$\('salePaidAmount'\)\.value\)/);
+ assert.match(app,/paid>item\.amount/);
+ assert.match(app,/سجل المبيعات حسب الزبون/);
+ assert.match(app,/إجمالي البيع:/);
+ assert.match(app,/المدفوع:/);
+ assert.match(app,/المتبقي:/);
+});
+
+test('sale edit preserves buyer and settlement fields and validates paid amount against total price',()=>{
+ for(const id of ['financeEditBuyerName','financeEditBuyerPhone','financeEditPaymentType','financeEditPaidAmount','financeEditRemainingAmount'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/saleSettlement=\{buyerName,buyerPhone:\$\('financeEditBuyerPhone'\)\.value\.trim\(\),paymentType,paidAmount:paid,remainingAmount:/);
+ assert.match(app,/Object\.assign\(item,\{amount:n,date:d,notes,\.\.\.\(saleSettlement\|\|\{\}\)\}\)/);
+});
