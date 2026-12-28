@@ -1,4 +1,4 @@
-name: Build Loay dev163 focused fixes APK
+name: Build Loay dev164 final APK
 
 on:
   workflow_dispatch:
@@ -95,24 +95,24 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.163', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.48-dev.164', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
           if (/versionCode\s+\d+/.test(gradle)) {
-            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 163');
+            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 164');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 163');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 164');
           }
           if (/versionName\s+["'][^"']+["']/.test(gradle)) {
-            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.47-dev.163"');
+            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.48-dev.164"');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.47-dev.163"');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.48-dev.164"');
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
           assert.match(gradle, /versionCode\s+163/);
-          assert(gradle.includes('versionName "0.8.47-dev.163"'));
+          assert(gradle.includes('versionName "0.8.48-dev.164"'));
           NODE
       - name: Build APK
         timeout-minutes: 10
@@ -132,8 +132,8 @@ jobs:
           test -n "$APKSIGNER"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='163'" apk-metadata.txt
-          grep -F "versionName='0.8.47-dev.163'" apk-metadata.txt
+          grep -F "versionCode='164'" apk-metadata.txt
+          grep -F "versionName='0.8.48-dev.164'" apk-metadata.txt
           "$APKSIGNER" verify --print-certs "$APK" | tee apk-signature.txt
           EXPECTED_CERT="c398f913c1924b219256571d46d859af33f5e5048db0ca6240986b1e02029c86"
           ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}' apk-signature.txt)"
@@ -143,7 +143,7 @@ jobs:
           test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "Signing certificate differs from protected dev160 APK"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: dev163-loay-apk-compare
+          name: dev164-loay-apk-final
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
