@@ -40,6 +40,8 @@ jobs:
         run: node --test tests/independent-build-isolation.test.cjs tests/independent-regression.test.cjs
       - name: Generate Android project
         run: npm run android:add
+      - name: Apply Loay Palestinian launcher icon
+        run: bash scripts/apply-loay-independent-icon.sh
       - name: Sync Android assets
         run: npm run android:sync
       - name: Build debug APK
