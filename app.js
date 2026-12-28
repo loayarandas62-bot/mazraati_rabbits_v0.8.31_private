@@ -599,9 +599,9 @@ $('farmWeightForm').onsubmit=e=>{
  if(!r||!Number.isFinite(value)||value<=0||!validDate(date)||date>today()||!cage){alert('اختر أرنباً نشطاً، وأدخل الوزن ورقم القفص وتاريخاً صحيحاً ليس في المستقبل.');return}
  if(weaningWeightText!==''&&(!Number.isFinite(weaningWeight)||weaningWeight<=0)){alert('أدخل وزن فطام صحيحاً أكبر من صفر غرام.');return}
  if(weaningAgeText!==''&&(!Number.isFinite(weaningAge)||weaningAge<=0||!Number.isInteger(weaningAge))){alert('أدخل عمر فطام صحيحاً بالأيام أكبر من صفر.');return}
- r.description=description;
  const transfer=applyRabbitCageTransfer(r,cage,date);
  if(!transfer.ok){alert('تعذر تسجيل نقل القفص؛ تحقق من رقم القفص والتاريخ.');return}
+ r.description=description;
  r.weights||=[];r.weights.push({value,date,cage});r.weights.sort((a,b)=>a.date.localeCompare(b.date));
  if(weaningWeight===null)delete r.weaningWeight;else r.weaningWeight=weaningWeight;
  if(weaningAge===null)delete r.weaningAge;else r.weaningAge=weaningAge;
