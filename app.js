@@ -382,6 +382,11 @@ function matchesWeightCageSearch(rabbit,weight,query){
  const measuredCage=getWeightCageAtDate(rabbit,weight);
  return currentCage===normalized||measuredCage===normalized;
 }
+function rabbitMatchesCageSearch(rabbit,query){
+ const normalized=normalizeCageId(query||'');
+ if(!normalized)return true;
+ return normalizeCageId(rabbit?.cage||'')===normalized||(rabbit?.weights||[]).some(weight=>matchesWeightCageSearch(rabbit,weight,normalized));
+}
 function renderWeights(){
   const active=activeRabbits();
   const selectedRabbit=$('farmWeightRabbit').value;
@@ -393,7 +398,7 @@ function renderWeights(){
   const searchMatches=query?all.filter(r=>rabbitIdMatchesQuery(r.id,query)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query))):[];
   const searched=searchMatches.length===1?searchMatches[0]:null;
   const base=query?all:active;
-  const shown=base.filter(r=>!query||rabbitIdMatchesQuery(r.id,query)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query)));
+  const shown=base.filter(r=>(!query||rabbitIdMatchesQuery(r.id,query)||(r.previousIds||[]).some(id=>rabbitIdMatchesQuery(id,query)))&&rabbitMatchesCageSearch(r,cageQuery));
   const rows=[];
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
