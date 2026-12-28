@@ -231,6 +231,7 @@ test('B to M and back to B allocates a fresh sequential ID and preserves kit cla
   closeAppDialog:()=>{},save:()=>true,alert:()=>{},
   allocateRabbitIdForSexConversion:async prefix=>prefix+'4'
  };
+ context.idWasUsed=id=>context.db.rabbits.some(r=>[r.id,...(r.previousIds||[])].includes(id));
  const vm=require('node:vm');
  vm.runInNewContext(
   app.slice(replaceStart,replaceEnd)+'\n'+app.slice(identityStart,identityEnd)+'\n'+handler+
