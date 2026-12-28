@@ -12,20 +12,16 @@ const BACKUP_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_backups_v1':'mazraati_rabbi
 const CORRUPT_KEY=IS_DEMO_MODE?'mazraati_rabbits_demo_corrupt_recovery_v1':'mazraati_rabbits_corrupt_recovery_v1';
 const MAX_BACKUPS=10;
 const $=id=>document.getElementById(id);
-// Bind sync controls before application startup so unrelated startup errors cannot leave them inert.
-let sharedSyncClient;
-let sharedSyncInitError=null;
-try{
- const createSyncClient=globalThis.MazraatiSharedSync?.create;
- if(typeof createSyncClient!=='function')throw Error('ملف المزامنة المشتركة لم يُحمّل؛ حدّث ملفات التطبيق وأعد فتحه.');
- const safeFetch=(...args)=>typeof globalThis.fetch==='function'?globalThis.fetch(...args):Promise.reject(Error('متصفح التطبيق لا يدعم الاتصال الشبكي المطلوب للمزامنة.'));
- sharedSyncClient=createSyncClient(localStorage,safeFetch);
-}catch(error){
- sharedSyncInitError=error;
- showRuntimeError('تعذر تهيئة المزامنة المشتركة: '+(error.message||error));
- const unavailable=()=>{throw Error('المزامنة غير مهيأة: '+(sharedSyncInitError?.message||'خطأ في تحميل مكوّن المزامنة'))};
- sharedSyncClient={config:()=>({}),session:()=>null,saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),synchronize:async()=>unavailable(),createRabbitSyncId:unavailable,allocateRabbitIds:async()=>unavailable()};
-}
+// Independent build: cloud sync is intentionally disabled. All records remain local.
+const sharedSyncInitError=new Error('هذه النسخة مستقلة وتعمل محلياً؛ المزامنة غير متاحة.');
+const unavailable=()=>{throw sharedSyncInitError};
+const sharedSyncClient={
+ config:()=>({}),session:()=>null,
+ saveConfig:unavailable,signIn:async()=>unavailable(),getState:async()=>unavailable(),
+ inspectSync:async()=>unavailable(),ensureLegacyRabbitIdentities:async()=>unavailable(),
+ synchronize:async()=>unavailable(),createRabbitSyncId:()=>createLocalRabbitSyncId(),
+ allocateRabbitIds:async()=>unavailable(),readBase:()=>null
+};
 async function handleSharedSyncTestEarly(){
  const button=$('sharedSyncTestBtn'),status=$('sharedSyncStatus');if(!button||!status)return;
  button.disabled=true;status.textContent='جارٍ اختبار صلاحية الحساب وقراءة السجل السحابي…';
