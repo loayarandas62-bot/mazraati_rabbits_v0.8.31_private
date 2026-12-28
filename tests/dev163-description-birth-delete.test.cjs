@@ -89,3 +89,15 @@ test('sex conversion always allocates the next sequential ID, not a historical I
   assert.equal(first, 'M7');
   assert.equal(second, 'M8');
 });
+
+
+test('dev164 app identity and cache are advanced without changing Loay package identity', () => {
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  assert.equal(pkg.version, '0.8.48-dev.164');
+  assert.equal(config.appId, 'com.mazraati.rabbits.loay');
+  assert.match(html, /build-version">dev164</);
+  assert.match(html, /app\.js\?v=0\.8\.48-dev\.164/);
+  assert.match(sw, /v217-dev164-sex-renumber-fix/);
+});
