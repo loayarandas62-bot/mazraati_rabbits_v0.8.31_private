@@ -116,6 +116,7 @@ function createSafeRabbitSyncId(){try{return sharedSyncClient.createRabbitSyncId
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
 function normalizeCageId(value){const digits=String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)),raw=digits.trim().toUpperCase().replace(/\s+/g,''),match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
+const compareCageIds=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{numeric:true,sensitivity:'base'});
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let birthLinkMigrationBackup=null;
@@ -437,8 +438,8 @@ function renderWeaning(){
  $('weaningList').innerHTML=html||'<div class="empty">لا توجد سجلات صغار لعرضها.</div>';
 }
 function renderCages(){
- const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
- const html=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
+ const groups=new Map();activeRabbits().forEach(r=>{const cage=normalizeCageId(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
+ const html=[...groups.entries()].sort((a,b)=>compareCageIds(a[0],b[0])).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
  $('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  $('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
  const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true}));
@@ -1605,7 +1606,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:الصغار|الخلف[هة]|الارانب الصغير[هة])/.test(t)){speakVoiceAnswer(`عدد الخلفة: ${active.filter(isOffspringRecord).length}`);return}
  if(/(?:الارشيف|المؤرشفه|المباع|المتوفي|النافق|الذبح|المذبوح|ذبحه|ذبح)/.test(t)){const archived=db.rabbits.filter(r=>r.archived),dead=archived.filter(r=>r.archiveReason==='نافق'),sold=archived.filter(r=>r.archiveReason==='تم بيعه'),slaughtered=archived.filter(r=>r.archiveReason==='تم ذبحه'),wantsList=/(?:اعرض|اذكر|اسماء|مين|من هم)/.test(t);if(/(?:ذبح|مذبوح|مذبوحة)/.test(t)){speakVoiceAnswer(`عدد الأرانب المذبوحة في الأرشيف ${slaughtered.length}`);return}if(/(?:نافق|متوفي|ميت)/.test(t)){speakVoiceAnswer(`عدد الأرانب النافقة في الأرشيف ${dead.length}`);return}if(/(?:مباع|مبيوع|بيع)/.test(t)){speakVoiceAnswer(`عدد الأرانب المباعة في الأرشيف ${sold.length}`);return}if(wantsList){const rows=archived.slice(0,8).map(r=>`${r.id} ${r.archiveReason||'مؤرشف'}`);speakVoiceAnswer(archived.length?`الأرشيف يحتوي ${archived.length} سجلاً. ${rows.join('، ')}${archived.length>8?'، وهناك سجلات أخرى':''}`:'الأرشيف فارغ.');return}speakVoiceAnswer(`عدد الأرانب في الأرشيف ${archived.length}، منها ${sold.length} مباعة و${dead.length} نافقة و${slaughtered.length} مذبوحة.`);return}
  if(/(?:الاقفاص|القفص|عدد الاقفاص)/.test(t)){
-  const cages=[...new Set(active.map(r=>String(r.cage||'').trim()).filter(Boolean))];speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
+  const cages=[...new Set(active.map(r=>normalizeCageId(r.cage||'')).filter(Boolean))].sort(compareCageIds);speakVoiceAnswer(cages.length?`عدد الأقفاص المستخدمة ${cages.length}: ${cages.join('، ')}`:'لا توجد أرقام أقفاص مسجلة.');return;
  }
  if(/(?:المبيعات|المصروفات|المصاريف|الربح|الخساره|الحسابات)/.test(t)&&!/(?:اليوم|امس|امبارح|تاريخ|فتره|الفتره|بين|من\s+\d)/.test(t)){
   const totals=financeTotals(db.sales,db.expenses),audit=financeAudit(db.sales,db.expenses);
