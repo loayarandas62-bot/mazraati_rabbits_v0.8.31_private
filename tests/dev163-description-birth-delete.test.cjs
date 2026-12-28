@@ -8,13 +8,15 @@ const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const ai = fs.readFileSync('api/voice.js', 'utf8');
 
-test('rabbit description is displayed, editable from rabbit and weight forms, and saved', () => {
+test('rabbit description is displayed and edited independently from weight entry', () => {
   assert.match(html, /id="rabbitDescription"/);
   assert.match(app, /r\.description\?/);
   assert.match(app, /description:\$\('rabbitDescription'\)\.value\.trim\(\)/);
-  assert.match(html, /id="farmWeightDescription"/);
-  assert.match(app, /\$\('farmWeightDescription'\)\.value=r\?String\(r\.description\|\|''\):''/);
-  assert.match(app, /r\.description=description;r\.weights\|\|=\[\]/);
+  assert.doesNotMatch(html, /id="farmWeightDescription"/);
+  assert.doesNotMatch(app, /farmWeightDescription/);
+  assert.match(app, /id="editRabbitDescription"/);
+  assert.match(app, /\$\('editRabbitDescription'\)\.onclick/);
+  assert.match(app, /r\.description=next\.trim\(\)/);
 });
 
 test('Gemini receives rabbit descriptions and is instructed to answer from them', () => {
