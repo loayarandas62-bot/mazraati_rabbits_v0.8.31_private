@@ -1,4 +1,4 @@
-name: Build Loay dev163 focused fixes APK
+name: Build Loay dev164 focused fixes APK
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
       - build/dev162-loay-apk-compare
   push:
     branches:
-      - build/dev163-focused-fixes
+      - build/dev164-focused-fixes
 
 permissions:
   contents: read
@@ -40,8 +40,8 @@ jobs:
           node --check app.js
           node --check api/voice.js
           node --check www/app.js
-          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
-          echo "Focused dev163 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
+          node --test tests/dev164-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
+          echo "Focused dev164 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
       - name: Preserve the protected dev160 application identity
         run: |
           node <<'NODE'
@@ -85,7 +85,7 @@ jobs:
           s = s.replace(marker, config, 1)
           p.write_text(s)
           PY
-      - name: Set and verify Loay dev163 Android identity
+      - name: Set and verify Loay dev164 Android identity
         env:
           EXPECTED_APP_ID: com.mazraati.rabbits.loay
         run: |
@@ -96,24 +96,24 @@ jobs:
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
-          assert.strictEqual(pkg.version, '0.8.47-dev.163', 'Wrong package version');
+          assert.strictEqual(pkg.version, '0.8.48-dev.164', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
           assert.match(gradle, /applicationId\s+["'][^"']+["']/, 'applicationId not found');
           if (/versionCode\s+\d+/.test(gradle)) {
-            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 163');
+            gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 164');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 163');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode 164');
           }
           if (/versionName\s+["'][^"']+["']/.test(gradle)) {
-            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.47-dev.163"');
+            gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "0.8.48-dev.164"');
           } else {
-            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.47-dev.163"');
+            gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionName "0.8.48-dev.164"');
           }
           fs.writeFileSync(path, gradle);
           assert(gradle.includes('applicationId "' + process.env.EXPECTED_APP_ID + '"') || gradle.includes("applicationId '" + process.env.EXPECTED_APP_ID + "'"));
           assert.match(gradle, /versionCode\s+163/);
-          assert(gradle.includes('versionName "0.8.47-dev.163"'));
+          assert(gradle.includes('versionName "0.8.48-dev.164"'));
           NODE
       - name: Build APK
         timeout-minutes: 10
@@ -133,8 +133,8 @@ jobs:
           test -n "$APKSIGNER"
           "$AAPT" dump badging "$APK" | tee apk-metadata.txt
           grep -F "package: name='$EXPECTED_APP_ID'" apk-metadata.txt
-          grep -F "versionCode='163'" apk-metadata.txt
-          grep -F "versionName='0.8.47-dev.163'" apk-metadata.txt
+          grep -F "versionCode='164'" apk-metadata.txt
+          grep -F "versionName='0.8.48-dev.164'" apk-metadata.txt
           "$APKSIGNER" verify --print-certs "$APK" | tee apk-signature.txt
           EXPECTED_CERT="c398f913c1924b219256571d46d859af33f5e5048db0ca6240986b1e02029c86"
           ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}' apk-signature.txt)"
@@ -144,7 +144,7 @@ jobs:
           test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "Signing certificate differs from protected dev160 APK"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: dev163-loay-apk-compare
+          name: dev164-loay-apk-compare
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
