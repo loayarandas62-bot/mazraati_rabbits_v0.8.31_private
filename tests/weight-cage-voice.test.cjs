@@ -55,7 +55,7 @@ test('weighing form places cage number directly below weight and keeps rabbit se
 });
 
 test('selecting a rabbit loads its current cage and saving a new cage records a move with the weight', () => {
-  assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\}/);
+  assert.match(app, /\$\('farmWeightRabbit'\)\.onchange=\(\)=>\{const r=db\.rabbits\.find\(x=>x\.id===\$\('farmWeightRabbit'\)\.value&&!x\.archived\);\$\('farmWeightCage'\)\.value=r\?String\(r\.cage\|\|''\):'';\$\('farmWeightDescription'\)\.value=r\?String\(r\.description\|\|''\):'';\}/);
   assert.ok(app.includes('function applyRabbitCageTransfer(rabbit,cageValue,dateValue)'));
   assert.match(app, /r\.weights\.push\(\{value,date,cage\}\)/);
   assert.match(app, /const cageNumber=x\.cage\|\|'—'/);
@@ -93,5 +93,5 @@ test('voice replies follow the requested language while preserving grounded pare
 });
 
 test('dev84 advances the offline cache', () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v215-dev160-weaning-cache-refresh`/);
+  assert.match(sw, /CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}v216-dev162-focused-fixes`/);
 });
