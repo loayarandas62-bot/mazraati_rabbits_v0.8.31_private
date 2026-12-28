@@ -24,6 +24,13 @@ test('female production comparison merges litter records and birth history',()=>
   assert.match(app,/history\.date=date;history\.count=count/);
 });
 
+test('female production edits preserve litter and individual kit consistency',()=>{
+  assert.match(app,/if\\(litter&&count<kits\\.length\\)/);
+  assert.match(app,/await allocateRabbitIds\\('B',count-kits\\.length\\)/);
+  assert.match(app,/applyLitterBirthDate\\(litter,date\\)/);
+  assert.match(app,/db\\.rabbits\\.push\\(\\.\\.\\.additions\\)/);
+});
+
 test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
   assert.match(app,/\.sort\(\(a,b\)=>compareCageIds\(a\[0\],b\[0\]\)\)/);
 });
