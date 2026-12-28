@@ -13,7 +13,7 @@ test('standalone weaning tab and entry forms are removed; the two fields live in
   assert.match(html,/id="farmWeightWeaningDate"/);
   assert.match(app,/\$\('farmWeightWeaningDate'\)\.value=r\?\.weaningDate\|\|''/);
   assert.match(app,/r\.weaningDate=weaningDate/);
-  assert.match(app,/finalWeaningAge/);
+  assert.match(app,/weaningAge=Math.floor/);
   assert.match(app,/معدل النمو/);
   assert.doesNotMatch(app,/function renderWeaning\(\)|function loadWeaningEntryFields\(\)|weaningRecordForm|weanForm/);
   assert.match(app,/farmWeightWeaningWeight/);
