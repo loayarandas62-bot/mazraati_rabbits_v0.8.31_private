@@ -19,7 +19,9 @@ test('mating form records only mating dates while weight tracking remains indepe
   const matingEndCode = app.indexOf("$('matingFemale').addEventListener", matingStartCode);
   const matingHandler = app.slice(matingStartCode, matingEndCode);
   assert.doesNotMatch(matingHandler, /femaleWeight|expectedLitterCount|recordMatingWeight/);
-  const weightHandler = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  const weightStart = app.indexOf("$('farmWeightForm').onsubmit=");
+  const weightEnd = app.indexOf("$('farmWeightList').onclick", weightStart);
+  const weightHandler = app.slice(weightStart, weightEnd);
   assert.ok(weightHandler.includes('r.weights.push'));
   assert.ok(!weightHandler.includes('db.matings'));
 });
@@ -27,8 +29,12 @@ test('weight tracking has its own navigation panel and stores measurements on th
   assert.match(html, /data-tab="weights"/);
   assert.match(html, /id="weightsPanel"/);
   assert.match(html, /id="farmWeightForm"/);
-  const handler = app.split('\n').find(line => line.includes("$('farmWeightForm').onsubmit=")) || '';
+  const start = app.indexOf("$('farmWeightForm').onsubmit=");
+  const end = app.indexOf("$('farmWeightList').onclick", start);
+  const handler = app.slice(start, end);
   assert.match(handler, /r\.weights\.push\(\{value,date,cage\}\)/);
+  assert.match(handler, /r\.weaningWeight=weaningWeight/);
+  assert.match(handler, /r\.weaningAge=weaningAge/);
   assert.doesNotMatch(handler, /db\.matings/);
   assert.match(app, /function renderWeights\(\)/);
 });
