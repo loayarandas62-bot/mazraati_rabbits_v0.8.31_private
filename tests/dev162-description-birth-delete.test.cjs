@@ -26,7 +26,7 @@ test('Gemini receives rabbit descriptions and is instructed to answer from them'
 
 test('mating records can be deleted from the mating list, including completed records', () => {
   assert.match(app, /data-delete-mating=/);
-  assert.match(app, /db\.matings=db\.matings\.filter\(x=>x\.id!==del\.dataset\.deleteMating\)/);
+  assert.match(app, /db\.matings=db\.matings\.filter\(x=>x\.id!==m\.id\)/);\n  assert.match(app, /db\.litters\.forEach\(l=>\{if\(l\.matingId===m\.id\)delete l\.matingId\}\)/);
 });
 
 test('recording a real birth completes the closest pending mating for that mother', () => {
