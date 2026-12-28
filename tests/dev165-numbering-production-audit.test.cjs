@@ -39,6 +39,7 @@ test('cage summary sorting is numeric, so C10 follows C9 rather than C1',()=>{
 test('sex conversion always reserves the next fresh ID in the target sex group',()=>{
   assert.ok(app.includes('if(currentPrefix!==desiredPrefix){let nextId;try{nextId=await allocateRabbitIdForSexConversion(desiredPrefix)}'));
   assert.ok(!app.includes('nextId=previousMatchingId||'));
+  assert.ok(app.includes('if(idWasUsed(nextId))'));
 });
 
 test('female production history does not double-count legacy entries mirrored by litter records',()=>{
