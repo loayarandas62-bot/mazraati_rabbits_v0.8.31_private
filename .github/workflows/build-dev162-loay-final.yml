@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - build/dev162-loay-apk-compare
+      - release/dev162-apk-preservation
   push:
     branches:
-      - build/dev162-loay-apk-compare
+      - release/dev162-apk-preservation
 
 permissions:
   contents: read
