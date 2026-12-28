@@ -280,7 +280,6 @@ async function allocateRabbitIds(prefix,count=1){
  if(!cfg.url||!cfg.anonKey||!cfg.farmId||!sharedSyncClient.session()?.access_token)throw Error('إعداد المزامنة غير مكتمل أو لم يتم تسجيل الدخول؛ أكمل إعداد الحساب قبل إنشاء أرقام مشتركة');
  return sharedSyncClient.allocateRabbitIds(prefix,count);
 }
-function findPreviousRabbitIdForPrefix(rabbit,prefix){return (Array.isArray(rabbit?.previousIds)?rabbit.previousIds:[]).slice().reverse().find(id=>String(id||'').trim().toUpperCase().charAt(0)===String(prefix||'').toUpperCase())||null;}
 async function allocateRabbitIdForSexConversion(prefix){
  const cfg=sharedSyncClient.config(),session=sharedSyncClient.session();
  if(cfg.url&&cfg.anonKey&&cfg.farmId&&session?.access_token){
