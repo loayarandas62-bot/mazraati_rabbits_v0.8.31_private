@@ -57,3 +57,12 @@ test('female production history does not double-count legacy entries mirrored by
     {date:'2026-12-01',count:6,litterId:'L1'}
   ]);
 });
+
+test('weights screen can edit and save the rabbit description without changing weight records',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  assert.match(html,/id="farmWeightDescription"/);
+  assert.ok(app.includes("$('farmWeightDescription').value=r?.description||''"));
+  assert.ok(app.includes("const description=$('farmWeightDescription').value.trim()"));
+  assert.ok(app.includes('r.description=description'));
+  assert.ok(app.includes('x.rabbit.description?'));
+});
