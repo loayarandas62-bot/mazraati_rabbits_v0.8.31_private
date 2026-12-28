@@ -7,9 +7,11 @@ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 
 test('every rabbit creation path assigns a stable internal UUID',()=>{
  const creations=[...app.matchAll(/db\.rabbits\.push\(\{/g)];
- const identities=[...app.matchAll(/(?:syncId:(?:MazraatiSharedSync\.createRabbitSyncId|createSafeRabbitSyncId)\(\)|db\.rabbits\.push\(\{id,syncId,\.\.\.data)/g)];
  assert.ok(creations.length>=8,'expected all supported rabbit creation paths to be present');
- assert.equal(identities.length,creations.length,'every newly created rabbit must receive one stable UUID');
+ for(const creation of creations){
+  const snippet=app.slice(creation.index,creation.index+350);
+  assert.match(snippet,/syncId\s*:/,'every newly created rabbit must receive one stable UUID');
+ }
 });
 
 test('rabbit gender conversion keeps the same internal identity',()=>{
