@@ -21,7 +21,7 @@ test('dev160 package metadata and twin identity are consistent', () => {
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev163/);
+  assert.match(html, /dev164/);
   assert.match(css, /\.build-version/);
 });
 
