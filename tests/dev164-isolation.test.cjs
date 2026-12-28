@@ -56,3 +56,12 @@ test('visible build label identifies dev164', () => {
   assert.ok(html.includes('dev164 مستقل'));
   assert.ok(html.includes('0.8.47-dev.164'));
 });
+
+test('finance form commits the visible Arabic date before validating and saving a sale', () => {
+  const app = read('app.js');
+  const handler = app.slice(app.indexOf("$('financeForm').noValidate=true;"), app.indexOf("$('reminderForm').onsubmit"));
+  assert.ok(handler.includes("financeDateInput.parentElement?.querySelector('.ar-date-display')"));
+  assert.ok(handler.includes("commitArabicDateInput(financeDateDisplay,financeDateInput)"));
+  assert.ok(handler.indexOf('commitArabicDateInput') < handler.indexOf('validFinanceDate(item.date)'));
+  assert.ok(handler.includes("date:normalizeDateInput(financeDateInput.value)"));
+});
