@@ -5,25 +5,16 @@ const assert=require('node:assert/strict');
 const app=fs.readFileSync('app.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 
-test('classic weaning register and top-level saved entry form are both available',()=>{
-  assert.match(html,/id="weaningPanel"/);
-  assert.match(html,/id="weaningList"/);
-  assert.match(html,/id="weaningRecordForm"/);
-  assert.match(html,/id="weaningRabbitSelect"/);
-  assert.match(html,/id="weaningEntryDate"/);
-  assert.match(html,/id="weaningEntryWeight"/);
-  assert.match(html,/id="weaningEntryAge"/);
-  assert.match(html,/id="weaningEntryGrowth"/);
-  assert.match(app,/function loadWeaningEntryFields\(\)/);
-  assert.match(app,/function updateWeaningEntryMetrics\(\)/);
-  assert.match(app,/\$\('weaningRecordForm'\)\.onsubmit/);
-  assert.match(app,/r\.weaningDate=date;r\.weaningWeight=weight;r\.weaningAge=/);
-  assert.match(app,/function renderWeaning\(\)/);
-  assert.match(app,/data-weaning-detail=/);
-  assert.match(app,/id="weanForm"/);
-  for(const id of ['weanDate','weanWeight','weanAge','weanGrowthRate'])assert.ok(app.includes('id="'+id+'"'),id);
-  assert.match(app,/r\.weaningDate=date\|\|null/);
-  assert.match(app,/r\.weaningWeight=Number\(weight\)/);
+test('standalone weaning tab and entry forms are removed; the two fields live in weight entry',()=>{
+  assert.doesNotMatch(html,/data-tab="weaning"|id="weaningPanel"|id="weaningRecordForm"|id="weaningList"/);
+  for(const id of ['weaningRabbitSelect','weaningEntryDate','weaningEntryWeight','weaningEntryAge','weaningEntryGrowth'])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
+  assert.match(html,/id="farmWeightWeaningWeight"/);
+  assert.match(html,/id="farmWeightWeaningAge"/);
+  assert.doesNotMatch(app,/function renderWeaning\(\)|function loadWeaningEntryFields\(\)|weaningRecordForm|weanForm/);
+  assert.match(app,/farmWeightWeaningWeight/);
+  assert.match(app,/farmWeightWeaningAge/);
+  assert.match(app,/r\.weaningWeight=weaningWeight/);
+  assert.match(app,/r\.weaningAge=weaningAge/);
 });
 
 test('converted F and M records stay excluded from the active weaning register',()=>{
