@@ -53,9 +53,9 @@ test('cage transfers update the dated cage history used by weight records', () =
 });
 
 test('classic weaning editor and top-level weaning entry form are both preserved', () => {
-  assert.doesNotMatch(html, /id="weaningRecordForm"/);
-  assert.doesNotMatch(html, /id="weaningRabbitSelect"/);
-  assert.match(html, /id="weaningList"/);
+  assert.match(html, /id="weaningRecordForm"/);
+  assert.match(html, /id="weaningRabbitSelect"/);
+  assert.match(html, /id="weaningList"/);\n  assert.match(html, /id="weaningEntryDate"/);\n  assert.match(html, /id="weaningEntryWeight"/);\n  assert.match(app, /function loadWeaningEntryFields\\(\\)/);\n  assert.match(app, /function updateWeaningEntryMetrics\\(\\)/);\n  assert.match(app, /weaningRecordForm/);
   assert.match(app, /id="weanForm"/);
   assert.match(app, /id="weanWeight"/);
   assert.match(app, /id="weanAge"/);
