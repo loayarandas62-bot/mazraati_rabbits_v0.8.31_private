@@ -151,3 +151,4 @@ jobs:
 # Re-run complete validation after refreshing dev163 regression expectations.
 
 # Recheck full suite after correcting final stale asset assertion.
+# Retry build after the previous Gradle runner stopped reporting progress.
