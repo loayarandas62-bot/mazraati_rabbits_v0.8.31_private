@@ -450,18 +450,26 @@ function renderStats(){
 }
 function calculatePeriod(){const from=$('statsFrom').value,to=$('statsTo').value;if(!from||!to||from>to){$('periodStats').textContent='تحقق من تاريخ البداية والنهاية.';return}const litters=db.litters.filter(l=>l.date>=from&&l.date<=to);const kits=litters.reduce((n,l)=>n+Number(l.count||0),0);$('periodStats').textContent=`خلال الفترة من ${formatDate(from)} إلى ${formatDate(to)}: ${litters.length} ولادة، بإجمالي ${kits} صغير.`;}
 function femaleBirthHistory(female,litters=[]){
- const records=new Map();
- for(const h of Array.isArray(female?.birthHistory)?female.birthHistory:[]){
+ const records=[];
+ const sourceHistory=Array.isArray(female?.birthHistory)?female.birthHistory:[];
+ for(const h of sourceHistory){
   if(!h||!validDate(h.date))continue;
-  const key=h.litterId?'litter:'+h.litterId:'legacy:'+h.date+':'+Number(h.count||0);
-  records.set(key,{date:h.date,count:Number(h.count||0),litterId:h.litterId||''});
+  const id=String(h.litterId||'');
+  const duplicate=records.some(item=>id?item.litterId===id&&item.date===h.date&&item.count===Number(h.count||0):!item.litterId&&item.date===h.date&&item.count===Number(h.count||0));
+  if(!duplicate)records.push({date:h.date,count:Number(h.count||0),litterId:id});
  }
  for(const l of (Array.isArray(litters)?litters:[]).filter(x=>x?.mother===female?.id)){
   if(!validDate(l.date))continue;
-  const key=l.id?'litter:'+l.id:'legacy:'+l.date+':'+Number(l.count||0);
-  if(!records.has(key))records.set(key,{date:l.date,count:Number(l.count||0),litterId:l.id||''});
+  const id=String(l.id||'');
+  let existing=id?records.find(item=>item.litterId===id):null;
+  if(!existing)existing=records.find(item=>!item.litterId&&item.date===l.date&&item.count===Number(l.count||0));
+  if(existing){
+   existing.date=l.date;
+   existing.count=Number(l.count||0);
+   if(id)existing.litterId=id;
+  }else records.push({date:l.date,count:Number(l.count||0),litterId:id});
  }
- return [...records.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ return records.sort((a,b)=>a.date.localeCompare(b.date)||String(a.litterId).localeCompare(String(b.litterId)));
 }
 function searchFemaleBirthHistory(){
  const id=String($('femaleBirthSearchId').value||'').trim().toUpperCase();
