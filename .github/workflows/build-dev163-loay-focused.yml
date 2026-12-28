@@ -1,4 +1,4 @@
-name: Build Loay dev164 final APK
+name: Build Loay dev164 independent APK with latest farm data
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
     branches:
       - build/dev163-focused-fixes
       - release/loay-final-candidate
-      - release/loay-dev163-final
+      - release/loay-dev164-independent
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
           node <<'NODE'
           const assert = require('assert');
           const config = require('./capacitor.config.json');
-          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay', 'Application ID must remain identical to protected dev160');
+          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay.standalone', 'Application ID must remain identical to protected dev160');
           assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
           NODE
       - name: Generate Android project and sync assets
@@ -86,7 +86,7 @@ jobs:
           PY
       - name: Set and verify Loay dev164 Android identity
         env:
-          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.standalone
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -121,7 +121,7 @@ jobs:
           ./gradlew --no-daemon --console=plain --stacktrace assembleDebug
       - name: Verify APK package, version and signing certificate
         env:
-          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.standalone
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
