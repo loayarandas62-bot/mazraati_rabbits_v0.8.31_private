@@ -116,6 +116,7 @@ function createSafeRabbitSyncId(){try{return sharedSyncClient.createRabbitSyncId
 const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fresh(){return {rabbits:[],matings:[],litters:[],reminders:[],alerts:[],expenses:[],sales:[]}}
 function normalizeCageId(value){const digits=String(value??'').replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)>=0x06f0?ch.charCodeAt(0)-0x06f0:ch.charCodeAt(0)-0x0660)),raw=digits.trim().toUpperCase().replace(/\s+/g,''),match=/^C?0*(\d+)$/.exec(raw);return match?'C'+String(Number(match[1])):raw;}
+function compareCageIds(a,b){const left=normalizeCageId(a),right=normalizeCageId(b),ln=/^C(\d+)$/.exec(left),rn=/^C(\d+)$/.exec(right);if(ln&&rn)return Number(ln[1])-Number(rn[1]);if(ln)return -1;if(rn)return 1;return left.localeCompare(right,'ar',{numeric:true})}
 function normalizeRabbitCageFields(r){if(!r||typeof r!=='object')return false;let changed=false;const set=(target,key)=>{if(target[key]===undefined||target[key]===null||!String(target[key]).trim())return;const next=normalizeCageId(target[key]);if(next!==target[key]){target[key]=next;changed=true;}};set(r,'cage');set(r,'cageBeforeArchive');for(const h of Array.isArray(r.cageHistory)?r.cageHistory:[]){if(h&&typeof h==='object'){set(h,'from');set(h,'to');}}return changed;}
 let cageMigrationBackup=null;
 let birthLinkMigrationBackup=null;
@@ -428,7 +429,7 @@ function renderWeights(){
 }
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
- const html=[...groups.entries()].sort((a,b)=>{const an=/^C(\d+)$/.exec(normalizeCageId(a[0])),bn=/^C(\d+)$/.exec(normalizeCageId(b[0]));if(an&&bn)return Number(an[1])-Number(bn[1]);if(an)return -1;if(bn)return 1;return a[0].localeCompare(b[0],'ar')}).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
+ const html=[...groups.entries()].sort((a,b)=>compareCageIds(a[0],b[0])).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
  $('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  $('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
  const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true}));
