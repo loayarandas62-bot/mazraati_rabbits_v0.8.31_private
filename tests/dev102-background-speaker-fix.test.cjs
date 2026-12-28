@@ -35,6 +35,6 @@ test('real and demo records remain isolated and service worker refreshes changed
   assert.ok(!html.includes('dataModeToggleTop'));
   assert.ok(html.includes('data-mode.js'));
   assert.ok(app.includes('KEY=REAL_DATA_KEY'));
-  assert.ok(sw.includes('v216-dev163-focused-fixes'));
-  assert.ok(html.includes('0.8.47-dev.163'));
+  assert.ok(sw.includes('v217-dev164-weaning-cage-fix'));
+  assert.ok(html.includes('0.8.48-dev.164'));
 });
