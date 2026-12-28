@@ -1,0 +1,20 @@
+name: Numbering order regression
+on:
+  push:
+    branches: [work/numbering-order-review]
+    paths:
+      - 'app.js'
+      - 'tests/numbering-order.test.cjs'
+      - '.github/workflows/numbering-order-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numbering:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/numbering-order.test.cjs
