@@ -22,7 +22,7 @@ test('weight cage search finds a rabbit in its current cage even when its old we
  const normalize=extractFunction('normalizeCageId'),atDate=extractFunction('getWeightCageAtDate'),matches=extractFunction('matchesWeightCageSearch'),rabbitMatcher=extractFunction('rabbitMatchesCageSearch');
  assert.ok(normalize&&atDate&&matches&&rabbitMatcher);
  const context={};vm.createContext(context);
- vm.runInContext(normalize+'\\n'+atDate+'\\n'+matches+'\\n'+rabbitMatcher+';this.matches=matchesWeightCageSearch;this.rabbitMatches=rabbitMatchesCageSearch;',context);
+ vm.runInContext(normalize+'\n'+atDate+'\n'+matches+'\n'+rabbitMatcher+';this.matches=matchesWeightCageSearch;this.rabbitMatches=rabbitMatchesCageSearch;',context);
  const rabbit={cage:'C11',weights:[{date:'2026-12-10',cage:'C4'}],cageHistory:[{from:'C4',to:'C11',date:'2026-12-20'}]};
  assert.equal(context.matches(rabbit,rabbit.weights[0],'C11'),true);
  assert.equal(context.matches(rabbit,rabbit.weights[0],'C4'),true);
