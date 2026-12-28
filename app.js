@@ -379,14 +379,12 @@ function applyRabbitCageTransfer(rabbit,cageValue,dateValue){
 function matchesWeightCageSearch(rabbit,weight,query){
  const normalized=normalizeCageId(query||'');
  if(!normalized)return true;
- const currentCage=normalizeCageId(rabbit?.cage||'');
- const measuredCage=getWeightCageAtDate(rabbit,weight);
- return currentCage===normalized||measuredCage===normalized;
+ return normalizeCageId(rabbit?.cage||'')===normalized;
 }
 function rabbitMatchesCageSearch(rabbit,query){
  const normalized=normalizeCageId(query||'');
  if(!normalized)return true;
- return normalizeCageId(rabbit?.cage||'')===normalized||(rabbit?.weights||[]).some(weight=>matchesWeightCageSearch(rabbit,weight,normalized));
+ return normalizeCageId(rabbit?.cage||'')===normalized;
 }
 function renderWeights(){
   const active=activeRabbits();
@@ -404,7 +402,7 @@ function renderWeights(){
   shown.forEach(r=>{
     const weights=(r.weights||[]).map((weight,weightIndex)=>({weight,weightIndex})).sort((a,b)=>String(a.weight.date||'').localeCompare(String(b.weight.date||'')));
     weights.forEach((entry,index)=>{
-      const w=entry.weight,cage=getWeightCageAtDate(r,w);
+      const w=entry.weight,cage=normalizeCageId(r.cage||getWeightCageAtDate(r,w)||'');
       if(!matchesWeightCageSearch(r,w,cageQuery))return;
       const previousSameCage=weights.slice(0,index).reverse().find(candidate=>getWeightCageAtDate(r,candidate.weight)===cage);
       rows.push({rabbit:r,weight:w,cage,index,weightIndex:entry.weightIndex,change:previousSameCage?calculateWeightChange(previousSameCage.weight,w):null});
