@@ -1,4 +1,4 @@
-name: Build Loay dev163 focused fixes APK
+name: Build Loay dev163 independent APK with Dec 27 farm data
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - build/dev163-focused-fixes
+      - release/loay-dev163-json-independent
 
 permissions:
   contents: read
@@ -40,15 +41,15 @@ jobs:
           node --check app.js
           node --check api/voice.js
           node --check www/app.js
-          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
+          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs tests/real-herd-seed.test.cjs
           echo "Focused dev163 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
-      - name: Preserve the protected dev160 application identity
+      - name: Verify independent Loay application identity
         run: |
           node <<'NODE'
           const assert = require('assert');
           const config = require('./capacitor.config.json');
-          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay', 'Application ID must remain identical to protected dev160');
-          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
+          assert.strictEqual(config.appId, 'com.mazraati.rabbits.loay.standalone', 'Application ID must be independent from installed builds');
+          assert.strictEqual(config.appName, 'مزرعة لؤي المستقلة', 'Wrong Android app name');
           NODE
       - name: Generate Android project and sync assets
         run: |
@@ -87,7 +88,7 @@ jobs:
           PY
       - name: Set and verify Loay dev163 Android identity
         env:
-          EXPECTED_APP_ID: com.mazraati.rabbits.loay
+          EXPECTED_APP_ID: com.mazraati.rabbits.loay.standalone
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -95,7 +96,7 @@ jobs:
           const config = require('./capacitor.config.json');
           const pkg = require('./package.json');
           assert.strictEqual(config.appId, process.env.EXPECTED_APP_ID, 'Wrong Android application ID');
-          assert.strictEqual(config.appName, 'مزرعة لؤي', 'Wrong Android app name');
+          assert.strictEqual(config.appName, 'مزرعة لؤي المستقلة', 'Wrong Android app name');
           assert.strictEqual(pkg.version, '0.8.47-dev.163', 'Wrong package version');
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
@@ -144,7 +145,7 @@ jobs:
           test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "Signing certificate differs from protected dev160 APK"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: dev163-loay-apk-compare
+          name: dev163-loay-json-independent
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
