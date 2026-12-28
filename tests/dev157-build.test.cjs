@@ -14,14 +14,14 @@ const guard = fs.readFileSync('sync-ui-guard.js', 'utf8');
 const syncBuild = fs.readFileSync('scripts/sync-www.cjs', 'utf8');
 
 test('dev160 package metadata and twin identity are consistent', () => {
-  assert.equal(pkg.version, '0.8.48-dev.164');
+  assert.equal(pkg.version, '0.8.48-dev.165');
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
   const expected = cfg.appName === 'مزرعة لؤي'
     ? 'com.mazraati.rabbits.loay'
     : 'com.mazraati.rabbits.mohammad';
   assert.equal(cfg.appId, expected);
-  assert.match(html, /dev164/);
+  assert.match(html, /dev165/);
   assert.match(css, /\.build-version/);
 });
 
@@ -33,7 +33,7 @@ test('weaning weight and age are available in the dedicated weight entry form', 
 });
 
 test('dev160 refreshes the independent offline cache namespace', () => {
-  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v217-dev164-weaning-cage-fix`;"));
+  assert.ok(sw.includes("const CACHE_NAME = `${CACHE_PREFIX}v218-dev165-final-repairs`;"));
 });
 
 test('dev160 restores safe automatic shared sync on app open and foreground', () => {
