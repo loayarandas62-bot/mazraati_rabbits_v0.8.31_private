@@ -251,7 +251,7 @@ function ageAtDate(b,reference){if(!b||!validDate(b)||!reference||!validDate(ref
 function age(b){if(!b)return 'غير مسجل';if(!validDate(b))return 'تاريخ غير صالح';const current=today();if(b>current)return 'لم يولد بعد';const [by,bm,bd]=b.split('-').map(Number),[ny,nm,nd]=current.split('-').map(Number);let years=ny-by,months=nm-bm,days=nd-bd;if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(ny,nm-1,0)).getUTCDate();days+=daysInPreviousMonth}if(months<0){years--;months+=12}const parts=[];if(years)parts.push(`${years} سنة`);if(months)parts.push(`${months} شهر`);if(days||!parts.length)parts.push(`${days} يوم`);return parts.join(' و ')}
 function activeRabbits(){return db.rabbits.filter(r=>!r.archived)}
 const rabbitPrefixOrder=(id,order=['M','F','B'])=>{const prefix=/^([MFB])/i.exec(String(id||''))?.[1]?.toUpperCase()||'Z';const index=order.indexOf(prefix);return index<0?order.length:index};
-const compareRabbitIds=(a,b,order=['M','F','B'])=>{const pa=rabbitPrefixOrder(a,order),pb=rabbitPrefixOrder(b,order);if(pa!==pb)return pa-pb;const ma=/^[MFB]0*(\\d+)$/i.exec(String(a||'')),mb=/^[MFB]0*(\\d+)$/i.exec(String(b||''));if(ma&&mb)return Number(ma[1])-Number(mb[1]);return String(a||'').localeCompare(String(b||''),'en',{numeric:true,sensitivity:'base'});};
+const compareRabbitIds=(a,b,order=['M','F','B'])=>{const pa=rabbitPrefixOrder(a,order),pb=rabbitPrefixOrder(b,order);if(pa!==pb)return pa-pb;const ma=/^[MFB]0*(\d+)$/i.exec(String(a||'')),mb=/^[MFB]0*(\d+)$/i.exec(String(b||''));if(ma&&mb)return Number(ma[1])-Number(mb[1]);return String(a||'').localeCompare(String(b||''),'en',{numeric:true,sensitivity:'base'});};
 const sortRabbitRecords=(rows,order=['M','F','B'])=>rows.slice().sort((a,b)=>compareRabbitIds(a?.id,b?.id,order));
 function activePendingMatings(matings=db.matings,rabbits=db.rabbits){const activeFemales=new Set(rabbits.filter(r=>!r.archived&&r.sex==='أنثى').map(r=>r.id));return matings.filter(m=>!m.done&&!m.cancelledAt&&activeFemales.has(m.female)&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||''))}
 function countUpcomingBirths(matings){return matings.filter(m=>!m.done&&!m.cancelledAt&&m.outcome!=='لم يحدث حمل'&&/^\d{4}-\d{2}-\d{2}$/.test(m.due||'')).length}
@@ -382,7 +382,7 @@ function matchesWeightCageSearch(rabbit,weight,query){
  return !normalized||getWeightCageAtDate(rabbit,weight)===normalized;
 }
 function renderWeights(){
-  const active=activeRabbits();
+  const active=sortRabbitRecords(activeRabbits(),['B','M','F']);
   const selectedRabbit=$('farmWeightRabbit').value;
   $('farmWeightRabbit').innerHTML='<option value="">اختر الأرنب</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sex)}</option>`).join('');
   if(active.some(r=>r.id===selectedRabbit))$('farmWeightRabbit').value=selectedRabbit;
@@ -442,7 +442,7 @@ function renderWeaning(){
 }
 function renderCages(){
  const groups=new Map();activeRabbits().forEach(r=>{const cage=String(r.cage||'بدون قفص');if(!groups.has(cage))groups.set(cage,[]);groups.get(cage).push(r)});
- const html=[...groups.entries()].sort((a,b)=>{const na=/^C(\\d+)$/i.exec(a[0]),nb=/^C(\\d+)$/i.exec(b[0]);return na&&nb?Number(na[1])-Number(nb[1]):String(a[0]).localeCompare(String(b[0]),'ar',{numeric:true})}).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
+ const html=[...groups.entries()].sort((a,b)=>{const na=/^C(\d+)$/i.exec(a[0]),nb=/^C(\d+)$/i.exec(b[0]);return na&&nb?Number(na[1])-Number(nb[1]):String(a[0]).localeCompare(String(b[0]),'ar',{numeric:true})}).map(([cage,rows])=>'<article class="rabbit-card"><div><h3>القفص '+esc(cage)+'</h3><div class="muted">'+rows.length+' أرنب · '+rows.map(r=>esc(r.name)).join('، ')+'</div></div><strong>'+rows.length+'</strong></article>').join('');
  $('cageSummary').innerHTML=html||'<div class="empty">لا توجد أرانب مسجلة لعرض الأقفاص.</div>';
  $('cageStats').innerHTML=html||'<div class="empty">لا توجد بيانات أقفاص.</div>';
  const movements=db.rabbits.flatMap(r=>(Array.isArray(r.cageHistory)?r.cageHistory:[]).filter(move=>move&&move.date).map(move=>({rabbit:r,move}))).sort((a,b)=>String(b.move.date).localeCompare(String(a.move.date))||String(a.rabbit.id).localeCompare(String(b.rabbit.id),'en',{numeric:true}));
