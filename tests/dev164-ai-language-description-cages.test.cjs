@@ -40,5 +40,7 @@ test('live voice client uses WebRTC with microphone echo and noise controls', ()
   assert.match(liveClient, /echoCancellation: true/);
   assert.match(liveClient, /noiseSuppression: true/);
   assert.match(liveClient, /stopLiveConversation/);
+  assert.match(liveClient, /session\?\.cancel/);
+  assert.match(app, /window\.MazraatiLiveContext/);
   assert.match(liveClient, /live-session/);
 });
