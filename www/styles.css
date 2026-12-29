@@ -526,3 +526,7 @@ main{background:linear-gradient(145deg,#ded5ef 0%,#d3e4ed 100%)!important;border
 input,select,textarea{background:#f1eef8!important;border-color:#c9c7df!important}
 
 #farmWeightForm .weight-field-label{color:#302052!important;font-weight:800}#farmWeightForm .weight-field-label input{color:#203047;background:#fff}
+
+/* Isolated Gemini Live test: four assistant actions without changing existing controls. */
+.assistant-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:600px){.assistant-controls{grid-template-columns:repeat(4,minmax(0,1fr))}}
