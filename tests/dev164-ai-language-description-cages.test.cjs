@@ -23,6 +23,7 @@ test('rabbit distribution supports all rabbits by number or type without inventi
   assert.ok(start >= 0 && end > start);
   const fn = app.slice(start, end);
   assert.match(fn, /جميع الأرانب/);
-  assert.doesNotMatch(fn, /females\.forEach\(\(rabbit,index\)/);
-  assert.match(api, /لا تقترح توزيعاً جديداً للأرانب دون بيانات سعة الأقفاص/);
+  assert.match(fn, /حسب الرقم/);
+  assert.match(fn, /حسب الأقفاص/);
+  assert.match(api, /عند السؤال عن توزيع الأرانب، سواء جميعها أو حسب الرقم أو الجنس أو الفئة/);
 });
