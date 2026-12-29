@@ -67,7 +67,7 @@
       const response = await fetch(liveEndpoint(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: "ar" }),
+        body: JSON.stringify({ language: "ar", context: window.MazraatiLiveContext?.() || {} }),
         cache: "no-store"
       });
       const credentials = await response.json().catch(() => ({}));
