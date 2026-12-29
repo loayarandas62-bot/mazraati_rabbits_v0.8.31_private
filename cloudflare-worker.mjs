@@ -49,11 +49,11 @@ export default {
     let liveWeatherContext = "";
     if (isWeatherQuestion) {
       const cleanedQuestion = userQuestion.replace(/[؟?!.,،؛:]+/gu, " ");
-      const locationMatch = cleanedQuestion.match(/(?:في|بمدينة|بمنطقة|بمحافظة|في مدينة)\\s+([\\u0600-\\u06FFA-Za-z][\\u0600-\\u06FFA-Za-z\\s-]{1,45})/i);
-      const attachedLocationMatch = cleanedQuestion.match(/(?:^|\\s)ب(غزة|النصيرات|دير البلح|خان يونس|رفح|جباليا|بيت لاهيا|بيت حانون|رام الله|القدس|نابلس|الخليل|جنين|طولكرم|قلقيلية|أريحا|سلفيت|طوباس)(?=\\s|$)/u);
+      const locationMatch = cleanedQuestion.match(/(?:في|بمدينة|بمنطقة|بمحافظة|في مدينة)\s+([\u0600-\u06FFA-Za-z][\u0600-\u06FFA-Za-z\s-]{1,45})/i);
+      const attachedLocationMatch = cleanedQuestion.match(/(?:^|\s)ب(غزة|النصيرات|دير البلح|خان يونس|رفح|جباليا|بيت لاهيا|بيت حانون|رام الله|القدس|نابلس|الخليل|جنين|طولكرم|قلقيلية|أريحا|سلفيت|طوباس)(?=\s|$)/u);
       const explicitWeatherLocation = String(context.weatherLocation || locationMatch?.[1] || attachedLocationMatch?.[1] || "")
         .replace(/[؟?!.,،؛:]+$/u, "")
-        .replace(/\\s+(?:اليوم|الآن|غداً|غدا|بكرة|حاليا|حالياً|هذا الصباح|هذه الليلة)$/u, "")
+        .replace(/\s+(?:اليوم|الآن|غداً|غدا|بكرة|حاليا|حالياً|هذا الصباح|هذه الليلة)$/u, "")
         .trim();
       const assumedWeatherLocation = !explicitWeatherLocation;
       const weatherLocation = explicitWeatherLocation || "غزة";
@@ -108,7 +108,7 @@ export default {
         liveWeatherContext = "تعذر الاتصال بمصدر الطقس الحي؛ صرّح بذلك ولا تقدّم توقعاً على أنه مباشر.";
       }
     }
-    if (liveWeatherContext) safeContext = (safeContext + "\\nبيانات الطقس الحية أو حالة توفرها: " + liveWeatherContext).slice(0, 18000);
+    if (liveWeatherContext) safeContext = (safeContext + "\nبيانات الطقس الحية أو حالة توفرها: " + liveWeatherContext).slice(0, 18000);
     const veterinaryMode = context.consultationMode === "veterinary";
     function requestedLanguageDialectGuidance() {
       return "ادعم التبديل بين اللغات واللهجات عندما يطلبه المستخدم صراحةً. افهم طلب تغيير اللغة أو اللهجة من أي صياغة طبيعية، وطبّقه فوراً في الرد النصي والصوتي مع الاستمرار عليه حتى يطلب المستخدم تغييره. إذا لم يحدد المستخدم لغة أو لهجة جديدة، فاستخدم لغة رسالته الأخيرة؛ وإذا كانت رسالته بالعربية فالأصل هو العربية الفصحى المعاصرة السليمة، ولا تستخدم العامية إلا إذا طلبها صراحةً. إذا طلب لهجة أو لغة أخرى فالتزم بها دون خلط غير مطلوب. لا تخترع كلمات أو صيغاً لغوية، ولا تدّع إتقان نطق لا يدعمه محرك الصوت؛ وضّح القيد بدلاً من إصدار كلام مشوه.";
