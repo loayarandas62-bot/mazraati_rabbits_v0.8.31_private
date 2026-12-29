@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - build/dev164-loay-new-palestine-icon
+      - fix/dev164-assistant-language-weather-knowledge-2026-12-30
 
 permissions:
   contents: read
