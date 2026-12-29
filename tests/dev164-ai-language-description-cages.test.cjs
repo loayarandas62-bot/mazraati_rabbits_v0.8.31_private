@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = fs.readFileSync('app.js', 'utf8');
 const api = fs.readFileSync('api/voice.js', 'utf8');
+const worker = fs.readFileSync('cloudflare-worker.mjs', 'utf8');
+const liveClient = fs.readFileSync('live-voice.js', 'utf8');
 
 test('assistant defaults to complete Modern Standard Arabic without clipped colloquial wording', () => {
   assert.match(app, /استخدم العربية الفصحى الكاملة والواضحة افتراضياً/);
@@ -17,13 +19,24 @@ test('rabbit descriptions remain part of the AI farm context', () => {
   assert.match(api, /لا تخترع وصفاً غير موجود/);
 });
 
-test('rabbit distribution supports all rabbits by number or type without inventing transfers', () => {
-  const start = app.indexOf('function answerVoiceRabbitDistribution(transcript,active){');
-  const end = app.indexOf('\nfunction answerVoiceQuestion(', start);
-  assert.ok(start >= 0 && end > start);
-  const fn = app.slice(start, end);
-  assert.match(fn, /جميع الأرانب/);
-  assert.match(fn, /حسب الرقم/);
-  assert.match(fn, /حسب الأقفاص/);
-  assert.match(api, /عند السؤال عن توزيع الأرانب، سواء جميعها أو حسب الرقم أو الجنس أو الفئة/);
+test('general assistant scope is not confused with distributing rabbits among cages', () => {
+  assert.doesNotMatch(app, /function answerVoiceRabbitDistribution\(/);
+  assert.doesNotMatch(api, /عند السؤال عن توزيع الأرانب، سواء جميعها/);
+  assert.match(worker, /المعرفة العامة: أجب عن أسئلة العلوم والتاريخ والجغرافيا والثقافة والسياسة/);
+});
+
+test('Gemini Live session endpoint mints a short-lived interaction token server-side', () => {
+  assert.match(worker, /url\.pathname === "\/api\/live-session"/);
+  assert.match(worker, /generativelanguage\.googleapis\.com\/v1beta\/interactions/);
+  assert.match(worker, /\/auth_tokens/);
+  assert.match(worker, /store: false/);
+  assert.doesNotMatch(worker, /return reply\(200, \{[^}]*GEMINI_API_KEY/);
+});
+
+test('live voice client uses WebRTC with microphone echo and noise controls', () => {
+  assert.match(liveClient, /InteractionWebRTCTransport/);
+  assert.match(liveClient, /echoCancellation: true/);
+  assert.match(liveClient, /noiseSuppression: true/);
+  assert.match(liveClient, /stopLiveConversation/);
+  assert.match(liveClient, /live-session/);
 });
