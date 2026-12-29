@@ -32,7 +32,7 @@
     stopping = true;
     setStatus("جارٍ إنهاء المحادثة…", true);
     try {
-      try { await session?.detach?.(); } catch (error) { console.warn("live-session-detach", error); }
+      try { await session?.cancel?.(); } catch (error) { console.warn("live-session-cancel", error); try { await session?.detach?.(); } catch (_) {} }
       try { await transport?.close?.(); } catch (error) { console.warn("live-transport-close", error); }
       if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
       if (audioElement) {
@@ -101,7 +101,7 @@
               setStatus("انقطع الاتصال؛ أوقف المحادثة وأعد تشغيلها", true);
               break;
             }
-            if (event?.event_type === "interaction.complete") break;
+            if (event?.event_type === "interaction.completed") break;
           }
         } catch (error) {
           if (!stopping) {
