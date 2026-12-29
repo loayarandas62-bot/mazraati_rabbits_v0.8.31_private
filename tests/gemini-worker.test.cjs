@@ -242,7 +242,7 @@ test('assistant prompt and app context include Arabic proofing, rabbit descripti
   assert.ok(source.includes('راجع الإجابة داخلياً'));
   assert.ok(source.includes('rabbitFocus.description'));
   assert.ok(source.includes('femaleDistribution'));
-  assert.ok(source.includes('لا تفترض سعة القفص'));
+  assert.ok(source.includes('ولا تفترض وجود أقفاص فارغة أو سعة للقفص'));
   assert.ok(app.includes("femaleDistribution:active.filter(r=>r.sex==='أنثى')"));
   assert.ok(app.includes('occupiedCages:[...new Set(active.map'));
   assert.ok(app.includes("description:r.description||''"));
