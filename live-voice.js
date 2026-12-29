@@ -1,6 +1,6 @@
 // Experimental Gemini Live voice mode. Loaded only in the isolated dev164 test branch.
 (() => {
-  const button = document.getElementById("voiceBtn");
+  const button = document.getElementById("liveVoiceBtn");
   if (!button) return;
   let session = null;
   let transport = null;
@@ -119,9 +119,9 @@
     }
   }
 
-  // Capture the existing microphone button before the legacy one-turn handler.
+  // Dedicated live-conversation button; leave the existing farm-aware one-turn microphone untouched.
   document.addEventListener("click", event => {
-    if (event.target?.closest?.("#voiceBtn") !== button) return;
+    if (event.target?.closest?.("#liveVoiceBtn") !== button) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
