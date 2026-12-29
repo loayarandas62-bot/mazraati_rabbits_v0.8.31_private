@@ -1352,7 +1352,7 @@ function answerVoiceFinancePeriod(transcript){
 async function askMazraatiAI(raw,context){
  const endpoint=MAZRAATI_APPROVED_AI_ENDPOINT;
  const veterinaryMode=context?.consultationMode==='veterinary';
- const generalScope='أنت مساعد ذكي عام ومساعد لإدارة المزرعة. أجب عن أي موضوع يختاره المستخدم، بما في ذلك العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والطقس عند توفر بيانات طقس حديثة. لا تحصر الحوار بالمزرعة ولا تحوّل السؤال العام إلى موضوع الأرانب. اتبع اللغة واللهجة اللتين يطلبهما المستخدم، ولا تفرض الفصحى أو أي لهجة افتراضية؛ وإذا لم يحدد لغة فاستخدم لغة سؤاله. افهم المتابعات والضمائر من سياق المحادثة، واطلب توضيحاً واحداً فقط عند الغموض. كن دقيقاً ومختصراً. عند السؤال عن الأرشيف أو عن الأرانب المباعة أو النافقة أو المذبوحة، اعتمد حصراً على context.archiveCounts وcontext.archivedRabbits، وميّز بين الحالات الثلاث؛ لا تعتبر الذبح بيعاً ولا نفوقاً. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate وافحص المفتاح المطابق قبل الإجابة؛ لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
+ const generalScope='أنت مساعد ذكي عام ومساعد لإدارة المزرعة. أجب عن أي موضوع يختاره المستخدم، بما في ذلك العلوم والتاريخ والثقافة والأخبار والتقنية والتعليم والحياة اليومية والطقس عند توفر بيانات طقس حديثة. لا تحصر الحوار بالمزرعة ولا تحوّل السؤال العام إلى موضوع الأرانب. استخدم العربية الفصحى الكاملة والواضحة افتراضياً، بكلمات تامة غير مبتورة ومن دون اختصارات عامية. لا تستخدم اللهجات إلا إذا طلب المستخدم لهجة بعينها صراحةً، ولا تخلط الفصحى باللهجة. إذا طلب لغة أخرى فاستخدمها كما طلب. افهم المتابعات والضمائر من سياق المحادثة، واطلب توضيحاً واحداً فقط عند الغموض. كن دقيقاً ومختصراً. عند السؤال عن الأرشيف أو عن الأرانب المباعة أو النافقة أو المذبوحة، اعتمد حصراً على context.archiveCounts وcontext.archivedRabbits، وميّز بين الحالات الثلاث؛ لا تعتبر الذبح بيعاً ولا نفوقاً. عند السؤال عن آخر رقم تسلسلي استخدم context.serial.lastUsed كما هو ولا تعدّ السجلات. عند السؤال عن مصاريف أو مبيعات شهر محدد استخدم context.finance.months بالمفتاح YYYY-MM. إذا ذكر المستخدم الشهر دون سنة فاعتمد سنة context.currentDate وافحص المفتاح المطابق قبل الإجابة؛ لا تستنتج نتيجة الشهر من الإجمالي التراكمي.';
  const veterinaryGuidance=' إذا كان السؤال عن الأرانب فاستفد من خبرتك في تربيتها، وفي المسائل الصحية قدّم إرشادات آمنة، ولا تجزم بتشخيص عن بُعد أو تقترح أدوية أو جرعات، ووضّح علامات الخطر ومتى يلزم الطبيب البيطري.';
  const message=generalScope+(veterinaryMode?veterinaryGuidance:'')+' سؤال المستخدم: '+raw;
  const controller=new AbortController();
@@ -1538,14 +1538,9 @@ function answerVoiceCageContents(transcript,active){
  return true;
 }
 function answerVoiceFemaleCageDistribution(active){
- const females=(Array.isArray(active)?active:[]).filter(r=>r&&r.sex==='أنثى').slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
- const cages=[...new Set((Array.isArray(active)?active:[]).map(r=>normalizeCageId(r?.cage||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const females=(Array.isArray(active)?active:[]).filter(r=>r&&r.sex==='أنثى');
  if(!females.length){speakVoiceAnswer('لا توجد إناث نشطات مسجلة حالياً.');return true;}
- if(!cages.length){speakVoiceAnswer('لا توجد أرقام أقفاص مسجلة في بيانات القطيع؛ لا أستطيع اقتراح توزيع دقيق قبل توفر الأقفاص.');return true;}
- const groups=new Map(cages.map(c=>[c,[]]));
- females.forEach((rabbit,index)=>groups.get(cages[index%cages.length]).push(rabbit.id));
- const plan=[...groups.entries()].map(([c,ids])=>c+': '+(ids.length?ids.join('، '):'فارغ')+' ('+ids.length+')');
- speakVoiceAnswer('اقتراح توزيع متوازن للإناث على الأقفاص التي لها سجلات حالياً، دون تغيير السجلات: '+plan.join('؛ ')+'.');
+ speakVoiceAnswer('أستطيع حصر الإناث المسجلات، لكن بيانات التطبيق لا تتضمن سعة الأقفاص أو شروط ملاءمتها. لذلك لن أقترح توزيعاً قد يكون غير آمن أو غير عملي. لم يتغير أي سجل.');
  return true;
 }
 function answerVoiceQuestion(transcript){
