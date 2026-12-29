@@ -534,6 +534,18 @@ function renderFinance(){
 
 function latestRabbitWeight(r){return (r?.weights||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).at(-1)||null}
 function rabbitWeightLabel(r){const w=latestRabbitWeight(r);return w?`${Number(w.value).toLocaleString('ar')} غ`:'غير مسجل'}
+// Read-only context bridge for the optional Gemini Live conversation; it never writes farm data.
+window.MazraatiLiveContext=()=>{
+ const active=activeRabbits();
+ return {
+  currentDate:today(),
+  totals:{active:active.length,female:active.filter(r=>r.sex==='أنثى').length,male:active.filter(r=>r.sex==='ذكر').length,kits:active.filter(isOffspringRecord).length,archived:db.rabbits.filter(r=>r.archived).length},
+  rabbits:active.slice(0,100).map(r=>{const w=latestRabbitWeight(r);return {id:r.id,sex:r.sex,status:r.status,cage:r.cage||'',description:r.description||'',birth:r.birth||'',latestWeight:w?.value??null,latestWeightDate:w?.date||'',mother:r.parentIds?.mother||'',father:r.parentIds?.father||''}}),
+  matings:db.matings.slice(-80).map(m=>({female:m.female,male:m.male||'',date:m.date,due:m.due,outcome:m.outcome||'',done:Boolean(m.done)})),
+  litters:db.litters.slice(-50).map(l=>({mother:l.mother||'',father:l.father||'',date:l.date,count:l.count})),
+  finance:{sales:financeTotals(db.sales,[]).sales,expenses:financeTotals([],db.expenses).expenses}
+ };
+};
 function renderBirths(){
  const independentFemales=db.rabbits.filter(r=>!r.archived&&r.sex==='أنثى').sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));const oldMother=$('independentBirthMother').value;$('independentBirthMother').innerHTML='<option value="">اختر الأم</option>'+independentFemales.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.id)+'</option>').join('');if(independentFemales.some(r=>r.id===oldMother))$('independentBirthMother').value=oldMother;const independentMales=db.rabbits.filter(r=>!r.archived&&r.sex==='ذكر').sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));const oldFather=$('independentBirthFather').value;$('independentBirthFather').innerHTML='<option value="">غير محدد</option>'+independentMales.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.id)+'</option>').join('');if(independentMales.some(r=>r.id===oldFather))$('independentBirthFather').value=oldFather;
  $('litterList').innerHTML=db.litters.length?db.litters.slice().reverse().map(l=>{const f=db.rabbits.find(r=>r.id===l.mother),father=db.rabbits.find(r=>r.id===l.father);const kits=db.rabbits.filter(r=>r.litterId===l.id);return `<article class="rabbit-card"><div><h3>${esc(f?.id||'أم غير موجودة')} · الولادة: ${esc(formatDate(l.date))}</h3><div class="muted">الأب: ${esc(father?.id||'—')} · سجل مستقل</div><div class="muted">الخلفة: ${l.count} · السجلات الفردية: ${kits.length}</div></div><div class="rabbit-actions"><button class="small-btn" type="button" data-litter-date-edit="${esc(l.id)}">تعديل تاريخ الولادة</button><button class="small-btn" type="button" data-litter-edit="${esc(l.id)}">تعديل العدد</button></div></article>`}).join(''):'<div class="empty">لا توجد ولادات مسجلة بعد.</div>';
