@@ -35,6 +35,8 @@ test('Gemini Live session endpoint mints a short-lived interaction token server-
 
 test('live voice client uses WebRTC with microphone echo and noise controls', () => {
   assert.match(liveClient, /InteractionWebRTCTransport/);
+  assert.match(liveClient, /liveVoiceBtn/);
+  assert.match(liveClient, /getElementById\("liveVoiceBtn"\)/);
   assert.match(liveClient, /echoCancellation: true/);
   assert.match(liveClient, /noiseSuppression: true/);
   assert.match(liveClient, /stopLiveConversation/);
