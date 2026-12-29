@@ -55,7 +55,7 @@ const SYSTEM_INSTRUCTION = `
 `.trim();
 
 const LIVE_SEARCH_PATTERN =
-  /اليوم|الآن|حالياً|حاليًا|أحدث|آخر الأخبار|آخر تحديث|حديثاً|حديثًا|هذا الأسبوع|غداً|غدًا|الطقس|الجو في|درجة الحرارة|سعر اليوم|سعر الآن|سعر الصرف|نتائج اليوم|موعد المباراة|متى يبدأ|current|latest|today|tomorrow|this week|weather|forecast|exchange rate|price today|breaking news|recent news/i;
+  /اليوم|الآن|حالياً|حاليًا|أحدث|آخر الأخبار|آخر تحديث|حديثاً|حديثًا|هذا الأسبوع|غداً|غدًا|الطقس|حالة الطقس|الجو|درجة الحرارة|درجة الحراره|درجات الحرارة|مطر|أمطار|رياح|الرطوبة|سعر اليوم|سعر الآن|سعر الصرف|نتائج اليوم|موعد المباراة|متى يبدأ|current|latest|today|tomorrow|this week|weather|forecast|temperature|rain|wind|humidity|exchange rate|price today|breaking news|recent news/i;
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8" };
 
