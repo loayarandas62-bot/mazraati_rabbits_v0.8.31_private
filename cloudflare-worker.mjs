@@ -25,9 +25,14 @@ export default {
     if (url.pathname === "/api/live-session") {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
       if (request.method !== "POST") return reply(405, { error: "Method not allowed" });
+      if (!allowedOrigins.has(origin)) return reply(403, { error: "Origin is not allowed for Gemini Live sessions" });
       if (!env.GEMINI_API_KEY) return reply(503, { error: "Gemini service is not configured" });
+      let rawLiveBody;
+      try { rawLiveBody = await request.text(); }
+      catch { return reply(400, { error: "Could not read request body" }); }
+      if (new TextEncoder().encode(rawLiveBody).length > 16000) return reply(413, { error: "Live session context is too large" });
       let liveBody;
-      try { liveBody = await request.json(); }
+      try { liveBody = JSON.parse(rawLiveBody); }
       catch { return reply(400, { error: "Invalid JSON body" }); }
       const language = typeof liveBody.language === "string" && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(liveBody.language)
         ? liveBody.language : "ar";
