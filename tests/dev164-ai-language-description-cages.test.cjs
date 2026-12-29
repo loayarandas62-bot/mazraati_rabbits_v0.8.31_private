@@ -17,12 +17,12 @@ test('rabbit descriptions remain part of the AI farm context', () => {
   assert.match(api, /لا تخترع وصفاً غير موجود/);
 });
 
-test('female cage allocation does not invent a plan without cage capacity data', () => {
-  const start = app.indexOf('function answerVoiceFemaleCageDistribution(active){');
+test('rabbit distribution supports all rabbits by number or type without inventing transfers', () => {
+  const start = app.indexOf('function answerVoiceRabbitDistribution(transcript,active){');
   const end = app.indexOf('\nfunction answerVoiceQuestion(', start);
   assert.ok(start >= 0 && end > start);
   const fn = app.slice(start, end);
-  assert.match(fn, /لا تتضمن سعة الأقفاص أو شروط ملاءمتها/);
+  assert.match(fn, /جميع الأرانب/);
   assert.doesNotMatch(fn, /females\.forEach\(\(rabbit,index\)/);
-  assert.match(api, /لا تقترح توزيع الإناث على الأقفاص إلا إذا توفرت سعة كل قفص/);
+  assert.match(api, /لا تقترح توزيعاً جديداً للأرانب دون بيانات سعة الأقفاص/);
 });
