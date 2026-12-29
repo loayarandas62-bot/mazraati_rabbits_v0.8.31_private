@@ -1537,10 +1537,25 @@ function answerVoiceCageContents(transcript,active){
  speakVoiceAnswer('في القفص '+cage+': '+rows.map(r=>String(r.id||'أرنب')+' '+(r.sex||'الجنس غير محدد')).join('، ')+'. العدد '+rows.length+'.');
  return true;
 }
-function answerVoiceFemaleCageDistribution(active){
- const females=(Array.isArray(active)?active:[]).filter(r=>r&&r.sex==='أنثى');
- if(!females.length){speakVoiceAnswer('لا توجد إناث نشطات مسجلة حالياً.');return true;}
- speakVoiceAnswer('أستطيع حصر الإناث المسجلات، لكن بيانات التطبيق لا تتضمن سعة الأقفاص أو شروط ملاءمتها. لذلك لن أقترح توزيعاً قد يكون غير آمن أو غير عملي. لم يتغير أي سجل.');
+function answerVoiceRabbitDistribution(transcript,active){
+ const t=normalizeVoiceText(transcript);
+ let rows=Array.isArray(active)?active.slice():[];
+ const asksMales=/(?:الذكور|ذكور|الذكر|ذكر)/.test(t);
+ const asksFemales=/(?:الاناث|اناث|انثى|انثي)/.test(t);
+ const asksKits=/(?:الصغار|الخلفة|الخلف|المواليد|الفطام)/.test(t);
+ if(asksMales||asksFemales||asksKits){
+  rows=rows.filter(r=>asksMales?r.sex==='ذكر':asksFemales?r.sex==='أنثى':isKitRecord(r));
+ }
+ const byNumber=/(?:حسب|ترتيب|بالرقم|ارقام|الارقام|تسلسل)/.test(t);
+ rows.sort((a,b)=>String(a.id||'').localeCompare(String(b.id||''),undefined,{numeric:true}));
+ if(!rows.length){speakVoiceAnswer('لا توجد أرانب نشطة تطابق نوع التوزيع المطلوب.');return true;}
+ const heading=asksMales?'الذكور':asksFemales?'الإناث':asksKits?'الصغار':'جميع الأرانب';
+ const details=rows.map(r=>String(r.id||'أرنب')+' في '+(String(r.cage||'').trim()||'قفص غير محدد')+(r.sex?' ('+r.sex+')':''));
+ const grouped=new Map();
+ rows.forEach(r=>{const cage=String(r.cage||'').trim()||'غير محدد';if(!grouped.has(cage))grouped.set(cage,[]);grouped.get(cage).push(String(r.id||'أرنب'));});
+ const byCage=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([c,ids])=>'القفص '+c+': '+ids.join('، '));
+ const answer=byNumber?'توزيع '+heading+' حسب الرقم: '+details.join('؛ ')+'.':'توزيع '+heading+' حسب الأقفاص: '+byCage.join('؛ ')+'.';
+ speakVoiceAnswer(answer+' هذا عرض للسجلات الحالية فقط، ولا يغيّر أي سجل أو يقترح نقلاً دون معرفة سعة الأقفاص وشروط الملاءمة.');
  return true;
 }
 function answerVoiceQuestion(transcript){
@@ -1566,7 +1581,7 @@ function answerVoiceQuestion(transcript){
  }
  const rabbitContext=typeof resolveVoiceRabbitContext==='function'?resolveVoiceRabbitContext(raw,t):null;
  if(typeof answerVoiceCageContents==='function'&&answerVoiceCageContents(raw,active))return;
- if(typeof answerVoiceFemaleCageDistribution==='function'&&/(?:كيف|ازاي|شلون|طريقة|وزع|توزيع).{0,35}(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)|(?:الاناث|انثى|انثي).{0,35}(?:الاقفاص|اقفاص|القفص|قفص)/.test(t)){answerVoiceFemaleCageDistribution(active);return;}
+ if(typeof answerVoiceRabbitDistribution==='function'&&/(?:وزع|توزيع|حسب الرقم|بالرقم|حسب النوع|حسب الجنس|على الاقفاص|على القفص).{0,65}(?:الارانب|ارنب|الذكور|ذكور|الاناث|اناث|انثى|انثي|الصغار|الاقفاص|قفص)|(?:الارانب|ارنب).{0,65}(?:توزيع|حسب الرقم|بالرقم|حسب النوع|حسب الجنس)/.test(t)){answerVoiceRabbitDistribution(raw,active);return;}
  // Never answer a lactating-mother query with the total female count: the current data model has no explicit nursing-status field.
  if(/(?:مرضعة|مرضعات|المرضعات|الامهات المرضعات|الامهات اللي بترضع)/.test(t)){speakVoiceAnswer('ما في سجلّ صريح بحالة الرضاعة حالياً، وسجل الولادة لحاله ما بأكد إن الأم لسه بترضع؛ ما بدي أعطيك رقم غلط.');return;}
  if(/(?:عدد|كم).{0,20}(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:ربط|اربط|اربطها|اربطهم|الامهات|الاناث)|(?:ربط|اربط|اربطها|اربطهم|وزع|توزيع|حسب الامهات|حسب الاناث).{0,45}(?:الخلف|الخلفة|الصغار|المواليد)|(?:الخلف|الخلفة|الصغار|المواليد).{0,45}(?:حسب|لكل|على).{0,20}(?:الامهات|الاناث)|(?:كل انثى|كل انثي|لكل انثى|لكل انثي).{0,30}(?:كم|عدد).{0,15}(?:خلف|خلفة|صغار)/.test(t)){answerFemaleOffspringBreakdown(active);return;}
@@ -1574,7 +1589,7 @@ function answerVoiceQuestion(transcript){
  if(/(?:كم|عدد).{0,14}(?:الخلف|الخلفة|الصغار|المواليد)/.test(t)){speakVoiceAnswer('عدد الخلفة: '+active.filter(isOffspringRecord).length);return;}
  if(/^(?:السلام عليكم|سلام عليكم)$/.test(t)){speakVoiceAnswer('وعليكم السلام.');return;}
  if(/^(?:مرحبا|اهلا|اهلا وسهلا)$/.test(t)){speakVoiceAnswer('أهلاً، تفضل.');return;}
- if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){speakVoiceAnswer(buildVoiceMaleCageAnswer(active));return;}
+ if(/(?:الذكور|ذكور|الذكر|ذكر).{0,65}(?:الاقفاص|اقفاص|القفص|قفص|وين|اي قفص)|(?:الاقفاص|اقفاص|القفص|قفص).{0,65}(?:الذكور|ذكور|الذكر|ذكر)|(?:وزع|توزيع).{0,35}(?:الذكور|ذكور|ذكر)/.test(t)){answerVoiceRabbitDistribution(raw,active);return;}
  // Explicit voice commands use guarded handlers; every write requires confirmation.
  if(parseVoiceBirthCommand(raw)){void handleVoiceBirthCommand(raw);return;}
  if(typeof handleVoiceRabbitEditCommand==='function'&&handleVoiceRabbitEditCommand(raw))return;
