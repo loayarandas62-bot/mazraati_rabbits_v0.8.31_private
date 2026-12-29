@@ -200,13 +200,25 @@ test('Gemini supports broad knowledge, correct Arabic, rabbit weight history, an
   assert.match(prompt, /لا تستخدم معرفة النموذج العامة لتخمين طقس اليوم/);
 });
 
-test('weather questions without a city ask for the city instead of inventing location', async () => {
+test('weather questions without a city use Gaza as a transparent default and fetch live data', async () => {
   let upstreamBody = null;
-  let calls = 0;
-  const mockFetch = async (_url, options) => {
-    calls++;
+  const calls = [];
+  const mockFetch = async (url, options = {}) => {
+    const value = String(url);
+    calls.push(value);
+    if (value.startsWith('https://geocoding-api.open-meteo.com/')) {
+      assert.match(value, /name=%D8%BA%D8%B2%D8%A9/);
+      return new Response(JSON.stringify({ results: [{ name: 'غزة', country: 'Palestine', latitude: 31.5, longitude: 34.45 }] }), { status: 200 });
+    }
+    if (value.startsWith('https://api.open-meteo.com/')) {
+      return new Response(JSON.stringify({
+        timezone: 'Asia/Gaza',
+        current: { time: '2026-12-30T01:00', temperature_2m: 22, apparent_temperature: 23, relative_humidity_2m: 65, wind_speed_10m: 12, precipitation: 0, weather_code: 1 },
+        daily: { time: ['2026-12-30'], weather_code: [1], temperature_2m_max: [25], temperature_2m_min: [17], precipitation_probability_max: [10] }
+      }), { status: 200 });
+    }
     upstreamBody = JSON.parse(options.body);
-    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'في أي مدينة تريد معرفة الطقس؟' }] } }] }), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'الطقس في غزة معتدل.' }] } }] }), { status: 200 });
   };
   const isolated = { module: { exports: {} }, fetch: mockFetch, console, URL, Response, TextEncoder, AbortSignal, setTimeout, clearTimeout };
   vm.createContext(isolated);
@@ -216,6 +228,24 @@ test('weather questions without a city ask for the city instead of inventing loc
     body: JSON.stringify({ message: 'كيف الطقس اليوم؟', context: { userQuestion: 'كيف الطقس اليوم؟' } })
   }), { GEMINI_API_KEY: 'test-key' });
   assert.equal(response.status, 200);
-  assert.equal(calls, 1);
-  assert.match(upstreamBody.contents[0].parts[0].text, /لم يحدد المستخدم مدينة للطقس/);
+  assert.equal(calls.length, 3);
+  const contextText = upstreamBody.contents[0].parts[0].text;
+  assert.match(contextText, /assumed_location/);
+  assert.match(contextText, /"assumed_location":true/);
+  assert.match(contextText, /condition_ar/);
+  assert.match(upstreamBody.systemInstruction.parts[0].text, /غزة موقعاً افتراضياً/);
+});
+
+test('assistant prompt and app context include Arabic proofing, rabbit description, and complete female cage data', () => {
+  const app = fs.readFileSync('app.js', 'utf8');
+  assert.ok(source.includes('شكراً'));
+  assert.ok(source.includes('راجع الإجابة داخلياً'));
+  assert.ok(source.includes('rabbitFocus.description'));
+  assert.ok(source.includes('femaleDistribution'));
+  assert.ok(source.includes('لا تفترض سعة القفص'));
+  assert.ok(app.includes("femaleDistribution:active.filter(r=>r.sex==='أنثى')"));
+  assert.ok(app.includes('availableCages:[...new Set(active.map'));
+  assert.ok(app.includes("description:r.description||''"));
+  assert.ok(app.includes('rabbitFocus:mentionedRabbit?{id:mentionedRabbit.id,description:'));
+  assert.ok(app.includes('selectedRabbit:rabbitContext?{id:rabbitContext.rabbit.id,description:'));
 });

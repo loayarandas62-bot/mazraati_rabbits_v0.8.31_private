@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - build/dev164-loay-new-palestine-icon
+      - fix/dev164-assistant-language-weather-knowledge-2026-12-30
 
 permissions:
   contents: read
@@ -40,7 +41,7 @@ jobs:
           node --check app.js
           node --check api/voice.js
           node --check www/app.js
-          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs
+          node --test tests/dev163-description-birth-delete.test.cjs tests/dev160-weaning-cage-registers.test.cjs tests/dev160-weaning-entry-form.test.cjs tests/weight-cage-voice.test.cjs tests/gemini-worker.test.cjs
           echo "Focused dev163 regression suite passed. The full legacy suite is tracked separately because it contains historical build-version and UI expectations."
       - name: Preserve the protected dev160 application identity
         run: |
